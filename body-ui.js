@@ -222,7 +222,7 @@
       const d = i === 0 ? null : dlt(sel, e.x, all[i - 1].x);
       return `<button class="bhrow${e.d === B.day ? ' on' : ''}" data-a="bdpick" data-d="${e.d}" aria-label="Pokaż pomiar z dnia ${esc(lbl(e.d))}"><span class="dt">${esc(lbl(e.d))}</span><span class="v">${esc(val(sel, e.x))}</span><span class="d ${d === null ? '' : dcls(sel, d)}">${esc(d === null ? 'pierwszy' : d === 0 ? 'bez zmian' : sgn(sel, d))}</span></button>`;
     }).reverse().join('');
-    const upper = sel.name.toLocaleUpperCase('pl');
+    const upper = sel.name;   // v57: etykiety zwykłymi literami
 
     const busy = B.busy ? `<div class="overlay bbusy" role="dialog" aria-modal="true" aria-label="Odczyt wydruku"><div class="bspin" aria-hidden="true"></div>
         <div id="bdstep" role="status" style="font-size:15px;font-weight:600">${esc(B.busy)}</div>
@@ -244,7 +244,7 @@
           ${chart(sel, all, B.day)}
           ${rangeNote ? `<div style="font-size:12px;color:var(--muted);padding-top:4px">${esc(rangeNote)}</div>` : ''}</div>
         <div class="dcard tight"><button class="bhhead" data-a="bdhist" aria-expanded="${B.histOpen}"><span class="eyebrow" style="text-align:left">Historia zmian · ${esc(upper)}</span><span class="cnt">${n} ${C.plural(n, 'pomiar', 'pomiary', 'pomiarów')}<span class="frot${B.histOpen ? ' up' : ''}" style="display:flex">${K.down}</span></span></button>
-          ${B.histOpen ? `<div class="bhcols" aria-hidden="true"><span style="flex:1">DATA</span><span style="width:82px;text-align:right">WARTOŚĆ</span><span style="width:74px;text-align:right">ZMIANA</span></div>
+          ${B.histOpen ? `<div class="bhcols" aria-hidden="true"><span style="flex:1">Data</span><span style="width:82px;text-align:right">Wartość</span><span style="width:74px;text-align:right">Zmiana</span></div>
             ${hist || '<div class="para" style="padding:4px 0 12px">Brak pomiarów tego wskaźnika.</div>'}
             <div style="font-size:12px;line-height:1.4;color:var(--dim);padding:8px 0 4px;border-top:1px solid var(--line)">Dotknij wiersza, aby zobaczyć cały pomiar z tego dnia. Edycja i usuwanie – w karcie „Pomiar z dnia”.</div>` : ''}</div>
       </div>${B.rev ? revView() : ''}${busy}</main>`;

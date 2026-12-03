@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v56 · 27.11.2026';
+  const APP_VERSION = 'v57 · 03.12.2026';
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
   const svg = (w, sw, body, extra) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${body}</svg>`;
@@ -80,11 +80,20 @@
     ] }
   };
   // v17: pasek przewijany poziomo (pozycje min. 60 px), aktywna pozycja wyśrodkowana; Trening ma własny pasek (fiolet).
+  // v57 (przegląd designu, pkt 4): Finanse i Dieta – 5 pozycji + „Więcej” (arkusz nad paskiem z pozostałymi pozycjami)
+  const MORE = { fin: ['cush', 'goals', 'inv'], diet: ['menus', 'body'] };
+  const MORE_LBL = { goals: 'Cele finansowe', body: 'Skład ciała' };
+  const MORE_IC = '<circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle>';
   function navbar(mod, active) {
     const m = mod === 'train' ? { cls: 'violet', items: window.TrainUI.navItems } : mod === 'settle' ? { cls: 'green', items: window.SettleUI.navItems } : mod === 'habit' ? { cls: 'lime', items: window.HabitsUI.navItems } : mod === 'goal' ? { cls: 'teal', items: window.GoalsUI.navItems } : NB[mod];
-    return `<nav class="navbar ${m.cls}" aria-label="Szybka nawigacja">${m.items.map(([k, href, label, body]) => k === active
+    const more = MORE[mod] || [], main = m.items.filter((x) => more.indexOf(x[0]) < 0), extra = m.items.filter((x) => more.indexOf(x[0]) >= 0);
+    const inMore = more.indexOf(active) >= 0, open = S.moreOpen === mod;
+    const item = ([k, href, label, body]) => k === active
       ? `<div class="nb on" aria-current="page">${svg(22, 1.8, body)}<span>${label}</span></div>`
-      : `<a class="nb" href="${href}">${svg(22, 1.8, body)}<span>${label}</span></a>`).join('')}</nav>`;
+      : `<a class="nb" href="${href}">${svg(22, 1.8, body)}<span>${label}</span></a>`;
+    const moreBtn = more.length ? `<button class="nb nbmore${inMore || open ? ' on' : ''}" data-a="nbmore" data-m="${mod}" aria-expanded="${open}" aria-haspopup="true" aria-label="${esc('Więcej: ' + extra.map((x) => MORE_LBL[x[0]] || x[2]).join(', '))}">${svg(22, 1.8, MORE_IC)}<span>Więcej</span></button>` : '';
+    const sheet = open ? `<div class="nbmorebg" data-a="nbmoreclose" aria-hidden="true"></div><div class="nbsheet ${m.cls}" role="group" aria-label="Więcej">${extra.map(([k, href, label, body]) => `<a class="nbsi${k === active ? ' on' : ''}" href="${href}"${k === active ? ' aria-current="page"' : ''}>${svg(22, 1.8, body)}<span>${esc(MORE_LBL[k] || label)}</span>${k === active ? svg(18, 2.4, '<path d="m5 12 5 5 9-10"></path>') : ''}</a>`).join('')}</div>` : '';
+    return `${sheet}<nav class="navbar ${m.cls}${more.length ? ' fixed' : ''}" aria-label="Szybka nawigacja">${main.map(item).join('')}${moreBtn}</nav>`;
   }
   // Wstawia pasek na koniec ekranu modułu (okna pełnoekranowe leżą nad nim).
   function withNavbar(html, mod, active) {
@@ -93,7 +102,7 @@
     return html.slice(0, i).replace('<main class="screen', '<main class="screen withnav') + navbar(mod, active) + html.slice(i);
   }
   // v44: lupa „Szukaj funkcji” przed zębatką w nagłówku każdego ekranu
-  const srchBtn = () => `<button class="iconbtn soft" data-a="srch" aria-label="Szukaj funkcji">${svg(22, 2, '<circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>')}</button>`;
+  const srchBtn = () => `<button class="iconbtn soft" data-a="srch" aria-label="Szukaj funkcji i skróty">${svg(22, 2, '<circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>')}</button>`;
   const gearLink = (extra) => `<span class="hdrbtns"${extra ? ' style="' + extra + '"' : ''}>${window.SearchUI ? srchBtn() : ''}<a class="iconbtn soft" href="#/settings" aria-label="Ustawienia">${I.gear}</a></span>`;
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -311,7 +320,7 @@
     if (r[0] === 'habits' && r[1]) return '#/habits';   // v53: Nawyki
     if (r[0] === 'goals' && r[1] === 'edit' && r[2] && r[2] !== 'new') return '#/goals/g/' + r[2];   // v56: Cele
     if (r[0] === 'goals' && r[1]) return '#/goals';
-    if (r[0] === 'notif') return '#/settings';
+    if (r[0] === 'notif' || r[0] === 'shortcuts') return '#/settings';   // v57: Pasek skrótów
     return '#/';
   }
   function navReplace(h) { if (curHash() === h) { render(); return; } navMode = 'replace'; location.replace(h); }
@@ -373,6 +382,7 @@
     else if (r.name === 'settle' && window.SettleUI) html = withNavbar(window.SettleUI.view(r), 'settle', window.SettleUI.navKey(r));
     else if (r.name === 'habits' && window.HabitsUI) { const k = window.HabitsUI.navKey(r); html = k ? withNavbar(window.HabitsUI.view(r), 'habit', k) : window.HabitsUI.view(r); }   // v53: Nawyki
     else if (r.name === 'goals' && window.GoalsUI) { const k = window.GoalsUI.navKey(r); html = k ? withNavbar(window.GoalsUI.view(r), 'goal', k) : window.GoalsUI.view(r); }   // v56: Cele
+    else if (r.name === 'shortcuts' && window.ShortcutsUI) html = window.ShortcutsUI.view();   // v57 (R18)
     else if (r.name === 'notif' && window.NotifUI) html = window.NotifUI.view();   // v53: Powiadomienia
     else html = viewHome();
     app.innerHTML = html + (S.dp ? viewDatePicker() : '') + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
@@ -395,47 +405,65 @@
   }
 
   // ---------- Ekran główny ----------
+  // v57 (przegląd designu, makieta Main v289): karta „Dziś” z czterema liczbami, cienkie „Podsumowanie miesiąca”,
+  // kafelki modułów z jedną liczbą zamiast opisu (moduł bez danych – „—”), pasek skrótów nad kartą „Dziś”.
+  function homeStats() {
+    const T = C.todayKey(), m = T.slice(0, 7), o = {}, F = window.Fin, D = window.Diet;
+    const ts = C.forDay(T), tDone = ts.filter((x) => x.done).length;
+    o.td = { tasks: ts.length ? tDone + ' z ' + ts.length : '—', meals: '—', acts: '—', spent: F ? F.money(F.sum(F.expIn(T, T))) : '—' };
+    o.plan = ts.length ? [tDone + ' z ' + ts.length, C.plural(ts.length, 'zadania zrobionego', 'zadań zrobionych', 'zadań zrobionych')] : ['—', 'brak zadań na dziś'];
+    if (D) {
+      const p = D.planFor(T), j = D.jday(T), meals = p ? p.meals.filter((x) => x.dish) : [];
+      if (meals.length) o.td.meals = meals.filter((x) => j.meals[x.slot] === 'eaten').length + ' z ' + meals.length;
+      const b = D.balance(T), plan = meals.reduce((t, x) => t + (x.kcal || 0), 0);
+      o.diet = plan ? [Math.round(b.eat + (b.out || 0)) + ' kcal', 'zjedzone z ' + Math.round(plan)] : b.has ? [Math.round(b.eat + (b.out || 0)) + ' kcal', 'zjedzone dziś'] : ['—', 'brak jadłospisu na dziś'];
+    } else o.diet = ['—', 'brak danych'];
+    if (window.TrainRec) { const a = window.TrainRec.forDay(T); if (a.length) o.td.acts = a.filter((x) => x.done).length + ' z ' + a.length; }
+    if (F) {
+      const v = F.planView(m);
+      o.fin = v.plan > 0 ? (v.left >= 0 ? [F.money(v.left), 'zostało w planie'] : [F.money(-v.left), 'ponad plan']) : [F.money(F.sum(F.expIn(m + '-01', T))), 'wydano w tym miesiącu'];
+      if (!(v.plan > 0) && !F.expIn(m + '-01', T).length) o.fin = ['—', 'brak wydatków w tym miesiącu'];
+      const ex = F.sum(F.expIn(m + '-01', T)), inc = F.sum(F.incIn(m + '-01', T)), r = F.r2(inc - ex);
+      o.sum = F.expIn(m + '-01', T).length || F.incIn(m + '-01', T).length ? 'Wynik ' + (r > 0 ? '+' : '') + F.money(r) : 'Wynik —';
+    } else { o.fin = ['—', 'brak danych']; o.sum = 'Wynik —'; }
+    if (window.Train) {
+      const l = window.Train.list().filter((w) => w.d.slice(0, 7) === m);
+      o.train = l.length ? [l.length + ' ' + C.plural(l.length, 'trening', 'treningi', 'treningów'), 'ostatni ' + C.dmy(l[0].d).slice(0, 5)] : ['—', 'brak treningów w tym miesiącu'];
+      o.sum += ' · ' + l.length + ' ' + C.plural(l.length, 'trening', 'treningi', 'treningów');
+    } else o.train = ['—', 'brak danych'];
+    if (window.Settle) {
+      const r = window.Settle.sum('recv'), w = window.Settle.sum('owe');
+      o.settle = r > 0 ? [F ? F.money(r) : r, 'należy Ci się'] : w > 0 ? [F ? F.money(w) : w, 'jesteś winien'] : ['—', 'brak należności i zobowiązań'];
+    } else o.settle = ['—', 'brak danych'];
+    if (window.Habits) { const h = window.Habits.forDay(T); o.habit = h.length ? [h.filter((x) => window.Habits.isDone(x, T)).length + ' z ' + h.length, C.plural(h.length, 'nawyku dziś', 'nawyków dziś', 'nawyków dziś')] : ['—', 'brak nawyków na dziś']; } else o.habit = ['—', 'brak danych'];
+    if (window.Goals) { const n = window.Goals.byStatus('active').length; o.goal = n ? [n + ' ' + C.plural(n, 'aktywny', 'aktywne', 'aktywnych'), 'z limitu ' + window.Goals.LIMIT] : ['—', 'brak aktywnych celów']; } else o.goal = ['—', 'brak danych'];
+    return o;
+  }
   function viewHome() {
-    const d = new Date();
-    const label = C.DAY_NAME[d.getDay()].toUpperCase() + ' · ' + C.dmy(C.todayKey());
-    const desc = 'Zadania, cykle i kalendarz';
+    const T = C.todayKey(), st = homeStats();
+    const tile = (cls, href, bg, col, body, name, v) => `<a class="module ${cls}" href="${href}">
+          <span class="mhead"><span class="ico" style="background:${bg};color:${col}">${svg(20, 1.8, body)}</span><span class="name">${name}</span></span>
+          <span class="mval"><span class="v" style="color:${col}">${esc(v[0])}</span><span class="l">${esc(v[1])}</span></span></a>`;
+    const num = (v, l) => `<span class="tdn"><span class="v">${esc(v)}</span><span class="l">${l}</span></span>`;
     return `<main class="screen home">
       <div class="hometop"><div style="display:flex;flex-direction:column;gap:6px">
-        <div class="eyebrow">${esc(label)}</div>
+        <div class="homedate">${esc(dayTitle(T))}</div>
         <h1>MyLife</h1>
       </div>${gearLink('margin-top:-8px')}</div>
-      ${window.TodayUI ? window.TodayUI.homeCard() : ''}
-      ${window.SummaryUI ? window.SummaryUI.homeCard() : ''}
-      <div class="eyebrow">Moduły</div>
-      <div class="modules grid2">
-        <a class="module active" href="#/plan/${S.lastPlan}">
-          <div class="ico" style="background:var(--accent-bg);color:var(--accent)">${svg(22, 1.8, '<rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M8 3v4M16 3v4M3.5 10h17"></path><path d="m9 15 2 2 4-4"></path>')}</div>
-          <div class="txt"><div class="name">Plan dnia</div><div class="desc">Zadania, cykle, kalendarz</div></div>
-        </a>
-        <a class="module fin" href="#/fin">
-          <div class="ico" style="background:var(--gold-bg);color:var(--gold)">${svg(22, 1.8, '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a2 2 0 0 1 2 2v2"></path><path d="M4 7.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 1 4 7.5Z"></path><circle cx="16" cy="14" r="1"></circle>')}</div>
-          <div class="txt"><div class="name">Finanse</div><div class="desc">Majątek, wydatki, wynik</div></div>
-        </a>
-        <a class="module diet" href="#/diet">
-          <div class="ico" style="background:var(--coral-bg);color:var(--coral)">${svg(22, 1.8, '<path d="M12 7c-1-2-3-3-5-2.5C4.5 5.2 3.5 8 4 11c.6 4 3.2 8 5.5 8 1 0 1.7-.5 2.5-.5s1.5.5 2.5.5c2.3 0 4.9-4 5.5-8 .5-3-.5-5.8-3-6.5C15 4 13 5 12 7Z"></path><path d="M12 7c0-1.5.7-3 2-4"></path>')}</div>
-          <div class="txt"><div class="name">Dieta</div><div class="desc">Jadłospis, zakupy, waga</div></div>
-        </a>
-        <a class="module train" href="#/train">
-          <div class="ico" style="background:var(--violet-bg);color:var(--violet)">${svg(22, 1.8, window.TrainUI ? window.TrainUI.icon : '')}</div>
-          <div class="txt"><div class="name">Trening</div><div class="desc">Treningi i aktywności</div></div>
-        </a>
-        ${window.SettleUI ? `<a class="module settle" href="#/settle">
-          <div class="ico" style="background:var(--green-bg);color:var(--ok)">${svg(22, 1.8, window.SettleUI.icon)}</div>
-          <div class="txt"><div class="name">Rozliczenia</div><div class="desc">Długi i wspólne wydatki</div></div>
-        </a>` : ''}
-        ${window.HabitsUI ? `<a class="module habit" href="#/habits">
-          <div class="ico" style="background:var(--lime-bg);color:var(--lime)">${svg(22, 1.8, window.HabitsUI.icon)}</div>
-          <div class="txt"><div class="name">Nawyki</div><div class="desc">Codzienne nawyki i postępy</div></div>
-        </a>` : ''}
-        ${window.GoalsUI ? `<a class="module goal wide" href="#/goals">
-          <div class="ico" style="background:var(--teal-bg);color:var(--teal)">${svg(22, 1.8, window.GoalsUI.icon)}</div>
-          <div class="txt"><div class="name">Cele</div><div class="desc">Cele główne i kamienie milowe</div></div>
-        </a>` : ''}
+      ${window.ShortcutsUI ? window.ShortcutsUI.homeBar() : ''}
+      ${window.TodayUI ? `<a class="module tdcard tdbig" href="#/today" aria-label="${esc('Dziś: zadania ' + st.td.tasks + ', posiłki ' + st.td.meals + ', aktywności ' + st.td.acts + ', wydano ' + st.td.spent)}">
+        <span class="tdtitle"><span>Dziś</span>${svg(22, 2, '<path d="m9 6 6 6-6 6"></path>')}</span>
+        <span class="tdnums">${num(st.td.tasks, 'zadania zrobione')}${num(st.td.meals, 'posiłki zjedzone')}${num(st.td.acts, 'aktywności zrobione')}${num(st.td.spent, 'wydano dziś')}</span></a>` : ''}
+      ${window.SummaryUI ? `<a class="module smcard smslim" href="#/summary"><span class="txt"><span class="name">Podsumowanie miesiąca</span><span class="desc">${esc(st.sum)}</span></span><span style="color:var(--muted);flex:none;display:flex">${svg(22, 2, '<path d="m9 6 6 6-6 6"></path>')}</span></a>` : ''}
+      <div class="homelbl">Moduły</div>
+      <div class="modules grid2 num">
+        ${tile('active', '#/plan/' + S.lastPlan, 'var(--accent-bg)', 'var(--accent)', '<rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M8 3v4M16 3v4M3.5 10h17"></path><path d="m9 15 2 2 4-4"></path>', 'Plan dnia', st.plan)}
+        ${tile('fin', '#/fin', 'var(--gold-bg)', 'var(--gold)', '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a2 2 0 0 1 2 2v2"></path><path d="M4 7.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 1 4 7.5Z"></path><circle cx="16" cy="14" r="1"></circle>', 'Finanse', st.fin)}
+        ${tile('diet', '#/diet', 'var(--coral-bg)', 'var(--coral)', '<path d="M12 7c-1-2-3-3-5-2.5C4.5 5.2 3.5 8 4 11c.6 4 3.2 8 5.5 8 1 0 1.7-.5 2.5-.5s1.5.5 2.5.5c2.3 0 4.9-4 5.5-8 .5-3-.5-5.8-3-6.5C15 4 13 5 12 7Z"></path><path d="M12 7c0-1.5.7-3 2-4"></path>', 'Dieta', st.diet)}
+        ${tile('train', '#/train', 'var(--violet-bg)', 'var(--violet)', window.TrainUI ? window.TrainUI.icon : '', 'Trening', st.train)}
+        ${window.SettleUI ? tile('settle', '#/settle', 'var(--green-bg)', 'var(--ok)', window.SettleUI.icon, 'Rozliczenia', st.settle) : ''}
+        ${window.HabitsUI ? tile('habit', '#/habits', 'var(--lime-bg)', 'var(--lime)', window.HabitsUI.icon, 'Nawyki', st.habit) : ''}
+        ${window.GoalsUI ? tile('goal wide', '#/goals', 'var(--teal-bg)', 'var(--teal)', window.GoalsUI.icon, 'Cele', st.goal) : ''}
       </div>
       <div class="home-foot">${I.lock}<span>Dane tylko na tym telefonie · działa offline</span></div>
     </main>`;
@@ -845,6 +873,7 @@
       <div class="topbar">${navBtns('Wróć', 'sback')}<h1>Ustawienia</h1>${window.SearchUI ? '<span style="margin-left:auto">' + srchBtn() + '</span>' : ''}</div>
       <div class="form tight" style="gap:14px;padding-bottom:calc(20px + var(--safe-bottom))" data-scroll="settings">
         ${window.NotifUI ? window.NotifUI.settingsCard() : ''}
+        ${window.ShortcutsUI ? window.ShortcutsUI.settingsCard() : ''}
         <section class="scard">
           <div class="eyebrow">Przechowywanie danych</div>
           <div style="display:flex;align-items:flex-start;gap:12px">
@@ -880,8 +909,8 @@
 
   // Wybór modułów kopii (zapis i wczytanie) – panel w karcie „Kopia danych”, jak w makiecie.
   function viewBackupPicker() {
-    const b = S.bk, load = b.mode === 'load', none = !b.tasks && !b.diet && !b.fin && !b.train && !b.settle && !b.habits && !b.goals;
-    const mods = [['tasks', 'Zadania'], ['diet', 'Dieta'], ['fin', 'Finanse'], ['train', 'Trening'], ['settle', 'Rozliczenia'], ['habits', 'Nawyki'], ['goals', 'Cele']];   // v53: szósty moduł – Nawyki; v56: siódmy – Cele
+    const b = S.bk, load = b.mode === 'load', none = !b.tasks && !b.diet && !b.fin && !b.train && !b.settle && !b.habits && !b.goals && !b.sc;
+    const mods = [['tasks', 'Zadania'], ['diet', 'Dieta'], ['fin', 'Finanse'], ['train', 'Trening'], ['settle', 'Rozliczenia'], ['habits', 'Nawyki'], ['goals', 'Cele']].concat(window.Shortcuts ? [['sc', 'Pasek skrótów']] : []);   // v57: skróty jako osobna pozycja   // v53: szósty moduł – Nawyki; v56: siódmy – Cele
     return `<div class="bkpick${load ? ' load' : ''}" role="group" aria-label="${load ? 'Które moduły wczytać z kopii?' : 'Które moduły zapisać w kopii?'}">
       <div style="font-size:14px;font-weight:600;color:var(--text)">${load ? 'Które moduły wczytać z kopii?' : 'Które moduły zapisać w kopii?'}</div>
       ${load ? '<div style="font-size:13px;line-height:1.45;color:#F2D9A0">Zaznaczone moduły zastąpią obecne dane na tym telefonie. Pozostałe zostaną bez zmian. Najpierw zapisz kopię, jeśli chcesz zachować obecne dane.</div>' : ''}
@@ -898,6 +927,8 @@
 
   const actions = {
     pick: (el) => { S.sel = el.dataset.k; S.undo = null; render(); },
+    nbmore: (el) => { S.moreOpen = S.moreOpen === el.dataset.m ? null : el.dataset.m; render(); const b = document.querySelector('.nbsheet a'); if (S.moreOpen && b) b.focus(); },
+    nbmoreclose: () => { S.moreOpen = null; render(); },
     openday: (el) => { S.sel = el.dataset.k; go('#/plan/day'); },
     shift: (el) => { S.sel = C.addDays(S.sel, +el.dataset.d); render(); },
     mshift: (el) => {
@@ -1037,7 +1068,7 @@
     },
     // Ustawienia
     sback: () => { S.set = { loadStep: 0, msg: '' }; S.bk = null; if (window.DietUI) window.DietUI.resetSettings(); if (window.FinUI) window.FinUI.resetSettings(); if (window.GCalUI) window.GCalUI.reset(); if (window.PolarUI) window.PolarUI.reset(); if (window.XlsxExport) window.XlsxExport.reset(); back(); },
-    export: () => { S.set = { loadStep: 0, msg: '' }; S.bk = { mode: 'save', tasks: true, diet: true, fin: true, train: true, settle: true, habits: true, goals: true }; render(); },
+    export: () => { S.set = { loadStep: 0, msg: '' }; S.bk = { mode: 'save', tasks: true, diet: true, fin: true, train: true, settle: true, habits: true, goals: true, sc: true }; render(); },
     bktoggle: (el) => { S.bk[el.dataset.k] = !S.bk[el.dataset.k]; render(); },
     bkclose: () => { S.bk = null; render(); },
     bkok: () => {
@@ -1051,11 +1082,12 @@
         if (b.settle && window.Settle) modules.settle = window.Settle.exportData();
         if (b.habits && window.Habits) modules.habits = window.Habits.exportData();
         if (b.goals && window.Goals) modules.goals = window.Goals.exportData();
+        if (b.sc && window.Shortcuts) modules.shortcuts = window.Shortcuts.exportData();
         const name = 'mylife-kopia-' + C.todayKey() + '.json';
         downloadBlob(new Blob([JSON.stringify({ app: 'MyLife', version: 2, exported: new Date().toISOString(), modules }, null, 1)], { type: 'application/json' }), name);
         try { localStorage.setItem('mylive.lastBackup', C.todayKey()); } catch (e) {}
         S.bk = null;
-        S.set = { loadStep: 0, msg: 'Zapisano plik ' + name + ' (' + [b.tasks ? 'zadania' : '', b.diet ? 'dieta' : '', b.fin ? 'finanse' : '', b.train ? 'trening' : '', b.settle ? 'rozliczenia' : '', b.habits ? 'nawyki' : '', b.goals ? 'cele' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' i $1') + ')' };
+        S.set = { loadStep: 0, msg: 'Zapisano plik ' + name + ' (' + [b.tasks ? 'zadania' : '', b.diet ? 'dieta' : '', b.fin ? 'finanse' : '', b.train ? 'trening' : '', b.settle ? 'rozliczenia' : '', b.habits ? 'nawyki' : '', b.goals ? 'cele' : '', b.sc ? 'pasek skrótów' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' i $1') + ')' };
       } else {
         // Wczytanie: najpierw wybór modułów, potem plik (jak w makiecie).
         const f = document.getElementById('importFile'); if (f) f.click();
@@ -1063,7 +1095,7 @@
       }
       render();
     },
-    askload: () => { S.set = { loadStep: 0, msg: '' }; S.bk = { mode: 'load', tasks: true, diet: true, fin: true, train: true, settle: true, habits: true, goals: true }; render(); },
+    askload: () => { S.set = { loadStep: 0, msg: '' }; S.bk = { mode: 'load', tasks: true, diet: true, fin: true, train: true, settle: true, habits: true, goals: true, sc: true }; render(); },
     // Przełóż
     smode: (el) => { S.sheet.mode = el.dataset.v; render(); },
     smonth: (el) => {
@@ -1159,13 +1191,13 @@
       case 'count': r.repeat.count = Math.max(1, parseInt(el.value, 10) || 1); r.repeat.endMode = 'count'; render(); break;
       case 'import': {
         const f = el.files && el.files[0]; if (!f) return;
-        const want = S.bk && S.bk.mode === 'load' ? { tasks: S.bk.tasks, diet: S.bk.diet, fin: S.bk.fin, train: S.bk.train, settle: S.bk.settle, habits: S.bk.habits, goals: S.bk.goals } : { tasks: true, diet: true, fin: true, train: true, settle: true, habits: true, goals: true };
+        const want = S.bk && S.bk.mode === 'load' ? { tasks: S.bk.tasks, diet: S.bk.diet, fin: S.bk.fin, train: S.bk.train, settle: S.bk.settle, habits: S.bk.habits, goals: S.bk.goals, sc: S.bk.sc } : { tasks: true, diet: true, fin: true, train: true, settle: true, habits: true, goals: true, sc: true };
         f.text().then((txt) => {
           const p = JSON.parse(txt);
           // Kopia v5+: { modules: { tasks, diet } }; starsza (v1–v4): same zadania.
           const data = p && p.modules ? p.modules : (p && Array.isArray(p.tasks) ? { tasks: p } : null);
-          if (!data || (!data.tasks && !data.diet && !data.fin && !data.train && !data.settle && !data.habits && !data.goals)) throw new Error('To nie jest kopia MyLife.');
-          const missing = [want.tasks && !data.tasks ? 'Zadania' : '', want.diet && !data.diet ? 'Dieta' : '', want.fin && !data.fin ? 'Finanse' : '', want.train && !data.train ? 'Trening' : '', want.settle && !data.settle ? 'Rozliczenia' : '', want.habits && !data.habits ? 'Nawyki' : '', want.goals && !data.goals ? 'Cele' : ''].filter(Boolean);
+          if (!data || (!data.tasks && !data.diet && !data.fin && !data.train && !data.settle && !data.habits && !data.goals && !data.shortcuts)) throw new Error('To nie jest kopia MyLife.');
+          const missing = [want.tasks && !data.tasks ? 'Zadania' : '', want.diet && !data.diet ? 'Dieta' : '', want.fin && !data.fin ? 'Finanse' : '', want.train && !data.train ? 'Trening' : '', want.settle && !data.settle ? 'Rozliczenia' : '', want.habits && !data.habits ? 'Nawyki' : '', want.goals && !data.goals ? 'Cele' : '', want.sc && window.Shortcuts && !data.shortcuts ? 'Pasek skrótów' : ''].filter(Boolean);
           const done = [];
           if (want.tasks && data.tasks) done.push('zadania: ' + C.tasksWord(C.importData(data.tasks)));
           if (want.diet && data.diet && window.Diet) { window.Diet.importData(data.diet); done.push('dieta: ' + window.Diet.summary()); }
@@ -1174,6 +1206,7 @@
           if (want.settle && data.settle && window.Settle) { window.Settle.importData(data.settle); done.push('rozliczenia: ' + window.Settle.summary()); }
           if (want.habits && data.habits && window.Habits) { window.Habits.importData(data.habits); done.push('nawyki: ' + window.Habits.summary(data.habits)); }
           if (want.goals && data.goals && window.Goals) { window.Goals.importData(data.goals); done.push('cele: ' + window.Goals.summary(data.goals)); }
+          if (want.sc && data.shortcuts && window.Shortcuts) { window.Shortcuts.importData(data.shortcuts); done.push('pasek skrótów: ' + window.Shortcuts.summary()); }
           if (!done.length) throw new Error('W pliku nie ma wybranych modułów (' + missing.join(', ') + ').');
           S.set = { loadStep: 0, msg: 'Wczytano kopię – ' + done.join('; ') + '. Pozostałe moduły bez zmian.' + (missing.length ? ' W pliku nie było: ' + missing.join(', ') + '.' : '') };
           S.bk = null; render();
@@ -1197,6 +1230,8 @@
     // v32: karta edycji podzadania – Enter zapisuje, Escape anuluje
     if (e.target.id === 'subedit' && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); if (e.key === 'Enter') actions.subedok(); else actions.subedno(); return; }
     if (e.key === 'Escape' && S.dp) { S.dp = null; render(); return; }
+    if (e.key === 'Escape' && window.ShortcutsUI && route().name === 'shortcuts' && window.ShortcutsUI.onEscape()) { render(); return; }
+    if (e.key === 'Escape' && S.moreOpen) { S.moreOpen = null; render(); const b = document.querySelector('.nbmore'); if (b) b.focus(); return; }
     if (e.key === 'Escape' && window.SettleUI && route().name === 'plan' && window.SettleUI.dueEsc()) { render(); return; }
     if (e.key === 'Escape' && (S.sheet || S.del || S.bk || S.sdel)) { S.sheet = null; S.del = null; S.bk = null; S.sdel = null; render(); return; }
     if (e.key === 'Escape' && window.GCalUI && route().name === 'settings' && window.GCalUI.onEscape()) { render(); return; }
@@ -1446,7 +1481,7 @@
   // ---------- Przesunięcie: w prawo = usuń, w lewo = przełóż (jak w makiecie) ----------
   let sw = null;
   app.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('[data-grip], [data-sgrip]')) return;
+    if (e.target.closest('[data-grip], [data-sgrip], [data-scgrip]')) return;
     const strip = e.target.closest('[data-strip]');
     if (strip) { sw = { strip: true, el: strip, x0: e.clientX, y0: e.clientY, dx: 0 }; return; }
     const row = e.target.closest('.row[data-swipe], .mcard[data-mswipe]');
@@ -1500,6 +1535,7 @@
       const id = s.wrap.dataset.id, blocked = s.wrap.classList.contains('blocked');
       // v21: lista rozliczeń grupowych – wiersz wraca, a przeciągnięcie ≥100 px otwiera okno potwierdzenia.
       const kind = s.row.dataset.mswipe || '';
+      if (kind === 'sc') { if (!cancelled && s.dx >= 100) { s.row.style.transform = 'translateX(110%)'; setTimeout(() => window.ShortcutsUI.swipeDelete(id), 180); } else { s.row.style.transform = 'translateX(0)'; setTimeout(() => s.wrap.classList.remove('swiping'), 200); } return; }   // v57: Pasek skrótów (z „Cofnij”)
       if (kind === 'habit') { if (!cancelled && s.dx >= 100) { s.row.style.transform = 'translateX(110%)'; setTimeout(() => window.HabitsUI.swipeDelete(id), 180); } else { s.row.style.transform = 'translateX(0)'; setTimeout(() => s.wrap.classList.remove('swiping'), 200); } return; }   // v53: Nawyki (bez okna, z „Cofnij”)
       if (kind.indexOf('settle') === 0) { s.row.style.transform = 'translateX(0)'; setTimeout(() => { s.wrap.classList.remove('swiping'); if (!cancelled && s.dx >= 100) window.SettleUI.swipeDelete(id, kind); }, 200); return; }
       if (!cancelled && s.dx >= 100 && !blocked) { s.row.style.transform = 'translateX(110%)'; setTimeout(() => window.DietUI.swipeDelete(id), 180); }
@@ -1554,6 +1590,7 @@
   if (window.HabitsUI) { window.HabitsUI.init(window.App); }
   if (window.GoalsUI) { window.GoalsUI.init(window.App); }
   if (window.NotifUI) { window.NotifUI.init(window.App); }
+  if (window.ShortcutsUI) { window.ShortcutsUI.init(window.App); }
   if (window.Notif) { window.Notif.init(); }
   // v35: Kalendarz Google – stan połączenia (ukrywa wydarzenia z Google, gdy rozłączony), ekran ustawień i automatyczna synchronizacja.
   if (window.GCal) { window.GCal.load(); }
@@ -1567,13 +1604,14 @@
     if (homeWait) { homeCheck(); if (curHash() !== '#/' && navMode === 'replace') return; }   // v50.1: wynik skoku „domek”
     const r = route();
     if (r.name !== 'plan') S.sheet = null;
-    S.del = null; S.bk = null; S.dp = null; S.sdel = null;
+    S.del = null; S.bk = null; S.dp = null; S.sdel = null; S.moreOpen = null;
     if (window.DietUI) window.DietUI.onRoute(r);
     if (window.FinUI) window.FinUI.onRoute(r);
     if (window.TrainUI) window.TrainUI.onRoute(r);
     if (window.SettleUI) window.SettleUI.onRoute(r);
     if (window.HabitsUI) window.HabitsUI.onRoute(r);
     if (window.GoalsUI) window.GoalsUI.onRoute(r);
+    if (window.ShortcutsUI) window.ShortcutsUI.onRoute(r);
     if (r.name === 'home' && window.SummaryUI) window.SummaryUI.reset();   // v47: podsumowanie wraca na bieżący miesiąc
     window.scrollTo(0, 0); render();
   });

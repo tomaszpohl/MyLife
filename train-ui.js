@@ -148,7 +148,7 @@
       const cs = free.slice().sort((a, b) => dd(a.d, q.d) - dd(b.d, q.d) || b.id - a.id).slice(0, 3);
       return `<div class="tqitem"><div style="font-size:14px;font-weight:600">${esc(q.name + ' · ' + dl(q.d) + (q.start ? ', start ' + q.start : ''))}</div>
           <div style="font-size:12px;color:var(--muted)">${esc(fmt(q.min || 0) + ' min · ' + nv(q.kcal) + ' kcal · tętno śr./maks. ' + nv(q.hrAvg) + '/' + nv(q.hrMax) )}</div>
-          <div class="tqeb">POŁĄCZ Z TRENINGIEM</div>
+          <div class="tqeb">Połącz z treningiem</div>
           ${cs.length ? cs.map((w) => `<button class="tqcand${w.d === q.d ? ' same' : ''}" data-a="trqpick" data-p="${esc(q.pid)}" data-id="${w.id}" aria-label="${esc('Połącz z treningiem ' + (w.name || 'Trening') + ' ' + dl(w.d))}"><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14px">${esc(w.name || 'Trening')}</span><span style="font-size:12px;color:var(--muted)">${esc(dl(w.d))}</span></span>${w.d === q.d ? '<span class="tqsame">ten sam dzień</span>' : ''}</button>`).join('')
             : '<div style="font-size:13px;color:var(--muted)">Brak ręcznych treningów bez danych z Polar.</div>'}
           <button class="tqskip" data-a="trqskip" data-p="${esc(q.pid)}">Pomiń tę sesję</button></div>`;
@@ -305,8 +305,8 @@
     const vol = (w) => TR.stats(w).vol, mins = (w) => Math.round(TR.stats(w).mins * 10) / 10;
     const hasVol = ws.some((w) => vol(w) > 0);
     const val = (w) => (tm !== 'main' ? w.pol[pk] : hasVol ? vol(w) : mins(w)), unit = tm === 'kcal' ? ' kcal' : tm === 'hr' ? ' bpm' : hasVol ? ' kg' : ' min';
-    const lbl = tm === 'kcal' ? ['OSTATNI (KALORIE)', 'Kalorie z Polar', 'kcal (Polar)', 'KALORIE'] : tm === 'hr' ? ['OSTATNI (ŚR. TĘTNO)', 'Średnie tętno z Polar', 'bpm (Polar)', 'ŚR. TĘTNO']
-      : hasVol ? ['OSTATNI (SUMA CIĘŻARU)', 'Suma ciężaru', 'kg (suma ciężaru)', 'SUMA CIĘŻARU'] : ['OSTATNI (CZAS)', 'Czas kondycji', 'min (czas)', 'CZAS'];
+    const lbl = tm === 'kcal' ? ['Ostatni (kalorie)', 'Kalorie z Polar', 'kcal (Polar)', 'Kalorie'] : tm === 'hr' ? ['Ostatni (śr. tętno)', 'Średnie tętno z Polar', 'bpm (Polar)', 'Śr. tętno']
+      : hasVol ? ['Ostatni (suma ciężaru)', 'Suma ciężaru', 'kg (suma ciężaru)', 'Suma ciężaru'] : ['Ostatni (czas)', 'Czas kondycji', 'min (czas)', 'Czas'];
     const tmSeg = `<div class="seg tv tint tmseg" role="radiogroup" aria-label="Miara">${[['main', 'Ciężar / czas'], ['kcal', 'Kalorie'], ['hr', 'Śr. tętno']].map(([v, l]) => `<button role="radio" aria-checked="${tm === v}" class="${tm === v ? 'on' : ''}" data-a="trtm" data-v="${v}">${l}</button>`).join('')}</div>`
       + (tm !== 'main' ? `<div style="font-size:12px;line-height:1.4;color:var(--polar)">Liczone tylko treningi z danymi z Polar: ${ws.length} z ${ws0.length}. Dane z zegarka dołączasz w „Trening z dnia” albo automatycznie po synchronizacji.</div>` : '');
     const n = ws.length, prev = n > 1 ? val(ws[n - 2]) : 0, last = n ? val(ws[n - 1]) : 0, g = Math.round((last - prev) * 100) / 100;   // v51 (makieta v236): ZMIANA = ostatni − poprzedni
@@ -338,10 +338,10 @@
         <div class="ddrop"><button class="select${T.tdd ? ' open tv' : ''}" data-a="trtdd" aria-haspopup="listbox" aria-expanded="${T.tdd}" aria-label="${esc('Kategoria: ' + sel)}"><span style="min-width:0;display:flex;align-items:center;gap:8px"><span class="tgdotc" style="background:${col}"></span>${esc(sel)}</span><span class="frot${T.tdd ? ' up' : ''}" style="display:flex">${K.down}</span></button>
           ${T.tdd ? `<div class="bdlist" role="listbox" aria-label="Kategorie">${used.map((t) => `<button role="option" class="bdopt tv${t === sel ? ' on' : ''}" aria-selected="${t === sel}" data-a="trptag" data-t="${esc(t)}"><span style="display:flex;align-items:center;gap:8px"><span class="tgdotc" style="background:${tagCol(reg, t)}"></span>${esc(t)}</span><span class="sub">${pl(cnt(t), 'trening', 'treningi', 'treningów')}</span></button>`).join('')}</div>` : ''}</div>
         ${tmSeg}
-        <div class="tstats in tg3 teq"><div><div class="l">TRENINGI</div><div class="v">${n}</div></div><div><div class="l">OSTATNI</div><div class="v">${n ? grp(last) + unit : '—'}</div></div><div><div class="l">ZMIANA</div><div class="v ${n > 1 ? gc(g) : ''}">${n > 1 ? sgn(g) + unit : '—'}</div></div></div>
+        <div class="tstats in tg3 teq"><div><div class="l">Treningi</div><div class="v">${n}</div></div><div><div class="l">Ostatni</div><div class="v">${n ? grp(last) + unit : '—'}</div></div><div><div class="l">Zmiana</div><div class="v ${n > 1 ? gc(g) : ''}">${n > 1 ? sgn(g) + unit : '—'}</div></div></div>
         ${chart}
         <div style="font-size:12px;color:var(--muted)">Dotknij punktu, aby zobaczyć wynik. Dotknij wiersza, aby przejść do treningu.</div>
-        <div style="display:flex;flex-direction:column"><div class="bhcols" aria-hidden="true"><span style="flex:1">DATA</span><span style="width:84px;text-align:right">${lbl[3]}</span><span style="width:62px;text-align:right">ZMIANA</span></div>${rows}</div>
+        <div style="display:flex;flex-direction:column"><div class="bhcols" aria-hidden="true"><span style="flex:1">Data</span><span style="width:84px;text-align:right">${lbl[3]}</span><span style="width:62px;text-align:right">Zmiana</span></div>${rows}</div>
         ${note}</div>`;
   }
   function progEx() {
@@ -382,11 +382,11 @@
         <div class="dcard" style="gap:8px"><div class="eyebrow">Ćwiczenie</div>
           <div class="ddrop"><button class="select${T.dd ? ' open tv' : ''}" data-a="trdd" aria-haspopup="listbox" aria-expanded="${T.dd}" aria-label="Ćwiczenie: ${esc(cur.name + (card ? ' · moc' : ''))}"><span style="min-width:0">${esc(cur.name + (card ? ' · moc' : ''))}</span><span class="frot${T.dd ? ' up' : ''}" style="display:flex">${K.down}</span></button>
             ${T.dd ? `<div class="bdlist" role="listbox" aria-label="Ćwiczenia">${all.map((x) => `<button role="option" class="bdopt tv${x.key === cur.key ? ' on' : ''}" aria-selected="${x.key === cur.key}" data-a="trpick" data-k="${esc(x.key)}"><span>${esc(x.name + (x.card ? ' · moc' : ''))}</span><span class="sub">${pl(x.rows.length, 'trening', 'treningi', 'treningów')}</span></button>`).join('')}</div>` : ''}</div>
-          <div class="tstats in"><div><div class="l">REKORD</div><div class="v" style="color:var(--violet)">${esc(vt(best))}</div></div>
-            <div><div class="l">OD POPRZEDNIEGO</div><div class="v ${gain == null ? '' : dc(gain)}">${gain == null ? '—' : sg(gain)}</div></div></div></div>
+          <div class="tstats in"><div><div class="l">Rekord</div><div class="v" style="color:var(--violet)">${esc(vt(best))}</div></div>
+            <div><div class="l">Od poprzedniego</div><div class="v ${gain == null ? '' : dc(gain)}">${gain == null ? '—' : sg(gain)}</div></div></div></div>
         <div class="dcard" style="gap:4px"><div class="dhead"><div class="eyebrow">${card ? 'Średnia moc' : 'Największy ciężar'}</div><div style="font-size:12px;color:var(--muted)">${unit}</div></div>${chart}</div>
         <div class="dcard tight"><button class="bhhead" data-a="trtab" aria-expanded="${T.tabOpen}"><span class="eyebrow" style="text-align:left">Tabela wyników</span><span class="cnt">${pl(n, 'trening', 'treningi', 'treningów')}<span class="frot${T.tabOpen ? ' up' : ''}" style="display:flex">${K.down}</span></span></button>
-          ${T.tabOpen ? `<div style="font-size:12px;color:var(--muted);padding:2px 0 6px">Dotknij punktu, aby zobaczyć wynik. Dotknij wiersza, aby przejść do treningu.</div><div class="bhcols" aria-hidden="true"><span style="flex:1">DATA</span><span style="width:74px;text-align:right">${card ? 'ŚR. MOC' : 'MAX CIĘŻAR'}</span><span style="width:54px;text-align:right">${card ? 'CZAS' : 'POWT.'}</span><span style="width:58px;text-align:right">ZMIANA</span></div>${tab}
+          ${T.tabOpen ? `<div style="font-size:12px;color:var(--muted);padding:2px 0 6px">Dotknij punktu, aby zobaczyć wynik. Dotknij wiersza, aby przejść do treningu.</div><div class="bhcols" aria-hidden="true"><span style="flex:1">Data</span><span style="width:74px;text-align:right">${card ? 'Śr. moc' : 'Maks. ciężar'}</span><span style="width:54px;text-align:right">${card ? 'Czas' : 'Powt.'}</span><span style="width:58px;text-align:right">Zmiana</span></div>${tab}
             <div style="font-size:12px;line-height:1.4;color:var(--dim);padding:8px 0 4px;border-top:1px solid var(--line)">${card ? 'Dla każdego treningu bierzemy średnią moc podaną przy tym ćwiczeniu kondycyjnym. Ćwiczenia bez podanej mocy nie pojawiają się na liście.' : 'Dla każdego treningu bierzemy największy ciężar z serii tego ćwiczenia; „Powt.” to powtórzenia w tej serii. Ćwiczenia z zaznaczonym „Ciężarem własnym” nie pojawiają się na liście.'}</div>` : ''}</div>`;
   }
 
@@ -486,7 +486,7 @@
           ${isStr ? `<div style="display:flex;flex-direction:column;gap:6px">
               <button class="tbw" role="checkbox" aria-checked="${!!x.bw}" data-a="trbw" data-i="${i}"><span class="bx${x.bw ? ' on' : ''}" aria-hidden="true">${x.bw ? K.check : ''}</span><span>Ciężar własny <span style="color:var(--muted);font-size:12px">(opcjonalnie)</span></span></button>
               ${x.bw ? '<div style="font-size:12px;line-height:1.4;color:var(--muted);margin-top:-2px">Ćwiczenie z masą ciała – bez ciężaru, nie jest uwzględniane w postępie.</div>' : ''}
-              <div class="tsethead" aria-hidden="true"><span style="width:58px">SERIE</span><span style="width:76px">POWT.</span><span style="flex:1">CIĘŻAR (KG)</span><span style="width:44px"></span></div>
+              <div class="tsethead" aria-hidden="true"><span style="width:58px">Serie</span><span style="width:76px">Powt.</span><span style="flex:1">Ciężar (kg)</span><span style="width:44px"></span></div>
               ${sets}
               <button class="taddset" data-a="trsetadd" data-i="${i}">${K.plus}<span>Dodaj serię</span></button>
               <div class="tsum" data-sum="${i}"${sum ? '' : ' hidden'}>${esc(sum)}</div></div>`
@@ -496,7 +496,7 @@
               ${err(T.tried && !r.min, 'Podaj czas od 1 do 600 minut albo włącz interwał.', 'm' + i)}`}
               <button class="tswitch${x.iv ? ' on' : ''}" role="switch" aria-checked="${!!x.iv}" data-a="triv" data-i="${i}"><span>Interwał<span class="s">praca i odpoczynek na zmianę</span></span><span class="tr" aria-hidden="true"><span></span></span></button>
               ${x.iv ? `<div style="display:flex;flex-direction:column;gap:6px">
-                  <div class="tsethead" aria-hidden="true"><span style="flex:1">PRACA (S)</span><span style="flex:1">ODPOCZ. (S)</span><span style="width:64px">RUNDY</span><span style="width:44px"></span></div>
+                  <div class="tsethead" aria-hidden="true"><span style="flex:1">Praca (s)</span><span style="flex:1">Odpocz. (s)</span><span style="width:64px">Rundy</span><span style="width:44px"></span></div>
                   ${x.ivs.map((v, j) => `<div class="tset">
                     <input class="tin kg${bad(!r.ivRows[j])}" type="text" inputmode="numeric" maxlength="4" value="${esc(v.work)}" placeholder="0" data-in="train-ivwork" data-i="${i}" data-j="${j}" aria-label="Praca w sekundach, interwał ${j + 1}">
                     <input class="tin kg${bad(!r.ivRows[j])}" type="text" inputmode="numeric" maxlength="4" value="${esc(v.rest)}" placeholder="0" data-in="train-ivrest" data-i="${i}" data-j="${j}" aria-label="Odpoczynek w sekundach, interwał ${j + 1}">
@@ -592,8 +592,8 @@
     const x = r.x, lines = x.kind === 'str' ? (x.sets || []).map((q) => setTxt(q, x.bw)) : [carTxt(x)];
     if (!lines.length) return '';
     const t = r.top;
-    return `<div class="h">OSTATNIE WYNIKI · ${esc(C.dmy(r.w.d))}</div>${lines.map((l) => `<div>${esc(l)}</div>`).join('')}`
-      + (t ? `<div class="sep"></div><div class="h best">NAJWYŻSZY WYNIK · ${esc(C.dmy(t.w.d))}</div><div>${esc(x.kind === 'str' ? setTxt(t.q, t.x.bw) : carTxt(t.x))}</div>` : '');
+    return `<div class="h">Ostatnie wyniki · ${esc(C.dmy(r.w.d))}</div>${lines.map((l) => `<div>${esc(l)}</div>`).join('')}`
+      + (t ? `<div class="sep"></div><div class="h best">Najwyższy wynik · ${esc(C.dmy(t.w.d))}</div><div>${esc(x.kind === 'str' ? setTxt(t.q, t.x.bw) : carTxt(t.x))}</div>` : '');
   }
   function liveLast(i) {
     const el = document.querySelector('[data-last="' + i + '"]'), D = T.draft; if (!el || !D) return;

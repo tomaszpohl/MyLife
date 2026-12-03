@@ -100,14 +100,71 @@
 
   // ---------- Wydatki ----------
   const expenses = () => db.exp;
+  // v57 (R17): wydatek może pomniejszyć aktywo z Majątku („Płatność z”). Wydatek zapamiętuje pay = { aid, cut }:
+  // identyfikator aktywa i dokładnie odjętą kwotę (aktywo nie schodzi poniżej zera – przy za małym saldzie cut < amt).
+  const assetById = (aid) => db.worth.items.find((i) => i.id === aid && i.type === 'a') || null;
+  // Zmiana wartości aktywa o delta (ujemna – wydatek, dodatnia – zwrot), jeden wpis historii; zwraca faktyczną zmianę.
+  function adjAsset(aid, delta, note) {
+    const it = assetById(aid); if (!it || !delta) return 0;
+    const old = it.val, nv = r2(Math.max(0, old + delta)); if (nv === old) return 0;
+    it.val = nv;
+    pushHist(note + ' (' + it.name + ': ' + money(old) + ' → ' + money(nv) + ')', hx('upd', it, old, nv));
+    return r2(nv - old);
+  }
+  const expLabel = (e) => e.desc || catOf(e.cat).name;
+  // list: [{ date, desc, amt, cat, from? }] – „Zapisz wszystkie”: jeden wpis historii na aktywo
   function addExpenses(list) {
-    const add = list.map((e) => ({ id: id('e'), date: e.date, desc: String(e.desc || '').trim(), amt: r2(e.amt), cat: e.cat }));
+    const add = list.map((e) => ({ id: id('e'), date: e.date, desc: String(e.desc || '').trim(), amt: r2(e.amt), cat: e.cat, _from: e.from || '' }));
+    const by = {};
+    add.forEach((e) => { if (e._from && assetById(e._from)) (by[e._from] = by[e._from] || []).push(e); });
+    Object.keys(by).forEach((aid) => {
+      const g = by[aid], it = assetById(aid); let left = it.val;
+      g.forEach((e) => { const c = r2(Math.min(left, e.amt)); left = r2(left - c); e.pay = { aid, cut: c }; });
+      const tot = r2(g.reduce((t, e) => t + e.pay.cut, 0));
+      const note = g.length === 1 ? 'Wydatek: ' + expLabel(g[0]) : 'Wydatki (' + g.length + '): ' + g.map(expLabel).join(', ').slice(0, 80);
+      if (tot > 0) adjAsset(aid, -tot, note);
+    });
+    add.forEach((e) => { delete e._from; });
     db.exp = db.exp.concat(add); save(); return add;
   }
-  // v28: edycja wydatku (data, opis, kwota, kategoria) – ten sam id
-  function updateExpense(eid, e) { let out = null; db.exp = db.exp.map((x) => (x.id === eid ? (out = { id: x.id, date: e.date, desc: String(e.desc || '').trim(), amt: r2(e.amt), cat: e.cat }) : x)); save(); return out; }
-  function removeExpense(eid) { const e = db.exp.find((x) => x.id === eid); db.exp = db.exp.filter((x) => x.id !== eid); save(); return e || null; }
-  function restoreExpense(e) { if (e && !db.exp.some((x) => x.id === e.id)) { db.exp.push(e); save(); } }
+  // v28: edycja wydatku (data, opis, kwota, kategoria) – ten sam id; v57: e.from – aktywo („” = nie zmieniaj majątku,
+  // undefined = bez zmiany powiązania). Zmiana kwoty lub aktywa koryguje różnicę, sama data / opis / kategoria – nie.
+  function updateExpense(eid, e) {
+    const x = db.exp.find((y) => y.id === eid); if (!x) return null;
+    const out = { id: x.id, date: e.date, desc: String(e.desc || '').trim(), amt: r2(e.amt), cat: e.cat };
+    const old = x.pay || null, nf = e.from === undefined ? (old ? old.aid : '') : (e.from || '');
+    const lbl = expLabel(out);
+    if (old && !assetById(old.aid)) {   // aktywo usunięte – bez zwrotu
+      if (e.from === undefined || nf === old.aid) out.pay = old;
+      else if (nf && assetById(nf)) { const c = -adjAsset(nf, -out.amt, 'Wydatek: ' + lbl); out.pay = { aid: nf, cut: c }; }
+    } else if (old && nf === old.aid) {
+      const it = assetById(nf), avail = r2(it.val + old.cut), c = r2(Math.min(avail, out.amt));
+      if (c !== old.cut) adjAsset(nf, r2(old.cut - c), 'Korekta wydatku: ' + lbl);
+      out.pay = { aid: nf, cut: c };
+    } else {
+      if (old && old.cut) adjAsset(old.aid, old.cut, 'Zwrot: ' + lbl);
+      if (nf && assetById(nf)) { const c = -adjAsset(nf, -out.amt, 'Wydatek: ' + lbl); out.pay = { aid: nf, cut: c }; }
+    }
+    db.exp = db.exp.map((y) => (y.id === eid ? out : y)); save(); return out;
+  }
+  // Usunięcie zwraca odjętą kwotę do aktywa („Zwrot: …”); „Cofnij” odejmuje ją ponownie.
+  function removeExpense(eid) {
+    const e = db.exp.find((x) => x.id === eid); if (!e) return null;
+    db.exp = db.exp.filter((x) => x.id !== eid);
+    if (e.pay && e.pay.cut && assetById(e.pay.aid)) adjAsset(e.pay.aid, e.pay.cut, 'Zwrot: ' + expLabel(e));
+    save(); return e;
+  }
+  function restoreExpense(e) {
+    if (!e || db.exp.some((x) => x.id === e.id)) return;
+    if (e.pay && assetById(e.pay.aid)) e.pay = { aid: e.pay.aid, cut: -adjAsset(e.pay.aid, -e.pay.cut, 'Wydatek: ' + expLabel(e)) };
+    db.exp.push(e); save();
+  }
+  const payState = (e) => (!e || !e.pay ? null : assetById(e.pay.aid) ? { aid: e.pay.aid, cut: e.pay.cut, name: assetById(e.pay.aid).name } : { aid: e.pay.aid, cut: e.pay.cut, gone: true });
+  // Zapamiętany wybór pola „Płatność z” (wspólny dla wszystkich okien wydatku; „” = Nie zmieniaj majątku)
+  const SF = 'mylife.fin.spendfrom.v1';
+  function spendFrom() { let v = ''; try { v = localStorage.getItem(SF) || ''; } catch (e) {} return assetById(v) ? v : ''; }
+  function setSpendFrom(v) { try { localStorage.setItem(SF, v || ''); } catch (e) {} }
+  const assets = () => db.worth.items.filter((i) => i.type === 'a');
   const expIn = (a, b) => db.exp.filter((e) => e.date >= a && e.date <= b);
 
   // ---------- Przychody ----------
@@ -357,7 +414,7 @@
   window.Fin = {
     load, CATS, ICATS, NONE, money, signed, parseAmt, dlabel, dlabelY, sum, r2,
     catMode, customCats, activeCats, catOf, icatOf, setCatMode, addCustomCat, removeCustomCat,
-    expenses, addExpenses, removeExpense, restoreExpense, expIn,
+    expenses, addExpenses, removeExpense, restoreExpense, expIn, assetById, assets, adjAsset, payState, spendFrom, setSpendFrom,
     incomes, addIncome, removeIncome, restoreIncome, incIn, result,
     items, hist, histDays, liabSync, itemHist, net, netOf, sumType, addItem, updateItem, removeItem,
     PAL, freeColors, nextColor,

@@ -350,7 +350,7 @@
             <div class="bar"><div style="width:${pct}%"></div></div></div>
           ${window.Fin ? `<div style="display:flex;flex-direction:column;gap:6px"><button class="shopxpbtn" data-a="dshxp">${I.plus || ''}<span>Dodaj wydatek</span></button>
             ${U.shop.xpMsg ? `<div class="shopxpmsg" role="status">${esc(U.shop.xpMsg)}</div>` : ''}</div>` : ''}
-          <div class="dcard tight shopsrc"><button class="shopsrch" data-a="dshopsrc" aria-expanded="${srcOpen}"><span>LISTA Z POSIŁKÓW · ${keys.length} ${C.plural(keys.length, 'posiłek', 'posiłki', 'posiłków')} · ${dayCount} ${dayCount === 1 ? 'dzień' : 'dni'}</span><span class="chev">${srcOpen ? '▴' : '▾'}</span></button>
+          <div class="dcard tight shopsrc"><button class="shopsrch" data-a="dshopsrc" aria-expanded="${srcOpen}"><span>Lista z posiłków · ${keys.length} ${C.plural(keys.length, 'posiłek', 'posiłki', 'posiłków')} · ${dayCount} ${dayCount === 1 ? 'dzień' : 'dni'}</span><span class="chev">${srcOpen ? '▴' : '▾'}</span></button>
             ${srcOpen ? src.map((d) => `<div class="shopsrcday"><div class="dl">${esc(C.DAY_SHORT[C.parse(d.k).getDay()] + ' ' + C.dmy(d.k))}</div>${d.meals.map((m) => `<div class="ml"><span class="sl">${esc(m.slot)}</span><span class="mn">${esc(m.name)}</span></div>`).join('')}</div>`).join('') : ''}</div>
           <div class="dcard tight shoplist">${sorted.map((x) => `<button class="shoprow${bought[x.key] ? ' done' : ''}" role="checkbox" aria-checked="${!!bought[x.key]}" data-a="dbuy" data-key="${esc(x.key)}">
             <span class="cbox">${bought[x.key] ? I.check : ''}</span><span class="nm">${esc(x.name)}</span><span class="amt"><span>${D.fmtNum(x.grams)} g</span>${x.measure ? `<span class="meas">${esc(x.measure)}</span>` : ''}</span></button>`).join('')}</div>
@@ -726,9 +726,10 @@
     dshxpcats: () => { U.shop.xp = null; A.go('#/fin/exp'); setTimeout(() => { if (A.actions.fcatsopen) A.actions.fcatsopen(); }, 40); },
     dshxpdate: () => { const X = U.shop.xp; if (X) A.datePick({ value: X.d, max: C.todayKey(), onPick: (k) => { if (U.shop.xp) U.shop.xp.d = k; } }); },
     dshxpok: () => {
-      const X = U.shop.xp; if (!X) return; const c = shopXpCheck(X); if (c.err) return;
+      const X = U.shop.xp; if (!X) return; const c = shopXpCheck(X); if (c.err || shopPfB(X, c)) return;
       const desc = X.desc.trim() || 'Zakupy spożywcze';
-      window.Fin.addExpenses([{ date: X.d, desc, amt: c.a, cat: X.cat }]);
+      window.Fin.addExpenses([{ date: X.d, desc, amt: c.a, cat: X.cat, from: window.PayFrom ? window.PayFrom.sel(X) : '' }]);
+      if (window.PayFrom) window.PayFrom.remember(X);
       U.shop.xp = null; U.shop.xpMsg = 'Dodano wydatek ' + window.Fin.money(c.a) + ' („' + desc + '”, ' + C.dmy(X.d) + ') do Finanse · Wydatki.'; R();
     },
     dshopundo: () => { if (D.shopUndo()) R(); },
@@ -851,6 +852,8 @@
     const err = !isFinite(a) || a <= 0 ? 'Podaj kwotę większą od zera.' : !X.cat ? 'Wybierz kategorię.' : '';
     return { a: Math.round(a * 100) / 100, err };
   }
+  // v57 (R17): „Płatność z” – blokada bez potwierdzenia przy za małym saldzie aktywa
+  const shopPfB = (X, c) => !!(window.PayFrom && window.PayFrom.blocked(X, c.err ? 0 : c.a));
   function shopXpDialog() {
     const X = U.shop.xp, F = window.Fin, cats = F.activeCats(), c = shopXpCheck(X);
     return `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Dodaj wydatek">
@@ -861,8 +864,9 @@
       <div class="shxpf" style="gap:8px"><div class="dhead" style="min-height:0"><span class="eyebrow">Kategoria</span><button class="flink" data-a="dshxpcats">Kategorie: ${F.catMode() === 'custom' ? 'Własne' : 'Domyślne'} · zmień</button></div>
         ${!cats.length ? '<div style="font-size:13px;color:#F2D9A0;line-height:1.4">Nie masz jeszcze własnych kategorii. Dotknij „zmień” i dodaj pierwszą.</div>' : ''}
         ${shopCatDropdown(X, cats)}</div>
+      ${window.PayFrom ? window.PayFrom.html('shxp', X, c.err ? 0 : c.a) : ''}
       <div id="shxphint" style="font-size:13px;line-height:1.4;color:${c.err ? '#F2D9A0' : 'var(--muted)'}">${esc(c.err || 'Wydatek trafi do Finanse · Wydatki. Kwoty nie da się wyliczyć z listy (brak cen).')}</div>
-      <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="dshxpno">Anuluj</button><button id="shxpok" class="primary" style="flex:1;height:48px" data-a="dshxpok"${c.err ? ' disabled' : ''}>Dodaj wydatek</button></div>
+      <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="dshxpno">Anuluj</button><button id="shxpok" class="primary" style="flex:1;height:48px" data-a="dshxpok"${c.err || shopPfB(X, c) ? ' disabled' : ''}>Dodaj wydatek</button></div>
     </div></div>`;
   }
   // v53 (makieta – DietShopping): kategoria jako zwijana lista z wyszukiwarką, jak w Finanse · Dodaj wydatek
@@ -882,12 +886,12 @@
     const X = U.shop.xp; if (!X) return; const c = shopXpCheck(X);
     const h = document.getElementById('shxphint'), b = document.getElementById('shxpok');
     if (h) { h.textContent = c.err || 'Wydatek trafi do Finanse · Wydatki. Kwoty nie da się wyliczyć z listy (brak cen).'; h.style.color = c.err ? '#F2D9A0' : 'var(--muted)'; }
-    if (b) b.disabled = !!c.err;
+    if (b) b.disabled = !!c.err || shopPfB(X, c);
   }
   function onInput(el, k) {
     if (k.indexOf('diet-prod-') === 0) { if (window.ProdUI) window.ProdUI.onInput(el, k); return; }
     const v = el.value;
-    if (k === 'diet-shxp-amt' && U.shop.xp) { el.value = v.replace(/[^\d,.]/g, '').slice(0, 12); U.shop.xp.amt = el.value; shopXpLive(); return; }
+    if (k === 'diet-shxp-amt' && U.shop.xp) { el.value = v.replace(/[^\d,.]/g, '').slice(0, 12); U.shop.xp.amt = el.value; if (window.PayFrom) window.PayFrom.live('shxp'); else shopXpLive(); return; }
     if (k === 'diet-shxp-desc' && U.shop.xp) { U.shop.xp.desc = v.slice(0, 60); return; }
     if (k === 'diet-shxp-catq' && U.shop.xp) {   // filtrowanie bez przerysowania (pole zachowuje fokus)
       U.shop.xp.q = v.slice(0, 24); const q = nrm(U.shop.xp.q); let n = 0;
@@ -965,7 +969,7 @@
   }
 
   window.DietUI = {
-    init(app) { A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions); },
+    init(app) { A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions); if (window.PayFrom) window.PayFrom.reg('shxp', { st: () => U.shop.xp, amt: () => { const X = U.shop.xp; if (!X) return 0; const c = shopXpCheck(X); return c.err ? 0 : c.a; }, after: shopXpLive }); },
     view, settingsSections, onInput, onChange, onKey, onEscape, onRoute,
     openSettings() { U.settings.open = true; },
     journalDay: () => U.journal.k || today(),

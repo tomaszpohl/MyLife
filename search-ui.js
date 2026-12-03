@@ -38,7 +38,8 @@
     habit: 'M17 2l3 3-3 3 M4 11V9a4 4 0 0 1 4-4h12 M7 22l-3-3 3-3 M20 13v2a4 4 0 0 1-4 4H4 M9.5 12l2 2 3.5-3.5',
     bell: 'M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15L6 17Z M10 21a2 2 0 0 0 4 0',
     sliders: 'M4 7h9 M17 7h3 M13 5v4h4V5z M4 17h3 M11 17h9 M7 15v4h4v-4z',
-    barcode: 'M4 6v12 M7 6v12 M11 6v12 M14 6v12 M18 6v12 M21 6v12'
+    barcode: 'M4 6v12 M7 6v12 M11 6v12 M14 6v12 M18 6v12 M21 6v12',
+    star: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'
   };
   const MODS = [
     ['pulpit', 'Pulpit i Dziś', '#C9D3DF', 'sun'], ['plan', 'Plan', '#5BD0E8', 'calcheck'], ['fin', 'Finanse', '#F2B94B', 'coin'],
@@ -55,6 +56,7 @@
     ['plan', 'Nowe zadanie', '!new', 'Dodaj zadanie z terminem, godziną, powtarzaniem i podzadaniami', 'dodaj zadanie nowe godzina podzadanie cykliczne powtarzanie', 'plus'],
     ['fin', 'Finanse – przegląd', '#/fin', 'Wejście do wydatków, majątku, celów i inwestycji', 'finanse start budżet', 'wallet'],
     ['fin', 'Wydatki', '#/fin/exp', 'Lista i dodawanie wydatków', 'wydatek dodaj zakupy lista', 'cart'],
+    ['fin', 'Dodaj wydatek', '!fin:add', 'Okno nowego wydatku z kategorią i polem „Płatność z”', 'dodaj wydatek nowy zakup płatność aktywo konto', 'plus'],
     ['fin', 'Kategorie wydatków', '#/fin/exp/cat', 'Wydatki wg kategorii; domyślne lub własne kategorie', 'kategoria własne kolory podział', 'pie'],
     ['fin', 'Majątek', '#/fin/worth', 'Aktywa, zobowiązania i historia wartości netto', 'aktywa pasywa wartość netto historia', 'trend'],
     ['fin', 'Poduszka bezpieczeństwa', '#/fin/cush', 'Składniki z aktywów i cel poduszki', 'poduszka oszczędności rezerwa', 'shield'],
@@ -93,10 +95,15 @@
     ['goal', 'Kamienie milowe celu', '#/goals', 'Kamienie z terminem, krokami i miernikiem (ręczny, liczbowy albo z innego modułu)', 'kamienie milowe kroki miernik cel termin', 'target'],
     ['goal', 'Nowy cel', '#/goals/edit/new', 'Dodaj cel: nazwa, po co mi to, termin, obszar, kolor', 'dodaj cel nowy termin obszar kolor', 'plus'],
     ['goal', 'Postępy celów', '#/goals/progress', 'Zaliczone kamienie i tempo celów: 7 dni, 30 dni albo cały okres', 'postępy cele kamienie tempo realizacja', 'trend'],
+    ['set', 'Pasek skrótów', '#/shortcuts', 'Najczęściej używane funkcje na ekranie głównym i pod lupą (do 10)', 'skróty pasek ulubione szybki dostęp konfiguracja gwiazdka', 'star'],
     ['set', 'Powiadomienia', '#/notif', 'Plan dnia: lista zadań i zadania z godziną; Nawyki: lista na początek dnia', 'powiadomienia przypomnienia suwak godzina zadania plan dnia nawyki', 'bell'],
     ['set', 'Błędy synchronizacji', '#/syncerr', 'Lista błędów Kalendarza Google i ponowienie', 'synchronizacja błędy kalendarz google', 'repeat']
   ];
-  const U = { q: '', open: {} };
+  const U = { q: '', open: {}, tab: 'search' };
+  const SC = () => window.ShortcutsUI;
+  const keyOf = (f) => f[0] + ':' + f[1];
+  // v57 (R18): gwiazdka „Dodaj do skrótów” przy funkcji w wynikach i w drzewku
+  const star = (f) => (SC() ? SC().star(keyOf(f)) : '');
   const norm = (s) => String(s).toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '');
   const ic = (w, key) => A.svg(w, 1.8, `<path d="${ICON[key]}"></path>`);
   const MC = {}; MODS.forEach((m) => { MC[m[0]] = m; });
@@ -108,8 +115,8 @@
     if (!toks.length) return null;
     return FUNCS.map((f, i) => [f, i]).filter(([f]) => { const h = norm(f[1] + ' ' + f[3] + ' ' + f[4] + ' ' + MC[f[0]][1]); return toks.every((t) => h.indexOf(t) >= 0); });
   }
-  const resRow = ([f, i]) => { const m = MC[f[0]]; return `<button class="srres" data-a="srgo" data-i="${i}"><span class="srico" style="background:${m[2]}22;color:${m[2]}">${ic(22, f[5])}</span>
-      <span class="srtxt"><span class="m" style="color:${m[2]}">${esc(m[1].toUpperCase())}</span><span class="t">${esc(f[1])}</span><span class="s">${esc(f[3])}</span></span>${CHEV}</button>`; };
+  const resRow = ([f, i]) => { const m = MC[f[0]]; return `<div class="srwrap"><button class="srres" data-a="srgo" data-i="${i}"><span class="srico" style="background:${m[2]}22;color:${m[2]}">${ic(22, f[5])}</span>
+      <span class="srtxt"><span class="m" style="color:${m[2]}">${esc(m[1])}</span><span class="t">${esc(f[1])}</span><span class="s">${esc(f[3])}</span></span>${CHEV}</button>${star(f)}</div>`; };
   function listHtml() {
     const h = hits(U.q);
     if (h) {
@@ -120,12 +127,22 @@
       const fs = FUNCS.map((f, i) => [f, i]).filter(([f]) => f[0] === m[0]), o = !!U.open[m[0]];
       return `<div class="srmod"><button class="srmh" data-a="srmod" data-m="${m[0]}" aria-expanded="${o}"><span class="srico sm" style="background:${m[2]}22;color:${m[2]}">${ic(20, m[3])}</span>
           <span class="n">${esc(m[1])}</span><span class="c">${plFunc(fs.length)}</span><span class="frot${o ? ' up' : ''}" style="color:#93A1B2">${A.svg(18, 2, '<path d="m6 9 6 6 6-6"></path>')}</span></button>
-        ${o ? `<div class="srfl">${fs.map(([f, i]) => `<button class="srf" data-a="srgo" data-i="${i}"><span class="srico xs" style="background:${m[2]}22;color:${m[2]}">${ic(18, f[5])}</span><span class="srtxt"><span class="t" style="font-size:15px">${esc(f[1])}</span><span class="s">${esc(f[3])}</span></span>${CHEV}</button>`).join('')}</div>` : ''}</div>`;
+        ${o ? `<div class="srfl">${fs.map(([f, i]) => `<div class="srwrap"><button class="srf" data-a="srgo" data-i="${i}"><span class="srico xs" style="background:${m[2]}22;color:${m[2]}">${ic(18, f[5])}</span><span class="srtxt"><span class="t" style="font-size:15px">${esc(f[1])}</span><span class="s">${esc(f[3])}</span></span>${CHEV}</button>${star(f)}</div>`).join('')}</div>` : ''}</div>`;
     }).join('');
   }
-  const caption = () => { const h = hits(U.q); return h ? 'Znaleziono: ' + h.length : 'Wpisz frazę albo wybierz moduł, a potem funkcję.'; };
+  const scCount = () => (window.Shortcuts ? ' · Skróty: ' + window.Shortcuts.ids().length + ' z ' + window.Shortcuts.LIMIT : '');
+  const caption = () => { const h = hits(U.q); return (h ? 'Znaleziono: ' + h.length : 'Wpisz frazę albo wybierz moduł, a potem funkcję.') + scCount(); };
+  // v57 (R18): ekran „Szukaj i skróty” – zakładki Szukaj (zawsze domyślna) i Skróty
+  function tabs() {
+    if (!SC()) return '';
+    const n = window.Shortcuts.ids().length, t = (k, l) => `<button role="tab" aria-selected="${U.tab === k}" class="${U.tab === k ? 'on' : ''}" data-a="srtab" data-v="${k}">${l}</button>`;
+    return `<div class="seg srtabs" role="tablist" aria-label="Szukaj i skróty">${t('search', 'Szukaj')}${t('short', 'Skróty (' + n + ')')}</div>`;
+  }
   function view() {
-    return `<main class="screen"><div class="topbar">${A.navBtns()}<h1>Szukaj funkcji</h1></div>
+    const ttl = SC() ? 'Szukaj i skróty' : 'Szukaj funkcji';
+    if (SC() && U.tab === 'short') return `<main class="screen"><div class="topbar">${A.navBtns()}<h1>${ttl}</h1></div>${tabs()}
+      <div class="dscroll srlist" data-scroll="search-sc">${SC().tabHtml()}</div></main>`;
+    return `<main class="screen"><div class="topbar">${A.navBtns()}<h1>${ttl}</h1></div>${tabs()}
       <div class="srtop"><div class="srfield"><label for="srchq" class="sr-only">Fraza do wyszukania</label>
           <span class="srlens" aria-hidden="true">${A.svg(18, 2, '<circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>')}</span>
           <input id="srchq" type="text" maxlength="40" autocomplete="off" placeholder="np. waga, eksport, poduszka" value="${esc(U.q)}">
@@ -145,6 +162,7 @@
   function goFunc(f) {
     const t = f[2];
     if (t === '!new') { A.actions.new(); return; }
+    if (t === '!fin:add' && window.FinUI && window.FinUI.openAdd) { window.FinUI.openAdd(); return; }
     if (t === '!prod:add' && window.ProdUI) { window.ProdUI.openSheetNext(); if (window.DietUI && window.DietUI.journalToday) window.DietUI.journalToday(); A.go('#/diet/journal'); return; }
     if (t === '!prod:scan' && window.ProdUI) { window.ProdUI.openScanNext(); A.go('#/diet/products'); return; }
     if (t.indexOf('!xl:') === 0) {
@@ -158,11 +176,20 @@
     A.go(t);
   }
   const actions = {
-    srch: () => { U.q = ''; U.open = {}; A.go('#/search'); setTimeout(() => { const i = document.getElementById('srchq'); if (i) i.focus(); }, 30); },
+    srtab: (el) => { U.tab = el.dataset.v === 'short' ? 'short' : 'search'; A.render(); if (U.tab === 'search') { const i = document.getElementById('srchq'); if (i) i.focus(); } },
+    srch: () => { U.q = ''; U.open = {}; U.tab = 'search'; A.go('#/search'); setTimeout(() => { const i = document.getElementById('srchq'); if (i) i.focus(); }, 30); },
     srclear: () => { U.q = ''; A.render(); const i = document.getElementById('srchq'); if (i) i.focus(); },
     srmod: (el) => { const m = el.dataset.m; U.open[m] = !U.open[m]; A.render(); },
     srgo: (el) => { const f = FUNCS[+el.dataset.i]; if (f) goFunc(f); }
   };
   function init(app) { A = app; esc = A.esc; Object.assign(A.actions, actions); document.addEventListener('input', onType); }
-  window.SearchUI = { init, view, FUNCS, hits };
+  // Odświeżenie listy i licznika po zmianie skrótów (gwiazdka) – bez utraty frazy i fokusu
+  function refresh() {
+    const l = document.getElementById('srlist'), c = document.getElementById('srcap');
+    if (l && U.tab === 'search') { const st = l.scrollTop; l.innerHTML = listHtml(); l.scrollTop = st; }
+    if (c) c.textContent = caption();
+    const tb = document.querySelector('.srtabs [data-v=short]'); if (tb && window.Shortcuts) tb.textContent = 'Skróty (' + window.Shortcuts.ids().length + ')';
+  }
+  const byKey = (k) => { const i = FUNCS.findIndex((f) => keyOf(f) === k); return i < 0 ? null : { f: FUNCS[i], i, k, m: MC[FUNCS[i][0]] }; };
+  window.SearchUI = { init, view, FUNCS, hits, MODS, ICON, keyOf, byKey, go: goFunc, refresh, norm, ic: (w, key) => ic(w, key) };
 })();

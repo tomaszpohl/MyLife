@@ -89,7 +89,7 @@
       </div>`;
     }).join('');
     const all = tp ? Math.round(100 * td / tp) : 0;
-    const names = { w: 'OSTATNIE 7 DNI', m: 'OSTATNIE 30 DNI', a: 'CAŁY OKRES' };
+    const names = { w: 'Ostatnie 7 dni', m: 'Ostatnie 30 dni', a: 'Cały okres' };
     const periods = [['w', '7 dni'], ['m', '30 dni'], ['a', 'Cały okres']].map(([v, l]) => `<button role="radio" class="${per === v ? 'on' : ''}" data-a="hpper" data-v="${v}" aria-checked="${per === v}">${l}</button>`).join('');
     return `<main class="screen">${top('Postępy nawyków')}
       <div class="dscroll hscroll" data-scroll="habits-progress">
@@ -105,7 +105,7 @@
   // ---------- Nowy / Edytuj nawyk ----------
   function openForm(arg) {
     const h = arg && arg !== 'new' ? H.own().find((x) => x.id === +arg) : null;
-    U.f = { id: h ? h.id : null, name: h ? h.name : '', mode: h && h.days.length ? 'days' : 'daily', days: h ? h.days.slice() : [], color: h ? h.color : LIME, sync: h ? !!h.sync : false, del: false, arg: arg || 'new' };
+    U.f = { id: h ? h.id : null, name: h ? h.name : '', mode: h && h.days.length ? 'days' : 'daily', days: h ? h.days.slice() : [], color: h ? h.color : freeCols()[0][0], sync: h ? !!h.sync : false, del: false, arg: arg || 'new' };
   }
   function check(f) {
     const nm = f.name.trim();
@@ -115,6 +115,11 @@
     return '';
   }
   const hintOf = (f, err) => err || (f.id ? 'Zmiana dni lub nazwy dotyczy też historii w widoku Postępy.' : 'Nawyk zacznie się liczyć od dziś (' + C.dmy(C.todayKey()) + '). „Usuń nawyk” będzie dostępny po zapisaniu.');
+  // v57 (makieta HabitEdit): nowy nawyk – tylko kolory, których nie używają inne nawyki; wszystkie zajęte – wszystkie
+  function freeCols() {
+    const used = H.all().map((h) => h.color), fr = COLS.filter(([c]) => used.indexOf(c) < 0);
+    return fr.length ? fr : COLS;
+  }
   function viewForm(arg) {
     if (!U.f || U.f.arg !== (arg || 'new')) openForm(arg);
     const f = U.f, err = check(f), ok = !err;
@@ -126,8 +131,9 @@
         <div class="ffield" role="radiogroup" aria-label="Częstotliwość" style="gap:8px"><div class="eyebrow">Częstotliwość</div>
           <div class="hseg">${seg2('daily', 'Codziennie')}${seg2('days', 'Wybrane dni')}</div>
           ${f.mode === 'days' ? `<div class="hwd" role="group" aria-label="Dni tygodnia">${[1, 2, 3, 4, 5, 6, 7].map((d) => { const on = f.days.indexOf(d) >= 0; return `<button class="${on ? 'on' : ''}" data-a="hfday" data-v="${d}" aria-pressed="${on}" aria-label="${WDL[d]}">${WD[d]}</button>`; }).join('')}</div>` : ''}</div>
-        <div class="ffield" role="radiogroup" aria-label="Kolor nawyku" style="gap:8px"><div class="eyebrow">Kolor · 24 do wyboru</div>
-          <div class="hcols">${COLS.map(([c, l]) => `<button role="radio" aria-checked="${f.color === c}" aria-label="${l}" data-a="hfcol" data-v="${c}"><span style="background:${c};border-color:${f.color === c ? '#E8EEF5' : 'transparent'}">${f.color === c ? K.check() : ''}</span></button>`).join('')}</div></div>
+        <div class="ffield" role="radiogroup" aria-label="Kolor nawyku" style="gap:8px"><div class="eyebrow">Kolor</div>
+          ${f.arg === 'new' && freeCols().length < COLS.length ? `<div class="gcolnote">Wolne kolory: ${freeCols().length} z ${COLS.length}</div>` : ''}
+          <div class="hcols">${(f.arg === 'new' ? freeCols() : COLS).map(([c, l]) => `<button role="radio" aria-checked="${f.color === c}" aria-label="${l}" data-a="hfcol" data-v="${c}"><span style="background:${c};border-color:${f.color === c ? '#E8EEF5' : 'transparent'}">${f.color === c ? K.check() : ''}</span></button>`).join('')}</div></div>
         <div class="ffield" style="gap:8px"><div class="eyebrow">Plan dnia</div>
           <button class="thsw tchab" role="switch" aria-checked="${f.sync}" data-a="hfsync"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">Synchronizuj podzadania w planie dnia</span><span style="font-size:12px;line-height:1.35;color:var(--muted)">${f.sync ? 'W Planie dnia zadanie „Nawyki” z podzadaniem tego nawyku' : 'Wyłączone – nawyku nie ma w Planie dnia'}</span></span><span class="sw lime${f.sync ? ' on' : ''}" aria-hidden="true"><span></span></span></button></div>
       </div>

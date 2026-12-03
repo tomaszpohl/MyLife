@@ -100,7 +100,9 @@
     const dl = prev ? F.r2(last.net - prev.net) : 0;
     const [a, b] = monthRange(ym(T)), r = F.result(a, b);
     const todaySum = F.sum(F.expIn(T, T));
-    const fn = (href, icon, t) => `<a class="dfn ftile" href="${href}"><div class="dico gold">${icon}</div><div class="t">${t}</div></a>`;   // v48: kafelki 2×n bez opisu
+    // v57 (przegląd designu, pkt 5): lista wierszy z ikoną, nazwą i jedną liczbą (zamiast kafelków 2×n z v48)
+    const fn = (href, icon, t, v) => `<a class="dfn frowfn" href="${href}"><div class="dico gold">${icon}</div><span class="txt"><span class="t">${t}</span><span class="s">${esc(v)}</span></span><span class="chev" aria-hidden="true">${J.chev}</span></a>`;
+    const pv = F.planView(ym(T)), ct = F.cushTarget(), gl = F.goals(), gt = F.goalsTotal();
     return `<main class="screen" style="position:relative">${topbar('Finanse')}
       <div class="dscroll" data-scroll="fin-home">
         <a class="dcard gold" href="#/fin/worth" style="gap:6px">
@@ -126,14 +128,14 @@
         </div>
         ${okbox(U.home.msg)}
         <div class="eyebrow">Funkcje</div>
-        <div class="ftiles">${fn('#/fin/worth', J.trend, 'Majątek')}
-        ${fn('#/fin/exp', J.cart, 'Wydatki')}
-        ${fn('#/fin/exp/cat', J.pie, 'Wydatki wg kategorii')}
-        ${fn('#/fin/plan', J.plan, 'Planer wydatków')}
-        ${fn('#/fin/cush', J.shield, 'Poduszka bezpieczeństwa')}
-        ${fn('#/fin/goals', J.target, 'Cele')}
-        ${fn('#/fin/inv', J.invest, 'Inwestycje')}
-        ${fn('#/fin/result', J.cash, 'Wynik finansowy')}</div>
+        <div class="flistfn">${fn('#/fin/worth', J.trend, 'Majątek', F.money(F.net()))}
+        ${fn('#/fin/exp', J.cart, 'Wydatki', 'Dziś ' + F.money(todaySum))}
+        ${fn('#/fin/exp/cat', J.pie, 'Wydatki wg kategorii', monthTitle(T))}
+        ${fn('#/fin/plan', J.plan, 'Planer wydatków', pv.plan > 0 ? (pv.left >= 0 ? 'Zostało ' + F.money(pv.left) : 'Ponad plan o ' + F.money(-pv.left)) : 'Brak planu na ten miesiąc')}
+        ${fn('#/fin/cush', J.shield, 'Poduszka bezpieczeństwa', ct > 0 ? pf(F.cushSum() / ct * 100) + ' celu' : 'Ustaw cel poduszki')}
+        ${fn('#/fin/goals', J.target, 'Cele finansowe', gl.length ? pf(gt.pct) + ' · ' + gl.length + ' ' + C.plural(gl.length, 'cel', 'cele', 'celów') : 'Brak celów')}
+        ${fn('#/fin/inv', J.invest, 'Inwestycje', F.money(F.sum(F.invIn(T.slice(0, 4) + '-01-01', T).map((e) => ({ amt: e.amt })))) + ' w ' + T.slice(0, 4))}
+        ${fn('#/fin/result', J.cash, 'Wynik finansowy', F.signed(r.res) + ' w tym miesiącu')}</div>
       </div>
       ${U.add ? addOverlay() : ''}${U.cats ? catsOverlay() : ''}</main>`;
   }
@@ -188,16 +190,16 @@
     const fmtP = (n) => (n > 0 ? n.toFixed(2).replace('.', ',') : '');
     const rows = v.rows.map((r) => {
       const ov = r.spent > r.plan, c = ov ? 'var(--danger)' : okC, pc = r.plan > 0 ? r.spent / r.plan * 100 : (r.spent > 0 ? 100 : 0);
+      // v57 (przegląd designu, pkt 7): niższy wiersz – nazwa z „Zostało / Ponad plan” pod spodem, kolumny Wydano i Plan (96 px),
+      // cienki pasek wykorzystania pod wierszem i uchwyt kolejności zostają (decyzja 13 i decyzja właściciela z 03.12.2026)
       const field = r.locked
-        ? `<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end"><span class="fplab">PLAN</span><div class="fpval">${r.plan > 0 ? F.money(r.plan) : '—'}</div></div>`
-        : `<label style="display:flex;flex-direction:column;gap:2px;align-items:flex-end"><span class="fplab">PLAN (ZŁ)</span><input class="finput amt fpin" type="text" inputmode="decimal" maxlength="12" placeholder="0,00" value="${fmtP(r.plan)}" data-in="fin-plan" data-cat="${esc(r.id)}" aria-label="${esc('Plan: ' + r.name)}" autocomplete="off"></label>`;
+        ? `<div class="fpc fpcp"><span class="fplab">Plan</span><div class="fpval">${r.plan > 0 ? F.money(r.plan) : '—'}</div></div>`
+        : `<label class="fpc fpcp"><span class="fplab">Plan (zł)</span><input class="finput amt fpin" type="text" inputmode="decimal" maxlength="12" placeholder="0,00" value="${fmtP(r.plan)}" data-in="fin-plan" data-cat="${esc(r.id)}" aria-label="${esc('Plan: ' + r.name)}" autocomplete="off"></label>`;
       const grip = r.locked ? '<span class="fpgrip ph" aria-hidden="true"></span>' : `<button class="fpgrip" data-pgrip="${esc(r.id)}" aria-label="${esc('Zmień kolejność: ' + r.name)}" aria-describedby="fp-help"${nq ? ' hidden' : ''}>${I.grip}</button>`;
-      return `<div class="dcard fprow" style="gap:10px" data-pid="${esc(r.id)}"${r.locked ? ' data-locked="1"' : ''} data-pn="${esc(window.FinImport.norm(r.name))}"${vis(r) ? '' : ' hidden'}>
-        <div style="display:flex;align-items:center;gap:10px">${grip}${dot(r.color)}<div style="flex:1;min-width:0;font-family:var(--display);font-size:16px;font-weight:600;word-break:break-word">${esc(r.name)}</div>
-          <div style="flex:none;text-align:right;font-size:13px;font-weight:600;color:${c}">${ov ? 'Ponad plan ' + F.money(F.r2(r.spent - r.plan)) : 'Zostało ' + F.money(F.r2(r.plan - r.spent))}</div></div>
-        <div class="fprog small" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, pc))}" aria-label="${esc('Wykorzystanie planu: ' + r.name)}"><span style="width:${Math.min(100, Math.round(pc * 10) / 10)}%;background:${c}"></span></div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-          <div style="display:flex;flex-direction:column;gap:2px"><span class="fplab">WYDANO</span><div class="fpval">${F.money(r.spent)}</div></div>${field}</div></div>`;
+      return `<div class="dcard fprow fpslim" data-pid="${esc(r.id)}"${r.locked ? ' data-locked="1"' : ''} data-pn="${esc(window.FinImport.norm(r.name))}"${vis(r) ? '' : ' hidden'}>
+        <div class="fpline">${grip}${dot(r.color)}<div class="fpname"><span class="n">${esc(r.name)}</span><span class="l" style="color:${c}">${ov ? 'Ponad plan ' + F.money(F.r2(r.spent - r.plan)) : 'Zostało ' + F.money(F.r2(r.plan - r.spent))}</span></div>
+          <div class="fpc"><span class="fplab">Wydano</span><div class="fpval">${F.money(r.spent)}</div></div>${field}</div>
+        <div class="fprog small" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, pc))}" aria-label="${esc('Wykorzystanie planu: ' + r.name)}"><span style="width:${Math.min(100, Math.round(pc * 10) / 10)}%;background:${c}"></span></div></div>`;
     }).join('');
     return `<main class="screen" style="position:relative">${topbar('Planer wydatków')}
       <div class="dscroll" data-scroll="fin-plan">
@@ -348,7 +350,7 @@
             : `<div class="ffield"><span class="eyebrow">Od dnia</span>${A.dateBtn(V.from, 'fvfrom', '', 'Od dnia')}</div>`}
           <div style="text-align:left;display:flex;flex-direction:column;gap:2px"><div style="font-size:13px;color:var(--muted)">${esc(label)}</div><div class="fbig" style="color:var(--gold)">${F.money(total)}</div>
             <div style="font-size:12px;color:var(--muted)">${per.length} ${C.plural(per.length, 'wpis', 'wpisy', 'wpisów')}${gk.length ? ' · ' + gk.length + ' ' + C.plural(gk.length, 'cel', 'cele', 'celów') : ''}</div></div>
-          ${per.length ? `<div style="display:flex;justify-content:center;padding:6px 0"><div class="fpie" role="img" aria-label="${esc('Wykres kołowy: ' + legend.map((l) => l.name + ' ' + l.pct).join(', '))}" style="background:conic-gradient(${stops.join(', ')})"><div><span>RAZEM</span><b>${F.money(total)}</b></div></div></div>
+          ${per.length ? `<div style="display:flex;justify-content:center;padding:6px 0"><div class="fpie" role="img" aria-label="${esc('Wykres kołowy: ' + legend.map((l) => l.name + ' ' + l.pct).join(', '))}" style="background:conic-gradient(${stops.join(', ')})"><div><span>Razem</span><b>${F.money(total)}</b></div></div></div>
             <div class="flegend">${legend.map((l) => `<div>${dot(l.color)}<span style="flex:1;min-width:0">${esc(l.name)}</span><span style="text-align:right"><b>${l.amt}</b><small>${l.pct}</small></span></div>`).join('')}</div>`
             : '<div class="para" style="text-align:center;font-size:14px;padding:8px 0">Brak inwestycji w wybranym okresie.</div>'}
         </div>
@@ -383,7 +385,7 @@
     const mx = Math.max(1, ...comps.map((x) => Math.abs(x.gain)));
     return `<div class="dcard" style="gap:12px"><div class="eyebrow">Zwrot z inwestycji</div>
         ${comps.length ? `<div style="display:flex;flex-direction:column;gap:2px"><div style="font-size:12px;color:var(--muted)">${tG >= 0 ? 'Zysk z inwestycji' : 'Strata z inwestycji'}</div><div class="fbig" style="font-size:30px;color:${rcol(tG)}">${rsgn(tG)}</div><div style="font-size:13px;font-weight:600;color:${rcol(tG)}">${rpct(tG, tIn) + (tIn > 0 ? ' od wpłat' : '')}</div></div>
-          <div class="tstats in"><div><div class="l">WPŁACONO</div><div class="v" style="font-size:15px">${F.money(tIn)}</div></div><div><div class="l">WARTOŚĆ TERAZ</div><div class="v" style="font-size:15px">${F.money(tVal)}</div></div></div>
+          <div class="tstats in"><div><div class="l">Wpłacono</div><div class="v" style="font-size:15px">${F.money(tIn)}</div></div><div><div class="l">Wartość teraz</div><div class="v" style="font-size:15px">${F.money(tVal)}</div></div></div>
           <div style="display:flex;flex-direction:column">${comps.map((x) => `<button class="froi" data-a="fvrdedit" data-id="${x.l.id}" aria-label="${esc('Edytuj powiązanie: ' + x.a.name + ', ' + rsgn(x.gain))}">
               <span class="r1"><span style="font-size:15px;font-weight:600">${esc(x.a.name)}</span><b style="color:${rcol(x.gain)}">${rsgn(x.gain)}</b></span>
               <span style="font-size:12px;color:var(--muted)">Cele: ${esc(x.l.goals.map(gname).join(', '))}</span>
@@ -423,10 +425,23 @@
   }
 
   // ---------- Okno „Nowe wydatki” (Finanse i Wydatki) ----------
+  const payTxt = (e) => { const p = F.payState(e); return !p ? '' : p.gone ? ' · aktywo usunięte' : ' · z: ' + p.name; };
+  // v57 (R17): „Płatność z” w oknie wydatków – blokada zapisu bez potwierdzenia przy za małym saldzie aktywa
+  const pfBlocked = () => !!(window.PayFrom && U.add && window.PayFrom.blocked(U.add.draft, F.parseAmt(U.add.draft.amt)));
+  function draftsOver() {
+    const by = {};
+    U.add.drafts.forEach((e) => { if (e.from && F.assetById(e.from)) by[e.from] = F.r2((by[e.from] || 0) + e.amt); });
+    return Object.keys(by).map((aid) => { const a = F.assetById(aid); return { name: a.name, sum: by[aid], val: a.val }; }).filter((o) => o.sum > o.val);
+  }
+  function addBtns() {
+    const q = (sel) => document.querySelector(sel);
+    const b = q('[data-a=fadddraft]'), b2 = q('[data-a=faddnow]'), b3 = q('[data-a=feditsave]'), b4 = q('[data-a=fdesave]'), ok = F.parseAmt(U.add.draft.amt) > 0 && !!U.add.draft.cat && !pfBlocked();
+    if (b) { b.classList.toggle('accent', ok); b.classList.toggle('off', !ok); } if (b2) b2.classList.toggle('off', !ok); if (b3) b3.classList.toggle('dim', !ok); if (b4) b4.classList.toggle('off', !ok);
+  }
   function addOverlay() {
     const Ad = U.add, d = Ad.draft, cats = F.activeCats();
-    const canAdd = F.parseAmt(d.amt) > 0 && !!d.cat;
-    const tot = F.sum(Ad.drafts), n = Ad.drafts.length;
+    const canAdd = F.parseAmt(d.amt) > 0 && !!d.cat && !pfBlocked();
+    const tot = F.sum(Ad.drafts), n = Ad.drafts.length, ov = n ? draftsOver() : [];
     const ed = !!Ad.edit, de = !ed && Ad.de != null && Ad.drafts[Ad.de] != null;   // v28: edycja wydatku; v37: edycja pozycji „Do zapisania”
     const ttl = ed ? 'Edytuj wydatek' : de ? 'Edytuj pozycję listy' : 'Nowe wydatki';
     return `<div class="overlay" style="z-index:20" role="dialog" aria-modal="true" aria-label="${ttl}">
@@ -445,15 +460,17 @@
             ${!cats.length ? '<div style="font-size:13px;color:#F2D9A0;line-height:1.4">Nie masz jeszcze własnych kategorii. Dotknij „zmień” i dodaj pierwszą.</div>' : ''}
             ${catDropdown(cats, d.cat)}
           </div>
+          ${window.PayFrom ? window.PayFrom.html('fadd', d, F.parseAmt(d.amt)) : ''}
           ${ed ? `<button class="primary${canAdd ? '' : ' dim'}" style="flex:none" data-a="feditsave">Zapisz zmiany</button>` : de ? `<div style="display:flex;gap:10px"><button class="btn2" style="flex:1;font-weight:600" data-a="fdecancel">Anuluj edycję</button><button class="fnow${canAdd ? '' : ' off'}" data-a="fdesave">Zapisz zmiany</button></div>`
             : `<div style="display:flex;gap:10px"><button class="btn2 ${canAdd ? 'accent' : 'off'}" style="flex:1;font-weight:600" data-a="fadddraft">Dodaj do listy</button><button class="fnow${canAdd ? '' : ' off'}" data-a="faddnow">Dodaj wydatek</button></div>`}
           <div style="font-size:12px;color:${Ad.err ? 'var(--danger)' : 'var(--dim)'}"${Ad.err ? ' role="alert"' : ''}>${Ad.err ? 'Wpisz kwotę i wybierz kategorię.' : de ? 'Edytujesz pozycję z listy „Do zapisania”. Wymagane są kwota i kategoria.' : ed ? 'Wymagane są kwota i kategoria. Zmiana daty przeniesie wydatek do innego dnia.' : 'Wymagane są kwota i kategoria. „Dodaj wydatek” zapisuje ten jeden od razu, a „Dodaj do listy” zbiera kilka wydatków do zapisania razem.'}</div>
           ${Ad.msg ? okbox(Ad.msg) : ''}
         </div>
         ${n && !ed ? `<div class="dcard tight"><div class="dhead"><div class="eyebrow">Do zapisania</div><div style="font-size:13px;font-weight:600">Razem: ${F.money(tot)}</div></div>
-          ${Ad.drafts.map((e, i) => { const c = F.catOf(e.cat), on = de && Ad.de === i; return `<div class="frow fdrow${on ? ' on' : ''}">${dot(c.color)}<button class="fdedit" data-a="fdeedit" data-i="${i}" aria-label="${esc('Edytuj pozycję z listy: ' + (e.desc || c.name) + ', ' + F.money(e.amt))}"><span class="ft"><span>${esc(e.desc || c.name)}</span><span>${esc(F.dlabel(e.date) + ' · ' + c.name)}</span></span><b>${F.money(e.amt)}</b><span class="pen" aria-hidden="true">${J.pen || '✎'}</span></button><button class="iconbtn soft" data-a="fdraftdel" data-i="${i}" aria-label="Usuń z listy: ${esc(e.desc || c.name)}">${J.x}</button></div>`; }).join('')}</div>` : ''}
+          ${Ad.drafts.map((e, i) => { const c = F.catOf(e.cat), on = de && Ad.de === i; return `<div class="frow fdrow${on ? ' on' : ''}">${dot(c.color)}<button class="fdedit" data-a="fdeedit" data-i="${i}" aria-label="${esc('Edytuj pozycję z listy: ' + (e.desc || c.name) + ', ' + F.money(e.amt))}"><span class="ft"><span>${esc(e.desc || c.name)}</span><span>${esc(F.dlabel(e.date) + ' · ' + c.name + (e.from && F.assetById(e.from) ? ' · z: ' + F.assetById(e.from).name : ''))}</span></span><b>${F.money(e.amt)}</b><span class="pen" aria-hidden="true">${J.pen || '✎'}</span></button><button class="iconbtn soft" data-a="fdraftdel" data-i="${i}" aria-label="Usuń z listy: ${esc(e.desc || c.name)}">${J.x}</button></div>`; }).join('')}
+          ${ov.length ? `<div class="pfnote warn" role="status">${esc(ov.map((o) => 'Pozycje z „' + o.name + '” (' + F.money(o.sum) + ') przekraczają jego wartość – zostanie odjęte ' + F.money(o.val) + '.').join(' '))}</div><button class="pfconf" role="checkbox" aria-checked="${!!Ad.allConf}" data-a="fallconf"><span class="pfbox${Ad.allConf ? ' on' : ''}" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2A2415" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span><span>Rozumiem – aktywo spadnie najwyżej do zera, wydatki zostają w pełnej kwocie</span></button>` : ''}</div>` : ''}
       </div>
-      ${ed ? '' : `<div class="footbar"><button class="primary" data-a="faddsave"${n ? '' : ' disabled'}>${n ? 'Zapisz wszystkie (' + n + ' · ' + F.money(tot) + ')' : 'Zapisz wszystkie'}</button></div>`}
+      ${ed ? '' : `<div class="footbar"><button class="primary" data-a="faddsave"${n && !(ov.length && !Ad.allConf) ? '' : ' disabled'}>${n ? 'Zapisz wszystkie (' + n + ' · ' + F.money(tot) + ')' : 'Zapisz wszystkie'}</button></div>`}
     </div>`;
   }
 
@@ -518,7 +535,7 @@
             <button class="fdayhead" data-a="feday" data-k="${k}" aria-expanded="${open}" aria-label="${esc(F.dlabel(k) + ': ' + F.money(s) + ', ' + wd(es.length) + (open ? '. Zwiń szczegóły' : '. Pokaż szczegóły'))}">
               <span class="ft"><span style="font-size:15px;font-weight:500">${esc(F.dlabel(k))}${k === T ? ' · dziś' : ''}</span><span>${wd(es.length)}</span></span>
               <b class="fsum">${F.money(s)}</b><span class="frot${open ? ' up' : ''}">${J.down}</span></button>
-            ${open ? es.slice().reverse().map((e) => { const c = F.catOf(e.cat); return `<div class="frow"><button class="fedit" data-a="fexedit" data-id="${e.id}" aria-label="${esc('Edytuj wydatek: ' + (e.desc || c.name) + ', ' + F.money(e.amt))}">${dot(c.color)}<span class="ft"><span>${esc(e.desc || c.name)}</span><span>${esc(c.name)}</span></span><b>${F.money(e.amt)}</b></button><button class="iconbtn soft" data-a="fedel" data-id="${e.id}" aria-label="${esc('Usuń wydatek: ' + (e.desc || c.name) + ', ' + F.money(e.amt))}">${J.x}</button></div>`; }).join('') : ''}
+            ${open ? es.slice().reverse().map((e) => { const c = F.catOf(e.cat); return `<div class="frow"><button class="fedit" data-a="fexedit" data-id="${e.id}" aria-label="${esc('Edytuj wydatek: ' + (e.desc || c.name) + ', ' + F.money(e.amt))}">${dot(c.color)}<span class="ft"><span>${esc(e.desc || c.name)}</span><span>${esc(c.name + payTxt(e))}</span></span><b>${F.money(e.amt)}</b></button><button class="iconbtn soft" data-a="fedel" data-id="${e.id}" aria-label="${esc('Usuń wydatek: ' + (e.desc || c.name) + ', ' + F.money(e.amt))}">${J.x}</button></div>`; }).join('') : ''}
           </div>`;
         }).join('')}`;
     } else {
@@ -551,7 +568,7 @@
                 <span class="l1">${dot(r.c.color)}<span style="flex:1;min-width:0;font-size:15px">${esc(r.c.name)}</span><span style="font-size:12px;color:var(--muted)">${Math.round(100 * r.s / total)}%</span><b>${F.money(r.s)}</b><span class="frot${open ? ' up' : ''}">${J.down}</span></span>
                 <span class="fbar"><span style="width:${(100 * r.s / rows[0].s).toFixed(1)}%;background:${r.c.color}"></span></span>
                 <span style="font-size:12px;color:var(--dim)">${wd(r.es.length)}</span></button>
-              ${open ? `<div style="padding:0 0 6px 20px">${r.es.slice().sort((p, q) => (q.date > p.date ? 1 : q.date < p.date ? -1 : 0)).map((e) => `<div class="frow"><button class="fedit" data-a="fexedit" data-id="${e.id}" aria-label="${esc('Edytuj wydatek: ' + (e.desc || r.c.name) + ', ' + F.money(e.amt))}"><span class="ft"><span>${esc(e.desc || r.c.name)}</span><span>${esc(F.dlabelY(e.date))}</span></span><b>${F.money(e.amt)}</b></button></div>`).join('')}</div>` : ''}</div>`;
+              ${open ? `<div style="padding:0 0 6px 20px">${r.es.slice().sort((p, q) => (q.date > p.date ? 1 : q.date < p.date ? -1 : 0)).map((e) => `<div class="frow"><button class="fedit" data-a="fexedit" data-id="${e.id}" aria-label="${esc('Edytuj wydatek: ' + (e.desc || r.c.name) + ', ' + F.money(e.amt))}"><span class="ft"><span>${esc(e.desc || r.c.name)}</span><span>${esc(F.dlabelY(e.date) + payTxt(e))}</span></span><b>${F.money(e.amt)}</b></button></div>`).join('')}</div>` : ''}</div>`;
           }).join('')}</div>`}`;
     }
     return `<main class="screen" style="position:relative">${topbar('Wydatki')}
@@ -636,7 +653,7 @@
           <div class="eyebrow">Majątek netto</div>
           <div class="fbig" style="font-size:32px;${net < 0 ? 'color:var(--danger)' : ''}">${F.money(net)}</div>
           <div style="font-size:13px;color:${dl > 0 ? 'var(--ok)' : dl < 0 ? 'var(--danger)' : 'var(--muted)'}">${prev ? esc(sign(dl) + ' od poprzedniej aktualizacji (' + F.dlabelY(prev.d) + ')') : last ? 'pierwszy wpis w historii' : 'brak wpisów'}</div>
-          <div class="f2"><div><span>AKTYWA</span><b style="color:var(--ok)">${F.money(F.sumType('a'))}</b></div><div><span>ZOBOWIĄZANIA</span><b style="color:var(--danger)">${F.money(F.sumType('l'))}</b></div></div>
+          <div class="f2"><div><span>Aktywa</span><b style="color:var(--ok)">${F.money(F.sumType('a'))}</b></div><div><span>Zobowiązania</span><b style="color:var(--danger)">${F.money(F.sumType('l'))}</b></div></div>
         </div>
         <div class="dcard" style="gap:4px"><div class="dhead" style="min-height:0"><div class="eyebrow">Historia majątku</div><div style="font-size:12px;color:var(--muted)">${H.length > 1 ? 'od ' + esc(F.dlabelY(H[0].d)) + ' · ' + esc(sign(F.r2(last.net - H[0].net))) : H.length ? 'jeden punkt' : ''}</div></div>${chart}</div>
         <button class="primary" style="flex:none" data-a="fwaddopen">${J.plusL}<span>Dodaj aktywo lub zobowiązanie</span></button>
@@ -868,24 +885,29 @@
     fcalopen: (el) => { toggleCal(el.dataset.c, el.dataset.k); R_(); },
     // Nowe wydatki
     faddopen: (el) => { U.add = { draft: newDraft(), drafts: [], err: false, from: el.dataset.from }; U.cal = null; U.home.msg = ''; R_(); },
+    fallconf: () => { U.add.allConf = !U.add.allConf; R_(); const b = document.querySelector('[data-a=fallconf]'); if (b) b.focus(); },
     faddclose: () => { U.add = null; U.cal = null; R_(); },
     faddcat: (el) => { U.add.draft.cat = el.dataset.v; U.add.err = false; U.add.dd = false; U.add.q = ''; R_(); },
     fadddraft: () => {
       const Ad = U.add, d = Ad.draft, amt = F.parseAmt(d.amt);
       if (!(amt > 0) || !d.cat) { Ad.err = true; R_(); return; }
-      Ad.drafts.push({ date: d.date, desc: String(d.desc).trim(), amt, cat: d.cat }); Ad.msg = '';
-      Ad.draft = Object.assign({}, d, { desc: '', amt: '' }); Ad.err = false; R_();
+      if (pfBlocked()) return;
+      Ad.drafts.push({ date: d.date, desc: String(d.desc).trim(), amt, cat: d.cat, from: window.PayFrom ? window.PayFrom.sel(d) : '' }); Ad.msg = ''; Ad.allConf = false;
+      Ad.draft = Object.assign({}, d, { desc: '', amt: '', pfConf: false }); Ad.err = false; R_();
       const f = document.getElementById('fdesc'); if (f) f.focus();
     },
     // v28: edycja wydatku (lista i zakładka Kategorie)
     fexedit: (el) => {
       const e = F.expenses().find((x) => x.id === el.dataset.id); if (!e) return;
-      U.add = { draft: { date: e.date, desc: e.desc || '', amt: e.amt.toFixed(2).replace('.', ','), cat: e.cat }, drafts: [], err: false, from: 'exp', edit: e.id }; U.cal = null; R_();
+      const ps = F.payState(e);
+      U.add = { draft: { date: e.date, desc: e.desc || '', amt: e.amt.toFixed(2).replace('.', ','), cat: e.cat, pf: ps && !ps.gone ? ps.aid : '', pfOwn: ps && !ps.gone ? { aid: ps.aid, cut: ps.cut } : null, pfGone: !!(ps && ps.gone) }, drafts: [], err: false, from: 'exp', edit: e.id }; U.cal = null; R_();
     },
     feditsave: () => {
       const Ad = U.add, d = Ad.draft, amt = F.parseAmt(d.amt);
       if (!(amt > 0) || !d.cat) { Ad.err = true; R_(); return; }
-      const e = F.updateExpense(Ad.edit, { date: d.date, desc: d.desc, amt, cat: d.cat }); if (!e) { U.add = null; R_(); return; }
+      if (pfBlocked()) return;
+      const old = F.expenses().find((x) => x.id === Ad.edit), keep = d.pfGone && old && old.pay && !d.pf;
+      const e = F.updateExpense(Ad.edit, { date: d.date, desc: d.desc, amt, cat: d.cat, from: keep ? undefined : (window.PayFrom ? window.PayFrom.sel(d) : undefined) }); if (!e) { U.add = null; R_(); return; }
       const E = U.exp; E.lm = ym(e.date); E.open[e.date] = true; E.undo = null;
       E.msg = 'Zapisano zmiany wydatku: ' + (e.desc || F.catOf(e.cat).name) + ' (' + F.money(e.amt) + ').';
       U.add = null; U.cal = null; R_();
@@ -898,17 +920,20 @@
       R_();
     },
     // v37 (makieta v183): edycja pozycji listy „Do zapisania” – wczytanie do formularza, zapis podmienia pozycję (bez zapisu wydatku)
-    fdeedit: (el) => { const Ad = U.add, i = +el.dataset.i, e = Ad.drafts[i]; if (!e) return; Ad.de = i; Ad.draft = { date: e.date, desc: e.desc || '', amt: e.amt.toFixed(2).replace('.', ','), cat: e.cat }; Ad.err = false; Ad.dd = false; Ad.q = ''; Ad.msg = ''; U.cal = null; R_(); },
+    fdeedit: (el) => { const Ad = U.add, i = +el.dataset.i, e = Ad.drafts[i]; if (!e) return; Ad.de = i; Ad.draft = { date: e.date, desc: e.desc || '', amt: e.amt.toFixed(2).replace('.', ','), cat: e.cat, pf: e.from || '' }; Ad.err = false; Ad.dd = false; Ad.q = ''; Ad.msg = ''; U.cal = null; R_(); },
     fdecancel: () => { const Ad = U.add; Ad.de = null; Ad.draft = Object.assign(newDraft(), { date: Ad.draft.date }); Ad.err = false; Ad.dd = false; U.cal = null; R_(); },
     fdesave: () => {
       const Ad = U.add, d = Ad.draft, amt = F.parseAmt(d.amt);
       if (Ad.de == null) return;
       if (!(amt > 0) || !d.cat) { Ad.err = true; R_(); return; }
-      Ad.drafts[Ad.de] = { date: d.date, desc: String(d.desc).trim(), amt, cat: d.cat };
+      if (pfBlocked()) return;
+      Ad.drafts[Ad.de] = { date: d.date, desc: String(d.desc).trim(), amt, cat: d.cat, from: window.PayFrom ? window.PayFrom.sel(d) : '' }; Ad.allConf = false;
       Ad.de = null; Ad.draft = Object.assign({}, d, { desc: '', amt: '' }); Ad.err = false; Ad.dd = false; U.cal = null; R_();
     },
     faddsave: () => {
       const Ad = U.add; if (!Ad || !Ad.drafts.length) return;
+      if (draftsOver().length && !Ad.allConf) return;
+      F.setSpendFrom(Ad.drafts[Ad.drafts.length - 1].from || '');
       const added = F.addExpenses(Ad.drafts), tot = F.sum(added);
       const msg = 'Dodano ' + wd(added.length) + ' na kwotę ' + F.money(tot) + '.';
       if (Ad.from === 'home') U.home.msg = msg;
@@ -932,7 +957,7 @@
     fetab: (el) => { U.exp.tab = el.dataset.v; U.cal = null; R_(); },
     felm: (el) => { U.exp.lm = addMonths(U.exp.lm, +el.dataset.d); R_(); },
     feday: (el) => { const k = el.dataset.k, E = U.exp; const cur = E.open[k] != null ? E.open[k] : k === today(); E.open[k] = !cur; R_(); },
-    fedel: (el) => { const e = F.removeExpense(el.dataset.id); if (e) { U.exp.undo = e; U.exp.msg = 'Usunięto: ' + (e.desc || F.catOf(e.cat).name) + ' (' + F.money(e.amt) + ').'; } R_(); },
+    fedel: (el) => { const e = F.removeExpense(el.dataset.id); if (e) { const p = F.payState(e); U.exp.undo = e; U.exp.msg = 'Usunięto: ' + (e.desc || F.catOf(e.cat).name) + ' (' + F.money(e.amt) + ').' + (p && !p.gone && p.cut ? ' Zwrócono ' + F.money(p.cut) + ' do „' + p.name + '”.' : ''); } R_(); },
     feundo: () => { if (U.exp.undo) { F.restoreExpense(U.exp.undo); U.exp.undo = null; U.exp.msg = 'Przywrócono wydatek.'; } R_(); },
     // v50 (makieta FinResult): „Zobacz podział wydatków →” – Wydatki, zakładka Kategorie, ten sam okres
     frcat: () => {
@@ -974,11 +999,13 @@
     faddnow: () => {
       const Ad = U.add, d = Ad.draft, amt = F.parseAmt(d.amt);
       if (!(amt > 0) || !d.cat) { Ad.err = true; R_(); return; }
-      const e = F.addExpenses([{ date: d.date, desc: String(d.desc).trim(), amt, cat: d.cat }])[0];
+      if (pfBlocked()) return;
+      const e = F.addExpenses([{ date: d.date, desc: String(d.desc).trim(), amt, cat: d.cat, from: window.PayFrom ? window.PayFrom.sel(d) : '' }])[0];
+      if (window.PayFrom) window.PayFrom.remember(d);
       const info = 'Dodano wydatek: ' + (e.desc || F.catOf(e.cat).name) + ' (' + F.money(e.amt) + ').';
       U.exp.open[e.date] = true;
       // Pozycje „Do zapisania” nie przepadają – okno zostaje otwarte; inaczej okno się zamyka z potwierdzeniem.
-      if (Ad.drafts.length) { Ad.draft = Object.assign({}, d, { desc: '', amt: '' }); Ad.err = false; Ad.dd = false; Ad.msg = info; }
+      if (Ad.drafts.length) { Ad.draft = Object.assign({}, d, { desc: '', amt: '', pfConf: false }); Ad.err = false; Ad.dd = false; Ad.msg = info; }
       else {
         if (Ad.from === 'home') U.home.msg = info; else { U.exp.tab = 'list'; U.exp.lm = ym(e.date); U.exp.msg = info; U.exp.undo = null; }
         U.add = null; U.cal = null;
@@ -1151,7 +1178,7 @@
     }
     if (U.goals.dlg) { const c = goalCheck(U.goals.dlg), b = q('[data-a=fgsave]'), pv = q('[data-gpv]'); if (b) b.classList.toggle('dim', !c.ok); if (pv) { pv.textContent = c.msg; pv.style.color = c.ok ? 'var(--text-2)' : '#F2D9A0'; } }
     if (U.inv.dlg) { const c = invCheck(U.inv.dlg), b = q('[data-a=fvsave]'), pv = q('[data-vpv]'); if (b) b.classList.toggle('dim', !c.ok); if (pv) pv.textContent = c.msg; }
-    if (U.add) { const b = q('[data-a=fadddraft]'), b2 = q('[data-a=faddnow]'), b3 = q('[data-a=feditsave]'), ok = F.parseAmt(U.add.draft.amt) > 0 && !!U.add.draft.cat; if (b) { b.classList.toggle('accent', ok); b.classList.toggle('off', !ok); } if (b2) b2.classList.toggle('off', !ok); if (b3) b3.classList.toggle('dim', !ok); }
+    if (U.add) { if (window.PayFrom) window.PayFrom.live('fadd'); else addBtns(); }
     if (U.res.add) { const b = q('[data-a=fraddsave]'); if (b) b.classList.toggle('dim', !(F.parseAmt(U.res.add.amt) > 0 && !!U.res.add.cat)); }
     const W = U.worth;
     if (W.add) { const b = q('[data-a=fwaddsave]'); if (b) b.disabled = !(String(W.add.name).trim() && parseVal(W.add.val) !== null); }
@@ -1197,13 +1224,17 @@
     if (U.imp.parts) { U.imp.parts = null; return true; }
     return false;
   }
+  let addNext = false;   // v57 (R18): skrót „Dodaj wydatek” – okno otwiera się po wejściu na Wydatki
+  function openAdd() { addNext = true; if (A.route().name === 'fin' && A.route().arg === 'exp') { addNext = false; actions.faddopen({ dataset: { from: 'exp' } }); } else A.go('#/fin/exp'); }
   function onRoute(r) {
+    const wantAdd = addNext && r.name === 'fin' && r.arg === 'exp'; addNext = false;
     U.add = null; U.cats = null; U.cal = null; U.home.msg = '';
     U.exp.msg = ''; U.exp.undo = null; U.res.msg = ''; U.res.undo = null; U.res.add = null;
     U.worth.edit = null; U.worth.add = null; U.worth.sel = null; U.cush.dlg = null; U.goals.dlg = null; U.inv.dlg = null; U.inv.rd = null;
     if (r.name === 'fin' && r.arg === 'inv') invInit();
     if (r.name === 'fin' && r.arg === 'plan') { U.plan.scope = 'month'; planInit(); }
     if (r.name === 'fin' && r.arg === 'exp') U.exp.tab = r.arg2 === 'cat' ? 'cat' : 'list';
+    if (wantAdd) U.add = { draft: newDraft(), drafts: [], err: false, from: 'exp' };
   }
 
   function view(r) {
@@ -1221,8 +1252,8 @@
   const navKey = (r) => (['worth', 'exp', 'plan', 'result', 'cush', 'goals', 'inv'].indexOf(r.arg) >= 0 ? r.arg : 'home');
 
   window.FinUI = {
-    init(app) { A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions); },
-    view, navKey, onInput, onChange, onKey, onEscape, onRoute, settingsSection, planMove,
+    init(app) { A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions); if (window.PayFrom) window.PayFrom.reg('fadd', { st: () => U.add && U.add.draft, amt: () => (U.add ? F.parseAmt(U.add.draft.amt) : 0), after: () => { if (U.add) addBtns(); } }); },
+    view, navKey, onInput, onChange, onKey, onEscape, onRoute, settingsSection, planMove, openAdd,
     resMonth(m) { U.res.period = 'month'; U.res.mk = m; },   // v47: kafelek „Wynik finansowy” w Podsumowaniu miesiąca
     resetSettings() { Object.assign(U.imp, { msg: '', done: null, parts: null }); }
   };

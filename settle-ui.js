@@ -111,13 +111,19 @@
         <div style="font-size:12px;line-height:1.4;color:var(--muted)">${on ? 'Włączona. Po oznaczeniu spłaty pojawi się okno dodania wydatku – wybierasz tylko kategorię.' : 'Wyłączona. Oznaczenie spłaty tylko usuwa wpis.'}</div></div>
       <button class="switch" role="switch" aria-checked="${on}" aria-labelledby="ssync-l" data-a="sdsync"><span class="track"><span class="knob"></span></span></button></div>`;
   }
+  // v57 (R17): pole „Płatność z” w oknach wydatku Rozliczeń (blokada bez potwierdzenia przy za małym saldzie)
+  const PF = () => window.PayFrom;
+  const pfb = (X, a) => !!(PF() && X && PF().blocked(X, a));
+  const pfHtml = (ctx, X, a) => (PF() ? PF().html(ctx, X, a) : '');
+  const btnState = (sel, ok) => { const b = document.querySelector(sel); if (b) { b.disabled = !ok; b.classList.toggle('off', !ok); if (ok) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true'); } };
   function xpDialog() {
-    const X = U.xp, F = window.Fin, cats = F.activeCats(), ok = !!X.cat && cats.some((c) => c.id === X.cat);
+    const X = U.xp, F = window.Fin, cats = F.activeCats(), ok = !!X.cat && cats.some((c) => c.id === X.cat) && !pfb(X, X.amt);
     return `<div class="modal-wrap"><div class="modal smodal" role="dialog" aria-modal="true" aria-label="Dodaj wydatek">
       <div style="display:flex;align-items:center;justify-content:space-between"><div style="font-family:var(--display);font-size:20px;font-weight:600">Dodaj wydatek</div><button class="iconbtn soft" style="margin:-8px -8px -8px 0" data-a="sxpno" aria-label="Zamknij">${K.xl}</button></div>
       <div style="font-size:13px;line-height:1.4;color:var(--muted)">Spłata zobowiązania trafi do Finanse · Wydatki. Wybierz tylko kategorię.</div>
       <div class="sxpbox"><div><span>Kwota</span><b style="color:#FF9C8A">${money(X.amt)}</b></div><div><span>Data</span><span>${dmy(X.d)}</span></div><div><span>Opis</span><span style="text-align:right;word-break:break-word">${esc(X.desc)}</span></div></div>
       ${catPick(X)}
+      ${pfHtml('sxp', X, X.amt)}
       <div style="font-size:13px;line-height:1.4;color:${ok ? 'var(--muted)' : '#F2D9A0'}">${ok ? 'Wydatek zostanie dodany z dzisiejszą datą, a zobowiązanie zniknie z listy.' : 'Wybierz kategorię, aby zapisać.'}</div>
       <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="sxpno">Anuluj</button><button class="sprimary owe${ok ? '' : ' off'}" style="flex:1;height:48px" data-a="sxpok"${ok ? '' : ' disabled aria-disabled="true"'}>Dodaj wydatek i uregulowano</button></div>
     </div></div>`;
@@ -310,12 +316,13 @@
     return shown.map((c) => `<button role="option" aria-selected="${X.cat === c.id}" class="sxpopt${X.cat === c.id ? ' on' : ''}" data-a="scxcat" data-id="${esc(c.id)}"><span style="width:10px;height:10px;border-radius:5px;background:${c.color}"></span><span style="flex:1">${esc(c.name)}</span>${X.cat === c.id ? '<span aria-hidden="true">✓</span>' : ''}</button>`).join('') || '<div style="padding:12px 10px;font-size:14px;color:var(--muted)">Brak pasujących kategorii.</div>';
   }
   function ixpDialog(g) {
-    const X = U.ixp, all = window.Fin.activeCats(), ok = all.some((c) => c.id === X.cat);
+    const X = U.ixp, all = window.Fin.activeCats(), ok = all.some((c) => c.id === X.cat) && !pfb(X, X.amt);
     return `<div class="modal-wrap"><div class="modal smodal" role="dialog" aria-modal="true" aria-label="Dodaj wydatek">
       <div style="display:flex;align-items:center;justify-content:space-between"><div style="font-family:var(--display);font-size:20px;font-weight:600">Dodaj wydatek</div><button class="iconbtn soft" style="margin:-8px -8px -8px 0" data-a="scxno" aria-label="Zamknij">${K.xl}</button></div>
       <div style="font-size:13px;line-height:1.4;color:var(--muted)">Rozliczenie trafi do Finanse · Wydatki jako jeden wpis. Wybierz tylko kategorię.</div>
       <div class="sxpbox"><div><span>Kwota</span><b style="color:#FF9C8A">${money(X.amt)}</b></div><div><span>Data</span><span>${dmy(X.d)}</span></div><div><span>Opis</span><span style="text-align:right;word-break:break-word">${esc(X.desc)}</span></div></div>
       ${catPick(X)}
+      ${pfHtml('sixp', X, X.amt)}
       <div style="font-size:13px;line-height:1.4;color:${ok ? 'var(--muted)' : '#F2D9A0'}">${ok ? 'Wydatek zostanie dodany z dzisiejszą datą, a w Zobowiązaniach nic nie powstanie.' : 'Wybierz kategorię, aby zapisać.'}</div>
       <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="scxno">Anuluj</button><button class="sprimary owe${ok ? '' : ' off'}" style="flex:1;height:48px" data-a="scxok"${ok ? '' : ' disabled aria-disabled="true"'}>Dodaj wydatek</button></div>
     </div></div>`;
@@ -328,7 +335,8 @@
     U.due = { tid: taskId, id: e.id, k, owe: e.kind === 'owe', amt: String(e.amt.toFixed(2)).replace('.', ','), desc: ('Spłata: ' + e.who + (e.what ? ' (' + e.what + ')' : '')).slice(0, 60), cat: null, open: false, q: '', d: k > T ? T : k };
     return true;
   }
-  function dueCheck(X) { const a = parseFloat(String(X.amt).replace(/\s/g, '').replace(',', '.')); return { a: Math.round(a * 100) / 100, ok: isFinite(a) && a > 0 && !!X.desc.trim() && window.Fin.activeCats().some((c) => c.id === X.cat) }; }
+  function dueCheck(X) { const a = parseFloat(String(X.amt).replace(/\s/g, '').replace(',', '.')), ok0 = isFinite(a) && a > 0; return { a: Math.round(a * 100) / 100, ok: ok0 && !!X.desc.trim() && window.Fin.activeCats().some((c) => c.id === X.cat) && !pfb(X, Math.round(a * 100) / 100) }; }
+  const dueAmt = () => { const X = U.due; if (!X) return 0; const a = parseFloat(String(X.amt).replace(/\s/g, '').replace(',', '.')); return isFinite(a) && a > 0 ? Math.round(a * 100) / 100 : 0; };
   function dueOverlay() {
     const X = U.due; if (!X) return '';
     const e = SE.debtById(X.id); if (!e) { U.due = null; return ''; }
@@ -341,6 +349,7 @@
         <label class="ffield"><span class="eyebrow">Kwota (zł)</span><input class="finput" type="text" inputmode="decimal" maxlength="12" value="${esc(X.amt)}" data-in="settle-dueamt" autocomplete="off"></label>
         <label class="ffield"><span class="eyebrow">Opis</span><input class="finput" type="text" maxlength="60" value="${esc(X.desc)}" data-in="settle-duedesc" autocomplete="off"></label>
         ${catPick(X)}
+        ${pfHtml('sdue', X, dueAmt())}
         <div style="font-size:12px;color:var(--muted)">${esc('Data wydatku: ' + dmy(X.d) + '.')}</div></div>` : ''}
       <div style="display:flex;flex-direction:column;gap:8px">
         ${c ? `<button id="sdueok" class="sprimary owe${c.ok ? '' : ' off'}" style="height:48px;font-size:15px" data-a="sduexp"${c.ok ? '' : ' disabled aria-disabled="true"'}>Uregulowane i dodaj wydatek</button>
@@ -353,7 +362,7 @@
   function dueDone(withExp) {
     const X = U.due; if (!X) return; const e = SE.debtById(X.id);
     if (e) {
-      if (withExp) { const c = dueCheck(X); if (!c.ok) return; window.Fin.addExpenses([{ date: X.d, desc: X.desc.trim(), amt: c.a, cat: X.cat }]); }
+      if (withExp) { const c = dueCheck(X); if (!c.ok) return; window.Fin.addExpenses([{ date: X.d, desc: X.desc.trim(), amt: c.a, cat: X.cat, from: PF() ? PF().sel(X) : '' }]); if (PF()) PF().remember(X); }
       SE.settleDebts([e.id]);
       U.msg = '';
       if (A.toast) A.toast((e.kind === 'owe' ? 'Zobowiązanie uregulowane' : 'Należność oddana') + (withExp ? '; dodano wydatek do Finanse · Wydatki.' : '.'));
@@ -400,9 +409,9 @@
     scxcat: (el) => { const X = pickState(); if (X) { X.cat = el.dataset.id; X.open = false; X.q = ''; R(); } },
     scxno: () => { U.ixp = null; R(); },
     scxok: () => {
-      const X = U.ixp; if (!X || !X.cat) return;
+      const X = U.ixp; if (!X || !X.cat || pfb(X, X.amt)) return;
       const pend = SE.settleInstant(curGroup()); if (!pend.length) { U.ixp = null; R(); return; }
-      window.Fin.addExpenses([{ date: X.d, desc: X.desc, amt: X.amt, cat: X.cat }]);
+      window.Fin.addExpenses([{ date: X.d, desc: X.desc, amt: X.amt, cat: X.cat, from: PF() ? PF().sel(X) : '' }]); if (PF()) PF().remember(X);
       U.ixp = null; U.msg = 'Rozliczono natychmiast: dodano wydatek „' + X.desc + '” (' + money(X.amt) + ') do Finanse · Wydatki. W Zobowiązaniach nic nie powstało.'; R();
     },
     scexp: () => { if (A.actions.fhometoday) A.actions.fhometoday(); else location.hash = '#/fin/exp'; },
@@ -412,8 +421,8 @@
     sdsync: () => { SE.setSyncExp(!SE.syncExp()); U.msg = ''; R(); },
     sxpno: () => { U.xp = null; R(); },
     sxpok: () => {
-      const X = U.xp; if (!X || !X.cat) return;
-      window.Fin.addExpenses([{ date: X.d, desc: X.desc, amt: X.amt, cat: X.cat }]);
+      const X = U.xp; if (!X || !X.cat || pfb(X, X.amt)) return;
+      window.Fin.addExpenses([{ date: X.d, desc: X.desc, amt: X.amt, cat: X.cat, from: PF() ? PF().sel(X) : '' }]); if (PF()) PF().remember(X);
       SE.settleDebts(X.ids);
       U.xp = null; U.msg = 'Dodano wydatek „' + X.desc + '” (' + money(X.amt) + ') do Finanse · Wydatki. Zobowiązanie uregulowane.'; R();
     },
@@ -452,7 +461,15 @@
   window.SettleUI = {
     askDue, dueOverlay, dueOpen: () => !!U.due,
     dueEsc() { if (!U.due) return false; if (U.due.open) { U.due.open = false; U.due.q = ''; } else U.due = null; return true; },
-    init(app) { A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions); },
+    init(app) {
+      A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions);
+      if (PF()) {
+        const okCat = (X) => !!X && window.Fin.activeCats().some((c) => c.id === X.cat);
+        PF().reg('sxp', { st: () => U.xp, amt: () => (U.xp ? U.xp.amt : 0), after: () => btnState('[data-a=sxpok]', okCat(U.xp) && !pfb(U.xp, U.xp.amt)) });
+        PF().reg('sixp', { st: () => U.ixp, amt: () => (U.ixp ? U.ixp.amt : 0), after: () => btnState('[data-a=scxok]', okCat(U.ixp) && !pfb(U.ixp, U.ixp.amt)) });
+        PF().reg('sdue', { st: () => U.due, amt: dueAmt, after: dueLive });
+      }
+    },
     view(r) {
       if (r.arg === 'debts') return viewDebts();
       if (r.arg === 'groups') return viewGroups();
@@ -464,7 +481,7 @@
     navItems: [['home', '#/settle', 'Rozliczenia', P.home], ['debts', '#/settle/debts', 'Długi', P.debts], ['groups', '#/settle/groups', 'Grupy', P.groups]],
     icon: P.debts,
     onInput(el, k) {
-      if (k === 'settle-dueamt' && U.due) { el.value = el.value.replace(/[^\d,.]/g, '').slice(0, 12); U.due.amt = el.value; dueLive(); return; }
+      if (k === 'settle-dueamt' && U.due) { el.value = el.value.replace(/[^\d,.]/g, '').slice(0, 12); U.due.amt = el.value; if (PF()) PF().live('sdue'); else dueLive(); return; }
       if (k === 'settle-duedesc' && U.due) { U.due.desc = el.value.slice(0, 60); dueLive(); return; }
       if (k === 'settle-ixq') { const X = pickState(); if (X) { X.q = el.value.slice(0, 24); const l = document.getElementById('sxclist'); if (l) l.innerHTML = ixpCatList(); } return; }
       const v = el.value, amt = () => { el.value = v.replace(/[^\d,.]/g, '').slice(0, 12); return el.value; };

@@ -137,8 +137,13 @@
   // ---------- Formularz celu ----------
   function openForm(arg) {
     const g = arg && arg !== 'new' ? G.get(arg) : null;
-    U.f = { arg: arg || 'new', id: g ? g.id : 0, name: g ? g.name : '', why: g ? g.why : '', hasDue: g ? !!g.due : true, due: g && g.due ? g.due : C.addDays(C.todayKey(), 90), area: g ? g.area : '', color: g ? g.color : G.COLORS[0][0],
+    U.f = { arg: arg || 'new', id: g ? g.id : 0, name: g ? g.name : '', why: g ? g.why : '', hasDue: g ? !!g.due : true, due: g && g.due ? g.due : C.addDays(C.todayKey(), 90), area: g ? g.area : '', color: g ? g.color : freeCols()[0][0],
       status: g ? g.status : 'active', hab: g ? g.hab || '' : '', err: '', del: false, missing: arg && arg !== 'new' && !g };
+  }
+  // v57 (makieta GoalEdit): nowy cel – tylko kolory, których nie używają inne cele (bez zrealizowanych); wszystkie zajęte – wszystkie
+  function freeCols() {
+    const used = G.all().filter((g) => g.status !== 'done').map((g) => g.color), fr = G.COLORS.filter(([c]) => used.indexOf(c) < 0);
+    return fr.length ? fr : G.COLORS;
   }
   function viewForm(arg) {
     if (!U.f || U.f.arg !== (arg || 'new')) openForm(arg);
@@ -157,7 +162,8 @@
           <div class="gareas">${G.AREAS.map((a) => `<button role="radio" aria-checked="${f.area === a}" class="${f.area === a ? 'on' : ''}" data-a="gfarea" data-v="${a}">${a}</button>`).join('')}</div>
           <input class="finput" type="text" maxlength="20" placeholder="Własny obszar" aria-label="Własny obszar" value="${esc(G.AREAS.indexOf(f.area) >= 0 ? '' : f.area)}" data-in="goal-area"></div>
         <div class="gfld" role="radiogroup" aria-label="Kolor celu"><div class="eyebrow">Kolor</div>
-          <div class="hcols gcols">${G.COLORS.map(([c, l]) => `<button role="radio" aria-checked="${f.color === c}" aria-label="${l}" data-a="gfcol" data-v="${c}"><span style="background:${c};border-color:${f.color === c ? '#E8EEF5' : 'transparent'}">${f.color === c ? CHECK() : ''}</span></button>`).join('')}</div></div>
+          ${f.arg === 'new' && freeCols().length < G.COLORS.length ? `<div class="gcolnote">Wolne kolory: ${freeCols().length} z ${G.COLORS.length}</div>` : ''}
+          <div class="hcols gcols">${(f.arg === 'new' ? freeCols() : G.COLORS).map(([c, l]) => `<button role="radio" aria-checked="${f.color === c}" aria-label="${l}" data-a="gfcol" data-v="${c}"><span style="background:${c};border-color:${f.color === c ? '#E8EEF5' : 'transparent'}">${f.color === c ? CHECK() : ''}</span></button>`).join('')}</div></div>
         <div class="gfld"><label for="g-hab" class="eyebrow">Nawyk wspierający (opcjonalnie)</label>
           ${habs.length ? `<select id="g-hab" class="finput gselect" data-in="goal-hab"><option value="">Brak</option>${habs.map((h) => `<option value="${esc(String(h.id))}"${String(f.hab) === String(h.id) ? ' selected' : ''}>${esc(h.name)}</option>`).join('')}</select>` : '<div class="gnote">Nie masz jeszcze nawyków – dodasz je w module Nawyki.</div>'}
           <div class="gnote">Seria i realizacja nawyku są widoczne na karcie celu.</div></div>
@@ -188,7 +194,7 @@
       const tile = (k, v, c) => `<span class="gtile"><span>${k}</span><b style="color:${c || 'var(--text)'}">${esc(v)}</b></span>`;
       return `<a class="gprow" href="#/goals/g/${g.id}"><span class="gch"><span class="gdot" style="background:${g.color}"></span><span class="gname" style="flex:1;min-width:0">${esc(g.name)}</span><span class="gpct" style="color:${g.color}">${p}%</span></span>
         ${bar(p, g.color)}<span class="gsub">Zaliczone ${dn} z ${g.ms.length} kamieni${g.due ? ' · termin ' + dmy(g.due) : ''}</span>
-        <span class="gtiles">${tile('TEMPO', t.t.replace('Opóźniony o ', '−'), t.c)}${tile('W OKRESIE', String(n))}${tile('NASTĘPNY', nx && nx.due ? dmy(nx.due).slice(0, 5) : '—')}</span></a>`;
+        <span class="gtiles">${tile('Tempo', t.t.replace('Opóźniony o ', '−'), t.c)}${tile('W okresie', String(n))}${tile('Następny', nx && nx.due ? dmy(nx.due).slice(0, 5) : '—')}</span></a>`;
     }).join('');
     return `<main class="screen"><div class="topbar">${A.navBtns()}<h1>Cele · Postępy</h1>${A.gearLink('margin-left:auto')}</div>
       <div class="dscroll glist" data-scroll="goals-progress">
