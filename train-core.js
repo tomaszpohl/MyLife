@@ -131,10 +131,13 @@
   }
 
   // ---------- Kopia ----------
-  const exportData = () => JSON.parse(JSON.stringify(db));
+  // v58 (R19): własny słownik partii (mylife.train.muscles.v1) jedzie w kopii razem z Treningiem jako pole „muscles”.
+  const exportData = () => { const o = JSON.parse(JSON.stringify(db)); if (window.TrainMus) o.muscles = window.TrainMus.exportDict(); return o; };
   function importData(d) {
     if (!d || !Array.isArray(d.list)) throw new Error('Plik nie zawiera treningów.');
-    db = norm(Object.assign(empty(), JSON.parse(JSON.stringify(d))));
+    const c = JSON.parse(JSON.stringify(d)), mus = c.muscles; delete c.muscles;
+    if (mus && window.TrainMus) window.TrainMus.importDict(mus);   // starsze kopie bez pola – słownik bez zmian
+    db = norm(Object.assign(empty(), c));
     db.next = Math.max(db.next || 1, ...db.list.map((w) => w.id + 1), 1);
     save();
   }

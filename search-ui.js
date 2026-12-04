@@ -79,7 +79,7 @@
     ['train', 'Plan treningu', '#/train/plan', 'Szablony treningów – zapisz plan i użyj go jako treningu', 'plan szablon trening ćwiczenia kopiuj', 'tplan'],
     ['train', 'Aktywność fizyczna', '#/train/cal', 'Kalendarz miesiąca z treningami', 'aktywność kalendarz miesiąc treningi', 'cal2'],
     ['train', 'Historia treningów', '#/train/history', 'Zrealizowane treningi, kategorie, Polar', 'historia kategorie polar', 'clock'],
-    ['train', 'Postępy', '#/train/progress', 'Wykresy postępów ćwiczeń i kategorii', 'postępy wykres siła rekord', 'trend'],
+    ['train', 'Postępy', '#/train/progress', 'Wykresy postępów ćwiczeń, kategorii i partii mięśni', 'postępy wykres siła rekord partie mięśnie tydzień serie', 'trend'],
     ['train', 'Aktywności cykliczne', '#/train/recur', 'Powtarzane aktywności i statystyki', 'cykliczne aktywności statystyki serie spacer', 'repeat'],
     ['settle', 'Rozliczenia – przegląd', '#/settle', 'Należności, zobowiązania i grupy', 'rozliczenia start', 'bag'],
     ['settle', 'Należności i zobowiązania', '#/settle/debts', 'Kto jest mi winien i komu ja; synchronizacja z wydatkami', 'należności zobowiązania dług pożyczka spłata synchronizacja wydatki', 'arrows'],

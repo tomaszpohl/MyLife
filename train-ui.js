@@ -29,7 +29,8 @@
     search: ic(20, 2, '<circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>'),
     big: (p) => ic(26, 1.8, p)
   };
-  const T = { draft: null, tried: false, confirm: false, flash: null, sel: null, day: null, dd: false, tabOpen: false, sg: null, sugg: [], q: '', tq: '', hideP: false, pview: 'ex', ptag: null, tday: null, tdd: false, cat: null, dup: null, smsg: null, qOpen: false, qMsg: '', pk: false, tm: 'main', cm: null, csel: '' };
+  const T = { draft: null, tried: false, confirm: false, flash: null, sel: null, day: null, dd: false, tabOpen: false, sg: null, sugg: [], q: '', tq: '', hideP: false, pview: 'ex', ptag: null, tday: null, tdd: false, cat: null, dup: null, smsg: null, qOpen: false, qMsg: '', pk: false, tm: 'main', cm: null, csel: '', mp: null, mf: null, mwk: 0, mm: 'sets', mpid: null };
+  const MU = window.TrainMus;
 
   // ---------- Formatowanie ----------
   const MS = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
@@ -89,6 +90,64 @@
       </div></main>`;
   }
 
+  // ---------- v58 (R19, makieta v304): partie mięśniowe ----------
+  const isPol = (w) => w && w.src === 'polar';
+  // Rząd „Partie” pod nazwą ćwiczenia siłowego w formularzu (albo notka „Wybierz partie” dla ćwiczenia spoza katalogu).
+  function musRow(x, i) {
+    if (!x || x.kind !== 'str' || !String(x.name || '').trim()) return '';
+    const p = MU.part(x.name);
+    if (!p.m) return `<div class="tmusneed"><span>Tego ćwiczenia nie ma w katalogu. Wybierz jego partie.</span><button data-a="trmpopen" data-i="${i}" aria-haspopup="dialog">Wybierz partie</button></div>`;
+    return `<button class="tmusrow" data-a="trmpopen" data-i="${i}" aria-haspopup="dialog" aria-label="${esc('Partie ćwiczenia: ' + MU.desc(p) + '. Dotknij, aby zmienić.')}"><span class="l">Partie</span>${MU.chipsOf(p)}<span class="src">${p.src === 'own' ? 'ustawione przez Ciebie' : 'z katalogu'}</span></button>`;
+  }
+  function liveMus(i) {
+    const D = T.draft, el = document.querySelector('[data-mus="' + i + '"]'); if (!el || !D || !D.ex[i]) return;
+    const h = musRow(D.ex[i], i); el.innerHTML = h; el.hidden = !h;
+  }
+  const exMatch = (x, id) => { if (!id) return true; if (x.kind !== 'str') return false; const p = MU.part(x.name); return p.m === id || p.a.indexOf(id) >= 0; };
+  // „Partie w tym planie” (formularz planu): chipy i sylwetka włączają filtr listy ćwiczeń.
+  function planMus(D) {
+    const sm = MU.sum(D.ex);
+    if (!sm.has) return '';
+    const mf = T.mf && (sm.mains.indexOf(T.mf) >= 0 || sm.auxs.indexOf(T.mf) >= 0) ? T.mf : null;
+    const chipB = (id, main) => `<button class="tmfchip${mf === id ? ' on' : ''}" data-a="trmf" data-m="${id}" aria-pressed="${mf === id}" aria-label="${esc(MU.by[id].n + (main ? ' (główna)' : ' (pomocnicza)') + (mf === id ? ' – filtr włączony' : ''))}">${MU.chip(id, main)}</button>`;
+    return `<div class="dcard tmuscard"><div class="tmush">Partie w tym planie</div>
+        <div class="tmfchips" role="group" aria-label="Partie w tym planie – dotknij, aby pokazać tylko ich ćwiczenia">${sm.mains.map((id) => chipB(id, true)).join('')}${sm.auxs.map((id) => chipB(id, false)).join('')}</div>
+        ${MU.sil(MU.levels(sm.parts), { tap: 'trmf' })}
+        ${mf ? `<button class="tmfclear" data-a="trmf" data-m="">Filtr: ${esc(MU.by[mf].n)} · pokaż wszystkie ćwiczenia</button>` : ''}
+        <div class="tmusnote">Dotknij partii albo obszaru sylwetki, aby pokazać tylko ćwiczenia z tą partią.${sm.none ? ' Bez partii: ' + pl(sm.none, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') + '.' : ''}</div></div>`;
+  }
+  // Karta „Bez partii (n)” – Historia i Postępy „Wg partii”.
+  function noneCard() {
+    const l = MU.noneList(TR.list()); if (!l.length) return '';
+    return `<div class="dcard tnonecard"><div class="h">Bez partii (${l.length})</div>
+        <div class="s">Tych ćwiczeń nie ma w katalogu, więc nie liczą się w partiach. Jeden wybór dotyczy wszystkich treningów z taką nazwą.</div>
+        ${l.map((e) => { const sub = e.n === 1 ? 'w 1 treningu' : 'w ' + e.n + ' treningach'; return `<button class="tnonerow" data-a="trmpopen" data-nm="${esc(e.name)}" aria-haspopup="dialog" aria-label="${esc(e.name + ', ' + sub + '. Dotknij, aby wybrać partie.')}"><span class="n">${esc(e.name)}</span><span class="c">${sub}</span>${K.chev}</button>`; }).join('')}</div>`;
+  }
+  // Okno „Partie: nazwa ćwiczenia” (pełny ekran).
+  function musDialog() {
+    const mp = T.mp; if (!mp) return '';
+    const nm = mp.nm, c = MU.inCat(nm), own = MU.hasOwn(nm);
+    const rows = MU.G.map((g) => {
+      const isM = mp.m === g.id, isA = mp.a.indexOf(g.id) >= 0, dis = g.id === 'full' || isM || mp.m === 'full';
+      return `<div class="tmprow"><span class="dot" style="background:${g.c}"></span><span class="nm">${esc(g.n)}</span>
+          <button role="radio" class="mbt${isM ? ' on' : ''}" style="--mc:${g.c}" aria-checked="${isM}" aria-label="${esc(g.n + ': partia główna')}" data-a="trmpmain" data-m="${g.id}">Główna</button>
+          <button role="checkbox" class="abt${isA ? ' on' : ''}" style="--mc:${g.c}${isA ? ';background:' + g.c + '33' : ''}" aria-checked="${isA}" aria-label="${esc(g.n + ': partia pomocnicza')}" data-a="trmpaux" data-m="${g.id}"${dis && !isA ? ' aria-disabled="true" disabled' : ''}>Pomocnicza</button></div>`;
+    }).join('');
+    return `<div class="tcover tmpover" role="dialog" aria-modal="true" aria-label="Partie ćwiczenia">
+        <div class="topbar" style="padding:16px 8px 0 8px"><button class="iconbtn" data-a="trmpclose" aria-label="Zamknij bez zapisu">${K.x}</button><h2 class="tmpt">${esc('Partie: ' + nm)}</h2></div>
+        <div class="tcbody" style="gap:4px">
+          <div style="font-size:13px;color:var(--muted);line-height:1.4">${esc('Wybierz jedną partię główną i dowolnie wiele pomocniczych. Zmiana dotyczy wszystkich treningów i planów z ćwiczeniem „' + nm + '”, także dawnych.')}</div>
+          <div class="tmphead" aria-hidden="true"><span style="flex:1">Partia</span><span class="c1">Główna</span><span class="c2">Pomocnicza</span></div>
+          <div role="radiogroup" aria-label="Partia główna" style="display:contents">${rows}</div>
+          <div role="status" class="tmpsum">${(mp.a.length ? 'Pomocnicze: ' + mp.a.length : 'Bez pomocniczych') + (mp.m === 'full' ? ' · „Całe ciało” działa jak partia główna bez pomocniczych' : '')}</div>
+          ${own && c ? '<button class="tmprest" data-a="trmprest">Przywróć z katalogu</button>' : ''}
+        </div>
+        <div class="tcfoot" style="display:flex;gap:10px"><button class="btn2" style="height:52px;padding:0 20px" data-a="trmpclose">Anuluj</button>
+          ${mp.m ? '<button class="tprimary" style="flex:1" data-a="trmpsave">Zapisz partie</button>' : '<button class="tprimary off" style="flex:1" data-a="trmpsave" aria-disabled="true" aria-label="Zapisz partie – najpierw wybierz partię główną">Wybierz partię główną</button>'}</div></div>`;
+  }
+  // Odświeżenie miejsc z partiami w formularzu po zmianie słownika (bez przerysowania pól nazw).
+  function liveMusAll() { const D = T.draft; if (!D) return; D.ex.forEach((x, i) => liveMus(i)); }
+
   // ---------- Historia treningów ----------
   // v36: wyszukiwarka po nazwie (fragment, bez wielkości liter i polskich znaków) i filtr znacznika – łączą się.
   function histCards() {
@@ -100,12 +159,13 @@
   }
   // Karta treningu (Historia; v41 – także „Aktywność fizyczna”, bez listy ćwiczeń)
   function tCard(w, reg, lines) {
-    const s = TR.stats(w), chips = chipsOf(s);
+    const s = TR.stats(w), chips = chipsOf(s), sm = lines && !isPol(w) ? MU.sum(w.ex) : null;
     return `<a class="dcard tcard" href="#/train/day/${w.id}" aria-label="Pokaż ćwiczenia z dnia ${esc(dl(w.d))}">
           <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div class="tdate">${esc(dl(w.d))}</div><div class="tname">${esc(w.name || 'Trening')}</div>${s.vol > 0 ? `<div class="tvol">Suma ciężaru: ${grp(s.vol)} kg</div>` : ''}</div><div style="color:var(--dim);display:flex">${K.chev}</div></div>
           ${metaRow(w, reg)}
           <div class="tchips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>
-          ${lines ? `<div class="tlines">${w.ex.map((x) => `<div><span>${esc(x.name)}</span><span class="d">${esc(exDetail(x))}</span></div>`).join('')}</div>` : ''}</a>`;
+          ${sm && sm.has ? `<div class="thmus"><div class="mchips">${MU.chipsSum(sm, 'sm')}</div><div class="thsil">${MU.sil(MU.levels(sm.parts), { max: 112 })}</div></div>` : ''}
+          ${lines ? `<div class="tlines">${w.ex.map((x) => { const p = isPol(w) ? null : MU.ofEx(x); return `<div><span>${esc(x.name)}${p && p.m ? `<span class="mchips xs">${MU.chipsOf(p, 'xs')}</span>` : ''}</span><span class="d">${esc(exDetail(x))}</span></div>`; }).join('')}</div>` : ''}</a>`;
   }
 
   // ---------- v41 (makieta v200): Aktywność fizyczna – kalendarz miesięczny i wpisy ----------
@@ -167,9 +227,10 @@
             <input id="th-tq" class="thsel" type="search" autocomplete="off" maxlength="20" placeholder="Szukaj po kategorii (wpisz frazę)" aria-label="Szukaj po kategorii" value="${esc(T.tq)}" data-in="train-tq">
             <button class="thsw thcfg" data-a="trcatopen" data-m="hist" aria-haspopup="dialog">${CATI}<span style="flex:1">Konfiguracja kategorii</span><span style="font-size:12px;color:var(--muted)">${reg.length}</span></button>
             <button class="thsw" role="switch" aria-checked="${T.hideP}" data-a="trhidep"><span class="sw${T.hideP ? ' on' : ''}" aria-hidden="true"><span></span></span><span style="flex:1">Ukryj treningi z synchronizacji (Polar)</span></button></div>
+          ${noneCard()}
           <div class="thlist" data-thlist>${histCards()}</div>`
         : `<div class="dcard tempty"><div style="color:var(--violet)">${K.big(P.dumbbell)}</div><div style="font-size:16px;font-weight:600">Brak treningów</div><div class="para" style="text-align:center">Dodaj pierwszy trening: wybierz datę i zapisz wykonane ćwiczenia.</div></div>`}
-      </div>${catOverlay()}</main>`;
+      </div>${catOverlay()}${musDialog()}</main>`;
   }
   // v38 (makieta v187/v190): „Konfiguracja kategorii” – wspólny ekran dla Historii (lista, usuwanie, dodawanie) i formularza
   // treningu (to samo + pola wyboru kategorii treningu; nowa kategoria od razu zaznaczona). Usunięcie znika też z treningów.
@@ -213,7 +274,9 @@
       } else {
         rows = [['Czas', fmt(x.min) + ' min']].concat(ivs(x).map((v) => ['Interwał: ' + pl(v.rounds, 'runda', 'rundy', 'rund'), v.work + ' s / ' + v.rest + ' s'])).concat(x.watts ? [['Średnia moc', x.watts + ' W']] : []).concat(x.km ? [['Dystans', fmt(x.km) + ' km']] : []);
       }
+      const mp = isPol(w) ? null : MU.ofEx(x);
       return `<div class="dcard tdex"><div class="tdh"><div class="nm">${esc(x.name)}</div><span class="kind">${x.kind === 'str' ? 'Siłowe' : 'Kondycyjne'}</span></div>
+          ${mp && mp.m ? `<div class="mchips">${MU.chipsOf(mp, 'sm')}</div>` : ''}
           <div class="tdrows">${rows.map((r) => `<div><span>${esc(r[0])}</span><span class="b">${esc(r[1])}</span></div>`).join('')}</div>
           ${sum ? `<div class="tsum">${esc(sum)}</div>` : ''}</div>`;
     }).join('');
@@ -225,6 +288,7 @@
           <div class="tchips">${chipsOf(s).map((c) => `<span>${esc(c)}</span>`).join('')}</div></div>
         ${w.src === 'polar' && w.pol ? `<div class="dcard tpolcard"><div class="h">Dane z Polar Flow (tylko do odczytu)</div>${polRows(w.pol).map((r) => `<div class="r"><span>${esc(r[0])}</span><span class="b">${esc(r[1])}</span></div>`).join('')}</div>` : ''}
         ${dayPolar(w)}
+        ${(() => { const sm = isPol(w) ? null : MU.sum(w.ex); return sm && sm.has ? `<div class="dcard tmuscard"><div class="tmush">Partie w tym treningu</div><div class="mchips">${MU.chipsSum(sm, 'sm')}</div>${MU.sil(MU.levels(sm.parts))}</div>` : ''; })()}
         <div class="eyebrow" style="margin-top:2px">Wykonane ćwiczenia</div>
         ${exs}
         <a class="taddex" style="height:48px" href="#/train/edit/${w.id}">${K.pencil}<span>Edytuj trening</span></a>
@@ -250,6 +314,7 @@
           <div class="tplname">${esc(p.name)}</div><div style="font-size:12px;color:var(--muted)">${pl(p.ex.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}</div>
           ${p.tags.length ? `<div class="tmeta">${p.tags.map((t) => `<span class="ttag" style="--tc:${tagCol(reg, t)}">${esc(t)}</span>`).join('')}</div>` : ''}</div>
           <a class="tplpen" href="#/train/plan/${p.id}" aria-label="${esc('Edytuj plan ' + p.name)}">${K.pencil}</a></div>
+        ${(() => { const sm = MU.sum(p.ex); return sm.has ? `<div class="thmus"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="font-size:12px;color:var(--muted)">Partie w tym planie</div><div class="mchips">${MU.chipsSum(sm, 'sm')}</div></div><div class="thsil">${MU.sil(MU.levels(sm.parts), { max: 112 })}</div></div>` : ''; })()}
         ${p.ex.length ? `<div class="tpllines">${p.ex.slice(0, 4).map(line).join('')}${p.ex.length > 4 ? `<div style="font-size:12px;color:var(--dim)">+ ${p.ex.length - 4} więcej</div>` : ''}</div>` : ''}
         <button class="tpluse" data-a="trplanuse" data-id="${p.id}">${ic(20, 2, '<path d="M8 5v14l11-7z"></path>')}<span>Użyj jako trening</span></button>
         <button class="tplsched" data-a="trsched" data-id="${p.id}" aria-haspopup="dialog">${ic(20, 1.8, '<rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M8 3v4M16 3v4M3.5 10h17M12 13v4M10 15h4"></path>')}<span>Zaplanuj trening</span></button></div>`;
@@ -284,9 +349,9 @@
   // ---------- Postępy ----------
   // v37 (makieta v185/v186): przełącznik Ćwiczenie · Wg znacznika (stan nie jest pamiętany po wyjściu z ekranu)
   function viewProgress() {
-    const tabs = `<div class="seg tv tint" role="radiogroup" aria-label="Widok postępów">${[['ex', 'Ćwiczenie'], ['tag', 'Wg kategorii']].map(([v, l]) => `<button role="radio" aria-checked="${T.pview === v}" class="${T.pview === v ? 'on' : ''}" data-a="trpview" data-v="${v}">${l}</button>`).join('')}</div>`;
+    const tabs = `<div class="seg tv tint" role="radiogroup" aria-label="Widok postępów">${[['ex', 'Ćwiczenie'], ['tag', 'Wg kategorii'], ['mus', 'Wg partii']].map(([v, l]) => `<button role="radio" aria-checked="${T.pview === v}" class="${T.pview === v ? 'on' : ''}" data-a="trpview" data-v="${v}">${l}</button>`).join('')}</div>`;
     return `<main class="screen">${topbar('Postępy')}
-      <div class="dscroll" data-scroll="train-prog">${tabs}${T.pview === 'tag' ? progTag() : progEx()}</div></main>`;
+      <div class="dscroll" data-scroll="train-prog">${tabs}${T.pview === 'tag' ? progTag() : T.pview === 'mus' ? progMus() : progEx()}</div>${musDialog()}</main>`;
   }
   // Postępy wg kategorii (v37, v38 – makieta v187): wybór z listy rozwijanej (kropka koloru, liczba treningów); tylko treningi
   // wpisane w aplikacji (bez Polar); miara – suma ciężaru, a gdy żaden trening kategorii nie ma ćwiczeń siłowych – czas kondycji.
@@ -390,6 +455,74 @@
             <div style="font-size:12px;line-height:1.4;color:var(--dim);padding:8px 0 4px;border-top:1px solid var(--line)">${card ? 'Dla każdego treningu bierzemy średnią moc podaną przy tym ćwiczeniu kondycyjnym. Ćwiczenia bez podanej mocy nie pojawiają się na liście.' : 'Dla każdego treningu bierzemy największy ciężar z serii tego ćwiczenia; „Powt.” to powtórzenia w tej serii. Ćwiczenia z zaznaczonym „Ciężarem własnym” nie pojawiają się na liście.'}</div>` : ''}</div>`;
   }
 
+  // v58 (R19, makieta v304): Postępy „Wg partii” – tydzień pon.–niedz., Serie / Objętość (kg), mapa cieplna, lista 12 partii,
+  // wykres ostatnich tygodni i ćwiczenia partii (wiersz otwiera trening). Tylko treningi wpisane w aplikacji, tylko siłowe.
+  function musWeek(own, k) {
+    const s = C.addDays(C.mondayOf(C.todayKey()), 7 * k), e = C.addDays(s, 6);
+    const vals = {}, by = {}; let none = 0, any = 0;
+    MU.G.forEach((g) => { vals[g.id] = { sets: 0, vol: 0 }; by[g.id] = {}; });
+    own.forEach((w) => { if (w.d < s || w.d > e) return; (w.ex || []).forEach((x) => {
+      if (x.kind !== 'str') return;
+      const p = MU.part(x.name); if (!p.m) { none += 1; return; }
+      any += 1;
+      const n = (x.sets || []).reduce((t, r) => t + (+r.n || 0), 0), v = x.bw ? 0 : TR.volOf(x);
+      const add = (id, sh, role) => {
+        vals[id].sets += n * sh; vals[id].vol += v * sh;
+        const kk = MU.norm(x.name), c = by[id][kk] || (by[id][kk] = { name: String(x.name).trim(), role, sets: 0, vol: 0, wid: w.id, d: w.d });
+        c.sets += n * sh; c.vol += v * sh; if (w.d > c.d || (w.d === c.d && w.id > c.wid)) { c.wid = w.id; c.d = w.d; }
+      };
+      add(p.m, 1, 'main'); p.a.forEach((id) => { if (id !== p.m) add(id, 0.5, 'aux'); });
+    }); });
+    return { s, e, vals, by, none, any };
+  }
+  function progMus() {
+    const own = TR.list().filter((w) => w.src !== 'polar'), mm = T.mm === 'vol' ? 'vol' : 'sets', off = Math.min(0, T.mwk || 0);
+    const cur = musWeek(own, off), prev = musWeek(own, off - 1);
+    const dm = (k) => k.slice(8) + '.' + k.slice(5, 7);
+    const f1 = (n) => fmt(Math.round(n * 10) / 10), g0 = (n) => grp(Math.round(n));
+    const show = (v) => (mm === 'sets' ? f1(v) + (Math.abs(v - 1) < 1e-9 ? ' seria' : ' serii') : g0(v) + ' kg');
+    const num1 = (v) => (mm === 'sets' ? f1(v) : g0(v));
+    const get = (a, id) => a.vals[id][mm];
+    const max = Math.max(0, ...MU.G.map((g) => get(cur, g.id)));
+    const hv = {}; MU.R.forEach((id) => { hv[id] = max > 0 ? get(cur, id) / max : 0; });
+    if (max > 0 && get(cur, 'full') > 0) MU.R.forEach((id) => { hv[id] = Math.max(hv[id], 0.25 * get(cur, 'full') / max); });
+    const sel = T.mpid && MU.by[T.mpid] ? T.mpid : null;
+    const rows = MU.G.map((g) => {
+      const v = get(cur, g.id), pv = get(prev, g.id), d = Math.round((v - pv) * 10) / 10, z = v === 0 && pv === 0;
+      const dt = z ? '—' : pv === 0 ? 'nowa' : d > 0 ? '+' + num1(d) : d < 0 ? '−' + num1(-d) : '0';
+      const dc = z ? 'n' : d > 0 || pv === 0 ? 'g' : d < 0 ? 'b' : 'n';
+      return `<button class="tmrow${sel === g.id ? ' on' : ''}" data-a="trmpid" data-m="${g.id}" aria-pressed="${sel === g.id}" aria-label="${esc(g.n + ': ' + show(v) + (z ? '' : ', zmiana ' + dt))}">
+          <span class="t"><span class="dot" style="background:${g.c}"></span><span class="nm">${esc(g.n)}</span><span class="v">${esc(show(v))}</span><span class="d ${dc}">${dt}</span></span>
+          <span class="bar"><span style="width:${max > 0 ? Math.round(100 * v / max) : 0}%;background:${g.c}"></span></span></button>`;
+    }).join('');
+    const hasOlder = own.some((w) => w.d < cur.s && w.ex.some((x) => x.kind === 'str'));
+    const head = `<div class="dcard tmusprog">
+        <div class="tmweek"><button class="dparr" data-a="trmwk" data-k="${off - 1}" aria-label="Poprzedni tydzień">${I.prev}</button>
+          <div class="c" role="status" aria-live="polite"><div class="w">${dm(cur.s)} – ${dm(cur.e)}.${cur.e.slice(0, 4)}</div><div class="s">${off === 0 ? 'Bieżący tydzień (pon.–niedz.)' : off === -1 ? 'Poprzedni tydzień' : (-off) + ' tyg. temu'}</div></div>
+          <button class="dparr" data-a="trmwk" data-k="${off + 1}" aria-label="Następny tydzień"${off >= 0 ? ' disabled aria-disabled="true"' : ''}>${I.next}</button></div>
+        <div class="seg tv tint" role="radiogroup" aria-label="Miara">${[['sets', 'Serie'], ['vol', 'Objętość (kg)']].map(([v, l]) => `<button role="radio" aria-checked="${mm === v}" class="${mm === v ? 'on' : ''}" data-a="trmm" data-v="${v}">${l}</button>`).join('')}</div>
+        ${cur.any ? `<div style="font-size:12px;color:var(--muted)">Im mocniejszy kolor, tym więcej pracy partii w tym tygodniu. Dotknij partii, aby zobaczyć szczegóły.</div>${MU.sil(MU.heat(hv), { tap: 'trmpid', label: 'Mapa cieplna partii w tygodniu, przód i tył' })}`
+          : `<div class="tmempty">W tym tygodniu nie ma jeszcze treningów siłowych z partiami.${hasOlder ? `<button data-a="trmwk" data-k="${off - 1}">Pokaż poprzedni tydzień</button>` : ''}</div>`}
+        <div class="tmrows">${rows}</div>
+        ${cur.none ? `<div style="font-size:12px;line-height:1.4;color:var(--danger)">${esc('Bez partii: ' + pl(cur.none, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') + ' w tym tygodniu (nie liczą się).')}</div>` : ''}
+        <div class="tmusnote" style="padding-top:6px;border-top:1px solid var(--line)">${mm === 'sets' ? 'Seria z partii głównej liczy się za 1, z pomocniczej za 0,5. Liczone tylko treningi wpisane w aplikacji; treningi z Polar Flow i ćwiczenia kondycyjne nie są brane pod uwagę.' : 'Objętość to serie × powtórzenia × ciężar, z tymi samymi udziałami (główna 1, pomocnicza 0,5). Ćwiczenia z ciężarem własnym nie mają objętości, więc liczą się tylko w trybie Serie.'}</div></div>`;
+    let det = '';
+    if (sel) {
+      const g = MU.by[sel], ks = []; for (let k = 0; k >= -9; k--) ks.push(k);
+      const bv = ks.map((k) => get(musWeek(own, k), sel)), bmax = Math.max(1e-9, ...bv);
+      const bars = ks.map((k, i) => { const v = bv[i], on = k === off; return `<button class="tmbar${on ? ' on' : ''}" data-a="trmwk" data-k="${k}" aria-pressed="${on}" aria-label="${esc('Tydzień od ' + dm(C.addDays(C.mondayOf(C.todayKey()), 7 * k)) + ': ' + show(v))}"><span class="v">${v ? num1(v) : ''}</span><span class="b" style="height:${v ? Math.max(6, Math.round(88 * v / bmax)) : 3}px;background:${on ? g.c : g.c + '40'};border-color:${g.c}"></span><span class="l">${dm(C.addDays(C.mondayOf(C.todayKey()), 7 * k))}</span></button>`; }).join('');
+      const ex = Object.keys(cur.by[sel]).map((k) => cur.by[sel][k]).sort((a, b) => b[mm] - a[mm]);
+      det = `<div class="dcard tmdet"><div class="hd"><span class="dot" style="background:${g.c}"></span><div class="t">${esc(g.n)}</div><button class="iconbtn soft" data-a="trmpidx" aria-label="Zamknij szczegóły partii">${K.x}</button></div>
+          <div style="display:flex;justify-content:space-between;gap:8px"><div class="eyebrow">Ostatnie tygodnie</div><div style="font-size:12px;color:var(--muted)">${mm === 'sets' ? 'serie' : 'kg'}</div></div>
+          <div class="tmbars" tabindex="0" aria-label="Wykres tygodni, przewijany w poziomie">${bars}</div>
+          <div class="eyebrow">Ćwiczenia w tym tygodniu</div>
+          ${ex.length ? ex.map((c) => `<a class="tmex" href="#/train/day/${c.wid}" aria-label="${esc('Otwórz trening z ćwiczeniem ' + c.name)}"><span class="n"><span>${esc(c.name)}</span><span class="r">${c.role === 'main' ? 'partia główna' : 'pomocnicza (liczona za 0,5)'}</span></span><span class="v">${esc(show(c[mm]))}</span>${K.chev}</a>`).join('')
+            : '<div style="font-size:13px;color:var(--muted)">Ta partia nie była w tym tygodniu ćwiczona.</div>'}</div>`;
+    }
+    return head + noneCard() + det;
+  }
+  function livePlanMus() { const D = T.draft, el = document.querySelector('[data-pmus]'); if (D && D.plan && el) el.innerHTML = planMus(D); }
+
   // ---------- Formularz treningu ----------
   const blankIv = () => ({ work: '', rest: '', rounds: '' });
   const blankEx = () => ({ name: '', kind: 'str', bw: false, sets: [{ n: '3', kg: '', reps: '10' }], min: '', iv: false, ivs: [blankIv()], watts: '', km: '' });
@@ -474,12 +607,13 @@
             ${err(T.tried && !(q.n && q.kg && q.reps), (x.bw ? 'Serie 1–99, powtórzenia 1–999.' : 'Serie 1–99, powtórzenia 1–999, ciężar 0–999 kg.'), 's' + i + '-' + j)}</div>`;
       }).join('') : '';
       const sum = sumTxt(x);
-      return `<div class="dcard tex">
+      return `<div class="dcard tex"${D.plan && T.mf && !exMatch(x, T.mf) ? ' hidden' : ''}>
           <div style="display:flex;align-items:flex-start;gap:6px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
               <label for="ex-${i}-name" style="font-size:12px;color:var(--muted)">Nazwa ćwiczenia *</label>
               <input id="ex-${i}-name" class="tin txt${bad(!r.name)}" type="text" maxlength="50" autocomplete="off" value="${esc(x.name)}" placeholder="np. Przysiad ze sztangą" data-in="train-name" data-i="${i}" aria-autocomplete="list" aria-controls="sugg-${i}">
               <div class="tsugg" id="sugg-${i}" role="listbox" aria-label="Podpowiedzi ćwiczeń" data-sugg="${i}" hidden></div>
               ${err(T.tried && !r.name, 'Nazwa ćwiczenia jest wymagana.', 'n' + i)}
+              ${(() => { const h = musRow(x, i); return `<div class="tmus" data-mus="${i}"${h ? '' : ' hidden'}>${h}</div>`; })()}
               ${(() => { const h = lastHtml(D, i); return `<div class="tlast" data-last="${i}"${h ? '' : ' hidden'}>${h}</div>`; })()}</div>
             <button class="bdico del" style="margin-top:20px;flex:none" data-a="trexdel" data-i="${i}" aria-label="Usuń ćwiczenie ${esc(x.name || String(i + 1))}">${K.trash}</button></div>
           <div class="tkind" role="radiogroup" aria-label="Rodzaj ćwiczenia"><button role="radio" class="${isStr ? 'on' : ''}" aria-checked="${isStr}" data-a="trkind" data-i="${i}" data-v="str">Siłowe</button><button role="radio" class="${isStr ? '' : 'on'}" aria-checked="${!isStr}" data-a="trkind" data-i="${i}" data-v="car">Kondycyjne</button></div>
@@ -516,7 +650,7 @@
           <div style="display:flex;flex-direction:column;gap:4px"><label for="p-name" style="font-size:14px">Nazwa planu *</label>
             <input id="p-name" class="tin txt${bad(!ck.nameOk)}" type="text" maxlength="40" autocomplete="off" value="${esc(D.name)}" placeholder="np. Trening A – klatka" data-in="train-wname">
             ${err(T.tried && !ck.nameOk, 'Nazwa planu jest wymagana.', 'pname')}</div>
-          ${tagBlock(D)}</div>` : '';
+          ${tagBlock(D)}</div><div data-pmus>${planMus(D)}</div>` : '';
     return `<main class="screen">${topbar(P2 ? (D.pid ? 'Edytuj plan' : 'Nowy plan') : D.id ? 'Edytuj trening' : 'Nowy trening')}
       <div class="dscroll" data-scroll="${P2 ? 'train-planedit' : 'train-edit'}">
         ${P2 ? head : `${D.fromPlan ? `<div class="dcard tplnote" role="note">${ic(18, 1.8, P.plan)}<span>${esc('Ćwiczenia z planu „' + D.fromPlan + '”. Ustaw datę i popraw ciężary lub powtórzenia – plan zostaje bez zmian.')}</span></div>` : ''}
@@ -546,7 +680,7 @@
         <button id="trpsave" class="tprimary${ck.ok ? '' : ' off'}" style="flex:1;min-width:0;font-size:15px" data-a="trpsave">Zapisz plan</button></div>`
       : `<div class="footbar" style="gap:10px"><button class="btn2" style="height:52px;padding:0 18px" data-a="navback">Anuluj</button>
         <button id="trsave" class="tprimary${ck.ok ? '' : ' off'}" style="flex:1" data-a="trsave">Zapisz trening</button></div>`}
-      ${catOverlay()}</main>`;
+      ${catOverlay()}${musDialog()}</main>`;
   }
   // v38 (makieta v190): pole „Kategorie” – przycisk z wybranymi kategoriami otwiera „Konfigurację kategorii” z polami wyboru.
   function tagBlock(D) {
@@ -605,6 +739,7 @@
     const seen = {}, all = [], add = (x) => { const k = norm(x.name.trim()); if (!k || seen[k]) return; seen[k] = 1; all.push({ name: x.name.trim(), kind: x.kind, bw: x.kind === 'str' && !!x.bw }); };
     D.ex.forEach((x, j) => { if (j !== i) add(x); });
     TR.known().forEach(add);
+    MU.names().forEach(add);   // v58: także ćwiczenia z katalogu partii i słownika własnego
     const c = all.filter((k) => norm(k.name) !== qn && norm(k.name).indexOf(qn) >= 0);
     c.sort((a, b) => (norm(a.name).indexOf(qn) === 0 ? 0 : 1) - (norm(b.name).indexOf(qn) === 0 ? 0 : 1));
     return c.slice(0, 5);
@@ -615,7 +750,7 @@
     const box = document.querySelector('.tsugg[data-sugg="' + i + '"]'); if (!box) return;
     const list = T.sg === i ? suggFor(i) : [];
     T.sugg = list;
-    box.innerHTML = list.map((k, n) => `<button role="option" data-a="trsugg" data-i="${i}" data-k="${n}"><span class="n">${esc(k.name)}</span><span class="s">${k.kind === 'car' ? 'Kondycyjne' : k.bw ? 'Siłowe · ciężar własny' : 'Siłowe'}</span></button>`).join('');
+    box.innerHTML = list.map((k, n) => `<button role="option" data-a="trsugg" data-i="${i}" data-k="${n}"><span class="n">${esc(k.name)}</span><span class="s">${(k.kind === 'car' ? 'Kondycyjne' : k.bw ? 'Siłowe · ciężar własny' : 'Siłowe') + (() => { const p = k.kind === 'str' ? MU.part(k.name) : null; return p && p.m ? ' · ' + MU.by[p.m].n : ''; })()}</span></button>`).join('');
     box.hidden = !list.length;
   }
 
@@ -734,7 +869,25 @@
     trday: (el) => { T.day = +el.dataset.id; R(); },
     trdate: () => { const D = T.draft; if (D) A.datePick({ value: D.d, min: '2020-01-01', max: C.todayKey(), onPick: (k) => { D.d = k; } }); },
     trtab: () => { T.tabOpen = !T.tabOpen; R(); },
-    trpview: (el) => { T.pview = el.dataset.v === 'tag' ? 'tag' : 'ex'; R(); },
+    trpview: (el) => { T.pview = ['tag', 'mus'].indexOf(el.dataset.v) >= 0 ? el.dataset.v : 'ex'; R(); },
+    // v58 (R19): partie mięśniowe
+    trmpopen: (el) => {
+      let nm = el.dataset.nm;
+      if (nm == null) { const D = T.draft, x = D && D.ex[+el.dataset.i]; if (!x) return; nm = x.name; }
+      nm = String(nm || '').trim(); if (!nm) return;
+      const p = MU.part(nm); T.mp = { nm, m: p.m, a: p.a.slice() }; T.sg = null; R();
+      const f = document.querySelector('.tmpover [data-a=trmpclose]'); if (f) f.focus();
+    },
+    trmpmain: (el) => { const mp = T.mp, id = el.dataset.m; if (!mp || mp.m === id) return; mp.m = id; mp.a = id === 'full' ? [] : mp.a.filter((q) => q !== id); R(); },
+    trmpaux: (el) => { const mp = T.mp, id = el.dataset.m; if (!mp) return; const on = mp.a.indexOf(id) >= 0; if (!on && (id === 'full' || mp.m === id || mp.m === 'full')) return; mp.a = on ? mp.a.filter((q) => q !== id) : mp.a.concat([id]); R(); },
+    trmpclose: () => { T.mp = null; R(); },
+    trmpsave: () => { const mp = T.mp; if (!mp || !mp.m) return; MU.set(mp.nm, mp.m, mp.a); T.mp = null; R(); },
+    trmprest: () => { const mp = T.mp; if (!mp) return; MU.restore(mp.nm); T.mp = null; R(); },
+    trmf: (el) => { const id = el.dataset.m || null; T.mf = id && T.mf !== id ? id : null; R(); },
+    trmwk: (el) => { T.mwk = Math.min(0, (+el.dataset.k || 0)); R(); },
+    trmm: (el) => { T.mm = el.dataset.v === 'vol' ? 'vol' : 'sets'; R(); },
+    trmpid: (el) => { const id = el.dataset.m; T.mpid = T.mpid === id ? null : id; R(); },
+    trmpidx: () => { T.mpid = null; R(); },
     trptag: (el) => { T.ptag = el.dataset.t; T.tday = null; T.tdd = false; R(); },
     trtdd: () => { T.tdd = !T.tdd; R(); },
     trtday: (el) => { T.tday = +el.dataset.id; R(); },
@@ -817,7 +970,7 @@
       const i = +el.dataset.i, j = +el.dataset.j, x = D.ex[i];
       const clean = (dec, max) => { el.value = el.value.replace(dec ? /[^0-9,.]/g : /[^0-9]/g, '').slice(0, max); return el.value; };
       if (k === 'train-wname') D.name = el.value.slice(0, 40);
-      else if (k === 'train-name') { x.name = el.value.slice(0, 50); T.sg = i; showSugg(i); liveLast(i); }
+      else if (k === 'train-name') { x.name = el.value.slice(0, 50); T.sg = i; showSugg(i); liveLast(i); liveMus(i); livePlanMus(); }
       else if (k === 'train-n') x.sets[j].n = clean(false, 2);
       else if (k === 'train-kg') x.sets[j].kg = clean(true, 6);
       else if (k === 'train-reps') x.sets[j].reps = clean(false, 3);
@@ -832,6 +985,7 @@
     onChange(el, k) { if (k === 'train-cuntil' && window.TrainRecUI) { window.TrainRecUI.onInput(el, k); return; } if (k === 'train-date' && T.draft) { T.draft.d = el.value; live(); } },
     onEscape() {
       if (window.TrainRecUI && window.TrainRecUI.onEscape()) return true;
+      if (T.mp) { T.mp = null; return true; }
       if (T.cat) { T.cat = null; return true; }
       if (T.dup) { T.dup = null; return true; }
       if (T.tdd) { T.tdd = false; return true; }
@@ -846,9 +1000,10 @@
       if (r.name === 'train' && r.arg === 'progress') { T.sel = null; T.day = null; }   // v25: Postępy zawsze od najnowszego wyniku
       if (window.TrainRecUI) window.TrainRecUI.onRoute(r);
       if (!(r.name === 'train' && (r.arg === 'edit' || (r.arg === 'plan' && r.arg2)))) T.draft = null;
-      T.cat = null; T.tdd = false; T.dup = null; T.smsg = null;
+      T.cat = null; T.tdd = false; T.dup = null; T.smsg = null; T.mp = null;
+      if (!(r.name === 'train' && r.arg === 'plan' && r.arg2)) T.mf = null;
       if (!(r.name === 'train' && ['history', 'day', 'edit'].indexOf(r.arg) >= 0)) { T.q = ''; T.tq = ''; T.hideP = false; }   // filtr Historii do wyjścia z niej
-      if (!(r.name === 'train' && ['progress', 'day', 'edit'].indexOf(r.arg) >= 0)) { T.pview = 'ex'; T.ptag = null; T.tday = null; T.tm = 'main'; }
+      if (!(r.name === 'train' && ['progress', 'day', 'edit'].indexOf(r.arg) >= 0)) { T.pview = 'ex'; T.ptag = null; T.tday = null; T.tm = 'main'; T.mwk = 0; T.mm = 'sets'; T.mpid = null; }
       if (!(r.name === 'train' && ['history', 'day', 'edit'].indexOf(r.arg) >= 0)) { T.qOpen = false; }
       T.qMsg = ''; T.pk = false;
       if (!(r.name === 'train' && ['cal', 'day', 'edit'].indexOf(r.arg) >= 0)) { T.cm = null; T.csel = ''; }   // v41: miesiąc i dzień kalendarza zostają przy powrocie z „Trening z dnia”   // v37: widok Postępów do wyjścia z nich (powrót z „Trening z dnia” go zachowuje)
