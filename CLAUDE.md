@@ -1,0 +1,63 @@
+# MyLife – zasady pracy dla modelu
+
+Aplikacja osobista (PWA, Android): planer, dieta, finanse, trening, rozliczenia, nawyki, cele.
+Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są po polsku.
+
+## Zanim zaczniesz
+1. Pracuj na aktualnym kodzie z `https://github.com/tomaszpohl/MyLife` (gałąź `main`), nie na wcześniejszych kopiach ani paczkach.
+2. Uruchom `py tests/run.py` (Linux: `python3 tests/run.py`), żeby znać stan przed zmianą.
+3. Przeczytaj w dokumentach projektu fragmenty dotyczące zmienianego modułu: `claude/design.md` (wygląd i reguły) oraz `claude/dev.md` (historia techniczna). Przy rozbieżności pierwszeństwo ma `design.md`.
+
+## Jak pracować
+- Gdy potrzebna jest decyzja, zapytaj. Nie rozstrzygaj sam i nie zmieniaj nic poza zleconym zakresem.
+- Przy większej zmianie najpierw pytania i plan, potem czekaj na akceptację.
+- Zmiana wyglądu: najpierw makieta, potem wdrożenie.
+- Jedna rozmowa to jedna funkcja lub poprawka.
+- Mów wprost, czego nie sprawdziłeś (np. telefonu, aparatu, prawdziwych kont).
+
+## Technika
+- Czysty HTML, CSS i JS, bez kompilacji i bez nowych zależności bez zgody właściciela.
+- Dane w `localStorage` na telefonie. Zmiana formatu wymaga migracji starych danych i starych kopii JSON.
+- Biblioteki w `lib/` są dołączone lokalnie. Aplikacja ma działać offline.
+- Publikacja: GitHub Pages z gałęzi `main`. Adres aplikacji się nie zmienia.
+
+## Mapa plików
+| Obszar | Pliki |
+| --- | --- |
+| Powłoka, planer, router, Ustawienia, kopia | `index.html`, `styles.css`, `app.js`, `core.js`, `sw.js`, `manifest.webmanifest` |
+| Ekrany wspólne | `today-ui.js`, `summary-ui.js`, `search-ui.js`, `shortcuts.js`, `xlsx-export.js` |
+| Dieta | `diet-pdf.js`, `diet-core.js`, `diet-ui.js`, `diet-prod.js`, `diet-scan.js` |
+| Skład ciała | `body-ui.js`, `body-cam.js`, `body-ocr.js`, `ocr-worker.js` |
+| Finanse | `fin-core.js`, `fin-ui.js`, `fin-import.js`, `pay-from.js` |
+| Trening | `train-core.js`, `train-ui.js`, `train-rec.js`, `train-rec-ui.js`, `train-muscles.js` |
+| Rozliczenia | `settle-core.js`, `settle-ui.js` |
+| Nawyki | `habits-core.js`, `habits-ui.js` |
+| Cele | `goals-core.js`, `goals-ui.js` |
+| Usługi zewnętrzne | `gcal.js`, `gcal-ui.js`, `polar.js`, `polar-ui.js`, `polar-sports.js`, `notif.js`, `notif-ui.js` |
+| Pośrednik Cloudflare | `worker.js` |
+
+## Testy
+- Wszystkie: `py tests/run.py`. Wybrane: `py tests/run.py 55 60`. Logi: `tests/out/`.
+- Wymagane: `playwright`, `pillow`, `reportlab`, `openpyxl`, Chromium, Node.js.
+- Testy interfejsu: Playwright, widok 390×844. Układ sprawdzają pliki `layout*.py`.
+- Nowa funkcja ma nowy test w `tests/tools/` (`testNN.py`). Ścieżki tylko z `tests/tools/paths.py`.
+- `test42.py` jest pomijany, gdy brak nagrania z kamery.
+- Czerwony test oznacza błąd do wyjaśnienia. Nie usuwaj i nie osłabiaj sprawdzeń, żeby przeszedł.
+
+## Nowa wersja
+1. Podbij `VERSION` w `sw.js` (`mylife-vN`) i `APP_VERSION` w `app.js`.
+2. Nowy plik aplikacji dodaj do `index.html` i do listy plików offline w `sw.js`.
+3. Dopisz wpis w `claude/dev.md` i w „Historii zmian” w `README.md`.
+4. Uruchom wszystkie testy.
+5. Dostarcz tylko pełną paczkę `mylife-pwa-vN.zip`: aplikacja razem z `tests/` (bez `tests/out/`) i `.gitignore`.
+6. Wypisz pliki usunięte w tej wersji (kopiowanie paczki ich nie usuwa).
+7. Napisz, czy zmienił się `worker.js` (wymaga osobnego wdrożenia w Cloudflare).
+8. Przypomnij o testach przed publikacją i podaj komendy z `claude/wydawanie.md`.
+
+## Nie rób
+- Nie dodawaj do repozytorium zrzutów ekranu, PDF-ów, kopii danych ani prawdziwych danych. Repozytorium jest publiczne. W testach tylko dane zmyślone.
+- Nie umieszczaj w kodzie haseł, tokenów ani kluczy.
+- Nie zmieniaj nazw istniejących kluczy `localStorage` (także starego `mylive.v1`): użytkownik straciłby dane.
+- Nie zmieniaj adresu aplikacji.
+- Nie modyfikuj bibliotek w `lib/`.
+- Nie wysyłaj zmian do repozytorium bez wyraźnej prośby.
