@@ -35,14 +35,28 @@
     const on = !!(st && st.pfConf);
     return `<button class="pfconf" role="checkbox" aria-checked="${on}" data-pfconf="${ctx}"><span class="pfbox${on ? ' on' : ''}" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2A2415" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span><span>${esc(confText(i))}</span></button>`;
   }
-  // Pole w oknie (ctx – nazwa okna, unikalna na ekranie)
+  // Pole w oknie (ctx – nazwa okna, unikalna na ekranie). v59 (poprawka z 05.12.2026, makieta 310): przycisk jak „Kategoria”
+  // (nazwa, kwota, strzałka) i panel z pozycjami 44 px zamiast systemowej listy; stan rozwinięcia w st.pfOpen.
+  function amtOf(st, a) { const Fi = F(); return Fi.money(a.id === (st && st.pfOwn && st.pfOwn.aid) ? Fi.r2(a.val + st.pfOwn.cut) : a.val); }
+  function ddHtml(ctx, st) {
+    const Fi = F(), s = sel(st), as = Fi.assets(), a = Fi.assetById(s), open = !!(st && st.pfOpen);
+    const name = a ? a.name : 'Nie zmieniaj majątku', am = a ? amtOf(st, a) : '';
+    const chk = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5BD0E8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>';
+    const opt = (v, t, m) => `<button role="option" class="pfopt${v === s ? ' on' : ''}" aria-selected="${v === s}" data-pfopt="${ctx}" data-v="${esc(v)}"><span class="n">${esc(t)}</span>${m ? `<span class="m">${esc(m)}</span>` : ''}${v === s ? chk : ''}</button>`;
+    return `<button type="button" id="pf-${ctx}" class="pfdd${open ? ' open' : ''}" data-pfbtn="${ctx}" data-value="${esc(s)}" aria-haspopup="listbox" aria-expanded="${open}" aria-label="${esc('Płatność z: ' + name + (am ? ', ' + am : ''))}"><span class="n">${esc(name)}</span>${am ? `<span class="m">${esc(am)}</span>` : ''}<svg class="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+      ${open ? `<div class="pfpanel"><div role="listbox" aria-label="Płatność z" class="pflist">${opt('', 'Nie zmieniaj majątku', '')}${as.map((x) => opt(x.id, x.name, amtOf(st, x))).join('')}</div></div>` : ''}`;
+  }
   function html(ctx, st, amt) {
-    const Fi = F(), s = sel(st), i = info(st, amt), as = Fi.assets();
-    const opt = (v, t) => `<option value="${esc(v)}"${v === s ? ' selected' : ''}>${esc(t)}</option>`;
-    return `<div class="pff" data-pff="${ctx}"><label class="eyebrow" for="pf-${ctx}">Płatność z</label>
-      <select id="pf-${ctx}" class="pfsel" data-pf="${ctx}">${opt('', 'Nie zmieniaj majątku')}${as.map((a) => opt(a.id, a.name + ' · ' + Fi.money(a.id === (st && st.pfOwn && st.pfOwn.aid) ? Fi.r2(a.val + st.pfOwn.cut) : a.val))).join('')}</select>
+    const i = info(st, amt);
+    return `<div class="pff" data-pff="${ctx}"><div class="eyebrow" id="pfl-${ctx}">Płatność z</div>
+      <div class="pfddw" data-pfdd="${ctx}">${ddHtml(ctx, st)}</div>
       <div class="pfnote${i.warn ? ' warn' : ''}" role="status" data-pfnote="${ctx}">${esc(i.text)}</div>
       <div data-pfc="${ctx}">${confHtml(ctx, st, i)}</div></div>`;
+  }
+  function redraw(ctx, focusSel) {
+    const r = R[ctx]; if (!r) return; const st = r.st(); if (!st) return;
+    const w = document.querySelector(`[data-pfdd="${ctx}"]`); if (w) w.innerHTML = ddHtml(ctx, st);
+    if (focusSel) { const f = document.querySelector(focusSel); if (f) f.focus(); }
   }
   // Odświeżenie notki i potwierdzenia bez przerysowania (np. przy pisaniu kwoty)
   function live(ctx) {
@@ -57,11 +71,25 @@
   // Po zapisie: zapamiętanie wyboru (decyzje 2 i 6)
   const remember = (st) => F().setSpendFrom(sel(st));
 
-  document.addEventListener('change', (e) => {
-    const s = e.target.closest && e.target.closest('select[data-pf]'); if (!s) return;
-    const r = R[s.dataset.pf]; if (!r) return; const st = r.st(); if (!st) return;
-    st.pf = s.value; st.pfConf = false; st.pfGone = false; live(s.dataset.pf);
-  });
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest && e.target.closest('[data-pfbtn], [data-pfopt]');
+    if (!t) {   // dotknięcie poza polem zwija otwarte listy
+      Object.keys(R).forEach((c) => { const st = R[c].st && R[c].st(); if (st && st.pfOpen && !(e.target.closest && e.target.closest(`[data-pfdd="${c}"]`))) { st.pfOpen = false; redraw(c); } });
+      return;
+    }
+    const ctx = t.dataset.pfbtn || t.dataset.pfopt, r = R[ctx]; if (!r) return; const st = r.st(); if (!st) return;
+    e.preventDefault(); e.stopPropagation();
+    if (t.dataset.pfbtn) { st.pfOpen = !st.pfOpen; redraw(ctx, st.pfOpen ? `[data-pfopt="${ctx}"].on` : `#pf-${ctx}`); return; }
+    st.pf = t.dataset.v; st.pfConf = false; st.pfGone = false; st.pfOpen = false;
+    redraw(ctx, `#pf-${ctx}`); live(ctx);
+  }, true);
+  // Escape zwija otwartą listę, zanim zamknie okno
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const c = Object.keys(R).find((k) => { const st = R[k].st && R[k].st(); return st && st.pfOpen && document.querySelector(`[data-pfdd="${k}"]`); });
+    if (!c) return;
+    R[c].st().pfOpen = false; redraw(c, `#pf-${c}`); e.preventDefault(); e.stopPropagation();
+  }, true);
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('[data-pfconf]'); if (!b) return;
     const r = R[b.dataset.pfconf]; if (!r) return; const st = r.st(); if (!st) return;
@@ -69,5 +97,5 @@
     const nb = document.querySelector(`[data-pfconf="${b.dataset.pfconf}"]`); if (nb) nb.focus();
   });
 
-  window.PayFrom = { reg, sel, info, blocked, html, live, remember };
+  window.PayFrom = { reg, sel, info, blocked, html, live, remember, redraw };
 })();

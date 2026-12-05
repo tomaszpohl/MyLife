@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v58 · 04.12.2026';
+  const APP_VERSION = 'v59 · 05.12.2026';
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
   const svg = (w, sw, body, extra) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${body}</svg>`;
@@ -1536,6 +1536,7 @@
       // v21: lista rozliczeń grupowych – wiersz wraca, a przeciągnięcie ≥100 px otwiera okno potwierdzenia.
       const kind = s.row.dataset.mswipe || '';
       if (kind === 'sc') { if (!cancelled && s.dx >= 100) { s.row.style.transform = 'translateX(110%)'; setTimeout(() => window.ShortcutsUI.swipeDelete(id), 180); } else { s.row.style.transform = 'translateX(0)'; setTimeout(() => s.wrap.classList.remove('swiping'), 200); } return; }   // v57: Pasek skrótów (z „Cofnij”)
+      if (kind === 'xcat') { if (!cancelled && s.dx >= 100) { s.row.style.transform = 'translateX(110%)'; setTimeout(() => window.TrainUI.swipeDelete(id), 180); } else { s.row.style.transform = 'translateX(0)'; setTimeout(() => s.wrap.classList.remove('swiping'), 200); } return; }   // v59: Katalog ćwiczeń (z „Cofnij”)
       if (kind === 'habit') { if (!cancelled && s.dx >= 100) { s.row.style.transform = 'translateX(110%)'; setTimeout(() => window.HabitsUI.swipeDelete(id), 180); } else { s.row.style.transform = 'translateX(0)'; setTimeout(() => s.wrap.classList.remove('swiping'), 200); } return; }   // v53: Nawyki (bez okna, z „Cofnij”)
       if (kind.indexOf('settle') === 0) { s.row.style.transform = 'translateX(0)'; setTimeout(() => { s.wrap.classList.remove('swiping'); if (!cancelled && s.dx >= 100) window.SettleUI.swipeDelete(id, kind); }, 200); return; }
       if (!cancelled && s.dx >= 100 && !blocked) { s.row.style.transform = 'translateX(110%)'; setTimeout(() => window.DietUI.swipeDelete(id), 180); }

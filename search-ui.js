@@ -80,6 +80,7 @@
     ['train', 'Aktywność fizyczna', '#/train/cal', 'Kalendarz miesiąca z treningami', 'aktywność kalendarz miesiąc treningi', 'cal2'],
     ['train', 'Historia treningów', '#/train/history', 'Zrealizowane treningi, kategorie, Polar', 'historia kategorie polar', 'clock'],
     ['train', 'Postępy', '#/train/progress', 'Wykresy postępów ćwiczeń, kategorii i partii mięśni', 'postępy wykres siła rekord partie mięśnie tydzień serie', 'trend'],
+    ['train', 'Katalog ćwiczeń', '#/train/catalog', 'Wszystkie ćwiczenia z treningów, partie mięśni, dodawanie, edycja i usuwanie', 'katalog ćwiczenia partie mięśnie słownik dodaj edytuj usuń', 'dumb'],
     ['train', 'Aktywności cykliczne', '#/train/recur', 'Powtarzane aktywności i statystyki', 'cykliczne aktywności statystyki serie spacer', 'repeat'],
     ['settle', 'Rozliczenia – przegląd', '#/settle', 'Należności, zobowiązania i grupy', 'rozliczenia start', 'bag'],
     ['settle', 'Należności i zobowiązania', '#/settle/debts', 'Kto jest mi winien i komu ja; synchronizacja z wydatkami', 'należności zobowiązania dług pożyczka spłata synchronizacja wydatki', 'arrows'],

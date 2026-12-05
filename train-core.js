@@ -203,6 +203,15 @@
   }
 
   // ---------- v48 (makieta v222–v227): Plan treningu – szablony { id, name, tags, ex } (ćwiczenia jak w treningu, bez daty) ----------
+  // v59 (R20): zmiana nazwy ćwiczenia siłowego w treningach (bez Polar) i planach – klucz po normalizacji z TrainMus.
+  function renameEx(oldKey, newName, normF) {
+    let n = 0; const nm = String(newName).trim().slice(0, 50);
+    const fix = (x) => { if (x.kind === 'str' && normF(x.name) === oldKey && x.name !== nm) { x.name = nm; n += 1; } };
+    db.list.forEach((w) => { if (w.src !== 'polar') (w.ex || []).forEach(fix); });
+    db.plans.list.forEach((p) => (p.ex || []).forEach(fix));
+    if (n) save();
+    return n;
+  }
   const plans = () => db.plans.list.slice().sort((a, b) => a.name.localeCompare(b.name, 'pl', { sensitivity: 'base' }) || a.id - b.id);
   const plan = (id) => db.plans.list.find((p) => p.id === +id) || null;
   function planUpsert(p) {
@@ -236,6 +245,6 @@
     return plans().filter((p) => { const q = nameSet(p.ex); return q.length === k.length && q.every((n, i) => n === k[i]); });
   }
 
-  window.Train = { plans, plan, planUpsert, planRemove, planDups, schedule, planTasks, load, save, list, get, upsert, remove, restore, stats, volOf, ivMinutes, norm, daysSinceLast, progress, exNames, known, exportData, importData, summary, recDb, tags, polSeen, tagColors, tagAdd, tagRemove, sportOf,
+  window.Train = { renameEx, plans, plan, planUpsert, planRemove, planDups, schedule, planTasks, load, save, list, get, upsert, remove, restore, stats, volOf, ivMinutes, norm, daysSinceLast, progress, exNames, known, exportData, importData, summary, recDb, tags, polSeen, tagColors, tagAdd, tagRemove, sportOf,
     linked, polQ, polFree, polQAdd, polLink, polUnlink, polSkip, polAuto };
 })();

@@ -1840,8 +1840,19 @@ a.dcard { color: var(--text); }
 
 /* ===== v57 – R17 „Płatność z” ===== */
 .pff { display: flex; flex-direction: column; gap: 6px; flex: none; }
-.pfsel { width: 100%; box-sizing: border-box; height: 48px; background: #0A0E13; border: 1px solid var(--line-2); border-radius: 12px; padding: 0 12px; color: var(--text); font-size: 15px; font-family: inherit; }
-.pfsel:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pfddw { display: flex; flex-direction: column; gap: 6px; }
+.pfdd { width: 100%; height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: #0A0E13; border: 1px solid var(--line-2); border-radius: 12px; color: var(--text); font-size: 15px; font-family: inherit; text-align: left; }
+.pfdd.open { border-color: var(--accent); }
+.pfdd .n, .pfopt .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pfdd .m, .pfopt .m { flex: none; font-size: 13px; color: var(--muted); }
+.pfdd .ar { flex: none; color: var(--muted); transition: transform .15s; }
+.pfdd.open .ar { transform: rotate(180deg); }
+.pfdd:focus-visible, .pfopt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pfpanel { padding: 8px; background: #1A2330; border: 1px solid #35465B; border-radius: 12px; }
+.pflist { display: flex; flex-direction: column; max-height: 224px; overflow-y: auto; }
+.pfopt { width: 100%; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 10px; background: transparent; border: none; border-radius: 8px; color: var(--text); font-size: 15px; font-family: inherit; text-align: left; }
+.pfopt.on { background: #10303A; color: #5BD0E8; }
+.pfopt svg { flex: none; }
 .pfnote { font-size: 13px; line-height: 1.4; color: var(--muted); }
 .pfnote.warn { color: #F2D9A0; }
 .pfconf { min-height: 48px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; gap: 10px; background: #2A2415; border: 1px solid #5A4A1F; border-radius: 12px; color: #F2D9A0; font-size: 14px; line-height: 1.35; text-align: left; font-family: inherit; cursor: pointer; width: 100%; }
@@ -2049,3 +2060,44 @@ a.dcard { color: var(--text); }
 .tmex .v { flex: none; font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 600; }
 .tmex svg { flex: none; width: 16px; height: 16px; color: var(--dim); }
 @media (max-width: 360px) { .seg.tv.tint > * { font-size: 13px; } }
+
+/* v59 (R20, makieta v308): Katalog ćwiczeń */
+.xcintro { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.xcsearch { flex: none; display: flex; align-items: center; gap: 8px; height: 48px; box-sizing: border-box; padding: 0 12px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 14px; color: var(--muted); }
+.xcsearch input { flex: 1; min-width: 0; height: 44px; background: none; border: none; color: var(--text); font-size: 15px; font-family: inherit; outline: none; }
+.xcadd { flex: none; height: 48px; border-radius: 14px; background: var(--surface-2); border: 1px dashed #4A3F7A; color: #B9A2FF; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 600; }
+.xccount { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 28px; font-size: 13px; color: var(--muted); font-weight: 500; }
+.xcundo { flex: none; height: 44px; margin: -8px 0; padding: 0; background: none; border: none; display: flex; align-items: center; }
+.xcundo > span { height: 28px; box-sizing: border-box; padding: 0 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line-2); color: #B9A2FF; font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 5px; }
+.xcmsg { font-size: 13px; color: #7BE0A0; }
+.xcempty { padding: 20px 14px; text-align: center; font-size: 14px; line-height: 1.45; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+.xcempty[hidden], .xcw[hidden] { display: none; }
+.xclist { display: flex; flex-direction: column; gap: 12px; }
+.mcard.xcrow { padding: 0; }
+.xcopen { width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; background: none; border: none; color: var(--text); text-align: left; }
+.xcopen > svg { flex: none; color: var(--dim); width: 18px; height: 18px; }
+.xct { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.xct .n { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; word-break: break-word; }
+.xct .s { font-size: 12px; color: var(--dim); }
+.xcneed { display: inline-flex; align-items: center; height: 24px; box-sizing: border-box; padding: 0 10px; border-radius: 12px; font-size: 12px; font-weight: 600; color: #FF8A9A; border: 1px dashed #FF8A9A; }
+.xcnote { font-size: 12px; line-height: 1.4; color: var(--dim); }
+.xcfield { display: flex; flex-direction: column; gap: 4px; }
+.xcfield label { font-size: 14px; }
+.xcname { height: 44px; box-sizing: border-box; width: 100%; text-align: left; padding: 0 12px; font-size: 15px; font-weight: 400; }
+.xcname.bad { border-color: var(--danger); }
+.xcerr { font-size: 12px; color: var(--danger); }
+.xcerr:empty, .xcnamenote:empty { display: none; }
+.xcnamenote { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.xcdelbtn { margin-top: 6px; min-height: 48px; border-radius: 14px; background: #3A1A1F; border: 1px solid #6A2F36; color: #FF9C8A; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.xcdelw { position: absolute; inset: 0; z-index: 10; }
+.xcdelbg { position: absolute; inset: 0; width: 100%; height: 100%; background: rgba(5, 8, 12, .74); border: none; padding: 0; }
+.xcdel { position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: var(--surface); border-top: 1px solid var(--line-2); border-radius: 22px 22px 0 0; padding: 10px 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+.xcdel .grab { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--line-2); }
+.xcdel h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; }
+.xcdel .s { font-size: 13px; color: var(--muted); }
+.xcdel .t { font-size: 14px; line-height: 1.45; color: var(--text-2); }
+.xcdel .b { display: flex; gap: 10px; }
+.xcdel .b .btn2 { height: 52px; padding: 0 20px; }
+.xcdelyes { flex: 1; height: 52px; border-radius: 14px; border: none; background: #FF9C8A; color: #2A0F12; font-size: 16px; font-weight: 600; }
+.scard.xcset { min-height: 68px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
+.scard.xcset > svg { flex: none; color: var(--muted); }

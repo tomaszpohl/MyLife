@@ -153,9 +153,13 @@
   function clean(d) {
     const out = {};
     Object.keys(d || {}).forEach((k) => {
-      const v = d[k]; if (!v || !by[v.m]) return;
-      const a = v.m === 'full' ? [] : (Array.isArray(v.a) ? v.a : []).filter((id, i, arr) => by[id] && id !== 'full' && id !== v.m && arr.indexOf(id) === i);
-      const kk = T(k); if (kk) out[kk] = { m: v.m, a, n: String(v.n || k).slice(0, 50) };
+      const v = d[k]; if (!v || typeof v !== 'object') return;
+      const kk = T(k); if (!kk) return;
+      if (v.x) { out[kk] = { x: true, m: null, a: [], n: String(v.n || k).slice(0, 50) }; return; }   // v59: usunięte z katalogu
+      const m = by[v.m] ? v.m : null;
+      if (!m && !v.n) return;
+      const a = !m || m === 'full' ? [] : (Array.isArray(v.a) ? v.a : []).filter((id, i, arr) => by[id] && id !== 'full' && id !== m && arr.indexOf(id) === i);
+      out[kk] = { m, a, n: String(v.n || k).slice(0, 50) };
     });
     return out;
   }
@@ -164,7 +168,11 @@
   function part(name) {
     const k = T(name); if (!k) return { m: null, a: [], src: 'none' };
     const d = dict();
-    if (d[k]) return { m: d[k].m, a: d[k].a.slice(), src: 'own' };
+    if (d[k]) {
+      if (!d[k].m) return { m: null, a: [], src: 'none' };   // v59: x / dodane bez partii
+      const c = cat[k], same = c && c.m === d[k].m && c.a.slice().sort().join() === d[k].a.slice().sort().join();
+      return { m: d[k].m, a: d[k].a.slice(), src: same ? 'cat' : 'own' };
+    }
     if (cat[k]) return { m: cat[k].m, a: cat[k].a.slice(), src: 'cat' };
     return { m: null, a: [], src: 'none' };
   }
@@ -179,7 +187,7 @@
     saveDict(d);
   }
   function restore(name) { const k = T(name), d = Object.assign({}, dict()); if (d[k]) { delete d[k]; saveDict(d); } }
-  const hasOwn = (name) => !!dict()[T(name)];
+  const hasOwn = (name) => part(name).src === 'own';
   const inCat = (name) => !!cat[T(name)];
 
   // ---------- Podsumowanie ćwiczeń (trening, plan) ----------
@@ -246,14 +254,46 @@
   // Nazwy do podpowiedzi: katalog i słownik własny (z ciężarem własnym z katalogu)
   function names() {
     const out = C.map((r) => ({ name: r[0], kind: 'str', bw: !!r[3] }));
-    const d = dict(); Object.keys(d).forEach((k) => { if (!cat[k]) out.push({ name: d[k].n, kind: 'str', bw: false }); });
+    const d = dict(); Object.keys(d).forEach((k) => { if (!cat[k] && !d[k].x) out.push({ name: d[k].n, kind: 'str', bw: false }); });
     return out;
   }
+
+  // ---------- v59 (R20, makieta v308): Katalog ćwiczeń ----------
+  // Wpisy: ćwiczenia siłowe z treningów (bez Polar) i planów + wpisy słownika z nazwą; bez usuniętych (x). Bez katalogu wbudowanego.
+  function entries(list, plans) {
+    const d = dict(), map = {};
+    const add = (name, f) => { const nm = String(name || '').trim(), k = T(nm); if (!k || (d[k] && d[k].x)) return; const e = map[k] || (map[k] = { key: k, name: nm, w: 0, p: 0 }); e[f] += 1; };
+    const scan = (exs, f) => { const seen = {}; (exs || []).forEach((x) => { if (x.kind !== 'str') return; const k = T(x.name); if (!k || seen[k]) return; seen[k] = 1; add(x.name, f); }); };
+    (list || []).filter((w) => w.src !== 'polar').forEach((w) => scan(w.ex, 'w'));
+    (plans || []).forEach((p) => scan(p.ex, 'p'));
+    Object.keys(d).forEach((k) => { const v = d[k]; if (v.x || !v.n) return; if (!map[k]) map[k] = { key: k, name: v.n, w: 0, p: 0 }; });
+    return Object.keys(map).map((k) => { const e = map[k]; e.part = part(e.name); return e; }).sort((a, b) => a.name.localeCompare(b.name, 'pl', { sensitivity: 'base' }));
+  }
+  // Zapis z katalogu: nazwa (nowa albo zmieniona) + partie (m może być null). oldKey – klucz przed zmianą nazwy.
+  function save(oldKey, name, m, a) {
+    const nm = String(name || '').trim().slice(0, 50), k = T(nm); if (!k) return;
+    const d = Object.assign({}, dict());
+    if (oldKey && oldKey !== k) delete d[oldKey];
+    const mm = by[m] ? m : null;
+    d[k] = { m: mm, a: !mm || mm === 'full' ? [] : a.filter((id, i, arr) => by[id] && id !== 'full' && id !== mm && arr.indexOf(id) === i), n: nm };
+    saveDict(d);
+  }
+  // Usunięcie: wpis x; zwraca dane do „Cofnij”.
+  function del(name) {
+    const nm = String(name || '').trim(), k = T(nm); if (!k) return null;
+    const d = Object.assign({}, dict()), prev = d[k] ? Object.assign({}, d[k]) : null;
+    d[k] = { x: true, m: null, a: [], n: nm }; saveDict(d);
+    return { key: k, prev, name: nm };
+  }
+  function undel(u) { if (!u) return; const d = Object.assign({}, dict()); if (u.prev) d[u.key] = u.prev; else delete d[u.key]; saveDict(d); }
+  // „Przywróć domyślne partie” – wpis z katalogu wbudowanego, nazwa zostaje
+  function restoreCat(name) { const k = T(name), c = cat[k]; if (!c) return; const d = Object.assign({}, dict()); if (d[k] && d[k].n && T(d[k].n) === k && d[k].n !== (C.find((r) => T(r[0]) === k) || [''])[0]) d[k] = { m: c.m, a: c.a.slice(), n: d[k].n }; else delete d[k]; saveDict(d); }
+  const catPart = (name) => { const c = cat[T(name)]; return c ? { m: c.m, a: c.a.slice() } : null; };
 
   // ---------- Kopia (w module Trening) ----------
   const exportDict = () => JSON.parse(JSON.stringify(dict()));
   function importDict(d) { if (d && typeof d === 'object' && !Array.isArray(d)) saveDict(clean(d)); }
   function reload() { dictCache = null; }
 
-  window.TrainMus = { G, by, R, KEY, norm: T, catalog: C, part, ofEx, set, restore, hasOwn, inCat, sum, levels, heat, chip, chipsOf, chipsSum, desc, sil, noneList, names, exportDict, importDict, reload, dict };
+  window.TrainMus = { entries, save, del, undel, restoreCat, catPart, G, by, R, KEY, norm: T, catalog: C, part, ofEx, set, restore, hasOwn, inCat, sum, levels, heat, chip, chipsOf, chipsSum, desc, sil, noneList, names, exportDict, importDict, reload, dict };
 })();
