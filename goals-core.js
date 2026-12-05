@@ -54,7 +54,7 @@
     if (src === 'finAsset' && F) return F.items().filter((i) => i.type === 'a').map((i) => ({ ref: String(i.id), param: '', label: i.name, unit: 'zł' }));
     if (src === 'finDebt' && F) return F.items().filter((i) => i.type === 'l').map((i) => ({ ref: String(i.id), param: '', label: i.name, unit: 'zł' }));
     if (src === 'trainRecord' && T) return T.progress().map((p) => ({ ref: p.key, param: '', label: p.name + (p.card ? ' · moc' : ''), unit: p.card ? 'W' : 'kg' }));
-    if (src === 'habit' && H) return H.all().reduce((a, h) => a.concat([{ ref: String(h.id), param: 's', label: h.name + ' · seria', unit: 'dni' }, { ref: String(h.id), param: 'p', label: h.name + ' · % (30 dni)', unit: '%' }]), []);
+    if (src === 'habit' && H) return H.all().reduce((a, h) => a.concat([{ ref: String(h.id), param: 's', label: h.name + ' · seria', unit: 'dni' }, { ref: String(h.id), param: 'p', label: h.name + ' · % (' + H.per30(h) + ')', unit: '%' }]), []);
     return [];
   }
   const needsRef = (src) => ['body', 'finGoal', 'finAsset', 'finDebt', 'trainRecord', 'habit'].indexOf(src) >= 0;
@@ -72,7 +72,7 @@
         case 'trainRecord': { const p = T && T.progress().find((x) => x.key === l.ref); return p && p.rows.length ? Math.max.apply(null, p.rows.map((r) => r.kg)) : null; }
         case 'trainCount': { if (!T) return null; const m = C.todayKey().slice(0, 7); return T.list().filter((w) => w.d.slice(0, 7) === m).length; }
         case 'polarDist': { if (!T) return null; let mx = 0; T.list().forEach((w) => { if (w.src !== 'polar') return; w.ex.forEach((x) => { if (x.km > mx) mx = x.km; }); }); return mx; }
-        case 'habit': { const h = H && H.get(l.ref); if (!h) return null; if (l.param === 'p') { const s = H.stat(h, 'm'); return s.planned ? Math.round(100 * s.done / s.planned) : 0; } return H.streak(h); }
+        case 'habit': { const h = H && H.get(l.ref); if (!h) return null; if (l.param === 'p') return H.goalPct(h); return H.streak(h); }   // v61 (NW6): goalPct
       }
     } catch (e) { return null; }
     return null;

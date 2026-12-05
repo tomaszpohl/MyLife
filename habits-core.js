@@ -72,18 +72,19 @@
     }
     return b;
   }
-  const SHORT = ['', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'];
+  const SHORT = ['', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'];   // v61 (NW2): „Sb”
   function daysLabel(h) {
     if (h.act) return 'Trening · ' + RC().repText(h.a).replace(/^./, (c) => c.toLowerCase());
     if (!h.days.length) return 'Codziennie';
     return h.days.map((x) => SHORT[x]).join(', ');
   }
-  // Zaplanowane i zrealizowane dni w zakresie [a, b] (dzień dzisiejszy niewykonany nie liczy się – jeszcze nie porzucony).
+  // Zaplanowane i zrealizowane dni w zakresie [a, b]. v61 (NW1): dzisiejszy niewykonany liczy się do zaplanowanych
+  // (obniża wynik), ale nie jest porzucony – dlatego zrealizowane + porzucone może być mniej niż zaplanowane.
   function range(a, b, list) {
     const T = C.todayKey();
-    let s = 0, d = 0;
-    for (let k = a; k <= b; k = C.addDays(k, 1)) (list || all()).forEach((h) => { if (sched(h, k)) { const dn = isDone(h, k); if (dn) { s++; d++; } else if (k < T) s++; } });
-    return { planned: s, done: d, missed: s - d };
+    let s = 0, d = 0, m = 0;
+    for (let k = a; k <= b; k = C.addDays(k, 1)) (list || all()).forEach((h) => { if (sched(h, k)) { s++; if (isDone(h, k)) d++; else if (k < T) m++; } });
+    return { planned: s, done: d, missed: m };
   }
   // Statystyki miesiąca 'RRRR-MM' (Podsumowanie miesiąca, v53): od 1. dnia do końca miesiąca albo do dziś.
   function month(m) {
@@ -93,17 +94,43 @@
     return range(first, end);
   }
 
-  // v54 (makieta v273, pkt 13): statystyki nawyku w okresie 'w' (7 dni) | 'm' (30 dni) | 'a' (cały okres) – jak statystyki aktywności cyklicznych.
-  // Liczą się tylko dni okresu; dzisiejszy niewykonany nie jest porzucony; najdłuższa seria w obrębie okresu; seria teraz – od dziś wstecz.
-  function stat(h, per) {
-    const T = C.todayKey(), lo = per === 'w' ? C.addDays(T, -6) : per === 'm' ? C.addDays(T, -29) : h.from, from = lo > h.from ? lo : h.from;
-    const all = []; for (let x = h.from, i = 0; x <= T && i < 4000; x = C.addDays(x, 1), i++) if (sched(h, x)) all.push(x);
-    let planned = 0, done = 0, missed = 0, run = 0, best = 0, streak = 0, started = false;
-    all.forEach((x) => { if (x < from) return; if (isDone(h, x)) { planned++; done++; run++; if (run > best) best = run; } else if (x < T) { planned++; missed++; run = 0; } });
-    for (let i = all.length - 1; i >= 0; i--) { const x = all[i]; if (isDone(h, x)) { streak++; started = true; } else if (x === T && !started) continue; else break; }
-    const dots = per === 'a' ? [] : all.slice(per === 'w' ? -7 : -30).map((x) => ({ k: x, st: isDone(h, x) ? 'ok' : x < T ? 'miss' : 'today' }));
-    return { planned, done, missed, streak, best, dots };
+  // v61 (NW3, 4A): nawyk „codzienny” – opcja Codziennie, wszystkie 7 dni albo aktywność powtarzana każdego dnia.
+  // Pozostałe (wybrane dni, inny rytm aktywności) liczą się w „terminach”.
+  function isDaily(h) {
+    if (h.act) {
+      const r = h.a.rep || {};
+      if (r.type === 'daily') return true;
+      if (r.type !== 'custom' || Math.max(1, r.n || 1) !== 1) return false;
+      return r.unit === 'day' || (r.unit === 'week' && (r.days || []).length === 7);
+    }
+    return !h.days.length || h.days.length === 7;
   }
+  // Wszystkie terminy nawyku od początku do dziś (włącznie)
+  function occs(h) { const T = C.todayKey(), o = []; for (let x = h.from, i = 0; x <= T && i < 4000; x = C.addDays(x, 1), i++) if (sched(h, x)) o.push(x); return o; }
+
+  // v54 (makieta v273, pkt 13) / v61: statystyki nawyku w okresie 'w' | 'm' | 'a' (Postępy nawyków).
+  // v61 (NW3): okres 7 / 30 = ostatnie 7 / 30 terminów nawyku (kwadraty, procent, liczniki, najdłuższa seria).
+  // v61 (NW1): dzisiejszy niewykonany liczy się do zaplanowanych, nie jest porzucony i nie przerywa serii.
+  // cal – te same liczby dla ostatnich 7 / 30 dni kalendarzowych (karta ogólna, decyzja 1B).
+  function stat(h, per) {
+    const T = C.todayKey(), all = occs(h);
+    const win = per === 'w' ? all.slice(-7) : per === 'm' ? all.slice(-30) : all;
+    const lo = per === 'w' ? C.addDays(T, -6) : per === 'm' ? C.addDays(T, -29) : h.from;
+    const count = (L) => { let planned = 0, done = 0, missed = 0; L.forEach((x) => { planned++; if (isDone(h, x)) done++; else if (x < T) missed++; }); return { planned, done, missed }; };
+    const c = count(win), cal = count(all.filter((x) => x >= lo));
+    let run = 0, best = 0, streak = 0, started = false;
+    win.forEach((x) => { if (isDone(h, x)) { run++; if (run > best) best = run; } else if (x < T) run = 0; });
+    for (let i = all.length - 1; i >= 0; i--) { const x = all[i]; if (isDone(h, x)) { streak++; started = true; } else if (x === T && !started) continue; else break; }
+    const dots = per === 'a' ? [] : win.map((x) => ({ k: x, st: isDone(h, x) ? 'ok' : x < T ? 'miss' : 'today' }));
+    return { planned: c.planned, done: c.done, missed: c.missed, streak, best, dots, daily: isDaily(h), cal };
+  }
+  // v61 (NW6, 2A): realizacja dla Celów – te same 30 terminów co w Postępach, bez dzisiejszego niezaznaczonego (wtedy liczy się 29).
+  function goalPct(h) {
+    const T = C.todayKey(), win = occs(h).slice(-30).filter((x) => x < T || isDone(h, x));
+    return win.length ? Math.round(100 * win.filter((x) => isDone(h, x)).length / win.length) : 0;
+  }
+  // Podpis okresu 30 w Celach (Y): „30 dni” dla codziennych, „30 terminów” dla pozostałych
+  const per30 = (h) => '30 ' + (isDaily(h) ? 'dni' : 'terminów');
   const nameTaken = (name, exceptId) => own().some((h) => h.id !== exceptId && h.name.toLowerCase() === name.trim().toLowerCase());
   function upsert(e) {
     const name = String(e.name).trim().slice(0, 40), days = (e.days || []).map(Number).filter((x) => x >= 1 && x <= 7).sort();
@@ -141,5 +168,5 @@
   function wipe() { db = empty(); save(); }
 
   window.Habits = { KEY, ACT_COLOR, all, own, linked, get, sched, isDone, setDone, toggle, forDay, syncFor, streak, best, daysLabel, range, month,
-    stat, nameTaken, upsert, remove, restore, unlink, relink, exportData, importData, summary, wipe, dow, reload() { db = load(); } };
+    stat, isDaily, goalPct, per30, nameTaken, upsert, remove, restore, unlink, relink, exportData, importData, summary, wipe, dow, reload() { db = load(); } };
 })();

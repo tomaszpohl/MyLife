@@ -2118,3 +2118,9 @@ a.dcard { color: var(--text); }
 .mheatleg .n { font-size: 12px; line-height: 1.4; color: var(--dim); }
 .mheatleg .bar > span:not(.g) { flex: none; white-space: nowrap; }
 .mheatleg .bar .g { min-width: 0; }
+
+/* v61 (NW5, makieta NwDayLock): przyszły dzień w Planie dnia – pola odhaczania zablokowane.
+   Niezaznaczone: wygaszony, przerywany kwadrat; wcześniej odhaczone: szary ptaszek (odblokuje się w dniu terminu). */
+.check.lock, .subchk.lock { cursor: default; }
+.check.lock .box, .subchk.lock .box { border-style: dashed !important; border-color: #4A5A6E !important; background: transparent !important; opacity: .55; }
+.check.lock[aria-pressed="true"] .box, .subchk.lock[aria-pressed="true"] .box { border-style: solid !important; border-color: #35465B !important; background: #35465B !important; color: var(--muted) !important; opacity: 1; }

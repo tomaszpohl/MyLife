@@ -66,7 +66,7 @@ async def main():
         await pg.goto(U+'#/habits/progress'); await pg.wait_for_timeout(150)
         chk('okresy: 7 dni / 30 dni / Cały okres, domyślnie 30 dni', [await pg.locator('.hper button').nth(i).inner_text() for i in range(3)]==['7 dni','30 dni','Cały okres'] and await pg.get_attribute('.hper button.on','data-v')=='m')
         t=await pg.inner_text('.hpall')
-        chk('karta: REALIZACJA · OSTATNIE 30 DNI, 33%, z 9 dni porzucone 6', 'OSTATNIE 30 DNI' in t.upper() and '33%' in t and 'Zrealizowane 3 z 9' in t and 'porzucone: 6' in t, t.replace('\n',' | '))
+        chk('karta: REALIZACJA · OSTATNIE 30 DNI, 30%, z 10 dni porzucone 6 (v61 NW1: dzisiejszy niezaznaczony liczy się do zaplanowanych)', 'OSTATNIE 30 DNI' in t.upper() and '30%' in t and 'Zrealizowane 3 z 10' in t and 'porzucone: 6' in t, t.replace('\n',' | '))
         c=await pg.inner_text('.hpcard >> nth=0')
         chk('karta nawyku: seria teraz 2? najdłuższa, porzucone, kafelki', 'seria teraz' in c and 'najdłuższa seria' in c and 'porzucone' in c, c.replace('\n',' | '))
         k=[await pg.locator('.hpcard >> nth=0 >> .hk3 b').nth(i).inner_text() for i in range(3)]
@@ -74,7 +74,7 @@ async def main():
         chk('30 dni: 10 kwadratów (od początku nawyku), dziś obrysem', await pg.locator('.hpcard >> nth=0 >> .hdots .d > span').count()==10 and 'dziś' in (await pg.get_attribute('.hpcard >> nth=0 >> .hdots .d > span >> nth=-1','title')))
         await pg.click('[data-a=hpper][data-v=w]'); await pg.wait_for_timeout(80)
         t=await pg.inner_text('.hpall')
-        chk('7 dni: Zrealizowane 3 z 6, porzucone 3 (dziś się nie liczy)', 'Zrealizowane 3 z 6' in t and 'porzucone: 3' in t, t.replace('\n',' | '))
+        chk('7 dni: Zrealizowane 3 z 7, porzucone 3 (v61 NW1: dziś liczy się do zaplanowanych, nie do porzuconych)', 'Zrealizowane 3 z 7' in t and 'porzucone: 3' in t, t.replace('\n',' | '))
         chk('7 dni: 7 kwadratów', await pg.locator('.hpcard >> nth=0 >> .hdots .d > span').count()==7)
         await pg.click('[data-a=hpper][data-v=a]'); await pg.wait_for_timeout(80)
         chk('Cały okres: bez kwadratów', await pg.locator('.hdots').count()==0 and 'CAŁY OKRES' in (await pg.inner_text('.hpall')).upper())

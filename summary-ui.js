@@ -64,7 +64,7 @@
       const t = ea + sk;
       o.meal = { v: t ? Math.round(ea * 100 / t) + '%' : '—', sub: t ? 'Zjedzone ' + ea + ' · niezjedzone ' + sk : 'Brak oznaczonych posiłków w tym miesiącu' };
     }
-    // 6. v53 (makieta v267/268): Statystyki nawyków – zaplanowane dni nawyków w miesiącu (do dziś); dzisiejszy niewykonany jeszcze się nie liczy
+    // 6. v53 (makieta v267/268): Statystyki nawyków – zaplanowane dni nawyków w miesiącu (do dziś); v61 (NW1): dzisiejszy niewykonany liczy się do zaplanowanych, nie do porzuconych
     if (window.Habits) {
       const h = window.Habits.month(m);
       o.hab = { v: h.planned ? Math.round(h.done * 100 / h.planned) + '%' : '—', sub: h.planned ? 'Zrealizowane ' + h.done + ' z ' + h.planned + ' · porzucone ' + h.missed : 'Brak zaplanowanych nawyków w tym miesiącu' };

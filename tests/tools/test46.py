@@ -57,11 +57,17 @@ async def main():
         await pg.evaluate(f"App.S.sel='{D2}'"); await pg.goto(U+'#/plan/week'); await pg.goto(U+'#/plan/day'); await pg.wait_for_timeout(150)
         row=pg.locator('.row-wrap', has_text='Oddać: Ania')
         chk('zadanie widoczne w dniu terminu', await row.count()==1)
+        # v61 (NW5, decyzja W): w przyszłym dniu pola nie da się odhaczyć – okno „Uregulować wpis?” się nie otwiera
+        await row.locator('[data-a=done]').click(force=True); await pg.wait_for_timeout(80)
+        chk('v61: przyszły dzień – pole zablokowane, bez okna', await row.locator('[data-a=done].lock[aria-disabled=true]').count()==1 and await pg.locator('[role=dialog][aria-label="Uregulować wpis?"]').count()==0)
+        # dalsze sprawdzenia okna w dniu dzisiejszym: termin zadania przeniesiony na dziś
+        await pg.evaluate(f"(()=>{{ const t=Core.all().find(t=>t.debt&&t.title.indexOf('Ania')>0); t.date='{T}'; Core.upsert(t); App.S.sel='{T}'; App.render(); }})()"); await pg.wait_for_timeout(120)
+        row=pg.locator('.row-wrap', has_text='Oddać: Ania')
         await row.locator('[data-a=done]').click(); await pg.wait_for_timeout(80)
         t=await pg.inner_text('[role=dialog]')
         chk('zobowiązanie: blok wydatku z domyślną kwotą i opisem', await pg.input_value('[data-in=settle-dueamt]')=='120,00' and await pg.input_value('[data-in=settle-duedesc]')=='Spłata: Ania (obiad)')
         chk('„Uregulowane i dodaj wydatek” nieaktywny bez kategorii', await pg.locator('[data-a=sduexp]').is_disabled())
-        chk('data wydatku: dziś (termin w przyszłości)', 'Data wydatku: '+dd(T) in t)
+        chk('data wydatku: dziś', 'Data wydatku: '+dd(T) in t)
         await pg.click('[data-a=scxtog]'); await pg.wait_for_timeout(60)
         await pg.locator('#sxc-q').press_sequentially('jedz'); await pg.wait_for_timeout(50)
         await pg.locator('.sxpopt').first.click(); await pg.wait_for_timeout(60)

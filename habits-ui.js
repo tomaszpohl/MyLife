@@ -76,7 +76,7 @@
     let tp = 0, td = 0, tm = 0;
     const DOT = { ok: ['#7BE0A0', '#7BE0A0', 'zrealizowana'], miss: ['#FF9C8A', '#FF9C8A', 'porzucona'], today: ['transparent', LIME, 'dziś, do zrobienia'] };
     const cards = L.map((h) => {
-      const st = H.stat(h, per); tp += st.planned; td += st.done; tm += st.missed;
+      const st = H.stat(h, per); tp += st.cal.planned; td += st.cal.done; tm += st.cal.missed;   // v61 (1B): karta ogólna – dni kalendarzowe
       const pc = st.planned ? Math.round(100 * st.done / st.planned) : 0;
       const dots = st.dots.map((d) => { const x = DOT[d.st], tip = C.dmy(d.k).slice(0, 5) + ': ' + x[2]; return `<span title="${tip}" aria-label="${tip}" style="background:${x[0]};border-color:${x[1]}"></span>`; }).join('');
       return `<div class="dcard hpcard">
@@ -84,7 +84,7 @@
         <div class="hbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}" aria-label="Realizacja: ${esc(h.name)}"><div style="width:${pc}%;background:${h.color}"></div></div>
         <div class="hpl2">${st.planned ? 'Zrealizowane ' + st.done + ' z ' + st.planned + (st.missed ? ' · porzucone: ' + st.missed : '') : 'Brak zaplanowanych dni w tym okresie'}</div>
         <div class="hk3"><div><b>${st.streak}</b><span>seria teraz</span></div><div><b>${st.best}</b><span>najdłuższa seria</span></div><div><b${st.missed ? ' style="color:#FF9C8A"' : ''}>${st.missed}</b><span>porzucone</span></div></div>
-        ${st.dots.length ? `<div class="hdots"><div class="l">${per === 'w' ? 'Ostatnie 7 dni' : 'Ostatnie 30 dni'}</div><div class="d">${dots}</div>
+        ${st.dots.length ? `<div class="hdots"><div class="l">${(per === 'w' ? 'Ostatnie 7 ' : 'Ostatnie 30 ') + (st.daily ? 'dni' : 'terminów')}</div><div class="d">${dots}</div>
           <div class="g"><span>■ <span style="color:#7BE0A0">zrealizowana</span></span><span>■ <span style="color:#FF9C8A">porzucona</span></span><span>□ dziś</span></div></div>` : ''}
       </div>`;
     }).join('');
@@ -95,7 +95,7 @@
       <div class="dscroll hscroll" data-scroll="habits-progress">
         <div class="hper" role="radiogroup" aria-label="Okres">${periods}</div>
         ${!L.length ? '<div class="hempty">Brak danych. Dodaj nawyk w widoku „Nawyki”, aby zobaczyć statystyki.</div>' : `
-        <div class="dcard hpall"><div class="hph"><span class="eyebrow">Realizacja · ${names[per]}</span><span class="p big" style="color:${LIME}">${tp ? all + '%' : '—'}</span></div>
+        <div class="dcard hpall"><div class="hph"><span class="eyebrow">Realizacja · ${names[per]}</span><span class="p big" style="color:${LIME}">${all}%</span></div>
           <div class="hbar big" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${all}" aria-label="Realizacja nawyków"><div style="width:${all}%;background:${LIME}"></div></div>
           <div class="hpl2 m">${tp ? 'Zrealizowane ' + td + ' z ' + tp + ' zaplanowanych dni' + (tm ? ' · porzucone: ' + tm : '') : 'Brak zaplanowanych dni w tym okresie'}</div></div>
         ${cards}`}

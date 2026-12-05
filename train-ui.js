@@ -207,7 +207,7 @@
     return `<main class="screen">${topbar('Aktywność fizyczna')}
       <div class="dscroll" data-scroll="train-cal">
         <div class="dcard tcalcard"><div class="tcalhead"><button class="dparr" data-a="trcnav" data-d="-1" aria-label="Poprzedni miesiąc">${I.prev}</button><div role="status" aria-live="polite" class="tcalm">${MN[M - 1]} ${Y}</div><button class="dparr" data-a="trcnav" data-d="1" aria-label="Następny miesiąc">${I.next}</button></div>
-          <div class="tcalgrid tcalwd">${['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'].map((x) => `<span>${x}</span>`).join('')}</div>
+          <div class="tcalgrid tcalwd">${['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map((x) => `<span>${x}</span>`).join('')}</div>
           <div class="tcalgrid">${cells}</div>
           <div class="tcalleg"><span><i></i>trening</span><span><i class="p"></i>z Polar</span><span><i class="t"></i>dziś</span></div></div>
         <div class="tcallist"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div class="eyebrow">${sel ? 'Wybrany dzień' : 'Wpisy w miesiącu'}</div><div class="tcalt">${esc(sel ? dl(sel) + ' · ' + cnt : MN[M - 1] + ' · ' + cnt)}</div></div>

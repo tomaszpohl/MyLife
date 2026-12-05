@@ -79,7 +79,6 @@
         ${steps.length ? `<div class="gsteps"><button class="gstx" data-a="gmsopen" data-id="${m.id}" aria-expanded="${open}">Kroki: ${steps.filter((s) => s.done).length} z ${steps.length} · ${open ? 'zwiń' : 'rozwiń'}</button>
           ${open ? steps.map((s) => `<button class="gstep" role="checkbox" aria-checked="${s.done}" data-a="gsteptog" data-m="${m.id}" data-id="${s.id}"><span class="gbox sm" style="border-color:${g.color};background:${s.done ? g.color : 'transparent'}">${s.done ? CHECK() : ''}</span><span style="${s.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(s.name)}</span></button>`).join('') : ''}</div>` : ''}</div>`;
     }).join('');
-    const hs = hb ? H.stat(hb, 'm') : null;
     return `<main class="screen" style="position:relative"><div class="topbar">${A.navBtns()}<h1>Cel</h1>${A.gearLink('margin-left:auto')}</div>
       <div class="dscroll glist" data-scroll="goal-${g.id}">
         ${msgBox('gmsundo')}
@@ -92,7 +91,7 @@
         <div class="eyebrow" style="margin-top:2px">Kamienie milowe</div>
         ${ms || '<div class="gempty">Ten cel nie ma jeszcze kamieni milowych. Dodaj pierwszy poniżej.</div>'}
         <button class="gaddms" data-a="gmsnew">${ic(18, 2.4, P.plus)}<span>Dodaj kamień milowy</span></button>
-        ${hb ? `<a class="ghab" href="#/habits/progress"><span class="ico">${ic(20, 1.8, P.hab)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="eyebrow" style="color:var(--lime)">Nawyk wspierający</span><span style="font-size:15px;font-weight:600">${esc(hb.name)}</span><span style="font-size:12px;color:var(--muted)">seria ${H.streak(hb)} dni · realizacja ${hs.planned ? Math.round(100 * hs.done / hs.planned) : 0}% (30 dni)</span></span><span style="color:var(--muted);display:flex">${ic(18, 2, P.chev)}</span></a>` : ''}
+        ${hb ? `<a class="ghab" href="#/habits/progress"><span class="ico">${ic(20, 1.8, P.hab)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="eyebrow" style="color:var(--lime)">Nawyk wspierający</span><span style="font-size:15px;font-weight:600">${esc(hb.name)}</span><span style="font-size:12px;color:var(--muted)">seria ${H.streak(hb)} dni · realizacja ${H.goalPct(hb)}% (${H.per30(hb)})</span></span><span style="color:var(--muted);display:flex">${ic(18, 2, P.chev)}</span></a>` : ''}
         <button class="thsw gsync" role="switch" aria-checked="${!!g.sync}" data-a="gsync"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">Synchronizuj w planie dnia</span><span style="font-size:12px;line-height:1.35;color:var(--muted)">${g.sync ? 'Kroki i terminy kamieni są w widoku Dzień jako jeden wiersz „Cele”.' : 'Wyłączone – kamienie nie pojawiają się w planie dnia.'}</span></span><span class="sw${g.sync ? ' on' : ''}" aria-hidden="true"><span></span></span></button>
         <div style="flex:none;display:flex;gap:8px">${g.status === 'active' ? '<button class="gbtn" data-a="gpause">Wstrzymaj cel</button><button class="gbtn ok" data-a="gfinish">Zrealizuj cel</button>' : `<button class="gbtn main" data-a="gresume" data-id="${g.id}">${g.status === 'paused' ? 'Wznów cel' : 'Przywróć do aktywnych'}</button>`}</div>
         <a class="gbtn edit" href="#/goals/edit/${g.id}">Edytuj cel</a>

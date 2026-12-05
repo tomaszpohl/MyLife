@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v60 · 05.12.2026';
+  const APP_VERSION = 'v61 · 05.12.2026';
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
   const svg = (w, sw, body, extra) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${body}</svg>`;
@@ -193,6 +193,12 @@
   const actsFor = (k) => (RCx() ? RCx().forDay(k) : []);
   // v54: zamiast dopisku „· aktywność” – etykieta „Trening · aktywność” w kolorze Treningu
   const actRep = (a) => `<span class="srcrow">${modPill('Trening · aktywność', 'train')}</span><div class="rep">${I.repeat}<span>${esc(RCx().repText(a) + RCx().durText(a))}</span></div>`;
+  // v61 (NW5, decyzje W i Z): w przyszłym dniu niczego nie da się odhaczyć ani odznaczyć – pole wygaszone (bez podpisu),
+  // wcześniej odhaczone ma szary ptaszek. Odblokowuje się w dniu terminu. Pozostałe czynności (edycja, przełożenie, kolejność) bez zmian.
+  const future = (k) => k > C.todayKey();
+  const lockCls = (k) => (future(k) ? ' lock' : '');
+  const lockAttr = (k) => (future(k) ? ' aria-disabled="true"' : '');
+  const lockTxt = (k) => (future(k) ? ' (zmiana możliwa od ' + C.dmy(k) + ')' : '');
   function actRow(x, k) {
     const a = x.a;
     // v50: aktywność ma uchwyt kolejności jak zadanie (kolejność dnia zapisuje „a:<id>”); bez przesuwania w bok.
@@ -201,7 +207,7 @@
         <div class="row${x.done ? ' done' : ''}">
           <button class="grip actgrip" data-grip="a:${a.id}" aria-label="Zmień kolejność: ${esc(a.name)} (aktywność)" aria-describedby="grip-help">${I.grip}</button>
           <button class="body" data-a="actopen" data-id="${a.id}" aria-label="Edytuj aktywność: ${esc(a.name)}"><span class="title">${esc(a.name)}</span>${actRep(a)}</button>
-          <button class="check" data-a="actdone" data-id="${a.id}" data-k="${k}" aria-pressed="${x.done}" aria-label="${x.done ? 'Oznacz jako niewykonane' : 'Oznacz jako wykonane'}: ${esc(a.name)}"><span class="box">${x.done ? I.check : ''}</span></button>
+          <button class="check${lockCls(k)}" data-a="actdone" data-id="${a.id}" data-k="${k}" aria-pressed="${x.done}"${lockAttr(k)} aria-label="${x.done ? 'Oznacz jako niewykonane' : 'Oznacz jako wykonane'}: ${esc(a.name)}${lockTxt(k)}"><span class="box">${x.done ? I.check : ''}</span></button>
         </div></div>`;
   }
   // ---------- v53 (makieta v269): zadanie „Nawyki” w Planie dnia – podzadania = nawyki z „Synchronizuj podzadania w planie dnia” ----------
@@ -215,8 +221,8 @@
           <button class="grip actgrip" data-grip="hab" aria-label="Zmień kolejność: Nawyki" aria-describedby="grip-help">${I.grip}</button>
           <button class="body" data-a="habopen" aria-label="Otwórz moduł Nawyki"><span class="title">Nawyki</span><span class="srcrow">${modPill('Nawyki · podzadania', 'habit')}</span><div class="rep">${I.repeat}<span>Codziennie</span></div></button>
           <button class="subtog" data-a="subtog" data-s="${key}" aria-expanded="${open}" aria-label="${open ? 'Zwiń' : 'Rozwiń'} nawyki, wykonane ${nd} z ${list.length}"><span class="cnt">${nd}/${list.length}</span><span class="chev${open ? ' up' : ''}">${I.down}</span></button>
-          <button class="check" data-a="habdone" data-k="${k}" aria-pressed="${done}" aria-label="${done ? 'Oznacz wszystkie nawyki jako niewykonane' : 'Oznacz wszystkie nawyki jako wykonane'}"><span class="box">${done ? I.check : ''}</span></button>
-        </div>${open ? `<div class="subpanel" role="group" aria-label="Nawyki">${list.map((h) => { const on = H.isDone(h, k); return `<div><div class="subrow hsub${on ? ' done' : ''}"><button class="subchk" data-a="habsub" data-id="${h.id}" data-k="${k}" aria-pressed="${on}" aria-label="${on ? 'Oznacz jako niewykonane' : 'Oznacz jako wykonane'}: ${esc(h.name)}"><span class="box">${on ? I.check : ''}</span></button><div class="st">${esc(h.name)}</div></div></div>`; }).join('')}</div>` : ''}</div>`;
+          <button class="check${lockCls(k)}" data-a="habdone" data-k="${k}" aria-pressed="${done}"${lockAttr(k)} aria-label="${done ? 'Oznacz wszystkie nawyki jako niewykonane' : 'Oznacz wszystkie nawyki jako wykonane'}${lockTxt(k)}"><span class="box">${done ? I.check : ''}</span></button>
+        </div>${open ? `<div class="subpanel" role="group" aria-label="Nawyki">${list.map((h) => { const on = H.isDone(h, k); return `<div><div class="subrow hsub${on ? ' done' : ''}"><button class="subchk${lockCls(k)}" data-a="habsub" data-id="${h.id}" data-k="${k}" aria-pressed="${on}"${lockAttr(k)} aria-label="${on ? 'Oznacz jako niewykonane' : 'Oznacz jako wykonane'}: ${esc(h.name)}${lockTxt(k)}"><span class="box">${on ? I.check : ''}</span></button><div class="st">${esc(h.name)}</div></div></div>`; }).join('')}</div>` : ''}</div>`;
   }
 
   // v56 (R16, makieta Day): wiersz zbiorczy „Cele” – dziś kroki kamieni ręcznych i kamienie z terminem do 14 dni, w przyszłe dni kamień
@@ -229,8 +235,8 @@
           <button class="grip actgrip" data-grip="goal" aria-label="Zmień kolejność: Cele" aria-describedby="grip-help">${I.grip}</button>
           <button class="body" data-a="goalopen" aria-label="Otwórz moduł Cele"><span class="title">Cele</span><span class="srcrow">${modPill('Cele · kamienie i kroki', 'goal')}</span><div class="rep">${I.repeat}<span>Kamienie milowe</span></div></button>
           <button class="subtog" data-a="subtog" data-s="${key}" aria-expanded="${open}" aria-label="${open ? 'Zwiń' : 'Rozwiń'} cele, wykonane ${nd} z ${list.length}"><span class="cnt">${nd}/${list.length}</span><span class="chev${open ? ' up' : ''}">${I.down}</span></button>
-          <button class="check" data-a="goaldone" data-k="${k}" aria-pressed="${done}" aria-label="${done ? 'Oznacz wszystkie kroki celów jako niewykonane' : 'Oznacz wszystkie kroki celów jako wykonane'}"><span class="box">${done ? I.check : ''}</span></button>
-        </div>${open ? `<div class="subpanel" role="group" aria-label="Cele">${list.map((x) => `<div><div class="subrow hsub${x.done ? ' done' : ''}"><button class="subchk" data-a="goalsub" data-id="${x.id}" aria-pressed="${x.done}" aria-label="${x.done ? 'Oznacz jako niewykonane' : 'Oznacz jako wykonane'}: ${esc(x.title)}"><span class="box">${x.done ? I.check : ''}</span></button><div class="st">${esc(x.title)}</div></div></div>`).join('')}</div>` : ''}</div>`;
+          <button class="check${lockCls(k)}" data-a="goaldone" data-k="${k}" aria-pressed="${done}"${lockAttr(k)} aria-label="${done ? 'Oznacz wszystkie kroki celów jako niewykonane' : 'Oznacz wszystkie kroki celów jako wykonane'}${lockTxt(k)}"><span class="box">${done ? I.check : ''}</span></button>
+        </div>${open ? `<div class="subpanel" role="group" aria-label="Cele">${list.map((x) => `<div><div class="subrow hsub${x.done ? ' done' : ''}"><button class="subchk${lockCls(k)}" data-a="goalsub" data-id="${x.id}" data-k="${k}" aria-pressed="${x.done}"${lockAttr(k)} aria-label="${x.done ? 'Oznacz jako niewykonane' : 'Oznacz jako wykonane'}: ${esc(x.title)}${lockTxt(k)}"><span class="box">${x.done ? I.check : ''}</span></button><div class="st">${esc(x.title)}</div></div></div>`).join('')}</div>` : ''}</div>`;
   }
 
   // ---------- Podzadania (v13) ----------
@@ -261,7 +267,7 @@
       }
       return `<div class="subsw g" data-subsw="${u.id}" data-id="${t.id}" data-k="${k}" data-kind="${C.isRecurring(t) ? 'rec' : 'one'}">${swBg('Usuń')}<div class="subrow${u.done ? ' done' : ''}" data-sid="${u.id}">
         <button class="subgrip" data-sgrip="${u.id}" data-id="${t.id}" aria-label="Zmień kolejność: ${esc(u.title)} (${i + 1} z ${n})" aria-describedby="subgrip-hint">${I.grip}</button>
-        <button class="subchk" data-a="subdone" data-id="${t.id}" data-k="${k}" data-sid="${u.id}" aria-pressed="${u.done}" aria-label="${u.done ? 'Oznacz jako niewykonane' : 'Oznacz jako wykonane'}: ${esc(u.title)}"><span class="box">${u.done ? I.check : ''}</span></button>
+        <button class="subchk${lockCls(k)}" data-a="subdone" data-id="${t.id}" data-k="${k}" data-sid="${u.id}" aria-pressed="${u.done}"${lockAttr(k)} aria-label="${u.done ? 'Oznacz jako niewykonane' : 'Oznacz jako wykonane'}: ${esc(u.title)}${lockTxt(k)}"><span class="box">${u.done ? I.check : ''}</span></button>
         <div class="st">${esc(u.title)}</div>
         <button class="subdel" data-a="subed" data-id="${t.id}" data-sid="${u.id}" aria-label="Edytuj podzadanie: ${esc(u.title)}">${I.pen}</button></div></div>`;
     }).join('')}<span id="subgrip-hint" hidden>Przeciągnij albo użyj strzałek w górę i w dół, aby zmienić kolejność podzadań.</span></div>`;
@@ -506,7 +512,7 @@
           <button class="grip" data-grip="${t.id}" aria-label="Zmień kolejność: ${esc(t.title)}" aria-describedby="grip-help">${I.grip}</button>
           <button class="body" data-a="edit" data-id="${t.id}" data-k="${x.k}" aria-label="Edytuj zadanie: ${esc(t.title)}${t.time ? ', ' + t.time : ''}"><span class="tirow">${calMark(t)}<span class="title">${esc(t.title)}</span></span>${srcOf(t) ? `<span class="srcrow">${srcPill(t)}</span>` : ''}${tLine(t)}${repLine(t)}</button>
           ${subToggle(t, x.k, 'd')}
-          <button class="check" data-a="done" data-id="${t.id}" data-k="${x.k}" aria-pressed="${x.done}" aria-label="${x.done ? 'Oznacz jako niewykonane' : 'Oznacz jako wykonane'}: ${esc(t.title)}"><span class="box">${x.done ? I.check : ''}</span></button>
+          <button class="check${lockCls(x.k)}" data-a="done" data-id="${t.id}" data-k="${x.k}" aria-pressed="${x.done}"${lockAttr(x.k)} aria-label="${x.done ? 'Oznacz jako niewykonane' : 'Oznacz jako wykonane'}: ${esc(t.title)}${lockTxt(x.k)}"><span class="box">${x.done ? I.check : ''}</span></button>
         </div>${subOpenFor(t, x.k, 'd') ? subPanel(t, x.k) : ''}</div>`;
     };
     // v20: aktywności po zadaniach; v50 (makieta): aktywności z uchwytem – wspólna kolejność dnia z zadaniami (db.order: id zadania albo „a:<id>”).
@@ -946,6 +952,7 @@
     done: (el) => {
       // v46: zadanie o zwrocie (Rozliczenia) – odhaczenie pyta „Uregulować wpis?” zamiast zwykłego odhaczenia
       const t = C.get(el.dataset.id), k = el.dataset.k;
+      if (future(k)) return;   // v61 (NW5)
       if (t && t.debt && !(t.done && t.done[k]) && window.SettleUI && window.SettleUI.askDue(t.id, k)) { render(); return; }
       C.toggleDone(el.dataset.id, k); render();
     },
@@ -960,16 +967,16 @@
     renddate: () => { const r = S.rdraft; datePick({ value: r.repeat.endDate || r.date, min: r.date, onPick: (k) => { r.repeat.endDate = k; } }); },
     subtog: (el) => { const key = el.dataset.s; S.subOpen[key] = !S.subOpen[key]; render(); },
     // v20: aktywności cykliczne w planerze – odhaczenie wspólne z ekranem Treningu; dotknięcie nazwy otwiera edycję aktywności.
-    actdone: (el) => { const x = actsFor(el.dataset.k).find((y) => y.a.id === +el.dataset.id); if (x) RCx().setDone(x.a.id, x.ds, !x.done); render(); },
-    actsub: (el) => { const a = RCx().get(el.dataset.id); if (a) RCx().setDone(a.id, [el.dataset.k], !a.done[el.dataset.k]); render(); },
+    actdone: (el) => { if (future(el.dataset.k)) return; const x = actsFor(el.dataset.k).find((y) => y.a.id === +el.dataset.id); if (x) RCx().setDone(x.a.id, x.ds, !x.done); render(); },
+    actsub: (el) => { if (future(el.dataset.k)) return; const a = RCx().get(el.dataset.id); if (a) RCx().setDone(a.id, [el.dataset.k], !a.done[el.dataset.k]); render(); },
     actopen: (el) => go('#/train/recur/' + el.dataset.id),
     habopen: () => go('#/habits'),
     goalopen: () => go('#/goals'),   // v56: Cele
-    goaldone: (el) => { const k = el.dataset.k, L = goalsFor(k), on = !L.every((x) => x.done); L.forEach((x) => window.Goals.setItem(x.id, on)); render(); },
-    goalsub: (el) => { window.Goals.setItem(el.dataset.id); render(); },
-    habdone: (el) => { const H = window.Habits, k = el.dataset.k, L = habsFor(k), on = !L.every((h) => H.isDone(h, k)); L.forEach((h) => H.setDone(h, k, on)); render(); },
-    habsub: (el) => { const H = window.Habits, h = H.get(el.dataset.id); if (h) H.toggle(h, el.dataset.k); render(); },
-    subdone: (el) => { C.toggleSub(el.dataset.id, el.dataset.k, el.dataset.sid); render(); },
+    goaldone: (el) => { if (future(el.dataset.k)) return; const k = el.dataset.k, L = goalsFor(k), on = !L.every((x) => x.done); L.forEach((x) => window.Goals.setItem(x.id, on)); render(); },
+    goalsub: (el) => { if (future(el.dataset.k)) return; window.Goals.setItem(el.dataset.id); render(); },
+    habdone: (el) => { if (future(el.dataset.k)) return; const H = window.Habits, k = el.dataset.k, L = habsFor(k), on = !L.every((h) => H.isDone(h, k)); L.forEach((h) => H.setDone(h, k, on)); render(); },
+    habsub: (el) => { if (future(el.dataset.k)) return; const H = window.Habits, h = H.get(el.dataset.id); if (h) H.toggle(h, el.dataset.k); render(); },
+    subdone: (el) => { if (future(el.dataset.k)) return; C.toggleSub(el.dataset.id, el.dataset.k, el.dataset.sid); render(); },
     subdel: (el) => {
       const t = C.get(el.dataset.id); if (!t) return;
       S.subEdit = null;
