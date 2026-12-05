@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v64 · 05.12.2026';
+  const APP_VERSION = 'v65 · 06.12.2026';
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
   const svg = (w, sw, body, extra) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${body}</svg>`;
@@ -850,6 +850,7 @@
             <button class="primary" style="flex:none" data-a="save">Zapisz zmiany</button></div>`
         : `<button class="primary" data-a="save">Zapisz zadanie</button>`}</div>
       ${S.del ? viewDelSheet() : ''}${S.sdel ? viewSubDelSheet() : ''}${S.sadd ? viewSubAddSheet() : ''}
+      ${window.SettleUI ? window.SettleUI.dueOverlay() : ''}
     </main>`;
   }
 
@@ -1024,12 +1025,19 @@
     goalsub: (el) => { if (future(el.dataset.k)) return; window.Goals.setItem(el.dataset.id); render(); },
     habdone: (el) => { if (future(el.dataset.k)) return; const H = window.Habits, k = el.dataset.k, L = habsFor(k), on = !L.every((h) => H.isDone(h, k)); L.forEach((h) => H.setDone(h, k, on)); render(); },
     habsub: (el) => { if (future(el.dataset.k)) return; const H = window.Habits, h = H.get(el.dataset.id); if (h) H.toggle(h, el.dataset.k); render(); },
-    subdone: (el) => { if (future(el.dataset.k)) return; C.toggleSub(el.dataset.id, el.dataset.k, el.dataset.sid); render(); },
+    subdone: (el) => {
+      if (future(el.dataset.k)) return;
+      const { id, k, sid } = el.dataset, op = () => C.toggleSub(id, k, sid);
+      if (!asksFirst(id, k, op)) op();
+      render();
+    },
     subdel: (el) => {
       const t = C.get(el.dataset.id); if (!t) return;
       S.subEdit = null;
       if (askScope(t, el.dataset.sid)) { askSubDel(t.id, el.dataset.sid, el.dataset.k || S.sel, 'day'); return; }   // v41: zakres usunięcia
-      setUndo(C.removeSub(t.id, el.dataset.sid), 'sub', ''); render();
+      const sid = el.dataset.sid;
+      if (!asksFirst(t.id, el.dataset.k || S.sel, () => C.removeSub(t.id, sid))) setUndo(C.removeSub(t.id, sid), 'sub', '');
+      render();
     },
     // v41 (makieta v199): okno „Usuń podzadanie” – Tylko z tego dnia / Z całego cyklu
     subdlgmode: (el) => { if (S.sdel) { S.sdel.mode = el.dataset.v; render(); } },
@@ -1037,8 +1045,11 @@
     subdlgok: () => {
       const q = S.sdel; if (!q) return; S.sdel = null;
       const t = C.get(q.id); if (!t) { render(); return; }
-      const undo = q.mode === 'all' ? C.removeSub(q.id, q.sid, q.k) : C.hideSub(q.id, q.k, q.sid);
-      if (q.from === 'form') syncDraftSubs(); else setUndo(undo, 'sub', '');
+      const op = () => (q.mode === 'all' ? C.removeSub(q.id, q.sid, q.k) : C.hideSub(q.id, q.k, q.sid));
+      if (!asksFirst(q.id, q.k, op, q.from === 'form' ? leaveForm : null)) {
+        const undo = op();
+        if (q.from === 'form') syncDraftSubs(); else setUndo(undo, 'sub', '');
+      }
       render();
     },
     // v32: kolejność i edycja podzadania w widoku Dzień
@@ -1061,12 +1072,21 @@
       if (S.draft && C.get(q.id)) { C.addSub(q.id, q.title, q.mode, q.k); syncDraftSubs(); S.ui.subDraft = ''; }
       render();
     },
-    fsubdone: (el) => { const d = S.draft; if (!d || !d.id) return; const k = occKey(C.get(d.id) || d); if (future(k)) return; C.toggleSub(d.id, k, el.dataset.sid); syncDraftSubs(); render(); },
+    fsubdone: (el) => {
+      const d = S.draft; if (!d || !d.id) return;
+      const k = occKey(C.get(d.id) || d), sid = el.dataset.sid; if (future(k)) return;
+      const op = () => C.toggleSub(d.id, k, sid);
+      if (!asksFirst(d.id, k, op, leaveForm)) { op(); syncDraftSubs(); }
+      render();
+    },
     fsubdel: (el) => {
       const d = S.draft; if (!d) return;
       const saved = d.id && C.get(d.id);
       if (saved && askScope(saved, el.dataset.sid)) { askSubDel(saved.id, el.dataset.sid, occKey(saved), 'form'); return; }   // v41
-      if (saved) { C.removeSub(d.id, el.dataset.sid); syncDraftSubs(); }
+      if (saved) {
+        const sid = el.dataset.sid, op = () => C.removeSub(d.id, sid);
+        if (!asksFirst(d.id, occKey(saved), op, leaveForm)) { op(); syncDraftSubs(); }
+      }
       else d.subs = (d.subs || []).filter((x) => x.id !== el.dataset.sid);
       render();
     },
@@ -1173,8 +1193,9 @@
       const sh = S.sheet; if (!sh) return;
       const to = sh.mode === 'other' ? sh.pick : sh.tomorrow;
       if (!to) return;
-      const m = C.moveUndoable(sh.id, sh.k, to);
       S.sheet = null;
+      if (asksFirst(sh.id, sh.k, () => C.moveUndoable(sh.id, sh.k, to))) { render(); return; }   // v65 (RZ4)
+      const m = C.moveUndoable(sh.id, sh.k, to);
       if (m) {
         const dueBack = m.task.debt && window.Settle ? window.Settle.setDue(m.task.debt, to) : null;   // v64 (PL8)
         setUndo(() => { m.undo(); if (dueBack) dueBack(); }, 'move', longDay(to));
@@ -1199,6 +1220,18 @@
     S.undoTimer = setTimeout(() => { S.undo = null; if (route().name === 'plan') render(); }, 8000);
   }
 
+  // v65 (RZ4): jeśli operacja na podzadaniach albo dacie uczyniłaby zadanie o zwrocie wykonanym, zamiast niej otwiera się
+  // „Uregulować wpis?”. Operacja jest tylko sprawdzana na kopii: „Anuluj” nie ma czego cofać, potwierdzenie usuwa wpis i zadanie.
+  function asksFirst(id, k, op, after) {
+    const t = C.get(id), U = window.SettleUI;
+    if (!t || !t.debt || !U || !window.Settle || !window.Settle.debtById(t.debt)) return false;
+    const debt = t.debt;
+    const count = (list) => list.reduce((n, x) => n + (x.debt === debt ? Object.keys(x.done || {}).filter((d) => x.done[d]).length : 0), 0);
+    const was = count(C.all());
+    if (count(C.trial(op)) <= was) return false;
+    return U.askDue(id, k, after);
+  }
+  function leaveForm() { if (route().name !== 'task') return; S.draft = null; back(); }
   function saveDraft() {
     const d = S.draft;
     d.title = d.title.trim();
@@ -1207,7 +1240,12 @@
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time || '')) d.time = '';
     if (d.g && d.g.src === 'g') d.repeat = C.blankTask().repeat;   // v35: wydarzenie z Google – bez powtarzania w MyLife
     const prev = d.id ? C.get(d.id) : null;
-    if (prev && !C.isRecurring(prev) && !C.isRecurring(d)) C.carrySubDone(d, prev.date, d.date);   // v63 (NW9)
+    if (prev && !C.isRecurring(prev) && !C.isRecurring(d)) {
+      // v65 (RZ4): zmiana daty, po której zadanie o zwrocie byłoby wykonane – najpierw pytanie; „Anuluj” zostawia formularz bez zapisu
+      const next = () => { const c = JSON.parse(JSON.stringify(d)); C.carrySubDone(c, prev.date, c.date); C.upsert(c); };
+      if (asksFirst(prev.id, prev.date, next, leaveForm)) { render(); return; }
+      C.carrySubDone(d, prev.date, d.date);   // v63 (NW9)
+    }
     const saved = C.upsert(d);
     if (prev && saved.debt && prev.date !== saved.date && window.Settle) window.Settle.setDue(saved.debt, saved.date);   // v64 (PL8)
     S.sel = saved.date >= C.todayKey() || !C.isRecurring(saved) ? saved.date : S.sel;
@@ -1273,6 +1311,7 @@
           if (want.fin && data.fin && window.Fin) { window.Fin.importData(data.fin); done.push('finanse: ' + window.Fin.summary()); }
           if (want.train && data.train && window.Train) { window.Train.importData(data.train); done.push('trening: ' + window.Train.summary()); }
           if (want.settle && data.settle && window.Settle) { window.Settle.importData(data.settle); done.push('rozliczenia: ' + window.Settle.summary()); }
+          else if (want.fin && data.fin && window.Settle) window.Settle.reconcileLiabs();   // v65 (RZ2): kopia samych Finansów
           if (want.habits && data.habits && window.Habits) { window.Habits.importData(data.habits); done.push('nawyki: ' + window.Habits.summary(data.habits)); }
           if (want.goals && data.goals && window.Goals) { window.Goals.importData(data.goals); done.push('cele: ' + window.Goals.summary(data.goals)); }
           if (want.sc && data.shortcuts && window.Shortcuts) { window.Shortcuts.importData(data.shortcuts); done.push('pasek skrótów: ' + window.Shortcuts.summary()); }
@@ -1301,7 +1340,7 @@
     if (e.key === 'Escape' && S.dp) { S.dp = null; render(); return; }
     if (e.key === 'Escape' && window.ShortcutsUI && route().name === 'shortcuts' && window.ShortcutsUI.onEscape()) { render(); return; }
     if (e.key === 'Escape' && S.moreOpen) { S.moreOpen = null; render(); const b = document.querySelector('.nbmore'); if (b) b.focus(); return; }
-    if (e.key === 'Escape' && window.SettleUI && route().name === 'plan' && window.SettleUI.dueEsc()) { render(); return; }
+    if (e.key === 'Escape' && window.SettleUI && (route().name === 'plan' || route().name === 'task') && window.SettleUI.dueEsc()) { render(); return; }
     if (e.key === 'Escape' && (S.sheet || S.del || S.bk || S.sdel || S.sadd)) { S.sheet = null; S.del = null; S.bk = null; S.sdel = null; S.sadd = null; render(); return; }
     if (e.key === 'Escape' && window.GCalUI && route().name === 'settings' && window.GCalUI.onEscape()) { render(); return; }
     if (e.key === 'Escape' && window.PolarUI && route().name === 'settings' && window.PolarUI.onEscape()) { render(); return; }
@@ -1540,7 +1579,7 @@
       setUndo(() => R.restoreAct(snap), 'sub', '');
     } else {
       if (d.kind === 'rec' && C.get(d.id) && askScope(C.get(d.id), d.subsw)) { askSubDel(d.id, d.subsw, d.k, 'day'); return; }   // v41: zakres w oknie
-      setUndo(C.removeSub(d.id, d.subsw, d.k), 'sub', '');
+      if (!asksFirst(d.id, d.k, () => C.removeSub(d.id, d.subsw, d.k))) setUndo(C.removeSub(d.id, d.subsw, d.k), 'sub', '');
     }
     render();
   }

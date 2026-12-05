@@ -1344,15 +1344,8 @@ a.dcard { color: var(--text); }
 .shxpf { display: flex; flex-direction: column; gap: 6px; }
 .sxpcat.cy.on { border-color: var(--accent); background: #10303A; }
 /* v45 – Wyliczenie: rozliczenie natychmiastowe (makieta v208–v209 – SettleCalc) */
-.sxpsel { width: 100%; height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: var(--bg); border: 1px solid var(--line-2); border-radius: 12px; color: var(--text); font-size: 15px; font-family: inherit; text-align: left; }
-.sxpsel.open { border-color: #FF9C8A; }
-.sxpdrop { background: var(--bg); border: 1px solid var(--line-2); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-.sxplist { max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; }
-.sxpopt { min-height: 44px; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: transparent; border: none; border-radius: 8px; color: var(--text); font-size: 15px; font-family: inherit; text-align: left; }
-.sxpopt.on { background: #273547; }
-.shxpf .finput, .sxpdrop .finput { width: 100%; box-sizing: border-box; height: 48px; padding: 0 12px; background: var(--bg); border: 1px solid var(--line-2); border-radius: 12px; color: var(--text); font-size: 16px; font-family: inherit; }
-.sxpdrop .finput { height: 44px; background: var(--surface); border-radius: 10px; font-size: 15px; }
-.shxpf .finput, .sxpdrop .finput { flex: none; }
+.shxpf .finput { width: 100%; box-sizing: border-box; height: 48px; padding: 0 12px; background: var(--bg); border: 1px solid var(--line-2); border-radius: 12px; color: var(--text); font-size: 16px; font-family: inherit; }
+.shxpf .finput { flex: none; }
 /* v46 – termin zwrotu i „Uregulować wpis?” z planu dnia (makieta v211–v214) */
 .sduexp { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid #5A2A2E; border-radius: 12px; background: #1A1215; }
 .sduexp .finput { flex: none; }
@@ -2124,3 +2117,7 @@ a.dcard { color: var(--text); }
 .check.lock, .subchk.lock { cursor: default; }
 .check.lock .box, .subchk.lock .box { border-style: dashed !important; border-color: #4A5A6E !important; background: transparent !important; opacity: .55; }
 .check.lock[aria-pressed="true"] .box, .subchk.lock[aria-pressed="true"] .box { border-style: solid !important; border-color: #35465B !important; background: #35465B !important; color: var(--muted) !important; opacity: 1; }
+/* v65 (RZ3, RZ6, N1): „Cofnij” przy oznaczeniu, ołówek przy wpisie, lista kategorii w oknach Rozliczeń */
+.slink.sundo { min-height: 44px; }
+.iconbtn.sdpen { color: var(--muted); }
+.modal .ffield .flink { flex: none; }

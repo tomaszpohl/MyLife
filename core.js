@@ -180,13 +180,21 @@
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
     return db;
   }
+  let dry = false;
   function save() {
+    if (dry) return;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
     catch (e) { alert('Nie udało się zapisać danych na telefonie: ' + e.message); }
     countCache.clear();
     listeners.forEach((fn) => { try { fn(); } catch (e) {} });
   }
   const onChange = (fn) => listeners.push(fn);
+  // v65 (RZ4): próbne wykonanie operacji – zwraca zadania, jakie byłyby po niej, i przywraca stan sprzed (nic nie zapisuje).
+  function trial(fn) {
+    const before = JSON.stringify(db); dry = true;
+    try { fn(); return JSON.parse(JSON.stringify(db.tasks)); }
+    finally { db = JSON.parse(before); dry = false; countCache.clear(); }
+  }
   const all = () => db.tasks;
   const get = (id) => db.tasks.find((t) => t.id === id) || null;
   function upsert(t) {
@@ -500,7 +508,7 @@
     DAY_SHORT, DAY_NAME, DAY_ABBR, MONTH_GEN, MONTH_NOM, MONTH_SHORT, dmy,
     pad, key, parse, todayKey, addDays, diffDays, dow, mondayOf, daysInMonth, isoWeek, plural, tasksWord, longDate,
     blankTask, occursOn, isRecurring, repeatLabel, repeatSummary, customShort,
-    setCalHidden, visible,
+    setCalHidden, visible, trial,
     load, save, onChange, all, get, upsert, remove, snapshot, toggleDone, skipOccurrence, moveOccurrence, moveUndoable, carrySubDone, endCycle, fromDay, forDay, setDayOrder, dayOrder,
     newSubId, subsFor, subCount, applySubToggle, stripSub, toggleSub, addSub, removeSub, renameSub, moveSub, hideSub, reorderSubs,
     exportJSON, importJSON, exportData, importData, wipe, lastBackup

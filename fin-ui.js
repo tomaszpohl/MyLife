@@ -624,13 +624,24 @@
     // Okna: aktualizacja pozycji i nowa pozycja
     let modal = '';
     const ed = W.edit && its.find((i) => i.id === W.edit.id);
-    if (ed) {
-      const nv = parseVal(W.edit.val), can = nv !== null && nv !== ed.val;
-      let pv = 'Wpisz poprawną kwotę.';
-      if (nv !== null) { const nn = F.netOf(its.map((i) => (i.id === ed.id ? Object.assign({}, i, { val: nv }) : i))); pv = 'Majątek netto po zmianie: ' + F.money(nn) + (nn !== net ? ' (' + sign(F.r2(nn - net)) + ')' : ''); }
+    const dbts = ed ? owed(ed.id) : [];
+    if (ed && W.edit.confirmDel && dbts.length) {
+      modal = removeOwedDialog(ed, dbts);
+    } else if (ed && dbts.length > 1) {
+      // v65 (RZ2): kilka wpisów na jedną osobę – kwotę zmienia się w Rozliczeniach
       modal = `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="Zaktualizuj: ${esc(ed.name)}">
         <div style="font-family:var(--display);font-size:18px;font-weight:600">Zaktualizuj: ${esc(ed.name)}</div>
         <div style="font-size:13px;color:var(--muted)">Obecna wartość: ${F.money(ed.val)}</div>
+        <div class="fnote">${esc('Na tę pozycję ' + C.plural(dbts.length, 'składa się', 'składają się', 'składa się') + ' ' + dbts.length + ' ' + C.plural(dbts.length, 'wpis', 'wpisy', 'wpisów') + ' w Rozliczeniach, dlatego kwotę zmienisz tam, osobno dla każdego wpisu.')}</div>
+        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fweditclose">Zamknij</button><button class="primary" style="height:48px;font-size:14px" data-a="fwgosettle">Przejdź do Rozliczeń</button></div>
+        <button class="btn-del" style="height:44px;font-size:14px" data-a="fwremove">Usuń pozycję</button></div></div>`;
+    } else if (ed) {
+      const one = dbts[0], nv = parseVal(W.edit.val), can = canEdit(ed, one, nv);
+      const pv = editPreview(its, ed, one, nv);
+      modal = `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="Zaktualizuj: ${esc(ed.name)}">
+        <div style="font-family:var(--display);font-size:18px;font-weight:600">Zaktualizuj: ${esc(ed.name)}</div>
+        <div style="font-size:13px;color:var(--muted)">Obecna wartość: ${F.money(ed.val)}</div>
+        ${one ? `<div class="fnote">${esc('Pozycja z Rozliczeń (jeden wpis: „' + (one.what || 'Bez opisu') + '”). Zmiana kwoty zmieni też ten wpis' + (one.due ? ' i jego zadanie w planie dnia' : '') + '.')}</div>` : ''}
         ${F.inCush(ed.id) ? '<div class="fnote">Ta pozycja jest składnikiem poduszki bezpieczeństwa – zmiana kwoty zaktualizuje też poduszkę.</div>' : ''}
         ${F.goalOf(ed.id) ? `<div class="fnote">${esc('Ta pozycja jest powiązana z celem „' + F.goalOf(ed.id).name + '” – zmiana kwoty zaktualizuje też cel.')}</div>` : ''}
         <div style="display:flex;align-items:center;gap:8px"><input class="finput amt gold" type="text" inputmode="decimal" maxlength="12" aria-label="Nowa wartość w złotych" value="${esc(W.edit.val)}" data-in="fin-wedit" autocomplete="off"><span style="color:var(--muted)">zł</span></div>
@@ -748,6 +759,25 @@
       </div>${modal}</main>`;
   }
 
+  // v65 (RZ2): pozycje „dbt_…” pochodzą z Rozliczeń – wpisy, z których się składają.
+  const owed = (itemId) => (window.Settle && /^dbt_/.test(itemId) ? window.Settle.owedBy(itemId) : []);
+  const canEdit = (ed, one, nv) => nv !== null && (one ? nv > 0 && (nv !== ed.val || nv !== one.amt) : nv !== ed.val);
+  function editPreview(its, ed, one, nv) {
+    if (nv === null) return 'Wpisz poprawną kwotę.';
+    if (one && !nv) return 'Kwota musi być większa od zera. Aby usunąć zobowiązanie, użyj „Usuń pozycję”.';
+    const net = F.net(), nn = F.netOf(its.map((i) => (i.id === ed.id ? Object.assign({}, i, { val: nv }) : i)));
+    return 'Majątek netto po zmianie: ' + F.money(nn) + (nn !== net ? ' (' + (nn > net ? '+' : '−') + F.money(Math.abs(F.r2(nn - net))) + ')' : '');
+  }
+  function removeOwedDialog(ed, list) {
+    const who = list[0].who, tasks = window.Core ? window.Core.all().filter((t) => list.some((e) => e.id === t.debt)).length : 0;
+    const total = F.r2(list.reduce((a, e) => a + e.amt, 0));
+    const line = (k, v, st) => `<div><span>${k}</span><span style="text-align:right${st || ''}">${v}</span></div>`;
+    return `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="Usunąć zobowiązania?">
+        <div style="font-family:var(--display);font-size:18px;font-weight:600">${esc('Usunąć zobowiązania wobec: ' + who + '?')}</div>
+        <div class="sxpbox">${list.map((e) => line(esc(e.what || 'Bez opisu'), F.money(e.amt))).join('')}${line('Razem', '<b>' + F.money(total) + '</b>', ';color:#FF9C8A')}</div>
+        <div style="font-size:13px;line-height:1.45;color:var(--text-2)">${esc('Z Rozliczeń znikną wszystkie wpisy wobec tej osoby' + (tasks ? ', z planu dnia – ich zadania (' + tasks + ')' : '') + ', a z Majątku – ta pozycja. Wydatek nie powstanie. Tej operacji nie da się cofnąć.')}</div>
+        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fweditclose">Anuluj</button><button class="btn-del" style="flex:1;height:48px;font-size:15px" data-a="fwremoveyes">Usuń wszystko</button></div></div></div>`;
+  }
   function parseVal(t) { const s = String(t).replace(/\s/g, '').replace(',', '.'); if (!/^\d+(\.\d{0,2})?$/.test(s)) return null; return F.r2(parseFloat(s)); }
 
   // ---------- Wynik finansowy ----------
@@ -982,8 +1012,26 @@
     fwtip: (el) => { U.worth.sel = +el.dataset.i; R_(); },
     fwedit: (el) => { const it = F.items().find((i) => i.id === el.dataset.id); U.worth.edit = { id: it.id, val: String(it.val).replace('.', ',') }; R_(); },
     fweditclose: () => { U.worth.edit = null; R_(); },
-    fweditsave: () => { const W = U.worth, v = parseVal(W.edit.val); if (v === null) return; F.updateItem(W.edit.id, v); W.edit = null; W.sel = null; R_(); },
-    fwremove: () => { F.removeItem(U.worth.edit.id); U.worth.edit = null; U.worth.sel = null; R_(); },
+    fweditsave: () => {
+      const W = U.worth, v = parseVal(W.edit.val); if (v === null) return;
+      const mine = owed(W.edit.id);
+      if (mine.length > 1 || (mine.length === 1 && !v)) return;
+      if (mine.length) window.Settle.updateDebt(mine[0].id, { amt: v });   // v65 (RZ2): zmiana idzie przez wpis w Rozliczeniach
+      else F.updateItem(W.edit.id, v);
+      W.edit = null; W.sel = null; R_();
+    },
+    fwremove: () => {
+      const W = U.worth;
+      if (owed(W.edit.id).length) { W.edit.confirmDel = true; R_(); return; }   // v65 (RZ2): najpierw potwierdzenie
+      F.removeItem(W.edit.id); W.edit = null; W.sel = null; R_();
+    },
+    fwremoveyes: () => {
+      const W = U.worth, id = W.edit.id, mine = owed(id);
+      window.Settle.settleDebts(mine.map((e) => e.id));
+      if (F.items().some((i) => i.id === id)) F.removeItem(id);
+      W.edit = null; W.sel = null; R_();
+    },
+    fwgosettle: () => { U.worth.edit = null; A.go('#/settle/debts/owe'); },
     fwaddopen: () => { U.worth.add = { type: 'a', name: '', val: '' }; R_(); },
     fwaddclose: () => { U.worth.add = null; R_(); },
     fwaddtype: (el) => { U.worth.add.type = el.dataset.v; R_(); },
@@ -1184,12 +1232,9 @@
     if (W.add) { const b = q('[data-a=fwaddsave]'); if (b) b.disabled = !(String(W.add.name).trim() && parseVal(W.add.val) !== null); }
     if (W.edit) {
       const its = F.items(), ed = its.find((i) => i.id === W.edit.id); if (!ed) return;
-      const nv = parseVal(W.edit.val), b = q('[data-a=fweditsave]'), pv = q('[data-pv]');
-      if (b) b.disabled = !(nv !== null && nv !== ed.val);
-      if (pv) {
-        if (nv === null) pv.textContent = 'Wpisz poprawną kwotę.';
-        else { const net = F.net(), nn = F.netOf(its.map((i) => (i.id === ed.id ? Object.assign({}, i, { val: nv }) : i))); pv.textContent = 'Majątek netto po zmianie: ' + F.money(nn) + (nn !== net ? ' (' + (nn > net ? '+' : '−') + F.money(Math.abs(F.r2(nn - net))) + ')' : ''); }
-      }
+      const nv = parseVal(W.edit.val), b = q('[data-a=fweditsave]'), pv = q('[data-pv]'), one = owed(ed.id)[0];
+      if (b) b.disabled = !canEdit(ed, one, nv);
+      if (pv) pv.textContent = editPreview(its, ed, one, nv);
     }
   }
   function onChange(el, k) {
@@ -1254,6 +1299,7 @@
   window.FinUI = {
     init(app) { A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions); if (window.PayFrom) window.PayFrom.reg('fadd', { st: () => U.add && U.add.draft, amt: () => (U.add ? F.parseAmt(U.add.draft.amt) : 0), after: () => { if (U.add) addBtns(); } }); },
     view, navKey, onInput, onChange, onKey, onEscape, onRoute, settingsSection, planMove, openAdd,
+    catsOpen: () => !!U.cats, catsHtml: () => (U.cats ? catsOverlay() : ''),   // v65 (N1): okno kategorii także w oknach wydatku Rozliczeń
     resMonth(m) { U.res.period = 'month'; U.res.mk = m; },   // v47: kafelek „Wynik finansowy” w Podsumowaniu miesiąca
     resetSettings() { Object.assign(U.imp, { msg: '', done: null, parts: null }); }
   };

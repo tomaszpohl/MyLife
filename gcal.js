@@ -192,7 +192,11 @@
     const from = t.date;
     if (!(t.g.src === 'm' && C.isRecurring(t))) t.date = f.date;
     if (t.date !== from) {
-      if (!C.isRecurring(t)) C.carrySubDone(t, from, t.date);   // v64 (N2): odhaczenia podzadań idą na nowy dzień
+      if (!C.isRecurring(t)) {
+        const was = !!(t.done && t.done[from]);
+        C.carrySubDone(t, from, t.date);   // v64 (N2): odhaczenia podzadań idą na nowy dzień
+        if (t.debt && !was && t.done) delete t.done[t.date];   // v65 (RZ4): w tle nie pytamy – zadanie o zwrocie zostaje do zrobienia
+      }
       if (t.debt && window.Settle) window.Settle.setDue(t.debt, t.date);   // v64 (PL8)
     }
     if (f.dur) t.g.dur = f.dur;

@@ -23,12 +23,19 @@
     calc: ic(20, 1.8, '<rect x="5" y="3.5" width="14" height="17" rx="2.5"></rect><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"></path>'),
     big: (p) => ic(26, 1.8, p)
   };
-  const U = { tab: 'recv', xp: null, conf: null, dlg: null, gdlg: null, gdel: null, person: '', pc: null, dc: false, pdlg: null, msg: '' };
+  const U = { tab: 'recv', xp: null, conf: null, dlg: null, gdlg: null, gdel: null, person: '', pc: null, dc: false, pdlg: null, undo: null, msg: '' };
   const money = (n) => window.Fin ? window.Fin.money(n) : String(n);
   const dmy = (k) => { const a = String(k).split('-'); return a[2] + '.' + a[1] + '.' + a[0]; };
   const pl = (n, a, b, c) => n + ' ' + C.plural(n, a, b, c);
-  const num = (t) => { const v = parseFloat(String(t).replace(/\s/g, '').replace(',', '.')); return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0; };
+  // v65 (RZ1): ścisły zapis kwoty (Settle.parseAmt); pusto albo 0 → „większą od zera”, inny zapis → przyjęty format.
+  const num = (t) => SE.parseAmt(t) || 0;
+  const BADFMT = 'Nieprawidłowa kwota. Wpisz np. 1234, 1234,5 albo 1234,56 (przecinek lub kropka, najwyżej dwie cyfry po niej).';
+  const badFmt = (t) => String(t).replace(/\s/g, '') !== '' && SE.parseAmt(t) === null;
+  const amtErr = (t) => (badFmt(t) ? BADFMT : num(t) ? '' : 'Podaj kwotę większą od zera.');
+  const badCss = (t) => (badFmt(t) ? ' style="border-color:#F2D9A0"' : '');
   const okDate = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= C.todayKey();
+  // v65 (RZ6): termin najwcześniej dziś; przy edycji można zostawić stary, miniony.
+  const okDue = (D) => !D.due || D.due >= C.todayKey() || D.due === D.due0;
   const topbar = (title) => `<div class="topbar">${A.navBtns()}<h1>${esc(title)}</h1>${A.gearLink('margin-left:auto')}</div>`;
   const fn = (href, p, t) => `<a class="dfn ftile sfn" href="${href}"><div class="dico sico">${K.big(p)}</div><div class="t">${t}</div></a>`;   // v48: kafelki 2×n bez opisu
   const confirmBox = (text, no, yes, yesLabel, data) => `<div class="fconfirm" role="alert"><div>${esc(text)}</div><div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="${no}">${yesLabel === 'Usuń' ? 'Anuluj' : 'Nie'}</button><button class="btn-del" style="height:44px;font-size:14px" data-a="${yes}"${data || ''}>${yesLabel}</button></div></div>`;
@@ -49,7 +56,8 @@
   // ---------- Należności i zobowiązania ----------
   function debtCheck(D) {
     const owe = U.tab === 'owe', a = num(D.amt);
-    const err = !D.who.trim() ? (owe ? 'Podaj, komu jesteś winien.' : 'Podaj, kto zalega.') : !a ? 'Podaj kwotę większą od zera.' : !okDate(D.date) ? 'Podaj datę (nie późniejszą niż dziś).' : '';
+    const err = !D.who.trim() ? (owe ? 'Podaj, komu jesteś winien.' : 'Podaj, kto zalega.') : amtErr(D.amt) || (!okDate(D.date) ? 'Podaj datę (nie późniejszą niż dziś).' : !okDue(D) ? 'Termin zwrotu nie może być wcześniejszy niż dziś.' : '');
+    if (!err && D.id) return { ok: true, a, msg: owe ? 'Zmiany trafią też do Finanse · Majątek i do zadania w planie dnia.' : 'Zmiany trafią też do zadania w planie dnia.' };
     return { ok: !err, a, msg: err || (owe ? 'Po zapisaniu pozycja trafi do Finanse · Majątek (zobowiązania), a kwoty tej samej osoby zsumują się.' : 'Należność zostanie zapisana tylko tutaj, bez wpisu w Majątku.') };
   }
   function viewDebts() {
@@ -66,7 +74,7 @@
           const on = U.conf && U.conf.type === 'one' && U.conf.id === e.id;
           return `<div class="sitem"><div class="sirow"><div style="flex:1;min-width:0"><div style="font-size:15px;word-break:break-word">${esc(e.what || 'Bez opisu')}</div><div style="font-size:12px;color:var(--muted)">Powstało: ${dmy(e.d)}${e.due ? ' · <span style="color:#C9D3DF">Zwrot do: ' + dmy(e.due) + '</span>' : ''}</div></div>
             <b style="font-size:15px">${money(e.amt)}</b>
-            ${on ? '' : `<button class="iconbtn scheck" data-a="sdask" data-id="${e.id}" aria-label="${esc('Oznacz jako uregulowane: ' + (e.what || 'Bez opisu') + ', ' + g.who)}">${K.check}</button>`}</div>
+            ${on ? '' : `<button class="iconbtn sdpen" data-a="sdedit" data-id="${e.id}" aria-label="${esc('Edytuj wpis: ' + (e.what || 'Bez opisu') + ', ' + g.who)}">${K.pen}</button><button class="iconbtn scheck" data-a="sdask" data-id="${e.id}" aria-label="${esc('Oznacz jako uregulowane: ' + (e.what || 'Bez opisu') + ', ' + g.who)}">${K.check}</button>`}</div>
             ${on ? confirmBox(owe ? 'Zobowiązanie uregulowane? Wpis zostanie usunięty.' : 'Należność oddana? Wpis zostanie usunięty.', 'sdno', 'sdyes', 'Tak', ` data-id="${e.id}"`) : ''}</div>`;
         }).join('')}
         ${items.length > 1 ? (allOn ? confirmBox(owe ? 'Usunąć wszystkie zobowiązania wobec: ' + g.who + '?' : 'Usunąć wszystkie należności od: ' + g.who + '?', 'sdno', 'sdallyes', 'Tak', ` data-k="${esc(g.k)}"`)
@@ -76,20 +84,20 @@
     const D = U.dlg;
     let modal = '';
     if (D) {
-      const c = debtCheck(D), known = SE.knownPeople(T);
-      modal = `<div class="modal-wrap"><div class="modal smodal" role="dialog" aria-modal="true" aria-label="${owe ? 'Nowe zobowiązanie' : 'Nowa należność'}">
-        <div style="display:flex;align-items:center;justify-content:space-between"><div style="font-family:var(--display);font-size:20px;font-weight:600">${owe ? 'Nowe zobowiązanie' : 'Nowa należność'}</div><button class="iconbtn soft" style="margin:-8px -8px -8px 0" data-a="sdclose" aria-label="Zamknij">${K.xl}</button></div>
+      const c = debtCheck(D), known = SE.knownPeople(T), title = D.id ? (owe ? 'Edytuj zobowiązanie' : 'Edytuj należność') : (owe ? 'Nowe zobowiązanie' : 'Nowa należność');
+      modal = `<div class="modal-wrap"><div class="modal smodal" role="dialog" aria-modal="true" aria-label="${title}">
+        <div style="display:flex;align-items:center;justify-content:space-between"><div style="font-family:var(--display);font-size:20px;font-weight:600">${title}</div><button class="iconbtn soft" style="margin:-8px -8px -8px 0" data-a="sdclose" aria-label="Zamknij">${K.xl}</button></div>
         <label class="ffield"><span class="eyebrow">${owe ? 'Komu' : 'Kto'}</span><input class="finput" type="text" maxlength="40" placeholder="Imię lub nazwa" value="${esc(D.who)}" data-in="settle-who" autocomplete="off"></label>
         ${known.length ? `<div class="fchips">${known.map((n) => `<button class="fchip static${SE.key(n) === SE.key(D.who) ? ' on' : ''}" data-a="sdpick" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
-        <label class="ffield"><span class="eyebrow">Kwota (zł)</span><input class="finput amt" type="text" inputmode="decimal" maxlength="12" placeholder="0,00" value="${esc(D.amt)}" data-in="settle-amt" autocomplete="off"></label>
+        <label class="ffield"><span class="eyebrow">Kwota (zł)</span><input class="finput amt" type="text" inputmode="decimal" maxlength="12" placeholder="0,00" value="${esc(D.amt)}" data-in="settle-amt" autocomplete="off"${badCss(D.amt)}></label>
         <label class="ffield"><span class="eyebrow">Za co</span><input class="finput" type="text" maxlength="60" placeholder="np. obiad, pożyczka" value="${esc(D.what)}" data-in="settle-what" autocomplete="off"></label>
         <div class="ffield"><span class="eyebrow">${owe ? 'Kiedy powstało zobowiązanie' : 'Kiedy powstała należność'}</span>${A.dateBtn(D.date, 'sddate', '', 'Data powstania')}</div>
         <div class="ffield"><span class="eyebrow">Termin zwrotu (opcjonalnie)</span><div style="display:flex;gap:8px;align-items:center">
           ${D.due ? A.dateBtn(D.due, 'sddue', '', 'Termin zwrotu') : `<button type="button" class="dpbtn" data-a="sddue" aria-haspopup="dialog" aria-label="Termin zwrotu: bez terminu"><span style="color:var(--muted)">Bez terminu</span>${A.svg(18, 2, '<rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M8 3v4M16 3v4M3.5 10h17"></path>')}</button>`}
           ${D.due ? `<button class="iconbtn soft" data-a="sddueclr" aria-label="Usuń termin zwrotu">${K.xl}</button>` : ''}</div>
-          ${D.due ? `<div style="font-size:12px;line-height:1.4;color:var(--muted)">${esc('W planie dnia ' + dmy(D.due) + ' pojawi się zadanie o zwrocie.')}</div>` : ''}</div>
+          ${D.due && !D.id ? `<div style="font-size:12px;line-height:1.4;color:var(--muted)">${esc('W planie dnia ' + dmy(D.due) + ' pojawi się zadanie o zwrocie.')}</div>` : ''}</div>
         <div data-shint style="font-size:13px;line-height:1.4;color:${c.ok ? 'var(--muted)' : '#F2D9A0'}">${esc(c.msg)}</div>
-        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="sdclose">Anuluj</button><button class="sprimary ${owe ? 'owe' : ''}${c.ok ? '' : ' off'}" style="flex:1;height:48px" data-a="sdsave">Zapisz</button></div>
+        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="sdclose">Anuluj</button><button class="sprimary ${owe ? 'owe' : ''}${c.ok ? '' : ' off'}" style="flex:1;height:48px" data-a="sdsave">${D.id ? 'Zapisz zmiany' : 'Zapisz'}</button></div>
       </div></div>`;
     }
     return `<main class="screen" style="position:relative">${topbar('Należności i zobowiązania')}
@@ -102,7 +110,7 @@
         ${owe && window.Fin ? syncCard() : ''}
         ${U.msg ? `<div class="okbox" role="status">${esc(U.msg)}</div>` : ''}
         ${people || `<div class="dcard"><div class="para" style="text-align:center;font-size:14px">${owe ? 'Brak zobowiązań.' : 'Brak należności.'}</div></div>`}
-      </div>${modal}${U.xp ? xpDialog() : ''}</main>`;
+      </div>${modal}${U.xp ? xpDialog() : ''}${catsHtml()}</main>`;
   }
   // v44 (makieta v205): przełącznik „Synchronizacja z wydatkami” i okno „Dodaj wydatek” przy spłacie zobowiązania
   function syncCard() {
@@ -180,7 +188,7 @@
   // v23: płatność dzielona na zaznaczone osoby (domyślnie wszyscy), edycja ołówkiem, usuwanie przeciągnięciem w prawo.
   function payCheck(D) {
     const a = num(D.amt), n = D.people.filter((p) => D.forSel[p]).length;
-    const err = !a ? 'Podaj kwotę większą od zera.' : !n ? 'Zaznacz co najmniej jedną osobę, na którą dzielony jest wydatek.' : !okDate(D.date) ? 'Podaj datę (nie późniejszą niż dziś).' : '';
+    const err = amtErr(D.amt) ? amtErr(D.amt) : !n ? 'Zaznacz co najmniej jedną osobę, na którą dzielony jest wydatek.' : !okDate(D.date) ? 'Podaj datę (nie późniejszą niż dziś).' : '';
     return { ok: !err, a, n, msg: err || 'Wydatek zostanie podzielony po równo między zaznaczone osoby, a płacący może być jedną z nich lub nie.',
       note: n ? 'Po ' + money(Math.round((a || 0) / n * 100) / 100) + ' na ' + pl(n, 'osobę', 'osoby', 'osób') + ' (po równo).' : 'Nikt nie jest zaznaczony.' };
   }
@@ -208,7 +216,7 @@
       modal = `<div class="modal-wrap"><div class="modal smodal" role="dialog" aria-modal="true" aria-label="${title}">
         <div style="display:flex;align-items:center;justify-content:space-between"><div style="font-family:var(--display);font-size:20px;font-weight:600">${title}</div><button class="iconbtn soft" style="margin:-8px -8px -8px 0" data-a="spclose" aria-label="Zamknij">${K.xl}</button></div>
         <div class="ffield"><span class="eyebrow">Kto płacił</span><div class="schips" role="radiogroup" aria-label="Kto płacił">${D.people.map((p, i) => `<button role="radio" aria-checked="${D.who === p}" class="schip pick${D.who === p ? ' on' : ''}" data-a="spwho" data-i="${i}">${esc(p)}</button>`).join('')}</div></div>
-        <label class="ffield"><span class="eyebrow">Ile (zł)</span><input class="finput amt" type="text" inputmode="decimal" maxlength="12" placeholder="0,00" value="${esc(D.amt)}" data-in="settle-pamt" autocomplete="off"></label>
+        <label class="ffield"><span class="eyebrow">Ile (zł)</span><input class="finput amt" type="text" inputmode="decimal" maxlength="12" placeholder="0,00" value="${esc(D.amt)}" data-in="settle-pamt" autocomplete="off"${badCss(D.amt)}></label>
         <label class="ffield"><span class="eyebrow">Za co</span><input class="finput" type="text" maxlength="60" placeholder="np. nocleg, paliwo" value="${esc(D.what)}" data-in="settle-pwhat" autocomplete="off"></label>
         <div class="ffield"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span class="eyebrow">Na kogo dzielony jest wydatek</span><button class="sallbtn" data-a="spforall">${all ? 'Odznacz wszystkich' : 'Zaznacz wszystkich'}</button></div>
           <div class="schips" role="group" aria-label="Na kogo dzielony jest wydatek">${D.people.map((p, i) => `<button role="checkbox" aria-checked="${!!D.forSel[p]}" class="schip pick sfor${D.forSel[p] ? ' on' : ''}" data-a="spfor" data-i="${i}"><span aria-hidden="true" class="mk">${D.forSel[p] ? '✓' : ''}</span>${esc(p)}</button>`).join('')}</div>
@@ -242,7 +250,7 @@
       const recv = kind === 'recv', pend = list.filter((x) => !x.moved).length;
       return `<div class="dcard smove ${recv ? 'recv' : 'owe'}" style="gap:10px">
         <div style="font-size:15px;font-weight:600;color:var(--text)">${recv ? 'Są dla Ciebie należności' : 'Twoje zobowiązania'}</div>
-        ${list.map((x) => `<div class="smvrow"><span style="flex:1;min-width:0;word-break:break-word">${esc(recv ? x.who : 'dla: ' + x.who)}</span>${x.inst ? '<span class="smvd">rozliczono ✓</span>' : x.moved ? '<span class="smvd">przeniesiono ✓</span>' : ''}<b>${money(x.c / 100)}</b></div>`).join('')}
+        ${list.map((x) => `<div class="smvrow"><span style="flex:1;min-width:0;word-break:break-word">${esc(recv ? x.who : 'dla: ' + x.who)}</span>${x.inst ? '<span class="smvd">rozliczono ✓</span>' : x.moved ? '<span class="smvd">przeniesiono ✓</span>' : ''}${x.moved && x.undo ? `<button class="slink sundo" data-a="sgundo" data-i="${x.i}" aria-label="${esc('Cofnij: ' + (x.inst ? 'rozliczono' : 'przeniesiono') + ', ' + x.who + ' ' + money(x.c / 100))}">Cofnij</button>` : ''}<b>${money(x.c / 100)}</b></div>`).join('')}
         ${pend ? `<button class="sprimary ${recv ? '' : 'owe'}" style="height:48px;font-size:15px" data-a="scmove" data-v="${kind}">${recv ? 'Przenieś do należności' : 'Przenieś do zobowiązań'}</button>
           <div style="font-size:12px;line-height:1.4;color:var(--muted)">${recv ? 'Powstaną wpisy w Należnościach: kto – uczestnik, kwota – z wyliczenia, za co – rozliczenie grupowe, data – dzisiejsza.' : 'Najpierw zapytamy, czy rozliczasz się natychmiast (wtedy powstanie jeden wydatek, bez zobowiązań). W przeciwnym razie powstaną wpisy w Zobowiązaniach (komu – uczestnik, kwota z wyliczenia, za co – rozliczenie grupowe, data – dzisiejsza), a przez nie pozycje w Finanse · Majątek.'}</div>`
           : (recv || list.some((x) => x.moved && !x.inst) ? `<a class="slink" style="align-self:flex-start;display:flex;align-items:center;min-height:44px" href="#/settle/debts${recv ? '' : '/owe'}">${recv ? 'Zobacz w Należnościach' : 'Zobacz w Zobowiązaniach'} →</a>` : '')
@@ -254,6 +262,53 @@
       ${!me ? '<div style="font-size:12px;line-height:1.4;color:var(--muted)">Wybierz siebie, aby przenieść swoje kwoty z wyliczenia do Należności i Zobowiązań.</div>'
         : my.recv.length || my.owe.length ? card(my.recv, 'recv') + card(my.owe, 'owe') + (U.msg ? `<div class="okbox" role="status">${esc(U.msg)}</div>` : '')
         : '<div style="font-size:13px;color:var(--muted)">Nie masz w tym rozliczeniu nic do odebrania ani do oddania.</div>'}`;
+  }
+
+  // v65 (RZ3): okno cofnięcia „przeniesiono ✓” / „rozliczono ✓” – mówi, co zniknie i czego już nie ma.
+  const row = (k, v, style) => `<div><span>${k}</span><span style="text-align:right;word-break:break-word${style || ''}">${v}</span></div>`;
+  const warn = (t) => `<div style="font-size:13px;line-height:1.4;color:#F2D9A0">${esc(t)}</div>`;
+  const para = (t) => `<div style="font-size:14px;line-height:1.45;color:var(--text-2)">${esc(t)}</div>`;
+  function undoDialog(g) {
+    const info = SE.undoInfo(g.id, U.undo); if (!info) { U.undo = null; return ''; }
+    const x = info.rec, inst = x.kind === 'inst', recv = x.side === 'recv', me = SE.meOf(g);
+    const other = SE.key(x.from) === SE.key(me) ? x.to : x.from, word = inst ? 'rozliczono' : 'przeniesiono';
+    let title, body, yes;
+    if (info.old) {
+      title = 'Usunąć oznaczenie?'; yes = 'Usuń oznaczenie';
+      body = para('To rozliczenie zapisano przed tą zmianą i aplikacja nie wie, co wtedy powstało. Usunie tylko oznaczenie.')
+        + `<div class="sxpbox">${row('Oznaczenie', esc(word + ' · ' + other))}${row('Kwota', money(x.c / 100))}</div>`
+        + warn(inst ? 'Wydatek w Finanse · Wydatki usuń ręcznie, jeśli nadal tam jest.' : 'Wpis w Należnościach albo Zobowiązaniach (albo wydatek) usuń ręcznie, jeśli nadal tam jest.');
+    } else if (!inst) {
+      title = 'Cofnąć przeniesienie?'; const e = info.debt; yes = e ? 'Cofnij przeniesienie' : 'Usuń oznaczenie';
+      if (e) {
+        let worth = '';
+        if (e.kind === 'owe' && window.Fin) {
+          const rest = Math.round(SE.debts('owe').filter((d) => d.id !== e.id && SE.key(d.who) === SE.key(e.who)).reduce((a, d) => a + d.amt, 0) * 100) / 100;
+          worth = row('Majątek', esc('pozycja „Zobowiązanie: ' + e.who + '” ' + (rest ? 'zmaleje do ' + money(rest) : 'zniknie')));
+        }
+        body = para('Zniknie oznaczenie „przeniesiono” oraz to, co wtedy powstało:')
+          + `<div class="sxpbox">${row(e.kind === 'owe' ? 'Zobowiązanie' : 'Należność', esc(e.who + (e.what ? ' · ' + e.what : '')))}${row('Kwota', money(e.amt))}${worth}</div>`
+          + (e.due ? '<div style="font-size:13px;line-height:1.4;color:var(--muted)">Zniknie też zadanie o zwrocie w planie dnia.</div>' : '');
+      } else {
+        body = warn('Wpisu w ' + (recv ? 'Należnościach' : 'Zobowiązaniach') + ' już nie ma (uregulowany albo usunięty). Usunie tylko oznaczenie.')
+          + `<div class="sxpbox">${row('Oznaczenie', esc(word + ' · ' + other))}${row('Kwota', money(x.c / 100))}</div>`;
+      }
+    } else {
+      title = 'Cofnąć rozliczenie?'; const ex = info.exp; yes = ex ? 'Cofnij rozliczenie' : 'Usuń oznaczenie';
+      const marks = `<div class="sxpbox">${info.marks.map((m) => row(esc('rozliczono · ' + m.to), money(m.c / 100))).join('')}</div>`;
+      if (ex) {
+        const pay = window.Fin.payState(ex);
+        const back = pay && !pay.gone && pay.cut ? row('Majątek', esc('„' + pay.name + '” odzyska ' + money(pay.cut))) : '';
+        body = para('Zniknie wydatek, który wtedy powstał:')
+          + `<div class="sxpbox">${row('Wydatek', esc(ex.desc || 'Bez opisu'))}${row('Kwota', money(ex.amt))}${back}</div>`
+          + para(info.marks.length > 1 ? 'Razem z nim znikną wszystkie jego oznaczenia:' : 'Razem z nim zniknie oznaczenie:') + marks;
+      } else {
+        body = warn('Wydatku w Finanse · Wydatki już nie ma. ' + (info.marks.length > 1 ? 'Usunie tylko oznaczenia:' : 'Usunie tylko oznaczenie:')) + marks;
+      }
+    }
+    return `<div class="modal-wrap"><div class="modal smodal" role="dialog" aria-modal="true" aria-label="${title}">
+      <div style="font-family:var(--display);font-size:20px;font-weight:600">${title}</div>${body}
+      <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="sgundono">Anuluj</button><button class="sprimary${x.side === 'recv' || (info.old && SE.key(x.to) === SE.key(me)) ? '' : ' owe'}" style="flex:1;height:48px" data-a="sgundoyes">${yes}</button></div></div></div>`;
   }
 
   // ---------- Wyliczenie ----------
@@ -287,7 +342,7 @@
       <div class="dscroll" data-scroll="settle-calc">
         <div style="font-family:var(--display);font-size:22px;font-weight:600;word-break:break-word">${esc(g.name)}</div>
         <div style="font-size:13px;color:var(--muted)">Razem ${m(c.totalC)} · ${pl(g.pays.length, 'płatność', 'płatności', 'płatności')} · podział po równo między zaznaczone osoby przy każdej płatności</div>
-        ${body}</div>${U.im ? imDialog(g) : ''}${U.ixp ? ixpDialog(g) : ''}</main>`;
+        ${body}</div>${U.im ? imDialog(g) : ''}${U.ixp ? ixpDialog(g) : ''}${U.undo !== null ? undoDialog(g) : ''}${catsHtml()}</main>`;
   }
   // v45 (makieta v208–v209): „Rozliczenie natychmiastowe” → okno „Dodaj wydatek” (kategoria z listy z wyszukiwarką)
   function imDialog(g) {
@@ -303,17 +358,25 @@
   }
   // v46 (makieta v211): kategoria jako lista rozwijana z wyszukiwarką – wspólna dla spłaty zobowiązania, rozliczenia natychmiastowego i okna z planu dnia
   const pickState = () => U.due || U.ixp || U.xp || null;
+  // v65 (N1): wygląd i odnośnik jak w Finanse · Dodaj wydatek; „zmień” otwiera okno kategorii nad oknem wydatku.
+  const dot = (c) => `<span class="fdot" style="background:${c}"></span>`;
+  const tick = () => ic(16, 2.6, '<path d="m5 12 5 5 9-10"></path>');
+  const catsHtml = () => (window.FinUI ? window.FinUI.catsHtml() : '');
+  const catsOpen = () => !!(window.FinUI && window.FinUI.catsOpen());
   function catPick(X) {
-    const all = window.Fin.activeCats(), sel = all.find((c) => c.id === X.cat);
-    return `<div style="display:flex;flex-direction:column;gap:6px"><div id="sxc-l" class="eyebrow">Kategoria</div>
-        <button class="sxpsel${X.open ? ' open' : ''}" data-a="scxtog" aria-haspopup="listbox" aria-expanded="${!!X.open}" aria-labelledby="sxc-l"><span style="width:10px;height:10px;border-radius:5px;background:${sel ? sel.color : '#4A5A6E'}"></span><span style="flex:1;color:${sel ? 'var(--text)' : 'var(--muted)'}">${esc(sel ? sel.name : 'Wybierz kategorię')}</span><span class="frot${X.open ? ' up' : ''}">${A.svg(18, 2, '<path d="m6 9 6 6 6-6"></path>')}</span></button>
-        ${X.open ? `<div class="sxpdrop"><label for="sxc-q" class="sr-only">Szukaj kategorii</label><input id="sxc-q" class="finput" type="text" maxlength="24" autocomplete="off" placeholder="Szukaj kategorii…" value="${esc(X.q || '')}" data-in="settle-ixq">
-          <div role="listbox" aria-label="Kategorie" id="sxclist" class="sxplist">${ixpCatList()}</div></div>` : ''}</div>`;
+    const F = window.Fin, all = F.activeCats(), sel = all.find((c) => c.id === X.cat), name = sel ? sel.name : 'Wybierz kategorię';
+    return `<div class="ffield sxcat" style="gap:8px">
+        <div class="dhead" style="min-height:0"><div class="eyebrow">Kategoria</div><button class="flink" data-a="fcatsopen" aria-haspopup="dialog">Kategorie: ${F.catMode() === 'custom' ? 'Własne' : 'Domyślne'} · zmień</button></div>
+        ${!all.length ? '<div style="font-size:13px;color:#F2D9A0;line-height:1.4">Nie masz jeszcze własnych kategorii. Dotknij „zmień” i dodaj pierwszą.</div>' : ''}
+        <button class="select fdd${X.open ? ' open' : ''}" data-a="scxtog" aria-haspopup="listbox" aria-expanded="${!!X.open}" aria-label="Kategoria wydatku: ${esc(name)}">
+          <span style="display:flex;align-items:center;gap:10px;min-width:0">${dot(sel ? sel.color : 'transparent')}<span style="color:${sel ? 'var(--text)' : 'var(--muted)'};min-width:0">${esc(name)}</span></span><span class="frot${X.open ? ' up' : ''}">${A.svg(20, 2, '<path d="m6 9 6 6 6-6"></path>')}</span></button>
+        ${X.open ? `<div class="fddbox"><div class="fsearch">${ic(16, 2, '<circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path>')}<input id="sxc-q" type="text" maxlength="24" autocomplete="off" aria-label="Szukaj kategorii" placeholder="Szukaj kategorii…" value="${esc(X.q || '')}" data-in="settle-ixq"></div>
+          <div role="listbox" aria-label="Kategorie" id="sxclist" class="fddlist">${ixpCatList()}</div></div>` : ''}</div>`;
   }
   const nz = (t) => String(t).toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   function ixpCatList() {
     const X = pickState(), all = window.Fin.activeCats(), q = nz(X.q || '').trim(), shown = q ? all.filter((c) => nz(c.name).indexOf(q) >= 0) : all;
-    return shown.map((c) => `<button role="option" aria-selected="${X.cat === c.id}" class="sxpopt${X.cat === c.id ? ' on' : ''}" data-a="scxcat" data-id="${esc(c.id)}"><span style="width:10px;height:10px;border-radius:5px;background:${c.color}"></span><span style="flex:1">${esc(c.name)}</span>${X.cat === c.id ? '<span aria-hidden="true">✓</span>' : ''}</button>`).join('') || '<div style="padding:12px 10px;font-size:14px;color:var(--muted)">Brak pasujących kategorii.</div>';
+    return shown.map((c) => `<button role="option" aria-selected="${X.cat === c.id}" class="fddopt${X.cat === c.id ? ' on' : ''}" data-a="scxcat" data-id="${esc(c.id)}">${dot(c.color)}<span style="flex:1;min-width:0">${esc(c.name)}</span>${X.cat === c.id ? `<span style="color:var(--accent);display:flex">${tick()}</span>` : ''}</button>`).join('') || '<div class="para" style="padding:12px 10px">Brak pasujących kategorii.</div>';
   }
   function ixpDialog(g) {
     const X = U.ixp, all = window.Fin.activeCats(), ok = all.some((c) => c.id === X.cat) && !pfb(X, X.amt);
@@ -329,14 +392,14 @@
   }
 
   // v46 (makieta v213–v214): odhaczenie zadania o zwrocie w planie dnia → „Uregulować wpis?” (dla zobowiązania – opcjonalny wydatek)
-  function askDue(taskId, k) {
+  function askDue(taskId, k, after) {
     const t = window.Core.get(taskId), e = t && SE.debtById(t.debt); if (!e) return false;
     const T = C.todayKey();
-    U.due = { tid: taskId, id: e.id, k, owe: e.kind === 'owe', amt: String(e.amt.toFixed(2)).replace('.', ','), desc: ('Spłata: ' + e.who + (e.what ? ' (' + e.what + ')' : '')).slice(0, 60), cat: null, open: false, q: '', d: k > T ? T : k };
+    U.due = { tid: taskId, id: e.id, k, owe: e.kind === 'owe', amt: String(e.amt.toFixed(2)).replace('.', ','), desc: ('Spłata: ' + e.who + (e.what ? ' (' + e.what + ')' : '')).slice(0, 60), cat: null, open: false, q: '', d: k > T ? T : k, after: after || null };
     return true;
   }
-  function dueCheck(X) { const a = parseFloat(String(X.amt).replace(/\s/g, '').replace(',', '.')), ok0 = isFinite(a) && a > 0; return { a: Math.round(a * 100) / 100, ok: ok0 && !!X.desc.trim() && window.Fin.activeCats().some((c) => c.id === X.cat) && !pfb(X, Math.round(a * 100) / 100) }; }
-  const dueAmt = () => { const X = U.due; if (!X) return 0; const a = parseFloat(String(X.amt).replace(/\s/g, '').replace(',', '.')); return isFinite(a) && a > 0 ? Math.round(a * 100) / 100 : 0; };
+  function dueCheck(X) { const a = num(X.amt); return { a, ok: !!a && !!X.desc.trim() && window.Fin.activeCats().some((c) => c.id === X.cat) && !pfb(X, a) }; }
+  const dueAmt = () => (U.due ? num(U.due.amt) : 0);
   function dueOverlay() {
     const X = U.due; if (!X) return '';
     const e = SE.debtById(X.id); if (!e) { U.due = null; return ''; }
@@ -346,7 +409,8 @@
       <div style="font-size:14px;line-height:1.45;color:#C9D3DF">${esc((X.owe ? 'Zobowiązanie wobec: ' : 'Należność od: ') + e.who + ' – ' + money(e.amt) + (e.what ? ' (' + e.what + ')' : '') + '.')}</div>
       <div style="font-size:13px;line-height:1.4;color:var(--muted)">${X.owe ? 'Po potwierdzeniu wpis zniknie z Rozliczeń · Zobowiązania (i z Majątku), a zadanie – z planu dnia.' : 'Po potwierdzeniu wpis zniknie z Rozliczeń · Należności, a zadanie – z planu dnia.'}</div>
       ${c ? `<div class="sduexp"><div class="eyebrow" style="color:#FF9C8A">Dodaj wydatek do Finansów (opcjonalnie)</div>
-        <label class="ffield"><span class="eyebrow">Kwota (zł)</span><input class="finput" type="text" inputmode="decimal" maxlength="12" value="${esc(X.amt)}" data-in="settle-dueamt" autocomplete="off"></label>
+        <label class="ffield"><span class="eyebrow">Kwota (zł)</span><input class="finput" type="text" inputmode="decimal" maxlength="12" value="${esc(X.amt)}" data-in="settle-dueamt" autocomplete="off"${badCss(X.amt)}></label>
+        <div data-duehint role="status" style="font-size:13px;line-height:1.4;color:#F2D9A0"${amtErr(X.amt) ? '' : ' hidden'}>${esc(amtErr(X.amt))}</div>
         <label class="ffield"><span class="eyebrow">Opis</span><input class="finput" type="text" maxlength="60" value="${esc(X.desc)}" data-in="settle-duedesc" autocomplete="off"></label>
         ${catPick(X)}
         ${pfHtml('sdue', X, dueAmt())}
@@ -356,9 +420,15 @@
           <button class="btn2" style="height:48px;font-size:15px" data-a="sduyes">Uregulowane bez wydatku</button>`
         : `<button class="sprimary${X.owe ? ' owe' : ''}" style="height:48px;font-size:15px" data-a="sduyes">Tak, uregulowane</button>`}
         <button class="btn-cancel small" style="border:none;background:none" data-a="sdueno">Anuluj</button></div>
-    </div></div>`;
+    </div></div>${catsHtml()}`;
   }
-  function dueLive() { const X = U.due; if (!X || !X.owe) return; const c = dueCheck(X), b = document.getElementById('sdueok'); if (b) { b.disabled = !c.ok; b.classList.toggle('off', !c.ok); } }
+  function dueLive() {
+    const X = U.due; if (!X || !X.owe) return;
+    const c = dueCheck(X), b = document.getElementById('sdueok'), h = document.querySelector('[data-duehint]'), i = document.querySelector('[data-in="settle-dueamt"]');
+    if (b) { b.disabled = !c.ok; b.classList.toggle('off', !c.ok); }
+    if (h) { h.textContent = amtErr(X.amt); h.hidden = !amtErr(X.amt); }
+    if (i) i.style.borderColor = badFmt(X.amt) ? '#F2D9A0' : '';
+  }
   function dueDone(withExp) {
     const X = U.due; if (!X) return; const e = SE.debtById(X.id);
     if (e) {
@@ -367,13 +437,15 @@
       U.msg = '';
       if (A.toast) A.toast((e.kind === 'owe' ? 'Zobowiązanie uregulowane' : 'Należność oddana') + (withExp ? '; dodano wydatek do Finanse · Wydatki.' : '.'));
     }
-    U.due = null; R();
+    U.due = null; if (X.after) X.after(); R();
   }
 
   // ---------- Odświeżanie podczas pisania (bez przerysowania – „zgubione dotknięcie”) ----------
   function live() {
     const q = (s) => document.querySelector(s);
     const set = (ok, msg, btn) => { const b = q(btn), h = q('[data-shint]'); if (b) b.classList.toggle('off', !ok); if (h) { h.textContent = msg; h.style.color = ok ? 'var(--muted)' : '#F2D9A0'; } };
+    const mark = (k, D) => { const i = q('[data-in="' + k + '"]'); if (i && D) i.style.borderColor = badFmt(D.amt) ? '#F2D9A0' : ''; };
+    mark('settle-amt', U.dlg); mark('settle-pamt', U.pdlg);
     if (U.dlg) { const c = debtCheck(U.dlg); set(c.ok, c.msg, '[data-a=sdsave]'); }
     if (U.pdlg) { const c = payCheck(U.pdlg); set(c.ok, c.msg, '[data-a=spsave]'); const f = q('[data-sfor]'); if (f) f.textContent = c.note; }
     if (U.gdlg) { const D = U.gdlg, err = !D.name.trim() ? 'Podaj nazwę rozliczenia.' : D.people.length < 2 ? 'Dodaj co najmniej dwóch uczestników (naciśnij +).' : ''; set(!err, err || 'Płatności dodasz po utworzeniu rozliczenia.', '[data-a=sgsave]'); }
@@ -385,7 +457,8 @@
     // Należności i zobowiązania
     sdtab: (el) => { U.tab = el.dataset.v; U.conf = null; U.msg = ''; R(); },
     sdnew: () => { U.dlg = { who: '', amt: '', what: '', date: C.todayKey(), due: '' }; U.conf = null; U.msg = ''; R(); },
-    sddue: () => { const D = U.dlg; if (D) A.datePick({ value: D.due || C.todayKey(), min: C.todayKey(), onPick: (k) => { D.due = k; } }); },
+    sddue: () => { const D = U.dlg, T = C.todayKey(); if (D) A.datePick({ value: D.due && D.due > T ? D.due : T, min: T, onPick: (k) => { D.due = k; } }); },
+    sdedit: (el) => { const e = SE.debtById(+el.dataset.id); if (!e) return; U.dlg = { id: e.id, who: e.who, amt: e.amt.toFixed(2).replace('.', ','), what: e.what || '', date: e.d, due: e.due || '', due0: e.due || '' }; U.conf = null; U.msg = ''; R(); },
     sddueclr: () => { if (U.dlg) { U.dlg.due = ''; R(); } },
     sddate: () => { const D = U.dlg; A.datePick({ value: D.date, max: C.todayKey(), onPick: (k) => { D.date = k; } }); },
     spdate: () => { const D = U.pdlg; A.datePick({ value: D.date, max: C.todayKey(), onPick: (k) => { D.date = k; } }); },
@@ -393,6 +466,10 @@
     sdpick: (el) => { U.dlg.who = el.dataset.v; R(); },
     sdsave: () => {
       const D = U.dlg, c = debtCheck(D); if (!c.ok) return;
+      if (D.id) {
+        const u = SE.updateDebt(D.id, { who: D.who, amt: c.a, what: D.what, d: D.date, due: D.due });
+        U.dlg = null; U.msg = u ? 'Zapisano zmiany: ' + u.who + ' (' + money(u.amt) + ').' : ''; R(); return;
+      }
       const e = SE.addDebt(U.tab, D.who, c.a, D.what, D.date, D.due || '');
       U.dlg = null; U.msg = (U.tab === 'owe' ? 'Dodano zobowiązanie wobec: ' : 'Dodano należność od: ') + e.who + ' (' + money(e.amt) + ').' + (U.tab === 'owe' ? ' Zaktualizowano Majątek.' : '') + (e.due ? ' Zadanie o zwrocie w planie dnia ' + dmy(e.due) + '.' : ''); R();
     },
@@ -410,9 +487,18 @@
     scxno: () => { U.ixp = null; R(); },
     scxok: () => {
       const X = U.ixp; if (!X || !X.cat || pfb(X, X.amt)) return;
-      const pend = SE.settleInstant(curGroup()); if (!pend.length) { U.ixp = null; R(); return; }
-      window.Fin.addExpenses([{ date: X.d, desc: X.desc, amt: X.amt, cat: X.cat, from: PF() ? PF().sel(X) : '' }]); if (PF()) PF().remember(X);
+      const gid = curGroup(); if (!SE.instantPending(gid).list.length) { U.ixp = null; R(); return; }
+      const added = window.Fin.addExpenses([{ date: X.d, desc: X.desc, amt: X.amt, cat: X.cat, from: PF() ? PF().sel(X) : '' }]); if (PF()) PF().remember(X);
+      SE.settleInstant(gid, added && added[0] && added[0].id);   // v65 (RZ3): oznaczenia pamiętają wydatek
       U.ixp = null; U.msg = 'Rozliczono natychmiast: dodano wydatek „' + X.desc + '” (' + money(X.amt) + ') do Finanse · Wydatki. W Zobowiązaniach nic nie powstało.'; R();
+    },
+    sgundo: (el) => { U.undo = +el.dataset.i; U.msg = ''; R(); },
+    sgundono: () => { U.undo = null; R(); },
+    sgundoyes: () => {
+      const info = SE.undoDone(curGroup(), U.undo); U.undo = null;
+      U.msg = !info ? '' : info.debt ? 'Cofnięto przeniesienie: usunięto wpis (' + info.debt.who + ', ' + money(info.debt.amt) + ').'
+        : info.exp ? 'Cofnięto rozliczenie: usunięto wydatek (' + money(info.exp.amt) + ').' : 'Usunięto oznaczenie.';
+      R();
     },
     scexp: () => { if (A.actions.fhometoday) A.actions.fhometoday(); else location.hash = '#/fin/exp'; },
     sduyes: () => dueDone(false),
@@ -460,7 +546,7 @@
 
   window.SettleUI = {
     askDue, dueOverlay, dueOpen: () => !!U.due,
-    dueEsc() { if (!U.due) return false; if (U.due.open) { U.due.open = false; U.due.q = ''; } else U.due = null; return true; },
+    dueEsc() { if (!U.due || catsOpen()) return false; if (U.due.open) { U.due.open = false; U.due.q = ''; } else U.due = null; return true; },
     init(app) {
       A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions);
       if (PF()) {
@@ -481,10 +567,10 @@
     navItems: [['home', '#/settle', 'Rozliczenia', P.home], ['debts', '#/settle/debts', 'Długi', P.debts], ['groups', '#/settle/groups', 'Grupy', P.groups]],
     icon: P.debts,
     onInput(el, k) {
-      if (k === 'settle-dueamt' && U.due) { el.value = el.value.replace(/[^\d,.]/g, '').slice(0, 12); U.due.amt = el.value; if (PF()) PF().live('sdue'); else dueLive(); return; }
+      if (k === 'settle-dueamt' && U.due) { el.value = el.value.replace(/\s/g, '').slice(0, 12); U.due.amt = el.value; if (PF()) PF().live('sdue'); else dueLive(); return; }
       if (k === 'settle-duedesc' && U.due) { U.due.desc = el.value.slice(0, 60); dueLive(); return; }
       if (k === 'settle-ixq') { const X = pickState(); if (X) { X.q = el.value.slice(0, 24); const l = document.getElementById('sxclist'); if (l) l.innerHTML = ixpCatList(); } return; }
-      const v = el.value, amt = () => { el.value = v.replace(/[^\d,.]/g, '').slice(0, 12); return el.value; };
+      const v = el.value, amt = () => { el.value = v.replace(/\s/g, '').slice(0, 12); return el.value; };   // v65 (RZ1): nie poprawiamy zapisu po cichu
       if (k === 'settle-who') U.dlg.who = v.slice(0, 40);
       else if (k === 'settle-amt') U.dlg.amt = amt();
       else if (k === 'settle-what') U.dlg.what = v.slice(0, 60);
@@ -506,10 +592,11 @@
     },
     onEscape() {
       const PX = pickState(); if (PX && PX.open) { PX.open = false; PX.q = ''; return true; }
-      if (U.dlg || U.gdlg || U.pdlg || U.gdel || U.conf || U.pc || U.dc || U.xp || U.im || U.ixp) { U.dlg = U.gdlg = U.pdlg = U.gdel = U.conf = U.pc = U.xp = U.ixp = null; U.dc = false; U.im = false; return true; }
+      if (U.dlg || U.gdlg || U.pdlg || U.gdel || U.conf || U.pc || U.dc || U.xp || U.im || U.ixp || U.undo !== null) { U.undo = null; U.dlg = U.gdlg = U.pdlg = U.gdel = U.conf = U.pc = U.xp = U.ixp = null; U.dc = false; U.im = false; return true; }
       return false;
     },
     onRoute(r) {
+      U.undo = null; U.due = null;   // v65: okno „Uregulować wpis?” nie przechodzi na inny ekran
       U.dlg = U.gdlg = U.pdlg = U.gdel = U.conf = U.pc = U.xp = U.ixp = null; U.dc = false; U.im = false; U.msg = ''; U.person = '';
       if (r.name === 'settle' && r.arg === 'debts') U.tab = r.arg2 === 'owe' ? 'owe' : 'recv';
     },
