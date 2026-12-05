@@ -195,9 +195,9 @@ Kafel „Cele” na ekranie głównym (turkusowy, na całą szerokość). Moduł
 
 **Tempo** liczy się samo z terminu celu i postępu (bez dodatkowych wpisów). **Miernik z modułu po usunięciu źródła** (np. usunięty cel finansowy albo nawyk) zostaje z ostatnią wartością i oznaczeniem „odpięty”. Zrealizowany cel trafia do **Archiwum** z historią; przywrócenie przy 5 aktywnych zapisuje go jako wstrzymany.
 
-**Plan dnia:** przy celach z włączoną synchronizacją widok Dzień ma jeden wiersz **„Cele”** (jak „Nawyki”) z licznikiem i rozwijaniem: **dziś** – kroki kamieni ręcznych i kamienie bez kroków z terminem w ciągu 14 dni, **w przyszłe dni** – kamień ręczny w dniu swojego terminu; minione dni – bez wiersza. Odhaczenie w planie zapisuje się w module Cele (i odwrotnie).
+**Plan dnia:** przy celach z włączoną synchronizacją widok Dzień ma jeden wiersz **„Cele”** (jak „Nawyki”) z licznikiem i rozwijaniem: **dziś** – kroki kamieni ręcznych i kamienie bez kroków z terminem w ciągu 14 dni, **w przyszłe dni** – kamień ręczny w dniu swojego terminu; minione dni – bez wiersza. Odhaczenie w planie zapisuje się w module Cele (i odwrotnie). Wiersz nie jest zwykłym zadaniem – nie trafia do Kalendarza Google.
 
-**Od v61 w przyszłych dniach Planu dnia nie da się niczego odhaczyć ani odznaczyć** (zadania, podzadania, aktywności, „Nawyki”, „Cele”): pole jest wygaszone, a wcześniej odhaczone ma szary ptaszek – odblokowuje się w dniu terminu. Dodawanie, edycja, przekładanie, usuwanie i kolejność działają jak dotąd; moduł Cele, Tydzień i Miesiąc bez zmian. Wiersz nie jest zwykłym zadaniem – nie trafia do Kalendarza Google.
+**Od v61 w przyszłych dniach Planu dnia nie da się niczego odhaczyć ani odznaczyć** (zadania, podzadania, aktywności, „Nawyki”, „Cele”): pole jest wygaszone, a wcześniej odhaczone ma szary ptaszek – odblokowuje się w dniu terminu. Dodawanie, edycja, przekładanie, usuwanie i kolejność działają jak dotąd; moduł Cele, Tydzień i Miesiąc bez zmian. **Od v62** blokada obejmuje też podzadania w oknie „Edytuj zadanie”, gdy termin jest w przyszłości (także po otwarciu z Tygodnia i Miesiąca). Decyduje zapisany termin: po zmianie daty w oknie pola przełączają się dopiero po „Zapisz zmiany”.
 
 Wyszukiwarka funkcji ma moduł Cele: „Cele – lista”, „Kamienie milowe celu”, „Nowy cel”, „Postępy celów”. Cele są siódmym modułem kopii danych.
 
@@ -235,7 +235,7 @@ Klucze powiadomień (VAPID) worker tworzy sam przy pierwszym użyciu. Adres poś
 Aplikacja internetowa musi być raz udostępniona pod adresem **https**, żeby Android pozwolił ją zainstalować. Potem działa bez internetu.
 
 ### Sposób 1 – Netlify (najprościej, bez programowania)
-1. Rozpakuj `mylife-pwa-v61.zip` na komputerze.
+1. Rozpakuj `mylife-pwa-v62.zip` na komputerze.
 2. Załóż darmowe konto na netlify.com (bez konta strona szybko wygasa).
 3. Wejdź na **app.netlify.com/drop** i przeciągnij folder `mylife`.
 4. Dostaniesz adres w stylu `https://twoja-nazwa.netlify.app`. Nazwę możesz zmienić w ustawieniach strony.
@@ -314,6 +314,7 @@ Od v56 (design v2): tło `#0A0E13` · karty `#141C27` · druga powierzchnia `#1A
 Fonty: Space Grotesk (nagłówki) + IBM Plex Sans (treść).
 
 ## Historia zmian
+- **v62 (05.12.2026)**: Edytuj zadanie – w zadaniu z terminem w przyszłości nie da się odhaczyć ani odznaczyć podzadań (NW7); poprawione położenie zdania o wierszu „Cele” w README (NW8). `worker.js` bez zmian.
 - **v61 (05.12.2026)**: Nawyki – poprawki NW1–NW6: dzisiejszy niezaznaczony nawyk obniża wynik w Postępach i Podsumowaniu miesiąca (nie jest porzucony i nie przerywa serii); „Sb” zamiast „So” (opis nawyku, kalendarz Treningu); karty nawyków w Postępach liczą ostatnie 7 / 30 wystąpień („dni” albo „terminów”); karta „Realizacja” bez danych – 0%; Cele (miernik % i nawyk wspierający) – 30 wystąpień bez dzisiejszego niezaznaczonego, „30 terminów” przy wybranych dniach; Plan dnia – w przyszłych dniach nie da się niczego odhaczyć. `worker.js` bez zmian.
 - **v60 (05.12.2026)**: Trening – **mapa ciepła partii** (serie na partię w kolorach od brązu do czerwieni) w Trening z dnia, w nowej karcie na górze formularza treningu (na żywo) i w formularzu planu oraz na sylwetce w Postępach „Wg partii”; karty partii zwijane strzałką. `worker.js` bez zmian.
 - **v59 (05.12.2026)**: Trening – **Katalog ćwiczeń** (lista ćwiczeń z treningów i planów, dodawanie z partiami, edycja nazwy i partii – nowa nazwa we wszystkich treningach i planach, usuwanie przesunięciem lub przyciskiem z „Cofnij”); karta „Bez partii” tylko w Postępach (usunięta z Historii); pole „Płatność z” w wyglądzie listy „Kategoria”. `worker.js` bez zmian.

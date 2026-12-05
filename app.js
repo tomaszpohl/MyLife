@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v61 · 05.12.2026';
+  const APP_VERSION = 'v62 · 05.12.2026';
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
   const svg = (w, sw, body, extra) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${body}</svg>`;
@@ -813,6 +813,8 @@
   // Edytuj zadanie – dodatkowo „wykonane”, a każda zmiana zapisuje się od razu.
   function subCard(d, editing) {
     const fk = editing ? occKey(d) : null;
+    // v62 (NW7, decyzja 2A): o blokadzie podzadań decyduje zapisany termin – data zmieniona w formularzu liczy się po „Zapisz zmiany”.
+    const lk = editing ? occKey(C.get(d.id) || d) : null;
     // v41 (makieta v199): bez podzadań ukrytych w edytowanym dniu; kolejność uchwytem (wspólna dla całego zadania)
     const list = editing ? C.subsFor(d, fk) : (d.subs || []).map((x) => ({ id: x.id, title: x.title, done: false }));
     const fid = editing ? d.id : 'draft';
@@ -824,7 +826,7 @@
         ${n ? '' : '<div class="empty-s">Brak podzadań. Dodaj pierwsze poniżej.</div>'}
         <div class="subflist">${list.map((u, i) => `<div class="subsw" data-subsw="${u.id}" data-id="${fid}"><div class="subrow${u.done ? ' done' : ''}" data-sid="${u.id}">
           <button class="subgrip" data-sgrip="${u.id}" data-id="${fid}" aria-label="Zmień kolejność: ${esc(u.title)} (${i + 1} z ${n})" aria-describedby="subgrip-hint">${I.grip}</button>
-          ${editing ? `<button class="subchk" data-a="fsubdone" data-sid="${u.id}" aria-pressed="${u.done}" aria-label="${u.done ? 'Oznacz jako niewykonane' : 'Oznacz jako wykonane'}: ${esc(u.title)}"><span class="box">${u.done ? I.check : ''}</span></button>` : `<span class="num" aria-hidden="true">${i + 1}</span>`}
+          ${editing ? `<button class="subchk${lockCls(lk)}" data-a="fsubdone" data-sid="${u.id}" aria-pressed="${u.done}"${lockAttr(lk)} aria-label="${u.done ? 'Oznacz jako niewykonane' : 'Oznacz jako wykonane'}: ${esc(u.title)}${lockTxt(lk)}"><span class="box">${u.done ? I.check : ''}</span></button>` : `<span class="num" aria-hidden="true">${i + 1}</span>`}
           <div class="st">${esc(u.title)}</div>
           <button class="subdel" data-a="fsubdel" data-sid="${u.id}" aria-label="Usuń podzadanie: ${esc(u.title)}">${I.trashS}</button></div></div>`).join('')}</div>
         ${n > 1 ? '<span id="subgrip-hint" hidden>Przeciągnij albo użyj strzałek w górę i w dół, aby zmienić kolejność podzadań.</span>' : ''}
@@ -1005,7 +1007,7 @@
       S.ui.subDraft = ''; render();
       const inp = document.getElementById('subnew'); if (inp) inp.focus();
     },
-    fsubdone: (el) => { const d = S.draft; if (!d || !d.id) return; C.toggleSub(d.id, occKey(C.get(d.id) || d), el.dataset.sid); syncDraftSubs(); render(); },
+    fsubdone: (el) => { const d = S.draft; if (!d || !d.id) return; const k = occKey(C.get(d.id) || d); if (future(k)) return; C.toggleSub(d.id, k, el.dataset.sid); syncDraftSubs(); render(); },
     fsubdel: (el) => {
       const d = S.draft; if (!d) return;
       const saved = d.id && C.get(d.id);
