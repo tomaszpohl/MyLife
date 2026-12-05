@@ -87,6 +87,7 @@ async def main():
         await pg.click('.subcard [data-a=fsubdone] >> nth=1'); await pg.wait_for_timeout(100)
         chk('Edytuj: odhaczenie zapisuje się od razu', await pg.evaluate(f"Core.subCount(Core.all().find(t=>t.title==='Zakupy spożywcze'),'{T}').done")!=2)
         await pg.fill('#subnew', 'Kawa'); await pg.press('#subnew', 'Enter'); await pg.wait_for_timeout(100)
+        await pg.click('[data-a=saddok]'); await pg.wait_for_timeout(100)   # v64: w cyklu okno z zakresem
         chk('Edytuj: nowe podzadanie zapisane od razu', await pg.evaluate("Core.all().find(t=>t.title==='Zakupy spożywcze').subs.length")==4)
         await pg.screenshot(path=SH+'5_edit.png')
         await pg.click('[data-a=cancel]'); await pg.wait_for_timeout(150)

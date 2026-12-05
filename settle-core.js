@@ -48,6 +48,12 @@
     return e;
   }
   const debtById = (id) => db.debts.list.find((e) => e.id === id) || null;
+  // v64 (PL8): „Zwrot do” podąża za datą zadania o zwrocie; zwraca funkcję przywracającą poprzedni termin („Cofnij”).
+  function setDue(id, due) {
+    const e = debtById(id); if (!e || e.due === due) return null;
+    const prev = e.due; e.due = due; save();
+    return () => { const x = debtById(id); if (!x) return; if (prev) x.due = prev; else delete x.due; save(); };
+  }
   function settleDebts(ids) {
     const gone = db.debts.list.filter((e) => ids.indexOf(e.id) >= 0);
     db.debts.list = db.debts.list.filter((e) => ids.indexOf(e.id) < 0); save();
@@ -176,5 +182,5 @@
   const summary = () => db.debts.list.length + ' ' + C.plural(db.debts.list.length, 'wpis', 'wpisy', 'wpisów') + ' należności i zobowiązań, ' +
     db.groups.list.length + ' ' + C.plural(db.groups.list.length, 'rozliczenie grupowe', 'rozliczenia grupowe', 'rozliczeń grupowych');
 
-  window.Settle = { load, key, debts, sum, addDebt, settleDebts, debtById, dueTitle, syncExp, setSyncExp, instantPending, settleInstant, knownPeople, liabId, groups, group, addGroup, removeGroup, addPerson, removePerson, personUsed, addPay, updatePay, removePay, setMe, meOf, myTransfers, moveTransfers, calc, forOf, exportData, importData, summary };
+  window.Settle = { load, key, debts, sum, addDebt, setDue, settleDebts, debtById, dueTitle, syncExp, setSyncExp, instantPending, settleInstant, knownPeople, liabId, groups, group, addGroup, removeGroup, addPerson, removePerson, personUsed, addPay, updatePay, removePay, setMe, meOf, myTransfers, moveTransfers, calc, forOf, exportData, importData, summary };
 })();

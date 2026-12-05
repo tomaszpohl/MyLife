@@ -47,9 +47,8 @@
     for (let i = 0; i < DAYS; i++) {
       const k = C.addDays(T, i), when = i === 0 ? 'dziś' : i === 1 ? 'jutro' : C.dmy(k);
       const tasks = C.forDay(k).filter((x) => !x.done);
-      const acts = window.TrainRec ? window.TrainRec.forDay(k).filter((x) => !x.done) : [];
       if (cfg.dayList) {
-        const L = tasks.map((x) => x.task.title).concat(acts.map((x) => x.a.name));
+        const L = tasks.map((x) => x.task.title);   // v64 (PL6): tylko zadania
         const t = at(k, cfg.dayH, cfg.dayM);
         if (L.length && t > now) out.push({ id: 'd|' + k, t, title: 'Plan dnia: ' + C.tasksWord(L.length), body: names(L), url: '#/plan/day', tag: 'mylife-day' });
       }

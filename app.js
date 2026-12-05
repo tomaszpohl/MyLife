@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v63 · 05.12.2026';
+  const APP_VERSION = 'v64 · 05.12.2026';
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
   const svg = (w, sw, body, extra) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${body}</svg>`;
@@ -121,6 +121,7 @@
     sheet: null,        // panel „Przełóż zadanie”
     del: null,          // panel „Usuń zadanie cykliczne”
     sdel: null,         // v41: okno „Usuń podzadanie” (zakres: dzień / cały cykl)
+    sadd: null,         // v64: okno „Dodaj podzadanie” w cyklu (tylko ten termin / ten i przyszłe)
     editK: null,        // termin, z którego otwarto edycję
     set: { loadStep: 0, msg: '' },
     toast: null
@@ -496,10 +497,10 @@
     }
     const items = C.forDay(k), acts = actsFor(k), habs = habsFor(k), habDone = habs.length > 0 && habs.every((h) => window.Habits.isDone(h, k));
     const gls = goalsFor(k), glDone = gls.length > 0 && gls.every((x) => x.done);
-    const n = items.filter((x) => x.done).length + acts.filter((x) => x.done).length + (habDone ? 1 : 0) + (glDone ? 1 : 0);
+    const n = items.filter((x) => x.done).length;   // v64 (PL6): liczniki obejmują tylko zadania
     const isMove = S.undo && S.undo.kind === 'move';
     const extra = isMove ? ' · przełożono na ' + S.undo.text : (S.undo && S.undo.text ? ' · ' + S.undo.text : '');
-    const summary = C.tasksWord(items.length + acts.length + (habs.length ? 1 : 0) + (gls.length ? 1 : 0)) + ' · ' + n + ' ' + C.plural(n, 'wykonane', 'wykonane', 'wykonanych') + extra;
+    const summary = C.tasksWord(items.length) + ' · ' + n + ' ' + C.plural(n, 'wykonane', 'wykonane', 'wykonanych') + extra;
     let pill = '';
     if (S.undo) pill = `<button class="pillbtn" data-a="undo" aria-label="${isMove ? 'Cofnij przełożenie zadania' : S.undo.kind === 'sub' ? 'Cofnij usunięcie podzadania' : 'Cofnij usunięcie zadania'}"><span class="pill">${I.undo}<span>Cofnij</span></span></button>`;
     else if (k !== today) pill = `<button class="pillbtn" data-a="pick" data-k="${today}"><span class="pill">${I.arrow}<span>Dziś</span></span></button>`;
@@ -543,6 +544,15 @@
     </main>`;
   }
 
+  // v64 (PL7): Tydzień i Miesiąc w tej samej kolejności co widok Dzień (zadania i aktywności razem, wykonane na końcu).
+  function dayOrdered(k, items, acts) {
+    const ord = C.dayOrder(k), opos = (id) => { const i = ord.indexOf(id); return i < 0 ? Infinity : i; };
+    const part = (done) => items.filter((x) => x.done === done).map((x, i) => ({ x, act: false, p: opos(x.task.id), i }))
+      .concat(acts.filter((x) => !!x.done === done).map((x, i) => ({ x, act: true, p: opos('a:' + x.a.id), i: 1000 + i })))
+      .sort((a, b) => (a.p !== b.p ? a.p - b.p : a.i - b.i));
+    return part(false).concat(part(true));
+  }
+
   // ---------- Panel „Usuń zadanie cykliczne” ----------
   function viewDelSheet() {
     const sd = S.del, t = C.get(sd.id);
@@ -561,7 +571,7 @@
         </div>
         <div role="radiogroup" aria-label="Zakres usuwania" style="display:flex;flex-direction:column;gap:12px">
           ${opt('one', 'Tylko ten termin', 'Pozostałe terminy zostają')}
-          ${opt('all', 'Cały cykl', 'Wszystkie terminy tego zadania')}
+          ${opt('all', 'Cały cykl', 'od ' + C.dmy(C.fromDay(sd.k)) + ' do końca cyklu – wcześniejsze bez zmian')}
         </div>
         <div style="display:flex;gap:10px;margin-top:2px">
           <button class="btn-cancel" data-a="dclose">Anuluj</button>
@@ -589,7 +599,7 @@
         </div>
         <div role="radiogroup" aria-label="Zakres usuwania" style="display:flex;flex-direction:column;gap:12px">
           ${opt('day', 'Tylko z tego dnia', C.dmy(q.k) + ' – w pozostałych terminach zostaje')}
-          ${opt('all', 'Z całego cyklu', 'Znika ze wszystkich terminów zadania')}
+          ${opt('all', 'Z całego cyklu', 'od ' + C.dmy(C.fromDay(q.k)) + ' do końca cyklu – wcześniejsze bez zmian')}
         </div>
         <div style="display:flex;gap:10px;margin-top:2px">
           <button class="btn-cancel" data-a="subdlgclose">Anuluj</button>
@@ -599,6 +609,35 @@
     </div>`;
   }
 
+  // ---------- v64: okno „Dodaj podzadanie” (zadanie cykliczne) ----------
+  function viewSubAddSheet() {
+    const q = S.sadd, t = q && C.get(q.id);
+    if (!t) { S.sadd = null; return ''; }
+    const opt = (mode, title, sub) => `<button class="sheet-opt${q.mode === mode ? ' on' : ''}" role="radio" aria-checked="${q.mode === mode}" data-a="saddmode" data-v="${mode}">
+        <span class="dot"></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">${title}</span><span style="font-size:13px;color:var(--muted)">${esc(sub)}</span></span></button>`;
+    const anim = q.anim ? ' anim' : ''; q.anim = false;
+    return `<div class="sheet-wrap${anim}">
+      <button class="sheet-scrim" data-a="saddclose" aria-label="Zamknij okno dodawania podzadania"></button>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="Dodaj podzadanie">
+        <div class="grab" aria-hidden="true"></div>
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <h2>Dodaj podzadanie</h2>
+          <div style="font-size:13px;color:var(--muted)">${esc(q.title + ' · ' + t.title + ' · ' + C.repeatLabel(t))}</div>
+        </div>
+        <div role="radiogroup" aria-label="Zakres dodawania" style="display:flex;flex-direction:column;gap:12px">
+          ${opt('day', 'Tylko do tego terminu', C.dmy(q.k) + ' – w innych terminach go nie będzie')}
+          ${opt('from', 'Do tego i przyszłych terminów', 'od ' + C.dmy(C.fromDay(q.k)) + ' – wcześniejsze bez zmian')}
+        </div>
+        <div style="display:flex;gap:10px;margin-top:2px">
+          <button class="btn-cancel" data-a="saddclose">Anuluj</button>
+          <button class="primary" data-a="saddok">Dodaj podzadanie</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  // Podzadanie cyklu dodane tylko do jednego terminu usuwa się od razu, bez pytania o zakres.
+  const askScope = (t, sid) => C.isRecurring(t) && !(t.subs || []).some((x) => x.id === sid && x.on);
+
   // ---------- Panel „Przełóż zadanie” ----------
   function longDay(k) { return C.dmy(k); }
   function viewSheet() {
@@ -607,6 +646,8 @@
     const today = C.todayKey();
     const tomorrow = C.addDays(sh.k < today ? today : sh.k, 1);
     sh.tomorrow = tomorrow;
+    const future = sh.k > today;   // v64 (PL9): termin w przyszłości – tylko „Inna data”
+    if (future) sh.mode = 'other';
     const other = sh.mode === 'other';
     const td = C.parse(tomorrow);
     let cal = '';
@@ -645,7 +686,7 @@
           <div style="font-size:13px;color:var(--muted)">${esc(t.title)}${C.isRecurring(t) ? ' · tylko ten termin' : ''}</div>
         </div>
         <div role="radiogroup" aria-label="Nowy termin" style="display:flex;flex-direction:column;gap:12px">
-          ${opt('tomorrow', 'Jutro', C.DAY_NAME[td.getDay()].toLowerCase() + ', ' + longDay(tomorrow))}
+          ${future ? '' : opt('tomorrow', 'Jutro', C.DAY_NAME[td.getDay()].toLowerCase() + ', ' + longDay(tomorrow))}
           ${opt('other', 'Inna data', sh.pick ? longDay(sh.pick) : 'wybierz w kalendarzu')}
         </div>
         ${cal}
@@ -667,21 +708,23 @@
     const wk = C.isoWeek(mon);
     const days = [];
     let total = 0;
-    for (let i = 0; i < 7; i++) { const k = C.addDays(mon, i); const it = C.forDay(k), ac = actsFor(k); total += it.length + ac.length; days.push({ k, it, ac }); }
+    for (let i = 0; i < 7; i++) { const k = C.addDays(mon, i); const it = C.forDay(k), ac = actsFor(k); total += it.length; days.push({ k, it, ac }); }
     const allOpen = days.every((d) => S.weekOpen[d.k]);
     const cards = days.map(({ k, it, ac }) => {
       const d = C.parse(k), open = !!S.weekOpen[k], nAll = it.length + ac.length;
-      const names = it.map((x) => ({ t: x.task.title, done: x.done })).concat(ac.map((x) => ({ t: x.a.name, done: x.done })));
+      const ordered = dayOrdered(k, it, ac);
+      const names = ordered.map((e) => ({ t: e.act ? e.x.a.name : e.x.task.title, done: e.x.done }));
       const badge = `<div class="dbadge${k === today ? ' today' : ''}"><div class="d">${C.DAY_SHORT[d.getDay()]}</div><div class="n">${d.getDate()}</div></div>`;
       let lines;
-      if (open) lines = `<div style="font-size:14px;font-weight:500;padding-top:8px">${C.tasksWord(nAll)}</div>`;
+      if (open) lines = `<div style="font-size:14px;font-weight:500;padding-top:8px">${C.tasksWord(it.length)}</div>`;
       else if (!nAll) lines = `<div style="font-size:14px;color:var(--muted);padding-top:8px">Brak zadań</div>`;
       else {
         lines = names.slice(0, 2).map((x) => `<div class="wline${x.done ? ' done' : ''}"><div class="nm">${esc(x.t)}</div></div>`).join('');
         if (nAll > 2) lines += `<div class="more">+${nAll - 2} więcej</div>`;
       }
-      const actItems = ac.map((x) => `<div class="subwrap"><div class="subline"><button class="witem${x.done ? ' done' : ''}" data-a="actopen" data-id="${x.a.id}"><div class="c"><div class="ti">${esc(x.a.name)}</div>${actRep(x.a)}</div></button></div></div>`).join('');
-      const items = open ? `<div class="items">${nAll ? it.map((x) => `<div class="subwrap"><div class="subline"><button class="witem${x.done ? ' done' : ''}" data-a="edit" data-id="${x.task.id}" data-k="${x.k}"><div class="c"><div class="tirow"><div class="ti">${esc(x.task.title)}</div>${srcPill(x.task)}${calMark(x.task)}</div>${tLine(x.task)}${repLine(x.task)}</div></button>${subToggle(x.task, x.k, 'w')}</div>${subOpenFor(x.task, x.k, 'w') ? subPreview(x.task, x.k) : ''}</div>`).join('') + actItems : '<div style="font-size:13px;color:var(--muted)">Brak zadań</div>'}</div>` : '';
+      const actItem = (x) => `<div class="subwrap"><div class="subline"><button class="witem${x.done ? ' done' : ''}" data-a="actopen" data-id="${x.a.id}"><div class="c"><div class="ti">${esc(x.a.name)}</div>${actRep(x.a)}</div></button></div></div>`;
+      const taskItem = (x) => `<div class="subwrap"><div class="subline"><button class="witem${x.done ? ' done' : ''}" data-a="edit" data-id="${x.task.id}" data-k="${x.k}"><div class="c"><div class="tirow"><div class="ti">${esc(x.task.title)}</div>${srcPill(x.task)}${calMark(x.task)}</div>${tLine(x.task)}${repLine(x.task)}</div></button>${subToggle(x.task, x.k, 'w')}</div>${subOpenFor(x.task, x.k, 'w') ? subPreview(x.task, x.k) : ''}</div>`;
+      const items = open ? `<div class="items">${nAll ? ordered.map((e) => (e.act ? actItem(e.x) : taskItem(e.x))).join('') : '<div style="font-size:13px;color:var(--muted)">Brak zadań</div>'}</div>` : '';
       return `<div class="wday"><div class="top">
           <button class="open" data-a="openday" data-k="${k}" aria-label="Otwórz dzień: ${esc(dayTitle(k))}">${badge}</button>
           <button class="tog" data-a="wtoggle" data-k="${k}" aria-expanded="${open}" aria-label="${open ? 'Zwiń zadania' : 'Rozwiń wszystkie zadania'}: ${esc(dayTitle(k))}">
@@ -725,13 +768,14 @@
       const cls = [!inMonth ? 'muted' : k === today ? 'today' : '', inMonth && k === S.sel && k !== today ? 'sel' : '', late ? 'late' : ''].join(' ');
       const dots = open ? '<i></i>' : '';
       const st = !n ? '' : late ? ', zaległe zadania' : open ? ', do zrobienia' : ', wszystko wykonane';
-      cells += `<button class="mcell ${cls}" data-a="mpick" data-k="${k}" aria-label="${C.dmy(k)}, ${C.tasksWord(n)}${st}"${k === S.sel ? ' aria-current="date"' : ''}><span class="num">${d.getDate()}</span><span class="dots">${dots}</span></button>`;
+      cells += `<button class="mcell ${cls}" data-a="mpick" data-k="${k}" aria-label="${C.dmy(k)}, ${C.tasksWord(its.length)}${st}"${k === S.sel ? ' aria-current="date"' : ''}><span class="num">${d.getDate()}</span><span class="dots">${dots}</span></button>`;
     }
     const items = C.forDay(S.sel), macts = actsFor(S.sel);
-    const actList = macts.map((x) => `<div class="subwrap"><div class="subline"><button class="mitem${x.done ? ' done' : ''}" data-a="actopen" data-id="${x.a.id}" aria-label="${esc(x.a.name)}, aktywność${x.done ? ', wykonane' : ''}"><span class="mchk" aria-hidden="true">${x.done ? I.check : ''}</span><div class="c"><div class="ti">${esc(x.a.name)}</div>${actRep(x.a)}</div></button></div></div>`).join('');
-    const nAll = items.length + macts.length, nDone = items.filter((x) => x.done).length + macts.filter((x) => x.done).length;
+    const actItem = (x) => `<div class="subwrap"><div class="subline"><button class="mitem${x.done ? ' done' : ''}" data-a="actopen" data-id="${x.a.id}" aria-label="${esc(x.a.name)}, aktywność${x.done ? ', wykonane' : ''}"><span class="mchk" aria-hidden="true">${x.done ? I.check : ''}</span><div class="c"><div class="ti">${esc(x.a.name)}</div>${actRep(x.a)}</div></button></div></div>`;
+    const nAll = items.length + macts.length, nDone = items.filter((x) => x.done).length;
+    const taskItem = (x) => `<div class="subwrap"><div class="subline"><button class="mitem${x.done ? ' done' : ''}" data-a="edit" data-id="${x.task.id}" data-k="${x.k}" aria-label="${esc(x.task.title)}${x.done ? ', wykonane' : ''}"><span class="mchk" aria-hidden="true">${x.done ? I.check : ''}</span><div class="c"><div class="tirow"><div class="ti">${esc(x.task.title)}</div>${srcPill(x.task)}${calMark(x.task)}</div>${tLine(x.task)}${repLine(x.task)}</div></button>${subToggle(x.task, x.k, 'm')}</div>${subOpenFor(x.task, x.k, 'm') ? `<div style="padding-left:32px">${subPreview(x.task, x.k)}</div>` : ''}</div>`;
     const list = nAll
-      ? items.map((x) => `<div class="subwrap"><div class="subline"><button class="mitem${x.done ? ' done' : ''}" data-a="edit" data-id="${x.task.id}" data-k="${x.k}" aria-label="${esc(x.task.title)}${x.done ? ', wykonane' : ''}"><span class="mchk" aria-hidden="true">${x.done ? I.check : ''}</span><div class="c"><div class="tirow"><div class="ti">${esc(x.task.title)}</div>${srcPill(x.task)}${calMark(x.task)}</div>${tLine(x.task)}${repLine(x.task)}</div></button>${subToggle(x.task, x.k, 'm')}</div>${subOpenFor(x.task, x.k, 'm') ? `<div style="padding-left:32px">${subPreview(x.task, x.k)}</div>` : ''}</div>`).join('') + actList
+      ? dayOrdered(S.sel, items, macts).map((e) => (e.act ? actItem(e.x) : taskItem(e.x))).join('')
       : '<div style="font-size:14px;color:var(--muted)">Brak zadań tego dnia.</div>';
     return `<main class="screen">${planTop()}
       <div class="mscroll" data-scroll="mcal"><div class="head-pad tight">${seg('month')}
@@ -745,7 +789,7 @@
         <div class="mlegend"><span><i class="ld"></i>do zrobienia</span><span><i class="ll"></i>zaległe zadania</span></div>
       </div>
       <div class="month-panel" data-scroll="month"><div class="card">
-        <div class="hdr"><div class="t">${esc(dayTitle(S.sel))}</div><div class="c">${nAll ? nDone + ' z ' + nAll + ' wykonane' : C.tasksWord(0)}</div></div>
+        <div class="hdr"><div class="t">${esc(dayTitle(S.sel))}</div><div class="c">${items.length ? nDone + ' z ' + items.length + ' wykonane' : C.tasksWord(0)}</div></div>
         <button class="pillbtn" style="align-self:flex-start;margin:-8px 0 -10px 0" data-a="openday" data-k="${S.sel}"><span class="pill">${I.arrow}<span>Otwórz ten dzień</span></span></button>
         ${list}
       </div></div></div>
@@ -805,7 +849,7 @@
             <button class="btn-del" data-a="delete">${I.trashS}<span>Usuń zadanie</span></button>
             <button class="primary" style="flex:none" data-a="save">Zapisz zmiany</button></div>`
         : `<button class="primary" data-a="save">Zapisz zadanie</button>`}</div>
-      ${S.del ? viewDelSheet() : ''}${S.sdel ? viewSubDelSheet() : ''}
+      ${S.del ? viewDelSheet() : ''}${S.sdel ? viewSubDelSheet() : ''}${S.sadd ? viewSubAddSheet() : ''}
     </main>`;
   }
 
@@ -984,8 +1028,8 @@
     subdel: (el) => {
       const t = C.get(el.dataset.id); if (!t) return;
       S.subEdit = null;
-      if (C.isRecurring(t)) { askSubDel(t.id, el.dataset.sid, el.dataset.k || S.sel, 'day'); return; }   // v41: zakres usunięcia
-      const snap = C.snapshot(); C.removeSub(el.dataset.id, el.dataset.sid); setUndo(snap, 'sub', ''); render();
+      if (askScope(t, el.dataset.sid)) { askSubDel(t.id, el.dataset.sid, el.dataset.k || S.sel, 'day'); return; }   // v41: zakres usunięcia
+      setUndo(C.removeSub(t.id, el.dataset.sid), 'sub', ''); render();
     },
     // v41 (makieta v199): okno „Usuń podzadanie” – Tylko z tego dnia / Z całego cyklu
     subdlgmode: (el) => { if (S.sdel) { S.sdel.mode = el.dataset.v; render(); } },
@@ -993,9 +1037,8 @@
     subdlgok: () => {
       const q = S.sdel; if (!q) return; S.sdel = null;
       const t = C.get(q.id); if (!t) { render(); return; }
-      const snap = C.snapshot();
-      if (q.mode === 'all') C.removeSub(q.id, q.sid); else C.hideSub(q.id, q.k, q.sid);
-      if (q.from === 'form') syncDraftSubs(); else setUndo(snap, 'sub', '');
+      const undo = q.mode === 'all' ? C.removeSub(q.id, q.sid, q.k) : C.hideSub(q.id, q.k, q.sid);
+      if (q.from === 'form') syncDraftSubs(); else setUndo(undo, 'sub', '');
       render();
     },
     // v32: kolejność i edycja podzadania w widoku Dzień
@@ -1004,21 +1047,30 @@
     subedok: () => { const E = S.subEdit; if (!E || !E.text.trim()) return; C.renameSub(E.id, E.sid, E.text); S.subEdit = null; render(); },
     fsubadd: () => {
       const v = (S.ui.subDraft || '').trim(); if (!v || !S.draft) return;
-      if (S.draft.id && C.get(S.draft.id)) { C.addSub(S.draft.id, v); syncDraftSubs(); }
+      const saved = S.draft.id && C.get(S.draft.id);
+      if (saved && C.isRecurring(saved)) { S.sadd = { anim: true, id: saved.id, title: v.slice(0, 60), k: occKey(saved), mode: 'day' }; render(); return; }   // v64
+      if (saved) { C.addSub(S.draft.id, v); syncDraftSubs(); }
       else S.draft.subs = (S.draft.subs || []).concat([{ id: C.newSubId(), title: v.slice(0, 60) }]);
       S.ui.subDraft = ''; render();
       const inp = document.getElementById('subnew'); if (inp) inp.focus();
+    },
+    saddmode: (el) => { if (S.sadd) { S.sadd.mode = el.dataset.v; render(); } },
+    saddclose: () => { S.sadd = null; render(); },
+    saddok: () => {
+      const q = S.sadd; if (!q) return; S.sadd = null;
+      if (S.draft && C.get(q.id)) { C.addSub(q.id, q.title, q.mode, q.k); syncDraftSubs(); S.ui.subDraft = ''; }
+      render();
     },
     fsubdone: (el) => { const d = S.draft; if (!d || !d.id) return; const k = occKey(C.get(d.id) || d); if (future(k)) return; C.toggleSub(d.id, k, el.dataset.sid); syncDraftSubs(); render(); },
     fsubdel: (el) => {
       const d = S.draft; if (!d) return;
       const saved = d.id && C.get(d.id);
-      if (saved && C.isRecurring(saved)) { askSubDel(saved.id, el.dataset.sid, occKey(saved), 'form'); return; }   // v41
+      if (saved && askScope(saved, el.dataset.sid)) { askSubDel(saved.id, el.dataset.sid, occKey(saved), 'form'); return; }   // v41
       if (saved) { C.removeSub(d.id, el.dataset.sid); syncDraftSubs(); }
       else d.subs = (d.subs || []).filter((x) => x.id !== el.dataset.sid);
       render();
     },
-    undo: () => { if (S.undo) { if (S.undo.fn) S.undo.fn(); else C.restore(S.undo.snap); S.undo = null; render(); } },
+    undo: () => { if (S.undo) { S.undo.fn(); S.undo = null; render(); } },
     new: () => { S.draft = null; go('#/task/new'); },
     edit: (el) => {
       // v49 (makieta v229): zaplanowany trening (zadanie z `tplan`) otwiera swój plan treningu
@@ -1047,16 +1099,15 @@
         S.del = { anim: true, id: d.id, k, mode: 'one', from: 'form' };
         render(); return;
       }
-      const snap = C.snapshot(); C.remove(d.id); S.draft = null; setUndo(snap); back();
+      const undo = C.remove(d.id); S.draft = null; setUndo(undo); back();
     },
     dmode: (el) => { S.del.mode = el.dataset.v; render(); },
     dclose: () => { S.del = null; render(); },
     dok: () => {
       const sd = S.del; if (!sd) return;
       const t = C.get(sd.id); if (!t) { S.del = null; render(); return; }
-      const snap = C.snapshot();
-      if (sd.mode === 'all') { C.remove(sd.id); setUndo(snap, 'delete', 'usunięto cały cykl „' + t.title + '”'); }
-      else { C.skipOccurrence(sd.id, sd.k); setUndo(snap, 'delete', ''); }
+      if (sd.mode === 'all') setUndo(C.endCycle(sd.id, sd.k), 'delete', 'usunięto cały cykl „' + t.title + '”');
+      else setUndo(C.skipOccurrence(sd.id, sd.k), 'delete', '');
       S.del = null;
       if (sd.from === 'form') { S.draft = null; S.sel = sd.k; back(); } else render();
     },
@@ -1122,10 +1173,12 @@
       const sh = S.sheet; if (!sh) return;
       const to = sh.mode === 'other' ? sh.pick : sh.tomorrow;
       if (!to) return;
-      const snap = C.snapshot();
-      C.moveOccurrence(sh.id, sh.k, to);
+      const m = C.moveUndoable(sh.id, sh.k, to);
       S.sheet = null;
-      setUndo(snap, 'move', longDay(to));
+      if (m) {
+        const dueBack = m.task.debt && window.Settle ? window.Settle.setDue(m.task.debt, to) : null;   // v64 (PL8)
+        setUndo(() => { m.undo(); if (dueBack) dueBack(); }, 'move', longDay(to));
+      }
       render();
     }
   };
@@ -1138,9 +1191,11 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  function setUndo(snap, kind, text) {
+  // v64 (PL1): fn odwraca tylko ostatnie usunięcie albo przełożenie.
+  function setUndo(fn, kind, text) {
+    if (!fn) return;
     clearTimeout(S.undoTimer);
-    S.undo = { snap, kind: kind || 'delete', text: text || '' };
+    S.undo = { fn, kind: kind || 'delete', text: text || '' };
     S.undoTimer = setTimeout(() => { S.undo = null; if (route().name === 'plan') render(); }, 8000);
   }
 
@@ -1154,6 +1209,7 @@
     const prev = d.id ? C.get(d.id) : null;
     if (prev && !C.isRecurring(prev) && !C.isRecurring(d)) C.carrySubDone(d, prev.date, d.date);   // v63 (NW9)
     const saved = C.upsert(d);
+    if (prev && saved.debt && prev.date !== saved.date && window.Settle) window.Settle.setDue(saved.debt, saved.date);   // v64 (PL8)
     S.sel = saved.date >= C.todayKey() || !C.isRecurring(saved) ? saved.date : S.sel;
     if (!C.occursOn(saved, S.sel)) { const n = nextDates(saved, 1)[0]; if (n) S.sel = n; }
     S.draft = null;
@@ -1246,7 +1302,7 @@
     if (e.key === 'Escape' && window.ShortcutsUI && route().name === 'shortcuts' && window.ShortcutsUI.onEscape()) { render(); return; }
     if (e.key === 'Escape' && S.moreOpen) { S.moreOpen = null; render(); const b = document.querySelector('.nbmore'); if (b) b.focus(); return; }
     if (e.key === 'Escape' && window.SettleUI && route().name === 'plan' && window.SettleUI.dueEsc()) { render(); return; }
-    if (e.key === 'Escape' && (S.sheet || S.del || S.bk || S.sdel)) { S.sheet = null; S.del = null; S.bk = null; S.sdel = null; render(); return; }
+    if (e.key === 'Escape' && (S.sheet || S.del || S.bk || S.sdel || S.sadd)) { S.sheet = null; S.del = null; S.bk = null; S.sdel = null; S.sadd = null; render(); return; }
     if (e.key === 'Escape' && window.GCalUI && route().name === 'settings' && window.GCalUI.onEscape()) { render(); return; }
     if (e.key === 'Escape' && window.PolarUI && route().name === 'settings' && window.PolarUI.onEscape()) { render(); return; }
     if (e.key === 'Escape' && window.DietUI && window.DietUI.onEscape()) { render(); return; }
@@ -1481,12 +1537,10 @@
     S.subEdit = null;
     if (d.kind === 'act') {
       const R = RCx(), snap = R.snapAct(+d.id); R.skipTerm(+d.id, d.k);
-      setUndo(null, 'sub', ''); S.undo.fn = () => R.restoreAct(snap);
+      setUndo(() => R.restoreAct(snap), 'sub', '');
     } else {
-      const snap = C.snapshot();
-      if (d.kind === 'rec') { askSubDel(d.id, d.subsw, d.k, 'day'); return; }   // v41: zakres w oknie
-      C.removeSub(d.id, d.subsw);
-      setUndo(snap, 'sub', '');
+      if (d.kind === 'rec' && C.get(d.id) && askScope(C.get(d.id), d.subsw)) { askSubDel(d.id, d.subsw, d.k, 'day'); return; }   // v41: zakres w oknie
+      setUndo(C.removeSub(d.id, d.subsw, d.k), 'sub', '');
     }
     render();
   }
@@ -1566,7 +1620,7 @@
       if (t && C.isRecurring(t)) {
         s.row.style.transform = 'translateX(0)';
         setTimeout(() => { S.del = { anim: true, id, k, mode: 'one', from: 'day' }; render(); }, 180);
-      } else setTimeout(() => { const snap = C.snapshot(); C.skipOccurrence(id, k); setUndo(snap); render(); }, 180);
+      } else setTimeout(() => { setUndo(C.skipOccurrence(id, k)); render(); }, 180);
     } else if (!cancelled && s.dx <= -100) {
       const id = s.wrap.dataset.id, k = s.wrap.dataset.k;
       S.sheet = { anim: true, id, k, mode: 'tomorrow', month: (k < C.todayKey() ? C.todayKey() : k).slice(0, 7), pick: null };
@@ -1618,7 +1672,7 @@
     if (homeWait) { homeCheck(); if (curHash() !== '#/' && navMode === 'replace') return; }   // v50.1: wynik skoku „domek”
     const r = route();
     if (r.name !== 'plan') S.sheet = null;
-    S.del = null; S.bk = null; S.dp = null; S.sdel = null; S.moreOpen = null;
+    S.del = null; S.bk = null; S.dp = null; S.sdel = null; S.sadd = null; S.moreOpen = null;
     if (window.DietUI) window.DietUI.onRoute(r);
     if (window.FinUI) window.FinUI.onRoute(r);
     if (window.TrainUI) window.TrainUI.onRoute(r);

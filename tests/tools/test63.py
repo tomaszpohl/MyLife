@@ -89,7 +89,7 @@ async def main():
         chk('komplet przed zapisem: 3 z 3', x[0]==[True,True,True] and x[1]=='wykonane 3 z 3', x)
         await save()
         de,ds=await data(e),await data(s)
-        chk('Edytuj zadanie i „Przełóż” dają to samo', de==ds=={'date':M,'sub':{M:3},'done':[]}, [de,ds])
+        chk('Edytuj zadanie i „Przełóż” dają to samo', de==ds=={'date':M,'sub':{M:3},'done':[M]}, [de,ds])
 
         # ---- zapis bez zmiany daty nie rusza odhaczeń ----
         n=await pg.evaluate(MAKE,['Bez zmiany daty',0,3,False])

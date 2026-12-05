@@ -59,7 +59,7 @@ async def main():
         # ================= 2. Podzadania (v199) =================
         ids=await pg.evaluate("""(T)=>{ const r=Core.blankTask(Core.addDays(T,-2)); r.title='Codzienne'; r.repeat={type:'daily',interval:1,unit:'day',weekdays:[],endMode:'never',endDate:null,count:10}; const t1=Core.upsert(r); ['A','B','C'].forEach(x=>Core.addSub(t1.id,x));
           const o=Core.blankTask(T); o.title='Jednorazowe'; const t2=Core.upsert(o); ['X','Y'].forEach(x=>Core.addSub(t2.id,x)); return [t1.id,t2.id]; }""", T)
-        titles=lambda tid: pg.evaluate("(id)=>Core.get(id).subs.map(s=>s.title).join('')", tid)
+        titles=lambda tid: pg.evaluate("(id)=>Core.get(id).subs.filter(s=>!s.to).map(s=>s.title).join('')", tid)   # v64: bez usuniętych „Z całego cyklu” (zostają w minionych terminach)
         # Edytuj zadanie: uchwyt i strzałki
         await pg.goto(U+'#/plan/day'); await pg.wait_for_timeout(60)
         await pg.goto(U+'#/task/'+str(ids[0])); await pg.wait_for_timeout(100)
@@ -83,6 +83,7 @@ async def main():
         chk('przycisk „Usuń z całego cyklu”', 'Usuń z całego cyklu' in await pg.inner_text('[data-a=subdlgok]'))
         await pg.click('[data-a=subdlgok]'); await pg.wait_for_timeout(50)
         chk('z całego cyklu: usunięte z listy (CA)', await titles(ids[0])=='CA')
+        chk('v64: miniony termin zachowuje usunięte', await pg.evaluate("(a)=>Core.subsFor(Core.get(a[0]),a[1]).map(s=>s.title).join('')", [ids[0],add(-1)])=='CBA')
         await pg.click('.subcard [data-a=fsubdel] >> nth=0'); await pg.click('[data-a=subdlgclose] >> nth=-1'); await pg.wait_for_timeout(30)
         chk('Anuluj nic nie usuwa', await titles(ids[0])=='CA' and await pg.locator('.sheet[aria-label="Usuń podzadanie"]').count()==0)
         # jednorazowe – bez okna

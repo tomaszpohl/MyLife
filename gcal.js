@@ -189,7 +189,12 @@
   }
   function applyEvent(t, f) {
     t.title = f.title; t.note = f.note; t.time = f.time;
+    const from = t.date;
     if (!(t.g.src === 'm' && C.isRecurring(t))) t.date = f.date;
+    if (t.date !== from) {
+      if (!C.isRecurring(t)) C.carrySubDone(t, from, t.date);   // v64 (N2): odhaczenia podzadań idą na nowy dzień
+      if (t.debt && window.Settle) window.Settle.setDue(t.debt, t.date);   // v64 (PL8)
+    }
     if (f.dur) t.g.dur = f.dur;
     if (f.span) t.g.span = f.span;
   }
