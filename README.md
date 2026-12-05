@@ -1,4 +1,4 @@
-# MyLife – Plan dnia, Dieta, Finanse, Trening, Rozliczenia, Nawyki i Cele (aplikacja na Androida, PWA) · wersja 60
+# MyLife – Plan dnia, Dieta, Finanse, Trening, Rozliczenia, Nawyki i Cele (aplikacja na Androida, PWA) · wersja 63
 
 Aplikacja zbudowana według makiety **„Planer – makieta”** (ciemny motyw, offline) i dokumentu `claude/design.md`.
 Działa jak zwykła aplikacja z ikoną na ekranie telefonu, bez internetu, a wszystkie dane zostają **tylko na telefonie**.
