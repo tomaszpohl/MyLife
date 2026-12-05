@@ -1,3 +1,5 @@
 
 tests/shots*/
+tests/out/
+__pycache__/
 *.pdf

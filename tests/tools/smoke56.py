@@ -1,7 +1,8 @@
+from paths import ROOT, shots
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8961','-d','/home/claude/mylive'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8961/'; SH='/home/claude/tools/shots56/'
+srv = subprocess.Popen([sys.executable,'-m','http.server','8961','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+U='http://localhost:8961/'; SH=shots('56')
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':390,'height':844}); errs=[]

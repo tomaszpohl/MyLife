@@ -1,7 +1,8 @@
+from paths import PDF, ROOT, shots
 import asyncio, subprocess, time, sys, os, datetime, openpyxl
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8943','-d','/home/claude/mylive'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8943/'; SH='/home/claude/tools/shots43/'; os.makedirs(SH, exist_ok=True)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8943','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+U='http://localhost:8943/'; SH=shots('43'); os.makedirs(SH, exist_ok=True)
 ok=[0,0]
 def chk(n,c): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n)
 async def main():
@@ -14,7 +15,7 @@ async def main():
         await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100)
         if await pg.locator('[data-a=dpickpdf]').count()==0: await pg.click('[data-a=dsetgroup]')
         async with pg.expect_file_chooser() as fc: await pg.click('[data-a=dpickpdf]')
-        await (await fc.value).set_files('/home/claude/pdfs/named/Tomasz_Pohl_jadłospis_2_modyfikacja_06.07.2026.pdf'); await pg.click('[data-a=dimport]'); await pg.wait_for_selector('.modal-wrap', timeout=60000)
+        await (await fc.value).set_files(PDF); await pg.click('[data-a=dimport]'); await pg.wait_for_selector('.modal-wrap', timeout=60000)
         await pg.click('[data-a=dfirstok]'); await pg.wait_for_timeout(150)
         if await pg.locator('[data-a=dsimok]').count(): await pg.click('[data-a=dsimok]'); await pg.wait_for_timeout(150)
         await pg.goto(U); await pg.wait_for_timeout(100)

@@ -1,8 +1,9 @@
+from paths import CAM_Y4M, ROOT, shots
 import asyncio, subprocess, time, sys, os
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8942','-d','/home/claude/mylive'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8942/'; SH='/home/claude/tools/shots42/'; os.makedirs(SH, exist_ok=True)
-Y4M='/tmp/claude-0/-home-claude/24052ccc-dfae-5bbc-a5aa-0829743f1060/scratchpad/cam/fake.y4m'
+srv = subprocess.Popen([sys.executable,'-m','http.server','8942','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+U='http://localhost:8942/'; SH=shots('42'); os.makedirs(SH, exist_ok=True)
+Y4M=CAM_Y4M
 ok=[0,0]
 def chk(n,c): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n)
 async def main():

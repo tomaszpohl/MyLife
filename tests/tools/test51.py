@@ -1,8 +1,8 @@
+from paths import PDF, ROOT, shots
 import asyncio, subprocess, time, sys, os, datetime, openpyxl
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8971','-d','/home/claude/mylive'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8971/'; SH='/home/claude/tools/shots51/'; os.makedirs(SH, exist_ok=True)
-PDF='/home/claude/pdfs/named/Tomasz_Pohl_jadłospis_2_modyfikacja_06.07.2026.pdf'
+srv = subprocess.Popen([sys.executable,'-m','http.server','8971','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+U='http://localhost:8971/'; SH=shots('51'); os.makedirs(SH, exist_ok=True)
 ok=[0,0]
 def chk(n,c): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n)
 async def main():

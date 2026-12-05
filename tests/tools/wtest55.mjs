@@ -1,5 +1,5 @@
 // Test tras /off/* pośrednika (v55) – atrapa Open Food Facts i Cache API
-import W from '/home/claude/worker.js';
+import W from '../out/worker.mjs';
 let ok = 0, bad = 0; const chk = (n, c) => { if (c) ok++; else { bad++; console.log('FAIL', n); } };
 const store = new Map();
 globalThis.caches = { default: { match: async (r) => { const v = store.get(r.url); return v ? new Response(v.body, { status: v.status }) : undefined; }, put: async (r, resp) => { store.set(r.url, { body: await resp.text(), status: resp.status }); } } };

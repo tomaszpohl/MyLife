@@ -1,8 +1,9 @@
+from paths import ROOT, shots
 import asyncio, subprocess, time, sys, json, datetime
 from urllib.parse import urlparse, parse_qs, unquote
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8936','-d','/home/claude/mylive'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8936/'; SH='/home/claude/tools/shots36/'
+srv = subprocess.Popen([sys.executable,'-m','http.server','8936','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+U='http://localhost:8936/'; SH=shots('36')
 import os; os.makedirs(SH, exist_ok=True)
 W='https://mylife-polar.tomekpohl.workers.dev'
 TR=[]; CALLS=[]; ST={'refresh':0,'expire':False,'fail_refresh':False}

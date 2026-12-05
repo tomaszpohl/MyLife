@@ -1,7 +1,8 @@
 # v57: nowe i zmienione ekrany w małych rozmiarach (ekran główny przewija się pionowo – sprawdzana szerokość)
+from paths import ROOT, shots
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8965','-d','/home/claude/mylive'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8965','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 U='http://localhost:8965/'; bad=[]
 CHK="""()=>{ const W=innerWidth,H=innerHeight, r=[]; if(document.documentElement.scrollHeight>H+1||document.documentElement.scrollWidth>W+1) r.push('doc scroll');
   document.querySelectorAll('.footbar button, .topbar, .navbar, .nbsheet').forEach(e=>{const b=e.getBoundingClientRect(); if(b.width&&(b.bottom>H+1||b.right>W+1||b.left<-1)) r.push('out:'+e.className);});
@@ -24,7 +25,7 @@ async def main():
                 await pg.wait_for_timeout(150)
                 r=await pg.evaluate(CHK)
                 if r: bad.append((w,h,name,r))
-                if w==317: await pg.screenshot(path='/home/claude/tools/shots57/s317_'+name+'.png')
+                if w==317: await pg.screenshot(path=shots('57')+'s317_'+name+'.png')
             await pg.close()
         await b.close()
 asyncio.run(main()); srv.kill(); print('PROBLEMY', bad)

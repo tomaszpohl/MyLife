@@ -1,7 +1,8 @@
 # v54.2: niezrealizowana aktywność cykliczna znika z planera dnia (minione dni) i jest zapisana jako niezrealizowana (a.miss).
+from paths import ROOT
 import asyncio, subprocess, time, sys, os
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8955','-d','/home/claude/mylive'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8955','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 U='http://localhost:8955/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')

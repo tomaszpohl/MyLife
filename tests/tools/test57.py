@@ -1,10 +1,10 @@
 # v57: R17 „Płatność z”, R18 pasek skrótów, palety, przegląd designu (makieta 289)
+from paths import PDF, ROOT
 import asyncio, subprocess, time, sys, json
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8964','-d','/home/claude/mylive'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8964','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 U='http://localhost:8964/'
 import glob
-PDF='/home/claude/pdfs/named/Tomasz_Pohl_jadłospis_2_modyfikacja_06.07.2026.pdf'
 ok=[0,0]
 async def pfsel(pg, ctx, v):
     await pg.click('#pf-'+ctx); await pg.wait_for_timeout(30)

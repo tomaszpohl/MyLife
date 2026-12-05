@@ -1,10 +1,11 @@
 # v55 (R15): baza produktów, wpisy z produktu w Dzienniku, Bilans „Poza jadłospisem”, eksport i kopia,
 # Open Food Facts przez atrapę pośrednika, skaner kodu (atrapa aparatu z kodem EAN-13, ZXing), wyszukiwarka funkcji.
+from paths import EAN_Y4M, ROOT
 import asyncio, subprocess, time, sys, os, json, io, zipfile
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8957','-d','/home/claude/mylive'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8957','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 U='http://localhost:8957/'
-Y4M='/tmp/claude-0/-home-claude/24052ccc-dfae-5bbc-a5aa-0829743f1060/scratchpad/ean.y4m'   # kod 5901234123457
+Y4M=EAN_Y4M   # kod 5901234123457
 WK='https://mylife-polar.tomekpohl.workers.dev'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')

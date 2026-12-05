@@ -1,7 +1,8 @@
+from paths import ROOT, shots
 import asyncio, subprocess, time, sys, os
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8982','-d','/home/claude/mylive'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8982/'; SH='/home/claude/tools/shots59/'; os.makedirs(SH, exist_ok=True)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8982','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+U='http://localhost:8982/'; SH=shots('59'); os.makedirs(SH, exist_ok=True)
 ok=[0,0]
 def chk(n,c): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n)
 OVF="""()=>{ const W=document.documentElement.clientWidth; const bad=[...document.querySelectorAll('main *')].filter(e=>{const r=e.getBoundingClientRect(); return r.width>0 && (r.right>W+1||r.left<-1) && !e.closest('.wscroll,.tmbars,.navbar,nav,.nbar,.tcalgrid')}); return bad.slice(0,3).map(e=>e.className||e.tagName); }"""

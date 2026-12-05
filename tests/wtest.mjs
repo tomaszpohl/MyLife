@@ -1,4 +1,4 @@
-import w from '/tmp/w2.mjs';
+import w from './out/worker.mjs';
 const kv = new Map(); let ok=0, bad=0; const chk=(n,c)=>{ c?ok++:bad++; console.log((c?'OK  ':'FAIL')+n); };
 const env = { ALLOWED_ORIGIN:'https://tomaszpohl.github.io', PUSH: { async get(k,t){ const v=kv.get(k); return v==null?null:(t==='json'?JSON.parse(v):v); }, async put(k,v){ kv.set(k,v); } } };
 const sent=[]; let status=201;

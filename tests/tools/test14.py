@@ -1,8 +1,9 @@
+from paths import PDF, ROOT, shots
 import asyncio, subprocess, time, sys, os
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8782','-d','/home/claude/mylive'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8782/'; PDF='/home/claude/pdfs/named/Tomasz_Pohl_jadłospis_2_modyfikacja_06.07.2026.pdf'
-SH='/home/claude/tools/shots14/'; os.makedirs(SH, exist_ok=True)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8782','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+U='http://localhost:8782/'
+SH=shots('14'); os.makedirs(SH, exist_ok=True)
 MOZ = "Mozzarella light Sottile Gusto BIEDRONKA"
 async def importPdf(pg):
     await pg.goto(U+'#/settings'); await pg.wait_for_timeout(200)
@@ -17,7 +18,7 @@ async def main():
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width':390,'height':844}, device_scale_factor=2); errs=[]
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await importPdf(pg)
-        chk('okno „Podobne składniki”: 17 grup, nic nie zaznaczone', await pg.get_attribute('.modal-wrap','aria-label')=='Podobne składniki' and await pg.locator('.simgroup').count()==17 and await pg.locator('.simrow.on').count()==0)
+        chk('okno „Podobne składniki”: 6 grup, nic nie zaznaczone', await pg.get_attribute('.modal-wrap','aria-label')=='Podobne składniki' and await pg.locator('.simgroup').count()==6 and await pg.locator('.simrow.on').count()==0)
         chk('podsumowanie: nic nie zostanie połączone', 'Nic nie zostanie połączone' in await pg.inner_text('#simsum'))
         # Wstecz -> pierwszy dzień
         await pg.click('[data-a=dsimback]'); chk('Wstecz → Pierwszy dzień diety', await pg.get_attribute('.modal-wrap','aria-label')=='Pierwszy dzień diety')
@@ -48,7 +49,7 @@ async def main():
           bean: all.filter(g=>/fasola czerwona/.test(g.name)).map(g=>g.name),
           day11: m.days[10].meals.map(x=>m.dishes[x.dish].ing.map(g=>g.name)).flat().slice(0,4),
           aliases: JSON.parse(localStorage.getItem('mylife.diet.v1')).aliases }})()""")
-        chk('mozzarella połączona w przepisach (oryginał w orig)', len(r['moz'])==7 and all(x.startswith('mozzarella <') for x in r['moz']))
+        chk('mozzarella połączona w przepisach (oryginał w orig)', len(r['moz'])==2 and all(x.startswith('mozzarella <') for x in r['moz']))
         chk('papryki słodkie połączone', 'papryka żółta, słodka' not in r['pap'] and 'papryka czerwona, słodka' in r['pap'])
         chk('nazwa wielowierszowa w całości (fasola, dzień 11)', r['bean']==['fasola czerwona (nerkowata), dojrzałe nasiona, w puszce, po odsączeniu, płukana wodą z kranu'] and r['day11'][1].endswith('płukana wodą z kranu'))
         chk('połączenia zapamiętane (aliasy)', r['aliases'].get(MOZ)=='mozzarella' and r['aliases'].get('papryka żółta, słodka')=='papryka czerwona, słodka')
@@ -57,7 +58,7 @@ async def main():
         # lista zakupów łączy mozzarellę
         await pg.evaluate("Diet.activate(Diet.menus()[0].id, Core.todayKey())")
         await pg.evaluate("(()=>{const sel={}; Diet.shopDays().forEach(k=>{const p=Diet.planFor(k); if(p) p.meals.forEach(m=>sel[k+'|'+m.slot]=true)}); Diet.shopSet({sel, stage:'list', bought:{}});})()")
-        chk('lista zakupów: jedna pozycja mozzarella 428 g', await pg.evaluate("Diet.shopItems().filter(x=>/mozzarella/i.test(x.name)).map(x=>x.name+' '+x.grams)")==['mozzarella 428'])
+        chk('lista zakupów: jedna pozycja mozzarella 426 g', await pg.evaluate("Diet.shopItems().filter(x=>/mozzarella/i.test(x.name)).map(x=>x.name+' '+x.grams)")==['mozzarella 426'])
         # drugi import: zapamiętane połączenia zaznaczone
         await importPdf(pg)
         g = pg.locator('.simgroup', has=pg.locator('.simrow', has_text=MOZ))

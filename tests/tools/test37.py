@@ -1,8 +1,9 @@
+from paths import ROOT, shots
 import asyncio, subprocess, time, sys, json, datetime, os
 from urllib.parse import urlparse, parse_qs
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8937','-d','/home/claude/mylive'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8937/'; SH='/home/claude/tools/shots37/'; os.makedirs(SH, exist_ok=True)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8937','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+U='http://localhost:8937/'; SH=shots('37'); os.makedirs(SH, exist_ok=True)
 W='https://mylife-polar.tomekpohl.workers.dev'
 TR=[]; CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization, Content-Type, Accept','Access-Control-Allow-Methods':'GET, POST, OPTIONS'}
 SPORTS=[{'identifier':{'id':'1'},'name':'RUNNING'},{'identifier':{'id':'2'},'name':'WALKING'},{'identifier':{'id':'9'},'name':'STRENGTH_TRAINING'}]
@@ -136,7 +137,7 @@ async def main():
         await pg.goto(U+'#/fin'); await pg.wait_for_timeout(30); await pg.goto(U+'#/fin/inv'); await pg.wait_for_timeout(50)
         chk('widok nie jest pamiętany', await pg.locator('[data-a=fvtab][data-v=stat][aria-checked=true]').count()==1)
         # ---- 7. Lista zakupów: Cofnij (0)
-        src=open('/home/claude/mylive/diet-ui.js').read()
+        src=open(os.path.join(ROOT,'diet-ui.js')).read()
         chk('Cofnij zawsze z liczbą', 'Cofnij (${hn})' in src)
         chk('bez błędów JS', not errs); print(errs)
         await b.close()

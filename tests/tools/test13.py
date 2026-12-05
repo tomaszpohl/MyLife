@@ -1,8 +1,9 @@
+from paths import PDF, ROOT, shots
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8781','-d','/home/claude/mylive'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8781/'; PDF='/home/claude/pdfs/named/Tomasz_Pohl_jadłospis_modyfikacja_19.03.2026.pdf'
-SH='/home/claude/tools/shots13/'
+srv = subprocess.Popen([sys.executable,'-m','http.server','8781','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+U='http://localhost:8781/'
+SH=shots('13')
 import os; os.makedirs(SH, exist_ok=True)
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')

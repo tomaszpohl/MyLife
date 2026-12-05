@@ -1,11 +1,11 @@
 # Audyt układu: górny pasek i dolny pasek widoczne, przewija się tylko środek; brak poziomego przewijania.
+from paths import PDF, ROOT as APP, shots
 import asyncio, subprocess, time, sys, os, json
 from playwright.async_api import async_playwright
-PORT=int(os.environ.get('PORT','8961')); ROOT=os.environ.get('ROOT','/home/claude/mylive')
+PORT=int(os.environ.get('PORT','8960')); ROOT=os.environ.get('ROOT', APP)
 srv = subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 U=f'http://localhost:{PORT}/'
-PDF='/home/claude/pdfs/named/Tomasz_Pohl_jadłospis_2_modyfikacja_06.07.2026.pdf'
-SH=os.environ.get('SH','/home/claude/tools/shots54/'); os.makedirs(SH, exist_ok=True)
+SH=os.environ.get('SH',shots('54')); os.makedirs(SH, exist_ok=True)
 SIZES=[('pixel9pro',412,915),('p9chrome',412,803),('p9zoom130',317,617),('s360',360,780),('s320',320,640),('s390',390,844)]
 if os.environ.get('SIZES'): SIZES=[s for s in SIZES if s[0] in os.environ['SIZES'].split(',')]
 SEED="""()=>{ const T=Core.todayKey(), A=(n)=>Core.addDays(T,n);

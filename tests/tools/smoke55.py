@@ -1,7 +1,8 @@
+from paths import ROOT, shots
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8956','-d','/home/claude/mylive'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8956/'; SH='/home/claude/tools/shots55/'
+srv = subprocess.Popen([sys.executable,'-m','http.server','8956','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+U='http://localhost:8956/'; SH=shots('55')
 import os; os.makedirs(SH, exist_ok=True)
 async def main():
     async with async_playwright() as p:
