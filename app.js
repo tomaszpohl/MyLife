@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v62 · 05.12.2026';
+  const APP_VERSION = 'v63 · 05.12.2026';
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
   const svg = (w, sw, body, extra) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${body}</svg>`;
@@ -812,7 +812,9 @@
   // Karta „Podzadania” (v13): Nowe zadanie – lista zapisywana razem z zadaniem;
   // Edytuj zadanie – dodatkowo „wykonane”, a każda zmiana zapisuje się od razu.
   function subCard(d, editing) {
-    const fk = editing ? occKey(d) : null;
+    // v63 (NW9): w zadaniu jednorazowym odhaczenia są pod zapisanym terminem do „Zapisz zmiany” – okno czyta je stamtąd także po zmianie daty.
+    const sv = editing ? C.get(d.id) : null;
+    const fk = !editing ? null : sv && !C.isRecurring(sv) && !C.isRecurring(d) ? sv.date : occKey(d);
     // v62 (NW7, decyzja 2A): o blokadzie podzadań decyduje zapisany termin – data zmieniona w formularzu liczy się po „Zapisz zmiany”.
     const lk = editing ? occKey(C.get(d.id) || d) : null;
     // v41 (makieta v199): bez podzadań ukrytych w edytowanym dniu; kolejność uchwytem (wspólna dla całego zadania)
@@ -1149,6 +1151,8 @@
     if (!d.date) d.date = S.sel;
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time || '')) d.time = '';
     if (d.g && d.g.src === 'g') d.repeat = C.blankTask().repeat;   // v35: wydarzenie z Google – bez powtarzania w MyLife
+    const prev = d.id ? C.get(d.id) : null;
+    if (prev && !C.isRecurring(prev) && !C.isRecurring(d)) C.carrySubDone(d, prev.date, d.date);   // v63 (NW9)
     const saved = C.upsert(d);
     S.sel = saved.date >= C.todayKey() || !C.isRecurring(saved) ? saved.date : S.sel;
     if (!C.occursOn(saved, S.sel)) { const n = nextDates(saved, 1)[0]; if (n) S.sel = n; }

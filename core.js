@@ -219,6 +219,14 @@
     t.skip = t.skip || {}; t.skip[k] = true; t.updated = Date.now(); save();
   }
 
+  // v63 (NW9): w zadaniu jednorazowym odhaczenia podzadań idą za terminem – tak samo przy „Przełóż” i przy zmianie daty w „Edytuj zadanie”.
+  // Odhaczenie całego zadania ze starego dnia nie przechodzi.
+  function carrySubDone(t, fromK, toK) {
+    if (fromK === toK || !t.subDone || !t.subDone[fromK]) return;
+    t.subDone[toK] = t.subDone[fromK]; delete t.subDone[fromK];
+    if (t.done) delete t.done[fromK];
+  }
+
   // Przełożenie terminu: zadanie jednorazowe zmienia datę, w cyklicznym
   // pomijamy ten jeden termin i tworzymy jednorazową kopię na nowy dzień.
   function moveOccurrence(id, fromK, toK) {
@@ -226,7 +234,7 @@
     if (!isRecurring(t)) {
       t.date = toK; t.updated = Date.now();
       if (t.done) delete t.done[fromK];
-      if (t.subDone && t.subDone[fromK]) { t.subDone[toK] = t.subDone[fromK]; delete t.subDone[fromK]; }
+      carrySubDone(t, fromK, toK);
       save();
       return t;
     }
@@ -362,7 +370,7 @@
     pad, key, parse, todayKey, addDays, diffDays, dow, mondayOf, daysInMonth, isoWeek, plural, tasksWord, longDate,
     blankTask, occursOn, isRecurring, repeatLabel, repeatSummary, customShort,
     setCalHidden, visible,
-    load, save, onChange, all, get, upsert, remove, snapshot, restore, toggleDone, skipOccurrence, moveOccurrence, forDay, setDayOrder, dayOrder,
+    load, save, onChange, all, get, upsert, remove, snapshot, restore, toggleDone, skipOccurrence, moveOccurrence, carrySubDone, forDay, setDayOrder, dayOrder,
     newSubId, subsFor, subCount, applySubToggle, stripSub, toggleSub, addSub, removeSub, renameSub, moveSub, hideSub, reorderSubs,
     exportJSON, importJSON, exportData, importData, wipe, lastBackup
   };
