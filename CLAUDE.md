@@ -7,8 +7,8 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 1. Pracuj na aktualnym kodzie z `https://github.com/tomaszpohl/MyLife` (gałąź `main`), nie na wcześniejszych kopiach ani paczkach.
 2. Uruchom `py tests/run.py` (Linux: `python3 tests/run.py`), żeby znać stan przed zmianą.
 3. Przeczytaj dokumenty projektu dotyczące zmienianego modułu:
-   - Moduł ze specyfikacją w `claude/spec/` (na razie: Nawyki, `claude/spec/nawyki.md`): przeczytaj specyfikację. Pierwszeństwo: decyzja właściciela > specyfikacja > makieta > kod. Specyfikacja ma pierwszeństwo przed `design.md` i `dev.md`.
-   - Pozostałe moduły: fragmenty `claude/design.md` (wygląd i reguły) oraz `claude/dev.md` (historia techniczna). Przy rozbieżności pierwszeństwo ma `design.md`.
+   - Moduł ze specyfikacją w `claude/spec/` (na razie: Nawyki, `claude/spec/nawyki.md`): przeczytaj specyfikację. Pierwszeństwo: decyzja właściciela > specyfikacja > makieta > kod. Specyfikacja ma pierwszeństwo przed `design.md` i dziennikami zmian.
+   - Pozostałe moduły: fragmenty `claude/design.md` (wygląd i reguły) oraz historia techniczna: `claude/dev-od-v61.md` (od v61) i `claude/dev.md` (do v60, archiwum). Przy rozbieżności pierwszeństwo ma `design.md`.
 
 ## Jak pracować
 - Gdy potrzebna jest decyzja, zapytaj. Nie rozstrzygaj sam i nie zmieniaj nic poza zleconym zakresem.
@@ -49,7 +49,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 ## Nowa wersja
 1. Podbij `VERSION` w `sw.js` (`mylife-vN`) i `APP_VERSION` w `app.js`.
 2. Nowy plik aplikacji dodaj do `index.html` i do listy plików offline w `sw.js`.
-3. Dopisz wpis w `claude/dev.md` i w „Historii zmian” w `README.md`. Zaktualizuj specyfikację w `claude/spec/`, jeśli zmieniło się opisane w niej zachowanie (także przez zmianę w innym module).
+3. Dopisz wpis na górze `claude/dev-od-v61.md` (`claude/dev.md` to archiwum do v60 – nie zmieniaj go) i w „Historii zmian” w `README.md`. Zaktualizuj specyfikację w `claude/spec/`, jeśli zmieniło się opisane w niej zachowanie (także przez zmianę w innym module).
 4. Uruchom wszystkie testy.
 5. Dostarcz tylko pełną paczkę `mylife-pwa-vN.zip`: aplikacja razem z `tests/` (bez `tests/out/`) i `.gitignore`.
 6. Wypisz pliki usunięte w tej wersji (kopiowanie paczki ich nie usuwa).
