@@ -7,7 +7,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 1. Pracuj na aktualnym kodzie z `https://github.com/tomaszpohl/MyLife` (gałąź `main`), nie na wcześniejszych kopiach ani paczkach.
 2. Uruchom `py tests/run.py` (Linux: `python3 tests/run.py`), żeby znać stan przed zmianą.
 3. Przeczytaj dokumenty projektu dotyczące zmienianego modułu:
-   - Moduł ze specyfikacją w `claude/spec/` (na razie: Nawyki, `claude/spec/nawyki.md`; Planer dnia, `claude/spec/planer.md`): przeczytaj specyfikację. Pierwszeństwo: decyzja właściciela > specyfikacja > makieta > kod. Specyfikacja ma pierwszeństwo przed `design.md` i dziennikami zmian.
+   - Moduł ze specyfikacją w `claude/spec/` (na razie: Nawyki, `claude/spec/nawyki.md`; Planer dnia, `claude/spec/planer.md`; Rozliczenia, `claude/spec/rozliczenia.md`): przeczytaj specyfikację. Pierwszeństwo: decyzja właściciela > specyfikacja > makieta > kod. Specyfikacja ma pierwszeństwo przed `design.md` i dziennikami zmian.
    - Pozostałe moduły: fragmenty `claude/design.md` (wygląd i reguły) oraz historia techniczna: `claude/dev-od-v61.md` (od v61) i `claude/dev.md` (do v60, archiwum). Przy rozbieżności pierwszeństwo ma `design.md`.
 
 ## Jak pracować
