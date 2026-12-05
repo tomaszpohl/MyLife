@@ -107,16 +107,30 @@
   }
   const exMatch = (x, id) => { if (!id) return true; if (x.kind !== 'str') return false; const p = MU.part(x.name); return p.m === id || p.a.indexOf(id) >= 0; };
   // „Partie w tym planie” (formularz planu): chipy i sylwetka włączają filtr listy ćwiczeń.
+  // v60 (makiety v313–v314): karta podglądu partii z mapą ciepła (serie) i zwijaniem; stan zwinięcia tylko do zmiany ekranu.
+  const FOLD = () => T.fold || (T.fold = {});
+  const foldBtn = (k, title) => { const f = !!FOLD()[k]; return `<button class="tmusfold" data-a="trmfold" data-k="${k}" aria-expanded="${!f}" aria-label="${esc(title + ' – ' + (f ? 'rozwiń' : 'zwiń'))}"><span>${title}</span><span class="ar${f ? '' : ' up'}">${K.down}</span></button>`; };
+  const heatChip = (h, id) => `<span class="mhchip"><span class="d" style="background:${h.col(id)}" aria-hidden="true"></span>${esc(MU.by[id].n + ' · ' + h.txt(id))}</span>`;
+  // Trening z dnia i formularz treningu
+  function trainHeatCard(exs, k) {
+    const sm = MU.sum(exs); if (!sm.has) return '';
+    const h = MU.heatOf(exs), f = !!FOLD()[k];
+    return `<div class="dcard tmuscard">${foldBtn(k, 'Partie w tym treningu')}
+        ${f ? '' : `<div class="mchips">${h.ids.map((id) => heatChip(h, id)).join('')}</div>${MU.sil(h.fills, { label: 'Mapa ciepła partii w tym treningu, przód i tył' })}${MU.legend(h.note)}`}</div>`;
+  }
+  function liveTrainHeat() { const D = T.draft, el = document.querySelector('[data-tmus]'); if (D && !D.plan && el) el.innerHTML = trainHeatCard(D.ex, 'edit'); }
+  // „Partie w tym planie” (formularz planu): chipy i sylwetka włączają filtr listy ćwiczeń.
   function planMus(D) {
     const sm = MU.sum(D.ex);
     if (!sm.has) return '';
+    const h = MU.heatOf(D.ex), f = !!FOLD().plan;
     const mf = T.mf && (sm.mains.indexOf(T.mf) >= 0 || sm.auxs.indexOf(T.mf) >= 0) ? T.mf : null;
-    const chipB = (id, main) => `<button class="tmfchip${mf === id ? ' on' : ''}" data-a="trmf" data-m="${id}" aria-pressed="${mf === id}" aria-label="${esc(MU.by[id].n + (main ? ' (główna)' : ' (pomocnicza)') + (mf === id ? ' – filtr włączony' : ''))}">${MU.chip(id, main)}</button>`;
-    return `<div class="dcard tmuscard"><div class="tmush">Partie w tym planie</div>
-        <div class="tmfchips" role="group" aria-label="Partie w tym planie – dotknij, aby pokazać tylko ich ćwiczenia">${sm.mains.map((id) => chipB(id, true)).join('')}${sm.auxs.map((id) => chipB(id, false)).join('')}</div>
-        ${MU.sil(MU.levels(sm.parts), { tap: 'trmf' })}
+    const chipB = (id) => `<button class="tmfchip${mf === id ? ' on' : ''}" data-a="trmf" data-m="${id}" aria-pressed="${mf === id}" aria-label="${esc(MU.by[id].n + ': ' + h.txt(id) + (mf === id ? ' – filtr włączony' : ''))}"><span class="mhchip big"><span class="d" style="background:${h.col(id)}" aria-hidden="true"></span>${esc(MU.by[id].n + ' · ' + h.txt(id))}</span></button>`;
+    return `<div class="dcard tmuscard">${foldBtn('plan', 'Partie w tym planie')}
+        ${f ? '' : `<div class="tmfchips" role="group" aria-label="Partie w tym planie – dotknij, aby pokazać tylko ich ćwiczenia">${h.ids.map(chipB).join('')}</div>
+        ${MU.sil(h.fills, { tap: 'trmf', label: 'Mapa ciepła partii w tym planie, przód i tył' })}${MU.legend(h.note)}`}
         ${mf ? `<button class="tmfclear" data-a="trmf" data-m="">Filtr: ${esc(MU.by[mf].n)} · pokaż wszystkie ćwiczenia</button>` : ''}
-        <div class="tmusnote">Dotknij partii albo obszaru sylwetki, aby pokazać tylko ćwiczenia z tą partią.${sm.none ? ' Bez partii: ' + pl(sm.none, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') + '.' : ''}</div></div>`;
+        ${f ? '' : `<div class="tmusnote">Dotknij partii albo obszaru sylwetki, aby pokazać tylko ćwiczenia z tą partią.${sm.none ? ' Bez partii: ' + pl(sm.none, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') + '.' : ''}</div>`}</div>`;
   }
   // Karta „Bez partii (n)” – Historia i Postępy „Wg partii”.
   function noneCard() {
@@ -289,7 +303,7 @@
           <div class="tchips">${chipsOf(s).map((c) => `<span>${esc(c)}</span>`).join('')}</div></div>
         ${w.src === 'polar' && w.pol ? `<div class="dcard tpolcard"><div class="h">Dane z Polar Flow (tylko do odczytu)</div>${polRows(w.pol).map((r) => `<div class="r"><span>${esc(r[0])}</span><span class="b">${esc(r[1])}</span></div>`).join('')}</div>` : ''}
         ${dayPolar(w)}
-        ${(() => { const sm = isPol(w) ? null : MU.sum(w.ex); return sm && sm.has ? `<div class="dcard tmuscard"><div class="tmush">Partie w tym treningu</div><div class="mchips">${MU.chipsSum(sm, 'sm')}</div>${MU.sil(MU.levels(sm.parts))}</div>` : ''; })()}
+        ${isPol(w) ? '' : trainHeatCard(w.ex, 'day')}
         <div class="eyebrow" style="margin-top:2px">Wykonane ćwiczenia</div>
         ${exs}
         <a class="taddex" style="height:48px" href="#/train/edit/${w.id}">${K.pencil}<span>Edytuj trening</span></a>
@@ -502,7 +516,7 @@
           <div class="c" role="status" aria-live="polite"><div class="w">${dm(cur.s)} – ${dm(cur.e)}.${cur.e.slice(0, 4)}</div><div class="s">${off === 0 ? 'Bieżący tydzień (pon.–niedz.)' : off === -1 ? 'Poprzedni tydzień' : (-off) + ' tyg. temu'}</div></div>
           <button class="dparr" data-a="trmwk" data-k="${off + 1}" aria-label="Następny tydzień"${off >= 0 ? ' disabled aria-disabled="true"' : ''}>${I.next}</button></div>
         <div class="seg tv tint" role="radiogroup" aria-label="Miara">${[['sets', 'Serie'], ['vol', 'Objętość (kg)']].map(([v, l]) => `<button role="radio" aria-checked="${mm === v}" class="${mm === v ? 'on' : ''}" data-a="trmm" data-v="${v}">${l}</button>`).join('')}</div>
-        ${cur.any ? `<div style="font-size:12px;color:var(--muted)">Im mocniejszy kolor, tym więcej pracy partii w tym tygodniu. Dotknij partii, aby zobaczyć szczegóły.</div>${MU.sil(MU.heat(hv), { tap: 'trmpid', label: 'Mapa cieplna partii w tygodniu, przód i tył' })}`
+        ${cur.any ? `<div style="font-size:12px;color:var(--muted)">Im cieplejszy kolor, tym więcej pracy partii w tym tygodniu. Dotknij partii, aby zobaczyć szczegóły.</div>${MU.sil(MU.heatFills(hv), { tap: 'trmpid', label: 'Mapa cieplna partii w tygodniu, przód i tył' })}<div class="mheatleg"><div class="bar" aria-hidden="true"><span>mniej</span><span class="g" style="background:${MU.HEAT_GRAD}"></span><span>więcej</span></div></div>`
           : `<div class="tmempty">W tym tygodniu nie ma jeszcze treningów siłowych z partiami.${hasOlder ? `<button data-a="trmwk" data-k="${off - 1}">Pokaż poprzedni tydzień</button>` : ''}</div>`}
         <div class="tmrows">${rows}</div>
         ${cur.none ? `<div style="font-size:12px;line-height:1.4;color:var(--danger)">${esc('Bez partii: ' + pl(cur.none, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') + ' w tym tygodniu (nie liczą się).')}</div>` : ''}
@@ -766,6 +780,7 @@
           ${D.src !== 'polar' && D.pol && D.pol.pid ? `<div class="tpolinfo"><div class="h" style="display:flex;align-items:center;gap:6px;color:var(--polar)">${POLI}<span>Dane z Polar Flow dołączone</span></div>
             <div class="s">${esc('Dane tylko do odczytu: ' + nv(D.pol.kcal) + ' kcal · tętno śr./maks. ' + nv(D.pol.hrAvg) + '/' + nv(D.pol.hrMax))}</div>
             <div class="s">Dane z zegarka są tylko do odczytu. Odłączysz je w „Trening z dnia”.</div></div>` : ''}</div>`}
+        ${P2 ? '' : `<div data-tmus>${D.src === 'polar' ? '' : trainHeatCard(D.ex, 'edit')}</div>`}
         <div class="eyebrow" style="margin-top:2px">Ćwiczenia</div>
         ${exs}
         <button class="taddex" data-a="trexadd">${K.plus}<span>Dodaj ćwiczenie</span></button>
@@ -988,6 +1003,7 @@
     trmm: (el) => { T.mm = el.dataset.v === 'vol' ? 'vol' : 'sets'; R(); },
     trmpid: (el) => { const id = el.dataset.m; T.mpid = T.mpid === id ? null : id; R(); },
     trmpidx: () => { T.mpid = null; R(); },
+    trmfold: (el) => { const F = FOLD(), k = el.dataset.k; F[k] = !F[k]; R(); const b = document.querySelector('[data-a=trmfold][data-k="' + k + '"]'); if (b) b.focus(); },
     // v59 (R20): Katalog ćwiczeń
     trxcflt: (el) => { const X = XC(); X.flt = el.dataset.v === 'none' ? 'none' : 'all'; X.undo = null; X.msg = ''; R(); },
     trxcnew: () => { const X = XC(); X.ed = { key: null, name: '', nameIn: '', m: null, a: [], isNew: true }; X.del = false; X.tried = false; X.undo = null; X.msg = ''; R(); const f = document.getElementById('xc-name'); if (f) f.focus(); },
@@ -1094,8 +1110,8 @@
       const i = +el.dataset.i, j = +el.dataset.j, x = D.ex[i];
       const clean = (dec, max) => { el.value = el.value.replace(dec ? /[^0-9,.]/g : /[^0-9]/g, '').slice(0, max); return el.value; };
       if (k === 'train-wname') D.name = el.value.slice(0, 40);
-      else if (k === 'train-name') { x.name = el.value.slice(0, 50); T.sg = i; showSugg(i); liveLast(i); liveMus(i); livePlanMus(); }
-      else if (k === 'train-n') x.sets[j].n = clean(false, 2);
+      else if (k === 'train-name') { x.name = el.value.slice(0, 50); T.sg = i; showSugg(i); liveLast(i); liveMus(i); livePlanMus(); liveTrainHeat(); }
+      else if (k === 'train-n') { x.sets[j].n = clean(false, 2); liveTrainHeat(); livePlanMus(); }
       else if (k === 'train-kg') x.sets[j].kg = clean(true, 6);
       else if (k === 'train-reps') x.sets[j].reps = clean(false, 3);
       else if (k === 'train-min') x.min = clean(true, 5);
@@ -1126,7 +1142,7 @@
       if (r.name === 'train' && r.arg === 'progress') { T.sel = null; T.day = null; }   // v25: Postępy zawsze od najnowszego wyniku
       if (window.TrainRecUI) window.TrainRecUI.onRoute(r);
       if (!(r.name === 'train' && (r.arg === 'edit' || (r.arg === 'plan' && r.arg2)))) T.draft = null;
-      T.cat = null; T.tdd = false; T.dup = null; T.smsg = null; T.mp = null;
+      T.cat = null; T.tdd = false; T.dup = null; T.smsg = null; T.mp = null; T.fold = {};   // v60: zwinięcie kart partii nie jest pamiętane
       if (!(r.name === 'train' && r.arg === 'plan' && r.arg2)) T.mf = null;
       if (!(r.name === 'train' && ['history', 'day', 'edit'].indexOf(r.arg) >= 0)) { T.q = ''; T.tq = ''; T.hideP = false; }   // filtr Historii do wyjścia z niej
       if (!(r.name === 'train' && ['progress', 'day', 'edit'].indexOf(r.arg) >= 0)) { T.pview = 'ex'; T.ptag = null; T.tday = null; T.tm = 'main'; T.mwk = 0; T.mm = 'sets'; T.mpid = null; }

@@ -215,6 +215,34 @@
     return o;
   }
 
+  // ---------- v60 (makieta v314): mapa ciepła obciążenia partii (serie: główna 1, pomocnicza 0,5) ----------
+  const HEAT_GRAD = 'linear-gradient(90deg, #7A5A2E, #F2B94B, #FF5A3C)';
+  function heatCol(t) {
+    const st = [[0, [122, 90, 46]], [0.5, [242, 185, 75]], [1, [255, 90, 60]]];
+    t = Math.max(0, Math.min(1, t)); const i = t < 0.5 ? 0 : 1, a = st[i], b = st[i + 1], k = (t - a[0]) / (b[0] - a[0]);
+    return '#' + a[1].map((v, j) => Math.round(v + (b[1][j] - v) * k).toString(16).padStart(2, '0')).join('');
+  }
+  const tOf = (h) => (h <= 0 ? 0 : 0.15 + 0.85 * h);
+  // vals: id → 0..1 (względem najbardziej obciążonej partii) → kolory sylwetki
+  function heatFills(vals) { const o = {}; R.forEach((id) => { const v = vals[id] || 0; o[id] = v > 0 ? heatCol(tOf(v)) : '#2A3544'; }); return o; }
+  function setsTxt(v) {
+    const r = Math.round(v * 10) / 10;
+    if (Math.abs(r - Math.round(r)) < 1e-9) { const n = Math.round(r), l = n % 10, h = n % 100; return n + ' ' + (n === 1 ? 'seria' : (l >= 2 && l <= 4 && !(h >= 12 && h <= 14) ? 'serie' : 'serii')); }
+    return String(r).replace('.', ',') + ' serii';
+  }
+  const num = (x) => { const n = parseFloat(String(x == null ? '' : x).replace(',', '.')); return isFinite(n) && n > 0 ? n : 0; };
+  function heatOf(exs) {
+    const v = {}; G.forEach((g) => { v[g.id] = 0; });
+    (exs || []).forEach((x) => { if (!x || x.kind !== 'str') return; const p = part(x.name); if (!p.m) return; const n = (x.sets || []).reduce((t, r) => t + num(r.n), 0); v[p.m] += n; p.a.forEach((id) => { if (id !== p.m) v[id] += n * 0.5; }); });
+    const max = Math.max(0, ...G.map((g) => v[g.id]));
+    const hv = {}; R.forEach((id) => { hv[id] = max > 0 ? v[id] / max : 0; });
+    if (max > 0 && v.full > 0) R.forEach((id) => { hv[id] = Math.max(hv[id], 0.25 * v.full / max); });
+    const ids = G.map((g) => g.id).filter((id) => v[id] > 0).sort((a, b) => v[b] - v[a]);
+    return { v, max, fills: heatFills(hv), ids, col: (id) => heatCol(tOf(max > 0 ? v[id] / max : 0)), txt: (id) => setsTxt(v[id]),
+      note: max > 0 ? 'Im cieplejszy kolor, tym więcej serii na partię. Seria z partii głównej liczy się za 1, z pomocniczej za 0,5.' : 'Wpisz liczbę serii, aby zobaczyć obciążenie partii.' };
+  }
+  const legend = (note) => `<div class="mheatleg"><div class="bar" aria-hidden="true"><span>mniej</span><span class="g" style="background:${HEAT_GRAD}"></span><span>więcej</span></div><div class="n">${esc(note)}</div></div>`;
+
   // ---------- HTML ----------
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function chip(id, main, cls) {
@@ -295,5 +323,5 @@
   function importDict(d) { if (d && typeof d === 'object' && !Array.isArray(d)) saveDict(clean(d)); }
   function reload() { dictCache = null; }
 
-  window.TrainMus = { entries, save, del, undel, restoreCat, catPart, G, by, R, KEY, norm: T, catalog: C, part, ofEx, set, restore, hasOwn, inCat, sum, levels, heat, chip, chipsOf, chipsSum, desc, sil, noneList, names, exportDict, importDict, reload, dict };
+  window.TrainMus = { heatCol, heatFills, setsTxt, heatOf, legend, HEAT_GRAD, entries, save, del, undel, restoreCat, catPart, G, by, R, KEY, norm: T, catalog: C, part, ofEx, set, restore, hasOwn, inCat, sum, levels, heat, chip, chipsOf, chipsSum, desc, sil, noneList, names, exportDict, importDict, reload, dict };
 })();

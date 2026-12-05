@@ -2101,3 +2101,20 @@ a.dcard { color: var(--text); }
 .xcdelyes { flex: 1; height: 52px; border-radius: 14px; border: none; background: #FF9C8A; color: #2A0F12; font-size: 16px; font-weight: 600; }
 .scard.xcset { min-height: 68px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
 .scard.xcset > svg { flex: none; color: var(--muted); }
+
+/* v60 (makiety v313–v314): zwijanie kart partii i mapa ciepła */
+.tmusfold { width: 100%; min-height: 44px; margin: -6px 0; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 500; text-align: left; }
+.tmusfold .ar { flex: none; display: flex; transition: transform .15s; }
+.tmusfold .ar svg { width: 18px; height: 18px; }
+.tmusfold .ar.up { transform: rotate(180deg); }
+.mhchip { display: inline-flex; align-items: center; gap: 6px; height: 24px; box-sizing: border-box; padding: 0 10px 0 8px; border-radius: 12px; font-size: 12px; font-weight: 600; background: #1A2330; color: var(--text); border: 1px solid #35465B; white-space: nowrap; }
+.mhchip .d { flex: none; width: 8px; height: 8px; border-radius: 4px; }
+.mhchip.big { height: 28px; padding: 0 12px 0 10px; border-radius: 14px; font-size: 13px; border-width: 2px; border-color: transparent; }
+.mhchip.big .d { width: 9px; height: 9px; border-radius: 5px; }
+.tmfchip.on .mhchip { background: #273547; border-color: var(--text); }
+.mheatleg { display: flex; flex-direction: column; gap: 6px; }
+.mheatleg .bar { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+.mheatleg .bar .g { flex: 1; height: 8px; border-radius: 4px; }
+.mheatleg .n { font-size: 12px; line-height: 1.4; color: var(--dim); }
+.mheatleg .bar > span:not(.g) { flex: none; white-space: nowrap; }
+.mheatleg .bar .g { min-width: 0; }
