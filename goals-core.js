@@ -78,21 +78,35 @@
     return null;
   }
   const elLabel = (l) => { if (!needsRef(l.src)) return SRC[l.src]; const e = elements(l.src).find((x) => x.ref === String(l.ref) && (x.param || '') === (l.param || '')); return SRC[l.src] + (e ? ' · ' + e.label : ''); };
-  // Odświeżenie mierników z modułów (zapis tylko przy zmianie): wartość, odpięcie, zaliczenie kamienia
-  function refresh() {
-    let ch = false; const T = C.todayKey();
+  // Zaliczenie kamienia dniem „day”. v67 (CE5a): każde nowe zaliczenie przywraca pytanie „Zrealizować cel?” po „Jeszcze nie”.
+  function setDone(g, m, on, day) {
+    if (on && !m.done) delete g.noAsk;
+    m.done = !!on; m.doneAt = on ? (day || C.todayKey()) : null;
+  }
+  // Odświeżenie mierników z modułów (zapis tylko przy zmianie): wartość, odpięcie, zaliczenie kamienia.
+  // v67 (CE3): raz zaliczony kamień zostaje zaliczony. keepLinks – odświeżenie w tle (CE2): nie odpina mierników, żeby usunięcie
+  // źródła z „Cofnij” nie odpięło ich na stałe; odpięcie jak dotąd po otwarciu Celów albo „Dziś”.
+  function refresh(keepLinks) {
+    let ch = false;
     db.goals.forEach((g) => g.ms.forEach((m) => {
       const t = m.meter; if (!t) return;
       if (t.type === 'link' && !t.detached) {
         const v = readLink(t.link || {});
-        if (v == null) { if (needsRef(t.link && t.link.src) && !elements(t.link.src).some((x) => x.ref === String(t.link.ref))) { t.detached = true; ch = true; } }
-        else if (v !== t.cur) { t.cur = r1(v); ch = true; }
+        if (v == null) { if (!keepLinks && needsRef(t.link && t.link.src) && !elements(t.link.src).some((x) => x.ref === String(t.link.ref))) { t.detached = true; ch = true; } }
+        else if (r1(v) !== t.cur) { t.cur = r1(v); ch = true; }
       }
-      const p = meterP(t), d = p >= 1;
-      if (d !== !!m.done) { m.done = d; m.doneAt = d ? T : null; ch = true; }
+      if (!m.done && meterP(t) >= 1) { setDone(g, m, true); ch = true; }
     }));
     if (ch) save();
     return ch;
+  }
+  // v67 (CE2): odświeżenie po zmianie danych źródłowych – po zakończeniu bieżącej operacji (np. wczytania całej kopii)
+  let timer = null;
+  function schedule() { if (timer == null) timer = setTimeout(() => { timer = null; refresh(true); }, 0); }
+  // v67 (CE1): liczba w polach miernika – cyfry, spacje i przecinek albo kropka z 1–2 cyframi (jak kwoty w Rozliczeniach); inaczej null
+  function parseNum(t) {
+    const s = String(t == null ? '' : t).replace(/\s/g, '');
+    return /^\d+([.,]\d{1,2})?$/.test(s) ? parseFloat(s.replace(',', '.')) : null;
   }
 
   // ---------- Postęp, tempo ----------
@@ -105,7 +119,10 @@
   }
   const msDone = (m) => !!m.done || msP(m) >= 1;
   const gP = (g) => (g.ms.length ? g.ms.reduce((a, m) => a + msP(m), 0) / g.ms.length : 0);
-  const nextMs = (g) => { const l = g.ms.filter((m) => !msDone(m)); l.sort((a, b) => ((a.due || '9999') < (b.due || '9999') ? -1 : (a.due || '9999') > (b.due || '9999') ? 1 : 0)); return l[0] || null; };
+  const nextMs = (g) => g.ms.find((m) => !msDone(m)) || null;   // v67 (CE9a): pierwszy niezaliczony na liście
+  // v67 (CE5): pytanie „Zrealizować cel?” – cel aktywny ze wszystkimi kamieniami zaliczonymi, bez „Jeszcze nie” od ostatniego zaliczenia
+  const askFinish = (g) => g.status === 'active' && !g.noAsk && g.ms.length > 0 && g.ms.every((m) => msDone(m));
+  function notYet(id) { const g = get(id); if (g) { g.noAsk = true; save(); } }
   function tempo(g) {
     if (g.status === 'done') return { t: 'Zrealizowany', c: '#7BE0A0', b: '#14281D', k: 'done' };
     if (g.status === 'paused') return { t: 'Wstrzymany', c: '#93A1B2', b: '#1A2330', k: 'paused' };
@@ -130,6 +147,7 @@
     if (g) {
       if (st === 'done' && g.status !== 'done') rec.doneAt = C.todayKey();
       if (st !== 'done') rec.doneAt = null;
+      if (g.status === 'done' && st !== 'done') g.noAsk = true;
       Object.assign(g, rec);
     } else {
       const id = nid();
@@ -141,6 +159,7 @@
   function setStatus(id, st) {
     const g = get(id); if (!g) return { err: 'Nie znaleziono celu.' };
     if (st === 'active' && g.status !== 'active' && nActive() >= LIMIT) return { err: limitMsg() };
+    if (g.status === 'done' && st !== 'done') g.noAsk = true;   // v67: nie pytać zaraz po „Przywróć do aktywnych”
     g.status = st; g.doneAt = st === 'done' ? C.todayKey() : null;
     save(); return { goal: g };
   }
@@ -176,31 +195,45 @@
         meter.cur = c;
       }
     }
+    if (e.dry) return { ok: true };   // v67 (CE7): samo sprawdzenie pól, bez zapisu
     const steps = meter ? [] : (e.steps || []).map((s) => ({ id: s.id || nid(), name: String(s.name).trim().slice(0, 60), done: !!s.done })).filter((s) => s.name);
     let m = e.id ? g.ms.find((x) => x.id === +e.id) : null;
     if (m) Object.assign(m, { name, due: e.due || null, meter: meter || undefined, steps });
     else { m = { id: nid(), name, due: e.due || null, done: false, doneAt: null, steps }; if (meter) m.meter = meter; g.ms.push(m); }
     if (!meter) delete m.meter;
-    if (meter) { const d = meterP(meter) >= 1; if (d !== !!m.done) { m.done = d; m.doneAt = d ? C.todayKey() : null; } }
-    else if (steps.length) { const d = steps.every((s) => s.done); if (d !== !!m.done) { m.done = d; m.doneAt = d ? C.todayKey() : null; } }
+    if (meter) { if (!m.done && meterP(meter) >= 1) setDone(g, m, true); }   // v67 (CE3): zaliczony zostaje zaliczony
+    else if (steps.length) { const d = steps.every((s) => s.done); if (d !== !!m.done) setDone(g, m, d); }
     save(); return { ms: m, goal: g };
   }
   function msRemove(gid, mid) { const g = get(gid); if (!g) return null; const i = g.ms.findIndex((m) => m.id === +mid); if (i < 0) return null; const m = g.ms[i]; g.ms.splice(i, 1); save(); return { gid: g.id, m, i }; }
   function msRestore(u) { const g = u && get(u.gid); if (!g || g.ms.some((m) => m.id === u.m.id)) return; g.ms.splice(Math.min(u.i, g.ms.length), 0, u.m); save(); }
-  // Odhaczenie kamienia ręcznego (z miernikiem – nie da się); zwraca { allDone } gdy to ostatni niezaliczony kamień
+  // v67 (CE3a): ręczne cofnięcie zaliczenia kamienia z miernikiem; przy nadal spełnionym progu zalicza się od razu, z dzisiejszą datą
+  function msUndo(gid, mid) {
+    const g = get(gid), m = g && g.ms.find((x) => x.id === +mid); if (!m || !m.meter || !m.done) return null;
+    setDone(g, m, false);
+    if (meterP(m.meter) >= 1) setDone(g, m, true);
+    save(); return { ms: m };
+  }
+  // v67 (CE9): kamień na pozycję „to” w obrębie celu
+  function msMove(gid, mid, to) {
+    const g = get(gid), i = g ? g.ms.findIndex((m) => m.id === +mid) : -1; if (i < 0) return false;
+    const j = Math.max(0, Math.min(g.ms.length - 1, to)); if (i === j) return false;
+    g.ms.splice(j, 0, g.ms.splice(i, 1)[0]); save(); return true;
+  }
+  // Odhaczenie kamienia ręcznego (z miernikiem – nie da się, patrz msUndo)
   function msToggle(gid, mid, on, day) {
     const g = get(gid), m = g && g.ms.find((x) => x.id === +mid); if (!m || m.meter) return null;
     const v = on === undefined ? !m.done : !!on;
-    m.done = v; m.doneAt = v ? (day || C.todayKey()) : null;
+    setDone(g, m, v, day);
     if (m.steps && m.steps.length) m.steps = m.steps.map((s) => Object.assign({}, s, { done: v }));
-    save(); return { allDone: v && g.ms.every((x) => msDone(x)) };
+    save(); return { ms: m };
   }
   function stepToggle(gid, mid, sid, on, day) {
     const g = get(gid), m = g && g.ms.find((x) => x.id === +mid), s = m && m.steps.find((x) => x.id === +sid); if (!s) return null;
     s.done = on === undefined ? !s.done : !!on;
     const all2 = m.steps.every((x) => x.done);
-    if (all2 && !m.done) { m.done = true; m.doneAt = day || C.todayKey(); } else if (!all2 && m.done) { m.done = false; m.doneAt = null; }
-    save(); return { allDone: m.done && g.ms.every((x) => msDone(x)) };
+    if (all2 !== !!m.done) setDone(g, m, all2, day);
+    save(); return { ms: m };
   }
 
   // ---------- Plan dnia (wiersz „Cele”) ----------
@@ -228,7 +261,7 @@
   // Zaliczone kamienie w okresie [a, b] (wszystkie cele) i kamienie z terminem w okresie
   function periodStats(a, b) {
     let done = 0, plan = 0; const inP = (d) => d && d >= a && d <= b;
-    db.goals.forEach((g) => g.ms.forEach((m) => { if (m.done && inP(m.doneAt)) done++; if ((m.due && inP(m.due)) || (m.done && inP(m.doneAt))) plan++; }));
+    db.goals.forEach((g) => g.ms.forEach((m) => { if (m.done && inP(m.doneAt)) done++; if (inP(m.due)) plan++; }));   // v67 (CE4): tylko z terminem w okresie
     return { done, plan };
   }
   function month(ym) {
@@ -262,7 +295,11 @@
   const wipe = () => { db = empty(); save(); };
   const onChange = (f) => listeners.push(f);
 
+  // v67 (CE2): każda zmiana danych źródłowych odświeża mierniki
+  [window.Diet, window.Fin, window.Train, window.Habits].forEach((s) => { if (s && s.onChange) s.onChange(schedule); });
+
   window.Goals = { KEY, LIMIT, COLORS, AREAS, SRC, all, byStatus, get, nActive, limitMsg, elements, needsRef, srcUnit, readLink, elLabel, refresh,
     meterP, msP, msDone, gP, nextMs, tempo, upsert, setStatus, remove, restore, setSync, msSave, msRemove, msRestore, msToggle, stepToggle,
+    askFinish, notYet, msUndo, msMove, parseNum, schedule,
     dayItems, setItem, periodStats, month, reminders, firstDay, exportData, importData, summary, wipe, onChange, reload() { db = load(); } };
 })();

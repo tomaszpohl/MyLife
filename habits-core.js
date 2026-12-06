@@ -25,7 +25,8 @@
     return d;
   }
   function load() { try { return norm(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return empty(); } }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} if (window.Notif) window.Notif.changed(); }
+  const listeners = [];   // v67: Cele odświeżają mierniki po zapisie
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} listeners.forEach((f) => { try { f(); } catch (e) {} }); if (window.Notif) window.Notif.changed(); }
 
   const dow = (k) => { const g = C.parse(k).getDay(); return g === 0 ? 7 : g; };
   const own = () => db.list;
@@ -167,6 +168,6 @@
   function summary(o) { const d = norm(o); return d.list.length + ' ' + C.plural(d.list.length, 'nawyk', 'nawyki', 'nawyków'); }
   function wipe() { db = empty(); save(); }
 
-  window.Habits = { KEY, ACT_COLOR, all, own, linked, get, sched, isDone, setDone, toggle, forDay, syncFor, streak, best, daysLabel, range, month,
+  window.Habits = { onChange: (f) => listeners.push(f), KEY, ACT_COLOR, all, own, linked, get, sched, isDone, setDone, toggle, forDay, syncFor, streak, best, daysLabel, range, month,
     stat, isDaily, goalPct, per30, nameTaken, upsert, remove, restore, unlink, relink, exportData, importData, summary, wipe, dow, reload() { db = load(); } };
 })();

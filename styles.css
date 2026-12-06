@@ -1790,6 +1790,16 @@ a.dcard { color: var(--text); }
 .gms.done .gmsn { color: var(--muted); text-decoration: line-through; }
 .gmss { font-size: 12px; color: var(--muted); }
 .gmsm { font-size: 12px; color: var(--text-2); }
+.gmsgrip { flex: none; align-self: stretch; width: 32px; display: flex; align-items: center; justify-content: center; background: none; border: none; padding: 0 0 0 4px; color: var(--dim); cursor: grab; touch-action: none; }
+.gmsrow .gmsgrip + .gmschk { padding-left: 6px; }
+.gms.lifting { position: relative; z-index: 5; border-color: var(--teal-line); box-shadow: 0 8px 24px rgba(0,0,0,0.55); }
+.gdlg h2 { margin: 0; font-family: var(--display); font-size: 20px; font-weight: 600; }
+.gdlg .gtxt { font-size: 14px; line-height: 1.45; color: var(--text-2); }
+.gdlg .gnote2 { font-size: 13px; line-height: 1.45; color: #F2D9A0; background: #2A2415; border: 1px solid #5A4A1F; border-radius: 12px; padding: 10px 12px; }
+.gdlg .gbtns { display: flex; gap: 10px; }
+.gdlg .gbtns > button { height: 48px; white-space: nowrap; }
+.gdlg .gbtns > button:first-child { flex: none; }
+.gdlg .gbtns > button:last-child { flex: 1; }
 .gmsed { flex: none; width: 48px; align-self: stretch; display: flex; align-items: center; justify-content: center; color: var(--muted); background: none; border: none; }
 .gsteps { border-top: 1px solid var(--line); display: flex; flex-direction: column; padding-bottom: 4px; }
 .gstx { min-height: 44px; padding: 0 14px; background: none; border: none; color: var(--teal); font-size: 13px; font-weight: 600; text-align: left; font-family: inherit; }

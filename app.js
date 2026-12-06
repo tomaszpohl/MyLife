@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v66 · 06.12.2026';
+  const APP_VERSION = 'v67 · 06.12.2026';
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
   const svg = (w, sw, body, extra) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${body}</svg>`;
@@ -1587,7 +1587,7 @@
   // ---------- Przesunięcie: w prawo = usuń, w lewo = przełóż (jak w makiecie) ----------
   let sw = null;
   app.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('[data-grip], [data-sgrip], [data-scgrip]')) return;
+    if (e.target.closest('[data-grip], [data-sgrip], [data-scgrip], [data-msgrip]')) return;
     const strip = e.target.closest('[data-strip]');
     if (strip) { sw = { strip: true, el: strip, x0: e.clientX, y0: e.clientY, dx: 0 }; return; }
     const row = e.target.closest('.row[data-swipe], .mcard[data-mswipe]');
@@ -1705,6 +1705,7 @@
   if (window.PolarUI) { window.PolarUI.init(window.App); }
   if (window.Polar) setTimeout(() => window.Polar.auto(), 2500);   // v36: pobranie nowych treningów przy otwarciu (co najwyżej co 15 min)
   if (window.GCal && window.GCal.state().on) { window.GCal.preload(); window.GCal.schedule(1500); }
+  if (window.Goals) window.Goals.refresh(true);   // v67 (CE2): mierniki celów z modułów także przy starcie
   window.addEventListener('online', () => { if (window.GCal) window.GCal.schedule(1000); });
   window.addEventListener('hashchange', () => {
     navSync();

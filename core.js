@@ -229,11 +229,14 @@
   function toggleDone(id, k) {
     const t = get(id); if (!t) return;
     t.done = t.done || {}; t.subDone = t.subDone || {};
-    if (t.done[k]) { delete t.done[k]; delete t.subDone[k]; }
+    // v67 (N5): odhaczenia zachowanych, niewidocznych podzadań („off” w zadaniu jednorazowym) zostają przy swoim dniu
+    const kept = isRecurring(t) ? [] : (t.subs || []).filter((x) => x.off).map((x) => x.id);
+    const stay = pick(t.subDone[k], kept, true), any = Object.keys(stay).length;
+    if (t.done[k]) { delete t.done[k]; if (any) t.subDone[k] = stay; else delete t.subDone[k]; }
     else {
       t.done[k] = true;
       const vis = subsFor(t, k);
-      if (vis.length) { const m = t.subDone[k] = {}; vis.forEach((x) => { m[x.id] = true; }); }
+      if (vis.length) { const m = t.subDone[k] = Object.assign({}, stay); vis.forEach((x) => { m[x.id] = true; }); }
     }
     save();
   }

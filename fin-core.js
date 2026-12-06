@@ -61,9 +61,11 @@
     }
     return d;
   }
+  const listeners = [];   // v67: Cele odświeżają mierniki po zapisie
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(db)); }
     catch (e) { alert('Nie udało się zapisać danych finansów na telefonie: ' + e.message); }
+    listeners.forEach((f) => { try { f(); } catch (e) {} });
   }
 
   // ---------- Formatowanie ----------
@@ -412,6 +414,7 @@
   }
 
   window.Fin = {
+    onChange: (f) => listeners.push(f),
     load, CATS, ICATS, NONE, money, signed, parseAmt, dlabel, dlabelY, sum, r2,
     catMode, customCats, activeCats, catOf, icatOf, setCatMode, addCustomCat, removeCustomCat,
     expenses, addExpenses, removeExpense, restoreExpense, expIn, assetById, assets, adjAsset, payState, spendFrom, setSpendFrom,

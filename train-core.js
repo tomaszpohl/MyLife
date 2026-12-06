@@ -57,8 +57,10 @@
       if (db.list.length !== n || localStorage.getItem(KEY)) { try { save(); } catch (e) {} }
     }
   }
+  const listeners = [];   // v67: Cele odświeżają mierniki po zapisie
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { alert('Nie udało się zapisać treningów na telefonie: ' + e.message); }
+    listeners.forEach((f) => { try { f(); } catch (e) {} });
   }
   // Najnowsze najpierw (ta sama data – później dodany wyżej).
   const list = () => db.list.slice().sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.id - a.id));
@@ -245,6 +247,6 @@
     return plans().filter((p) => { const q = nameSet(p.ex); return q.length === k.length && q.every((n, i) => n === k[i]); });
   }
 
-  window.Train = { renameEx, plans, plan, planUpsert, planRemove, planDups, schedule, planTasks, load, save, list, get, upsert, remove, restore, stats, volOf, ivMinutes, norm, daysSinceLast, progress, exNames, known, exportData, importData, summary, recDb, tags, polSeen, tagColors, tagAdd, tagRemove, sportOf,
+  window.Train = { onChange: (f) => listeners.push(f), renameEx, plans, plan, planUpsert, planRemove, planDups, schedule, planTasks, load, save, list, get, upsert, remove, restore, stats, volOf, ivMinutes, norm, daysSinceLast, progress, exNames, known, exportData, importData, summary, recDb, tags, polSeen, tagColors, tagAdd, tagRemove, sportOf,
     linked, polQ, polFree, polQAdd, polLink, polUnlink, polSkip, polAuto };
 })();
