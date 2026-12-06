@@ -460,7 +460,8 @@
     sddue: () => { const D = U.dlg, T = C.todayKey(); if (D) A.datePick({ value: D.due && D.due > T ? D.due : T, min: T, onPick: (k) => { D.due = k; } }); },
     sdedit: (el) => { const e = SE.debtById(+el.dataset.id); if (!e) return; U.dlg = { id: e.id, who: e.who, amt: e.amt.toFixed(2).replace('.', ','), what: e.what || '', date: e.d, due: e.due || '', due0: e.due || '' }; U.conf = null; U.msg = ''; R(); },
     sddueclr: () => { if (U.dlg) { U.dlg.due = ''; R(); } },
-    sddate: () => { const D = U.dlg; A.datePick({ value: D.date, max: C.todayKey(), onPick: (k) => { D.date = k; } }); },
+    // v66 (N4): data powstania nie później niż dziś i nie później niż termin zwrotu
+    sddate: () => { const D = U.dlg, T = C.todayKey(); A.datePick({ value: D.date, max: D.due && D.due < T ? D.due : T, onPick: (k) => { D.date = k; } }); },
     spdate: () => { const D = U.pdlg; A.datePick({ value: D.date, max: C.todayKey(), onPick: (k) => { D.date = k; } }); },
     sdclose: () => { U.dlg = null; R(); },
     sdpick: (el) => { U.dlg.who = el.dataset.v; R(); },

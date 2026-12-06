@@ -205,6 +205,8 @@
       if (i >= 0) db.tasks[i] = copy; else db.tasks.push(copy);
     }
     copy.updated = Date.now();
+    // v66 (N3): po przywróceniu powtarzania zachowane podzadania znów podlegają tylko regułom „on” / „from”
+    if (isRecurring(copy)) (copy.subs || []).forEach((x) => { delete x.off; });
     save();
     return copy;
   }
@@ -268,15 +270,29 @@
     if (v.length && v.every((x) => x.done)) { t.done = t.done || {}; t.done[k] = true; }
   }
   const plainSub = (x) => ({ id: x.id, title: x.title });
+  // v66 (N3): podzadanie z innego terminu cyklu („on”) albo od późniejszego dnia („from”) – nie usunięte przez użytkownika.
+  const otherTerm = (x, k) => !!(x.off || (x.on && x.on !== k) || (x.from && k < x.from));
+  const pick = (m, ids, keep) => Object.keys(m || {}).reduce((o, id) => { if ((ids.indexOf(id) >= 0) === keep) o[id] = m[id]; return o; }, {});
   function carrySubDone(t, fromK, toK) {
     if (fromK === toK) return;
     // v64: zadanie, które było cykliczne, zabiera na nowy dzień tylko podzadania widoczne w starym (PL2)
+    // v66 (N3): podzadania z innych terminów zostają w danych, ukryte („off”) aż do przywrócenia powtarzania
     if ((t.subHide && t.subHide[fromK]) || (t.subs || []).some((x) => x.on || x.from || x.to)) {
-      t.subs = subsFor(t, fromK).map(plainSub);
+      const vis = subsFor(t, fromK).map((x) => x.id);
+      t.subs = t.subs.reduce((list, x) => {
+        if (vis.indexOf(x.id) >= 0) list.push(plainSub(x));
+        else if (otherTerm(x, fromK)) list.push(Object.assign({}, x, { off: true }));
+        return list;
+      }, []);
       if (t.subHide) delete t.subHide[fromK];
     }
     if (!t.subDone || !t.subDone[fromK]) return;
-    t.subDone[toK] = t.subDone[fromK]; delete t.subDone[fromK];
+    // v66 (N3): odhaczenia ukrytych podzadań zostają przy swoich dniach
+    const kept = (t.subs || []).filter((x) => x.off).map((x) => x.id);
+    const moving = pick(t.subDone[fromK], kept, false), staying = pick(t.subDone[fromK], kept, true);
+    if (!Object.keys(moving).length) return;
+    t.subDone[toK] = Object.assign(pick(t.subDone[toK], kept, true), moving);
+    if (Object.keys(staying).length) t.subDone[fromK] = staying; else delete t.subDone[fromK];
     if (t.done) delete t.done[fromK];
     doneIfAllTicked(t, toK);
   }
@@ -364,7 +380,8 @@
   function subsFor(t, k, all) {
     const dn = (t && t.subDone && t.subDone[k]) || {}, hid = (!all && t && t.subHide && t.subHide[k]) || [];
     // v64: podzadanie cyklu może być tylko z jednego dnia (on), od dnia (from) albo do dnia bez niego (to)
-    const live = (x) => all || (hid.indexOf(x.id) < 0 && (!x.on || x.on === k) && (!x.from || k >= x.from) && (!x.to || k < x.to));
+    // v66 (N3): „off” – zachowane z innego terminu; w zadaniu jednorazowym niewidoczne niezależnie od daty
+    const live = (x) => all || (hid.indexOf(x.id) < 0 && (!x.off || isRecurring(t)) && (!x.on || x.on === k) && (!x.from || k >= x.from) && (!x.to || k < x.to));
     return ((t && t.subs) || []).filter(live).map((x) => ({ id: x.id, title: x.title, done: !!dn[x.id] }));
   }
   // v64 (PL1): stan „wykonane” po cofnięciu usunięcia podzadania. before / after – przed i po usunięciu;
