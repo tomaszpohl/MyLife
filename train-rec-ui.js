@@ -69,12 +69,11 @@
   function viewList() {
     const T = C.todayKey(), d = C.parse(T);
     const rows = RC.forDay(T).map((x) => {
-      const a = x.a, multi = false;   // v53: bez zaległych terminów
+      const a = x.a;
       return `<div class="dcard tcact">
         <div class="tcrow"><button class="tcchk" data-a="tcdone" data-id="${a.id}" aria-pressed="${x.done}" aria-label="${x.done ? 'Oznacz jako niewykonane' : 'Oznacz jako wykonane'}: ${esc(a.name)}">${box(x.done)}</button>
           <div class="tcmain"><div class="tcname${x.done ? ' done' : ''}">${esc(a.name)}</div><div class="rep">${K.rep}<span>${esc(RC.repText(a) + RC.durText(a))}</span></div></div>
 </div>
-        ${multi ? `<div class="tcsubs" role="group" aria-label="Podzadania: ${esc(a.name)}">${x.ds.map((k) => { const on = !!a.done[k]; return `<button class="tcsub" data-a="tcsub" data-id="${a.id}" data-k="${k}" aria-pressed="${on}" aria-label="${on ? 'Oznacz jako niewykonane' : 'Oznacz jako wykonane'}: ${esc(a.name + ' ' + RC.dm(k))}">${box(on, 1)}<span class="${on ? 'done' : ''}">${esc(a.name + ' - ' + RC.dm(k))}</span></button>`; }).join('')}</div>` : ''}
       </div>`;
     }).join('');
     const acts = RC.list().map((a) => `<div class="dcard tcitem"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><div class="tcname big">${esc(a.name)}</div><div class="rep">${K.rep}<span>${esc(RC.repText(a) + RC.durText(a) + (PS() ? polTxt(a) : '') + (a.habit ? ' · Nawyki' : ''))}</span></div></div>
@@ -186,7 +185,6 @@
     tcdelyes: () => { RC.remove(U.dlg.id); U.dlg = null; if (!retDay()) R(); },
     // Odhaczanie na ekranie aktywności (wspólne z planerem): kafelek – wszystkie terminy, podzadanie – jeden termin.
     tcdone: (el) => { const T = C.todayKey(), x = RC.forDay(T).find((y) => y.a.id === +el.dataset.id); if (x) RC.setDone(x.a.id, x.ds, !x.done); R(); },
-    tcsub: (el) => { const a = RC.get(el.dataset.id); if (a) RC.setDone(a.id, [el.dataset.k], !a.done[el.dataset.k]); R(); }
   };
 
   // v32 (makieta v171): okno otwarte z planu dnia (#/train/recur/<id>) po zamknięciu, zapisie i usunięciu wraca do planu dnia

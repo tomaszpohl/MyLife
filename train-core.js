@@ -118,13 +118,6 @@
     return Object.values(map).map((m) => ({ key: m.key, name: m.name, card: !!m.card, rows: Object.values(m.rows).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.id - b.id)) }))
       .sort((a, b) => a.name.localeCompare(b.name, 'pl', { sensitivity: 'base' }) || (a.card ? 1 : 0) - (b.card ? 1 : 0));
   }
-  // Nazwy ćwiczeń z wcześniejszych treningów (podpowiedzi w formularzu).
-  function exNames() {
-    const seen = {}, out = [];
-    list().forEach((w) => w.ex.forEach((x) => { const k = x.name.trim().toLocaleLowerCase('pl'); if (k && !seen[k]) { seen[k] = 1; out.push(x.name.trim()); } }));
-    return out;
-  }
-
   // v30 (makieta 05.11.2026, v165): znane ćwiczenia do podpowiedzi nazwy – z zapisanych treningów (od najnowszego), bez powtórzeń nazw.
   function known() {
     const seen = {}, out = [];
@@ -247,6 +240,6 @@
     return plans().filter((p) => { const q = nameSet(p.ex); return q.length === k.length && q.every((n, i) => n === k[i]); });
   }
 
-  window.Train = { onChange: (f) => listeners.push(f), renameEx, plans, plan, planUpsert, planRemove, planDups, schedule, planTasks, load, save, list, get, upsert, remove, restore, stats, volOf, ivMinutes, norm, daysSinceLast, progress, exNames, known, exportData, importData, summary, recDb, tags, polSeen, tagColors, tagAdd, tagRemove, sportOf,
+  window.Train = { onChange: (f) => listeners.push(f), renameEx, plans, plan, planUpsert, planRemove, planDups, schedule, planTasks, load, save, list, get, upsert, remove, restore, stats, volOf, ivMinutes, norm, daysSinceLast, progress, known, exportData, importData, summary, recDb, tags, polSeen, tagColors, tagAdd, tagRemove, sportOf,
     linked, polQ, polFree, polQAdd, polLink, polUnlink, polSkip, polAuto };
 })();

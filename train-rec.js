@@ -53,7 +53,6 @@
   // v53 (makieta v266, 20.11.2026): jedna reguła – termin jest „zrealizowany” (wykonany w dniu terminu) albo „porzucony”
   // (w dniu terminu niewykonany). Nie ma zaległych terminów: niewykonany termin nie przechodzi na kolejne dni.
   // (do v52: zaległe z 60 dni jako podzadania z datą w najbliższym terminie)
-  const pend = () => [];
   // Terminy do pokazania w dniu D – tylko termin tego dnia.
   const dates = (a, D) => (occ(a, D) ? [D] : []);
   // Porzucone terminy (minione, niewykonane) – z całej historii aktywności.
@@ -201,5 +200,5 @@
     return { planned, done, late, missed, streak, best, over, dots, dotsLabel: per === 'w' ? 'Ostatnie 7 terminów' : 'Ostatnie 30 terminów' };
   }
 
-  window.TrainRec = { closePast, isMissed, setHabit, list, get, base, occ, pend, overdue, dates, forDay, setDone, repText, upsert, remove, stat, dm, durText, journalEntry, doneDays, skipTerm, snapAct, restoreAct, polarTick, polarEntries, syncOf };
+  window.TrainRec = { closePast, isMissed, setHabit, list, get, base, occ, overdue, dates, forDay, setDone, repText, upsert, remove, stat, dm, durText, journalEntry, doneDays, skipTerm, snapAct, restoreAct, polarTick, polarEntries, syncOf };
 })();

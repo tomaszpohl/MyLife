@@ -235,7 +235,7 @@ Klucze powiadomień (VAPID) worker tworzy sam przy pierwszym użyciu. Adres poś
 Aplikacja internetowa musi być raz udostępniona pod adresem **https**, żeby Android pozwolił ją zainstalować. Potem działa bez internetu.
 
 ### Sposób 1 – Netlify (najprościej, bez programowania)
-1. Rozpakuj `mylife-pwa-v68.zip` na komputerze.
+1. Rozpakuj `mylife-pwa-v69.zip` na komputerze.
 2. Załóż darmowe konto na netlify.com (bez konta strona szybko wygasa).
 3. Wejdź na **app.netlify.com/drop** i przeciągnij folder `mylife`.
 4. Dostaniesz adres w stylu `https://twoja-nazwa.netlify.app`. Nazwę możesz zmienić w ustawieniach strony.
@@ -314,6 +314,7 @@ Od v56 (design v2): tło `#0A0E13` · karty `#141C27` · druga powierzchnia `#1A
 Fonty: Space Grotesk (nagłówki) + IBM Plex Sans (treść).
 
 ## Historia zmian
+- **v69 (07.12.2026)**: Trening – ścisły zapis liczb w formularzach treningu i planu: ciężar do 2 miejsc po przecinku, czas cardio tylko liczba całkowita, dystans do 2 miejsc (zapis zaokrąglony do 0,1 km); zły zapis daje komunikat pod polem z nazwą pola, bursztynową ramkę i blokadę zapisu (N13). Usunięty martwy kod: `TrainRec.pend`, gałąź `multi = false` w oknie aktywności, `exNames`, obsługa i style „podzadań” aktywności (N14). Usunięte nieużywane reguły stylów dawnego okna importu (P5). Nowe testy: `test69.py` (Katalog ćwiczeń, plany, łączenie z Polar; N15) i `test70.py` (N13).
 - **v68 (07.12.2026)**: Cele – próg miernika sprawdzany na dokładnej wartości, wartość niespełniona zaokrąglana w stronę „jeszcze nie” i procent nigdy 100% przed spełnieniem (N6); przeciąganie kamienia przewija ekran przy krawędzi (N7). Finanse – ścisły zapis kwot we wszystkich polach, także w Majątku i ROI, z komunikatem pod polem (N8); potwierdzenie ze skutkami przy „Usuń pozycję” w Majątku (N9); notka w Planerze po zmianie trybu kategorii (N10); daty wydatków, przychodów i wpłat inwestycyjnych od 01.01.2000 do dziś (N11); usunięty martwy kod importu .xlsx i nieużywane opisy kafelków (P4).
 - **v67 (06.12.2026)**: Cele – ścisły zapis liczb w mierniku (CE1); mierniki z modułów odświeżane przy starcie i po zmianie danych (CE2); zaliczony kamień z miernikiem zostaje zaliczony i można go cofnąć ręcznie (CE3, CE3a); licznik „z terminem w okresie” (CE4); pytanie o realizację przy otwarciu celu (CE5, CE5a); potwierdzenia przy „Zrealizuj cel” i usuwaniu kroków (CE6, CE6a, CE7); krok wpisany bez „Dodaj” (CE8); kolejność kamieni uchwytem, „następny” = pierwszy na liście (CE9, CE9a). Planer dnia – pole wyboru zadania nie kasuje odhaczeń zachowanych podzadań (N5). Dane bez przeróbki. `worker.js` bez zmian.
 - **v66 (06.12.2026)**: Planer dnia – po wyłączeniu powtarzania i zmianie daty podzadania z innych terminów cyklu nie znikają z danych i wracają po przywróceniu powtarzania (N3); Rozliczenia – kalendarz daty powstania nie pozwala wybrać dnia po terminie zwrotu (N4), istniejące wpisy bez zmian. Dane bez przeróbki (nowe, opcjonalne pole podzadania `off`). `worker.js` bez zmian.

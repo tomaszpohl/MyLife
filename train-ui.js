@@ -642,11 +642,11 @@
   const blankEx = () => ({ name: '', kind: 'str', bw: false, sets: [{ n: '3', kg: '', reps: '10' }], min: '', iv: false, ivs: [blankIv()], watts: '', km: '' });
   // Ćwiczenie zapisane → pola formularza (tekst) i z powrotem (v48: wspólne dla treningu i planu).
   const exToDraft = (x) => ({ name: x.name, kind: x.kind, bw: x.kind === 'str' && !!x.bw, sets: x.kind === 'str' ? x.sets.map((s) => ({ n: String(s.n), kg: x.bw ? '' : fmt(s.kg), reps: String(s.reps) })) : [{ n: '3', kg: '', reps: '10' }],
-    min: x.kind === 'car' && !x.iv ? fmt(x.min) : '', iv: !!x.iv, ivs: x.iv && x.ivs && x.ivs.length ? x.ivs.map((v) => ({ work: String(v.work), rest: String(v.rest), rounds: String(v.rounds) })) : [blankIv()], watts: x.watts ? String(x.watts) : '', km: x.km ? fmt(x.km) : '' });
+    min: x.kind === 'car' && !x.iv ? fmt(x.min) : '', minOrig: x.kind === 'car' && !x.iv ? fmt(x.min) : null, iv: !!x.iv, ivs: x.iv && x.ivs && x.ivs.length ? x.ivs.map((v) => ({ work: String(v.work), rest: String(v.rest), rounds: String(v.rounds) })) : [blankIv()], watts: x.watts ? String(x.watts) : '', km: x.km ? fmt(x.km) : '' });
   const exOut = (D) => D.ex.map((x) => (x.kind === 'str'
-    ? { name: x.name.trim(), kind: 'str', bw: !!x.bw, sets: x.sets.map((s) => ({ n: num(s.n), kg: x.bw ? 0 : num(s.kg), reps: num(s.reps) })) }
+    ? { name: x.name.trim(), kind: 'str', bw: !!x.bw, sets: x.sets.map((s) => ({ n: num(s.n), kg: x.bw ? 0 : sNum(s.kg, 2), reps: num(s.reps) })) }
     : (() => { const iv = !!x.iv, list = iv ? x.ivs.map((v) => ({ work: num(v.work), rest: num(v.rest), rounds: num(v.rounds) })) : [];
-        return { name: x.name.trim(), kind: 'car', min: iv ? TR.ivMinutes(list) : num(x.min), iv, ivs: list, watts: String(x.watts || '') !== '' ? num(x.watts) : null, km: String(x.km || '') !== '' ? Math.round(num(x.km) * 10) / 10 : null }; })()));
+        return { name: x.name.trim(), kind: 'car', min: iv ? TR.ivMinutes(list) : minVal(x), iv, ivs: list, watts: String(x.watts || '') !== '' ? num(x.watts) : null, km: String(x.km || '') !== '' ? Math.round(sNum(x.km, 2) * 10) / 10 : null }; })()));
   function draftFor(arg) {
     if (arg && arg !== 'new') {
       const w = TR.get(arg); if (!w) return null;
@@ -658,21 +658,34 @@
   const trainFromPlan = (p) => ({ id: null, d: C.todayKey(), name: p.name, tags: (p.tags || []).slice(), tagIn: '', src: '', pid: '', pol: null, ex: p.ex.length ? p.ex.map(exToDraft) : [blankEx()], fromPlan: p.name });
   const planDraft = (p, fromDay) => ({ plan: true, pid: p && p.id ? p.id : null, id: null, d: '', name: p ? p.name || '' : '', tags: p ? (p.tags || []).slice() : [], tagIn: '', src: '', pol: null, ex: p && p.ex.length ? p.ex.map(exToDraft) : [blankEx()], fromDay: fromDay || null });
   const inRange = (t, lo, hi, int) => { const v = num(t); return v !== null && v >= lo && v <= hi && (!int || Math.floor(v) === v); };
+  // v69 (N13): ścisły zapis liczb dziesiętnych – cyfry, po nich opcjonalnie przecinek lub kropka i do `dec` cyfr (dec 0 = tylko liczba całkowita).
+  const sNum = (t, dec) => { const s = String(t == null ? '' : t).replace(/\s/g, ''); return (dec ? new RegExp('^\\d+([.,]\\d{1,' + dec + '})?$') : /^\d+$/).test(s) ? parseFloat(s.replace(',', '.')) : null; };
+  const inRangeS = (t, lo, hi, dec) => { const v = sNum(t, dec); return v !== null && v >= lo && v <= hi; };
+  const fmtBad = (t, dec) => String(t == null ? '' : t).trim() !== '' && sNum(t, dec) === null;
+  // Czas cardio: tylko liczba całkowita; zapisany wcześniej czas z ułamkiem (np. z Polar), niezmieniony w polu, zostaje przyjęty bez zmian.
+  const minVal = (x) => (x.minOrig != null && x.min === x.minOrig && num(x.min) !== null ? num(x.min) : sNum(x.min, 0));
+  const FMTMSG = {
+    kg: 'Ciężar: cyfry, ewentualnie przecinek i do 2 miejsc po przecinku (np. 42,5).',
+    min: 'Czas: liczba całkowita minut (np. 45).',
+    km: 'Dystans: cyfry, ewentualnie przecinek i do 2 miejsc po przecinku (np. 5,25). Zapisze się zaokrąglony do 0,1 km.'
+  };
   function check(D) {
     const dateOk = D.plan || (/^\d{4}-\d{2}-\d{2}$/.test(D.d) && D.d <= C.todayKey() && D.d >= '2020-01-01');
     const nameOk = !D.plan || D.name.trim() !== '';   // v48: nazwa planu wymagana
     const ex = D.ex.map((x) => {
       const r = { name: x.name.trim() !== '' };
       if (x.kind === 'str') {
-        r.sets = x.sets.map((s) => ({ n: inRange(s.n, 1, 99, true), kg: x.bw || inRange(s.kg, 0, 999, false), reps: inRange(s.reps, 1, 999, true) }));
+        r.sets = x.sets.map((s) => { const kgFmt = !x.bw && fmtBad(s.kg, 2); return { n: inRange(s.n, 1, 99, true), kgFmt, kg: x.bw || (!kgFmt && inRangeS(s.kg, 0, 999, 2)), reps: inRange(s.reps, 1, 999, true) }; });
         r.ok = r.name && r.sets.length > 0 && r.sets.every((s) => s.n && s.kg && s.reps);
       } else {
         // v18: czas ALBO interwały (praca 1–3600 s, odpoczynek 0–3600 s, rundy 1–999); moc 1–2000 W albo puste
         r.ivRows = x.ivs.map((v) => inRange(v.work, 1, 3600, true) && inRange(v.rest, 0, 3600, true) && inRange(v.rounds, 1, 999, true));
         r.ivOk = !x.iv || (x.ivs.length > 0 && r.ivRows.every(Boolean));
-        r.min = x.iv ? true : inRange(x.min, 1, 600, false);
+        r.minFmt = !x.iv && String(x.min).trim() !== '' && minVal(x) === null;
+        r.min = x.iv ? true : (minVal(x) !== null && minVal(x) >= 1 && minVal(x) <= 600);
         r.wattsOk = String(x.watts || '') === '' || inRange(x.watts, 1, 2000, true);
-        r.kmOk = String(x.km || '') === '' || inRange(x.km, 0.1, 999.9, false);   // v36: dystans 0,1–999,9 km albo puste
+        r.kmFmt = fmtBad(x.km, 2);
+        r.kmOk = String(x.km || '') === '' || (!r.kmFmt && inRangeS(x.km, 0.1, 999.9, 2));   // v36: dystans 0,1–999,9 km albo puste
         r.ok = r.name && r.min && r.ivOk && r.wattsOk && r.kmOk;
       }
       return r;
@@ -686,8 +699,8 @@
     return m > 0 ? fmt(m) + ' min' : '';
   }
   function sumTxt(x) {
-    if (x.kind !== 'str' || !x.sets.length || !x.sets.every((s) => inRange(s.n, 1, 99, true) && (x.bw || inRange(s.kg, 0, 999)) && inRange(s.reps, 1, 999, true))) return '';
-    const ns = x.sets.reduce((t, s) => t + num(s.n), 0), vol = x.bw ? 0 : x.sets.reduce((t, s) => t + num(s.n) * num(s.reps) * num(s.kg), 0);
+    if (x.kind !== 'str' || !x.sets.length || !x.sets.every((s) => inRange(s.n, 1, 99, true) && (x.bw || inRangeS(s.kg, 0, 999, 2)) && inRange(s.reps, 1, 999, true))) return '';
+    const ns = x.sets.reduce((t, s) => t + num(s.n), 0), vol = x.bw ? 0 : x.sets.reduce((t, s) => t + num(s.n) * num(s.reps) * sNum(s.kg, 2), 0);
     return 'Razem: ' + pl(ns, 'seria', 'serie', 'serii') + (vol > 0 ? ' · objętość ' + fmt(vol) + ' kg' : '');
   }
   function viewEdit(arg) {
@@ -716,9 +729,10 @@
         return `<div class="tsetwrap"><div class="tset">
             <input class="tin n${bad(!q.n)}" type="text" inputmode="numeric" maxlength="2" value="${esc(s.n)}" placeholder="0" data-in="train-n" data-i="${i}" data-j="${j}" aria-label="Liczba serii, rząd ${j + 1}">
             <input class="tin r${bad(!q.reps)}" type="text" inputmode="numeric" maxlength="3" value="${esc(s.reps)}" placeholder="0" data-in="train-reps" data-i="${i}" data-j="${j}" aria-label="Powtórzenia w serii, rząd ${j + 1}">
-            <input class="tin kg${bad(!q.kg)}" type="text" inputmode="decimal" maxlength="6" value="${x.bw ? '' : esc(s.kg)}" placeholder="${x.bw ? '—' : '0'}" data-in="train-kg" data-i="${i}" data-j="${j}" aria-label="Ciężar w kg, rząd ${j + 1}"${x.bw ? ' disabled' : ''}>
+            <input class="tin kg${bad(!q.kg)}${q.kgFmt ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="6" value="${x.bw ? '' : esc(s.kg)}" placeholder="${x.bw ? '—' : '0'}" data-in="train-kg" data-i="${i}" data-j="${j}" aria-label="Ciężar w kg, rząd ${j + 1}"${x.bw ? ' disabled' : ''}>
             <button class="iconbtn soft" data-a="trsetdel" data-i="${i}" data-j="${j}" aria-label="Usuń rząd ${j + 1}">${K.x}</button></div>
-            ${err(T.tried && !(q.n && q.kg && q.reps), (x.bw ? 'Serie 1–99, powtórzenia 1–999.' : 'Serie 1–99, powtórzenia 1–999, ciężar 0–999 kg.'), 's' + i + '-' + j)}</div>`;
+            <div class="terr tfmt" role="alert" data-fmt="kg-${i}-${j}"${q.kgFmt ? '' : ' hidden'}>${FMTMSG.kg}</div>
+            ${err(T.tried && !(q.n && q.reps && (q.kg || q.kgFmt)), (x.bw ? 'Serie 1–99, powtórzenia 1–999.' : 'Serie 1–99, powtórzenia 1–999, ciężar 0–999 kg.'), 's' + i + '-' + j)}</div>`;
       }).join('') : '';
       const sum = sumTxt(x);
       return `<div class="dcard tex"${D.plan && T.mf && !exMatch(x, T.mf) ? ' hidden' : ''}>
@@ -740,8 +754,9 @@
               <div class="tsum" data-sum="${i}"${sum ? '' : ' hidden'}>${esc(sum)}</div></div>`
             : `<div style="display:flex;flex-direction:column;gap:10px">
               <div class="para" style="font-size:12px;line-height:1.4">Wpisz czas albo włącz interwał – wtedy czas ćwiczenia zsumuje się z interwałów.</div>
-              ${x.iv ? '' : `<div class="bfrow"><label for="ex-${i}-min" style="flex:1;min-width:0;font-size:14px">Czas</label><input id="ex-${i}-min" class="tin w96${bad(!r.min)}" type="text" inputmode="decimal" maxlength="5" value="${esc(x.min)}" placeholder="0" data-in="train-min" data-i="${i}" aria-label="Czas w minutach"><span class="bfu">min</span></div>
-              ${err(T.tried && !r.min, 'Podaj czas od 1 do 600 minut albo włącz interwał.', 'm' + i)}`}
+              ${x.iv ? '' : `<div class="bfrow"><label for="ex-${i}-min" style="flex:1;min-width:0;font-size:14px">Czas</label><input id="ex-${i}-min" class="tin w96${bad(!r.min)}${r.minFmt ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="5" value="${esc(x.min)}" placeholder="0" data-in="train-min" data-i="${i}" aria-label="Czas w minutach"><span class="bfu">min</span></div>
+              <div class="terr tfmt" role="alert" data-fmt="min-${i}"${r.minFmt ? '' : ' hidden'}>${FMTMSG.min}</div>
+              ${err(T.tried && !r.min && !r.minFmt, 'Podaj czas od 1 do 600 minut albo włącz interwał.', 'm' + i)}`}
               <button class="tswitch${x.iv ? ' on' : ''}" role="switch" aria-checked="${!!x.iv}" data-a="triv" data-i="${i}"><span>Interwał<span class="s">praca i odpoczynek na zmianę</span></span><span class="tr" aria-hidden="true"><span></span></span></button>
               ${x.iv ? `<div style="display:flex;flex-direction:column;gap:6px">
                   <div class="tsethead" aria-hidden="true"><span style="flex:1">Praca (s)</span><span style="flex:1">Odpocz. (s)</span><span style="width:64px">Rundy</span><span style="width:44px"></span></div>
@@ -755,8 +770,9 @@
                   <div class="ttotal" data-total="${i}"${ivTotal(x) ? '' : ' hidden'}>Czas łącznie: ${ivTotal(x)}</div></div>` : ''}
               <div class="bfrow"><label for="ex-${i}-watts" style="flex:1;min-width:0;font-size:14px">Średnia moc <span style="color:var(--muted);font-size:12px">(opcjonalnie)</span></label><input id="ex-${i}-watts" class="tin w96${bad(!r.wattsOk)}" type="text" inputmode="numeric" maxlength="4" value="${esc(x.watts)}" placeholder="—" data-in="train-watts" data-i="${i}" aria-label="Średnia moc w watach"><span class="bfu">W</span></div>
               ${err(T.tried && !r.wattsOk, 'Moc: 1–2000 W albo zostaw puste.', 'w' + i)}
-              <div class="bfrow"><label for="ex-${i}-km" style="flex:1;min-width:0;font-size:14px">Dystans <span style="color:var(--muted);font-size:12px">(opcjonalnie)</span></label><input id="ex-${i}-km" class="tin w96${bad(!r.kmOk)}" type="text" inputmode="decimal" maxlength="6" value="${esc(x.km)}" placeholder="—" data-in="train-km" data-i="${i}" aria-label="Dystans w kilometrach"><span class="bfu">km</span></div>
-              ${err(T.tried && !r.kmOk, 'Dystans: 0,1–999,9 km albo zostaw puste.', 'k' + i)}</div>`}
+              <div class="bfrow"><label for="ex-${i}-km" style="flex:1;min-width:0;font-size:14px">Dystans <span style="color:var(--muted);font-size:12px">(opcjonalnie)</span></label><input id="ex-${i}-km" class="tin w96${bad(!r.kmOk)}${r.kmFmt ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="6" value="${esc(x.km)}" placeholder="—" data-in="train-km" data-i="${i}" aria-label="Dystans w kilometrach"><span class="bfu">km</span></div>
+              <div class="terr tfmt" role="alert" data-fmt="km-${i}"${r.kmFmt ? '' : ' hidden'}>${FMTMSG.km}</div>
+              ${err(T.tried && !r.kmOk && !r.kmFmt, 'Dystans: 0,1–999,9 km albo zostaw puste.', 'k' + i)}</div>`}
         </div>`;
     }).join('');
     const P2 = D.plan;
@@ -878,6 +894,13 @@
       const s = q('[data-sum="' + i + '"]'); if (s) { const t = sumTxt(x); s.textContent = t; s.hidden = !t; }
       const tt = q('[data-total="' + i + '"]'); if (tt) { const t = ivTotal(x); tt.textContent = 'Czas łącznie: ' + t; tt.hidden = !t; }
     });
+    // v69 (N13): ramka i komunikat o złym zapisie liczby pojawiają się od razu, bez dotykania „Zapisz”
+    const setFmt = (sel, msg, on) => { const el = q(sel), m = q('[data-fmt="' + msg + '"]'); if (el) el.classList.toggle('fmtbad', on); if (m) m.hidden = !on; };
+    D.ex.forEach((x, i) => {
+      const r = ck.ex[i];
+      if (x.kind === 'str') x.sets.forEach((s, j) => setFmt('[data-in="train-kg"][data-i="' + i + '"][data-j="' + j + '"]', 'kg-' + i + '-' + j, !!r.sets[j].kgFmt));
+      else { setFmt('#ex-' + i + '-min', 'min-' + i, !!r.minFmt); setFmt('#ex-' + i + '-km', 'km-' + i, !!r.kmFmt); }
+    });
     if (!T.tried) return;
     const setBad = (sel, b2) => { const el = q(sel); if (el) el.classList.toggle('bad', b2); };
     const showErr = (k, on) => { const el = q('[data-err="' + k + '"]'); if (el) el.hidden = !on; };
@@ -890,13 +913,13 @@
         setBad('[data-in="train-n"][data-i="' + i + '"][data-j="' + j + '"]', !z.n);
         setBad('[data-in="train-kg"][data-i="' + i + '"][data-j="' + j + '"]', !z.kg);
         setBad('[data-in="train-reps"][data-i="' + i + '"][data-j="' + j + '"]', !z.reps);
-        showErr('s' + i + '-' + j, !(z.n && z.kg && z.reps));
+        showErr('s' + i + '-' + j, !(z.n && z.reps && (z.kg || z.kgFmt)));
       });
       else {
-        setBad('#ex-' + i + '-min', !r.min); showErr('m' + i, !r.min);
+        setBad('#ex-' + i + '-min', !r.min); showErr('m' + i, !r.min && !r.minFmt);
         x.ivs.forEach((v, j) => ['ivwork', 'ivrest', 'ivrounds'].forEach((f) => setBad('[data-in="train-' + f + '"][data-i="' + i + '"][data-j="' + j + '"]', !r.ivRows[j])));
         showErr('i' + i, !r.ivOk); setBad('#ex-' + i + '-watts', !r.wattsOk); showErr('w' + i, !r.wattsOk);
-        setBad('#ex-' + i + '-km', !r.kmOk); showErr('k' + i, !r.kmOk);
+        setBad('#ex-' + i + '-km', !r.kmOk); showErr('k' + i, !r.kmOk && !r.kmFmt);
       }
     });
   }
