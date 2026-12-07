@@ -50,7 +50,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 ## Nowa wersja
 1. Podbij `VERSION` w `sw.js` (`mylife-vN`) i `APP_VERSION` w `app.js`.
 2. Nowy plik aplikacji dodaj do `index.html` i do listy plików offline w `sw.js`.
-3. Dopisz krótki wpis (ok. 10 linii: zakres, decyzje, testy, niesprawdzone; format w `claude/wydawanie.md`) na górze `claude/dev-od-v61.md`. Szczegóły techniczne daj do commita, nie do wpisu. Nie dopisuj „Historii zmian” w `README.md`. Zaktualizuj specyfikację w `claude/spec/`, jeśli zmieniło się opisane w niej zachowanie (także przez zmianę w innym module).
+3. Dopisz krótki wpis (ok. 10 linii: zakres, decyzje, testy, niesprawdzone; format w `claude/wydawanie.md`) na górze `claude/dev-od-v61.md`. Szczegóły techniczne daj do commita, nie do wpisu. Nie dopisuj „Historii zmian” w `README.md`. Zaktualizuj specyfikację w `claude/spec/`, jeśli zmieniło się opisane w niej zachowanie (także przez zmianę w innym module). Niesprawdzone na telefonie dopisz do sekcji „Do sprawdzenia na telefonie” w `claude/backlog.md`.
 4. Uruchom wszystkie testy.
 5. Dostarcz tylko pełną paczkę `mylife-pwa-vN.zip`: aplikacja razem z `tests/` (bez `tests/out/`) i `.gitignore`.
 6. Wypisz pliki usunięte w tej wersji (kopiowanie paczki ich nie usuwa).
