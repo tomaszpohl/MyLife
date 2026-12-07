@@ -483,7 +483,7 @@
   }
   let openScan = false, openSheet = false;
 
-  window.ProdUI = {
+  window.ProdUI = { offOn,
     init(app) { A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions); },
     view, journalRows, journalBtn, sheet: () => (U.sh ? sheetView() : '') + (U.form && U.form.back === 'sheet' ? formView() : '') + (U.scan && U.scan.from === 'form' ? scanView() : ''), settingsCard,
     onInput, onKey, onEscape, onRoute, offOn, offSet, normEan, eanValid,

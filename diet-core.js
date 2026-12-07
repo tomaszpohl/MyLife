@@ -153,13 +153,42 @@
   // ---------- Plan posiłków ----------
   // Dzień jadłospisu liczony od daty aktywacji, zaczynając od „pierwszego dnia diety” wybranego przy imporcie;
   // po ostatnim dniu – od Dnia 1 (decyzje właściciela).
+  // v71 (N21): aktywacja może mieć `day` (pierwszy dzień zamrożony dla minionych dni) i `shifts` [{ from, day }] – „od daty from wypada Dzień day”.
+  function dayStart(a, m, k) {
+    let day = a.day || m.startDay || 1, from = a.from;
+    (a.shifts || []).forEach((s) => { if (s.from <= k && s.from >= from) { day = s.day; from = s.from; } });
+    return { day, from };
+  }
+  // Dane do okna „Zmień pierwszy dzień”: dla aktualnego jadłospisu wybór daty od dziś do dnia przed następną aktywacją.
+  function firstDayInfo(mid) {
+    const m = getMenu(mid), T = C.todayKey(), a = actOn(T);
+    if (a && a.menu === mid) {
+      const nx = nextActAfter(a.from);
+      return { cur: true, min: T, max: nx ? C.addDays(nx.from, -1) : null, pending: (a.shifts || []).find((s) => s.from > T) || null };
+    }
+    const st = status(m);
+    return { cur: false, day: m.startDay || 1, planFrom: st.planAct ? st.planAct.from : null };
+  }
+  // Minione dni się nie przesuwają. Aktualny: zmiana od daty `from` (zastępuje wcześniej zaplanowaną). Pozostałe: od następnej aktywacji.
+  function setFirstDay(mid, day, from) {
+    const m = getMenu(mid), T = C.todayKey(), a = actOn(T);
+    if (!m || !(day >= 1 && day <= m.days.length)) return;
+    if (a && a.menu === mid) {
+      const d = from && from > T ? from : T;
+      a.shifts = (a.shifts || []).filter((s) => s.from <= T && s.from < d).concat([{ from: d, day }]);
+    } else {
+      db.acts.forEach((x) => { if (x.menu === mid && x.from <= T && !x.day) x.day = m.startDay || 1; });
+      m.startDay = day;
+    }
+    save();
+  }
   function planFor(k) {
     const a = actOn(k);
     if (!a) return null;
     const m = getMenu(a.menu);
     if (!m || !m.days.length) return null;
-    const n = m.days.length, start = (m.startDay || 1) - 1;
-    const idx = (((start + C.diffDays(a.from, k)) % n) + n) % n;
+    const n = m.days.length, st = dayStart(a, m, k);
+    const idx = (((st.day - 1 + C.diffDays(st.from, k)) % n) + n) % n;
     const day = m.days[idx];
     const ov = db.overrides[k] || {};
     const meals = day.meals.map((ml) => {
@@ -505,7 +534,7 @@
     load, save, onChange: (fn) => listeners.push(fn),
     sNum, fmtBadNum, fmtNum, dayShort, dateLong, dateDots, slotShort,
     menus, getMenu, addMenu, dupMenu, similarGroups, applyMerges, aliasOf, simKey, deleteMenu, restoreMenu, renameMenu, actText, menuInfo, status, activate, cancelPlan, currentMenu, actOn,
-    planFor, slotOptions, setOverride,
+    planFor, firstDayInfo, setFirstDay, slotOptions, setOverride,
     jday, markMeal, addDev, removeDev, addActivity, removeActivity, updateDev, updateActivity, stats, firstJournalDay: firstEntryDay, recEntry, dayActs, bodyCount: (fromK, toK) => bodyList().filter((e) => !fromK || (e.d >= fromK && e.d <= toK)).length,
     weights, setWeight, removeWeight,
     shopDays, shopping, shopSet, shopItems, shopSelected, shopPrune, shopSource, shopToggle, shopUndo,

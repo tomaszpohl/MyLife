@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v70 · 07.12.2026';
+  const APP_VERSION = 'v71 · 07.12.2026';
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
   const svg = (w, sw, body, extra) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${body}</svg>`;
@@ -935,7 +935,7 @@
             <div class="sico">${I.lockL}</div>
             <div style="display:flex;flex-direction:column;gap:4px">
               <div style="font-family:var(--display);font-size:17px;font-weight:600">Dane tylko na tym telefonie</div>
-              <div class="para" style="line-height:1.45">Zadania i ustawienia są zapisywane w pamięci aplikacji. Aplikacja działa bez internetu i niczego nie wysyła na żadne serwery${window.GCal && window.GCal.state().on ? ' – poza zadaniami z godziną i wydarzeniami synchronizowanymi z połączonym Kalendarzem Google' : ''}${window.Polar && window.Polar.state().on ? (window.GCal && window.GCal.state().on ? '; treningi z Polar Flow są tylko pobierane (przez pośrednika)' : ' – treningi z Polar Flow są tylko pobierane (przez pośrednika)') : ''}.</div>
+              <div class="para" style="line-height:1.45">Zadania i ustawienia są zapisywane w pamięci aplikacji. Aplikacja działa bez internetu i nie wysyła Twoich danych na żadne serwery${window.GCal && window.GCal.state().on ? ' – poza zadaniami z godziną i wydarzeniami synchronizowanymi z połączonym Kalendarzem Google' : ''}${window.Polar && window.Polar.state().on ? (window.GCal && window.GCal.state().on ? '; treningi z Polar Flow są tylko pobierane (przez pośrednika)' : ' – treningi z Polar Flow są tylko pobierane (przez pośrednika)') : ''}.${window.Notif && ['on', 'err'].indexOf(window.Notif.status().kind) >= 0 ? ' Przy włączonych powiadomieniach do pośrednika trafiają godziny przypomnień i adres subskrypcji.' : ''}${window.ProdUI && window.ProdUI.offOn() ? ' Przy wyszukiwaniu produktów online do Open Food Facts trafia (przez pośrednika) kod lub nazwa szukanego produktu.' : ''} Przy pierwszym uruchomieniu pobiera czcionki z Google Fonts.</div>
             </div>
           </div>
           <div style="display:flex;flex-direction:column">

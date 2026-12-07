@@ -66,7 +66,7 @@ async def main():
         async with pg.expect_download() as dl: await pg.click('[data-a=xlexport][data-k=xf]')
         f=await dl.value; path=SH+f.suggested_filename; await f.save_as(path)
         chk('nazwa pliku finanse', f.suggested_filename=='finanse-%s_%s.xlsx'%(d(-50).isoformat(),T))
-        wb=openpyxl.load_workbook(path); chk('arkusze finansów', wb.sheetnames==['Wydatki','Przychody','Majątek'])
+        wb=openpyxl.load_workbook(path); chk('arkusze finansów', wb.sheetnames==['Wydatki','Przychody','Majątek','Inwestycje','Planer wydatków'])   # v71 (N23)
         ws=wb['Wydatki']; chk('kwoty jako liczby', ws.max_row==4 and isinstance(ws['D2'].value,(int,float)))
         await pg.wait_for_timeout(100); t=await pg.inner_text('main')
         chk('komunikat finanse', 'Zapisano plik finanse-' in t and 'Wydatki: 3, Przychody: 1' in t)
@@ -74,7 +74,7 @@ async def main():
         await pg.click('[data-a=xlmode][data-k=xf][data-v=month]'); await pg.wait_for_timeout(80)
         chk('miesiąc: następny wyłączony (bieżący)', await pg.locator('[data-a=xlmon][data-k=xf][data-d="1"]').is_disabled())
         # odznacz wszystkie
-        for s in ['exp','inc','wh']: await pg.click('[data-a=xlsheet][data-k=xf][data-s=%s]'%s); await pg.wait_for_timeout(50)
+        for s in ['exp','inc','wh','inv','plan']: await pg.click('[data-a=xlsheet][data-k=xf][data-s=%s]'%s); await pg.wait_for_timeout(50)
         t=await pg.inner_text('main')
         chk('brak arkuszy: komunikat + przycisk wyłączony', 'Zaznacz co najmniej jeden arkusz' in t and await pg.locator('[data-a=xlexport][data-k=xf]').is_disabled())
         # ---- eksport Trening ----

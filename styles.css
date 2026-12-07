@@ -1276,6 +1276,12 @@ a.dcard { color: var(--text); }
 .xlsheets { display: flex; flex-direction: column; gap: 4px; }
 .xlbtn.gold { color: var(--gold); border-color: #5A4A1F; }
 .xlbtn.violet { color: var(--violet); border-color: var(--violet-line); }
+.sgico.xsg { background: var(--green-bg); color: var(--ok); }
+.sgico.xlm { background: var(--lime-bg); color: var(--lime); }
+.sgico.xtl { background: var(--teal-bg); color: var(--teal); }
+.xlbtn.xsg { color: var(--ok); border-color: var(--green-line); }
+.xlbtn.xlm { color: var(--lime); border-color: var(--lime-line); }
+.xlbtn.xtl { color: var(--teal); border-color: var(--teal-line); }
 .xlbtn .two > span:first-child { color: var(--text); }
 .xlbtn[disabled] { opacity: .45; }
 

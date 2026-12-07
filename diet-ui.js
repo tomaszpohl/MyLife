@@ -35,7 +35,7 @@
     home: { detail: null },
     plan: { view: 'day', k: null, month: null, sheet: null, rec: null },
     menu: { detail: null, open: {} },   // v24: rozwinięte dni jadłospisu (klucz: id|n), domyślnie zwinięte
-    list: { filter: 'all', fOpen: false, open: null, sel: null, msg: '', edit: null, draft: '', err: false, undo: null },
+    list: { filter: 'all', fOpen: false, open: null, sel: null, msg: '', edit: null, draft: '', err: false, undo: null, fd: null },
     journal: { tab: 'day', k: null, rec: null, devEdit: null, actEdit: null, dev: '', actName: '', actMin: '', actKm: '', actErr: false, from: null, fromOpen: false, sort: 'eaten-desc', sortOpen: false },
     weight: { kg: '', saved: false, tip: null },
     shop: { exp: {} },
@@ -104,6 +104,7 @@
   }
   const calPick = {
     act: (k) => { U.list.sel = k; },
+    fd: (k) => { if (U.list.fd) U.list.fd.sel = k; },
     jfrom: (k) => { U.journal.from = k; U.journal.fromUser = true; U.journal.fromOpen = false; },
     exp: (k) => { U.settings.expFrom = k; U.settings.calOpen = false; U.settings.expMsg = ''; }
   };
@@ -145,6 +146,40 @@
         ${window.BodyUI ? (() => { const t = window.BodyUI.tile(); return fn(t.href, t.icon, t.title); })() : ''}
         ${window.ProdUI ? (() => { const t = window.ProdUI.tile(); return fn(t.href, t.icon, t.title); })() : ''}</div>
       </div>${detail}</main>`;
+  }
+
+  // v71 (N21): okno „Zmień pierwszy dzień” na liście jadłospisów
+  function fdState() {
+    const F = U.list.fd, m = D.getMenu(F.id), info = D.firstDayInfo(F.id), T = today();
+    let sel = null;
+    if (info.cur) { sel = F.sel && F.sel >= T && (!info.max || F.sel <= info.max) ? F.sel : T; }
+    const day = F.day || (info.cur ? D.planFor(sel).dayN : info.day);
+    return { F, m, info, sel, day, T };
+  }
+  function changeFirstDialog() {
+    const { m, info, sel, day, T } = fdState(), n = m.days.length;
+    const nth = (i) => ((day - 1 + i) % n) + 1;
+    const dm = (k) => k.slice(8, 10) + '.' + k.slice(5, 7);
+    let lead, order;
+    if (info.cur) {
+      lead = 'Dziś w planie jest Dzień ' + D.planFor(T).dayN + '. Wybierz, który dzień jadłospisu ma przypaść w wybranej dacie. Wcześniejsze dni się nie zmienią.';
+      order = [0, 1, 2].map((i) => [C.addDays(sel, i), i]).filter(([k]) => !info.max || k <= info.max).map(([k, i]) => dm(k) + ': Dzień ' + nth(i)).join(' → ');
+    } else {
+      lead = 'Wybierz, który dzień jadłospisu ma przypaść w ' + (info.planFrom ? 'dniu aktywacji (' + D.dateLong(info.planFrom) + ')' : 'pierwszym dniu po aktywacji') + '. Minione dni się nie zmienią.';
+      order = 'Kolejność: ' + [...Array(n)].map((_, i) => 'Dzień ' + nth(i)).join(' → ');
+    }
+    const marked = info.cur && sel === T && Object.keys(D.jday(T).meals).length > 0 && day !== D.planFor(T).dayN;
+    return `<div class="modal-wrap" role="dialog" aria-modal="true" aria-label="Zmień pierwszy dzień">
+      <div class="modal">
+        <div style="font-family:var(--display);font-size:18px;font-weight:600">Zmień pierwszy dzień</div>
+        <div style="font-size:13px;line-height:1.45;color:var(--muted)">${esc(lead)}</div>
+        <div class="fdgrid" role="radiogroup" aria-label="Dzień jadłospisu">${m.days.map((d) => `<button role="radio" class="${d.n === day ? 'on' : ''}" aria-checked="${d.n === day}" data-a="dfdday" data-n="${d.n}">Dzień ${d.n}</button>`).join('')}</div>
+        ${info.cur ? `<div class="eyebrow">Od dnia (włącznie)</div>${calendar('fd', sel, { min: info.min, max: info.max, label: 'Zmiana od dnia' })}` : ''}
+        <div style="font-size:12px;line-height:1.5;color:var(--dim)">${esc(order)}</div>
+        ${info.pending ? `<div style="font-size:12px;line-height:1.5;color:var(--muted)">${esc('Zaplanowana zmiana (od ' + D.dateLong(info.pending.from) + ': Dzień ' + info.pending.day + ') zostanie zastąpiona.')}</div>` : ''}
+        ${marked ? `<div class="okbox warn" role="status">${I.warn}<span>Dziś są już oznaczone posiłki. Oznaczenia zostaną, ale będą dotyczyć nowych dań.</span></div>` : ''}
+        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="dfdclose">Anuluj</button><button class="primary" style="height:48px" data-a="dfdok">Zapisz</button></div>
+      </div></div>`;
   }
 
   // ---------- Lista jadłospisów ----------
@@ -189,6 +224,7 @@
         <div class="stsub">${esc(s.sub)}</div>
         ${s.st !== 'cur' ? `<button class="btn2 accent" style="margin-top:10px" data-a="dacttoggle" data-id="${m.id}" aria-expanded="${open}">${s.planAct ? 'Zmień termin aktywacji' : 'Aktywuj'}</button>` : ''}
         ${act}
+        ${m.days.length > 1 ? `<button class="btn2 accent" style="margin-top:10px" data-a="dfdopen" data-id="${m.id}" aria-haspopup="dialog">Zmień pierwszy dzień</button>` : ''}
       </div></div>`;
     }).join('');
     const editM = L.edit ? D.getMenu(L.edit) : null;
@@ -212,6 +248,7 @@
           ${L.err ? '<div role="alert" style="color:var(--danger);font-size:13px">Nazwa nie może być pusta.</div>' : ''}
           <div style="display:flex;gap:10px"><button class="btn-cancel" data-a="drenclose">Anuluj</button><button class="primary" data-a="drensave">Zapisz</button></div>
         </div></div>` : ''}
+      ${L.fd && D.getMenu(L.fd.id) ? changeFirstDialog() : ''}
     </main>`;
   }
 
@@ -717,6 +754,16 @@
         : '„' + m.name + '” stanie się aktualny od ' + D.dateLong(sel) + '.' + (prevName ? ' Do tego czasu obowiązuje „' + prevName + '”, który zostanie wtedy automatycznie oznaczony jako nieaktualny.' : '');
       L.open = null; R();
     },
+    dfdopen: (el) => { const L = U.list; L.fd = { id: el.dataset.id, day: null, sel: today() }; U.cals.fd = { vm: today().slice(0, 7) }; L.open = null; L.msg = ''; L.undo = null; R(); },
+    dfdday: (el) => { U.list.fd.day = +el.dataset.n; R(); },
+    dfdclose: () => { U.list.fd = null; R(); },
+    dfdok: () => {
+      const { F, m, info, sel, day } = fdState();
+      D.setFirstDay(F.id, day, sel);
+      U.list.msg = info.cur ? 'Od ' + D.dateLong(sel) + ' w „' + m.name + '” wypada Dzień ' + day + '.'
+        : '„' + m.name + '”: ' + (info.planFrom ? 'od ' + D.dateLong(info.planFrom) : 'po aktywacji') + ' pierwszy będzie Dzień ' + day + '.';
+      U.list.fd = null; R();
+    },
     dactcancel: (el) => { const m = D.getMenu(el.dataset.id); D.cancelPlan(m.id); U.list.msg = 'Usunięto planowaną aktywację „' + m.name + '”.'; U.list.open = null; R(); },
     dren: (el) => { const m = D.getMenu(el.dataset.id); U.list.edit = m.id; U.list.draft = m.name; U.list.err = false; R(); const f = document.getElementById('dren'); if (f) { f.focus(); f.select(); } },
     drenclose: () => { U.list.edit = null; U.list.err = false; R(); },
@@ -1030,7 +1077,7 @@
   }
 
   window.DietUI = {
-    init(app) { A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions); if (window.PayFrom) window.PayFrom.reg('shxp', { st: () => U.shop.xp, amt: () => { const X = U.shop.xp; if (!X) return 0; const c = shopXpCheck(X); return c.err ? 0 : c.a; }, after: shopXpLive }); },
+    init(app) { window.addEventListener('hashchange', () => { U.list.fd = null; }); A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions); if (window.PayFrom) window.PayFrom.reg('shxp', { st: () => U.shop.xp, amt: () => { const X = U.shop.xp; if (!X) return 0; const c = shopXpCheck(X); return c.err ? 0 : c.a; }, after: shopXpLive }); },
     view, settingsSections, onInput, onChange, onKey, onEscape, onRoute,
     openSettings() { U.settings.open = true; },
     journalDay: () => U.journal.k || today(),

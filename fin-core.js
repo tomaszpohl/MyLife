@@ -354,6 +354,7 @@
   // ---------- Planer wydatków (v27, makieta FinPlan 03.11.2026) ----------
   // db.plan.m = { 'RRRR-MM': { <id kategorii>: kwota } }, db.plan.y = { 'RRRR': { <id kategorii>: kwota } } – od v52 plan roku wpisywany osobno (makieta).
   const planMonth = (ym) => db.plan.m[ym] || {};
+  const planKeys = () => Object.keys(db.plan.m).concat(Object.keys(db.plan.y || {}));   // v71 (N23): miesiące i lata z planem (eksport)
   const planYear = (y) => (db.plan.y || {})[String(y)] || {};
   function planSet(key, cid, v) {
     if (!db.plan.y) db.plan.y = {};
@@ -393,7 +394,7 @@
     cush, cushTarget, cushComps, cushSum, cushPctSum, inCush, setCushGoal, cushAddNew, cushLink, cushUpdate, cushRemove,
     goals, goalSave, goalRemove, goalsTotal, goalOf, goalFreeAssets, INV_DEF, gkey, invs, invIn, invSave, invRemove, invGoals, invGoalAdd, invGoalRemove, invGoalOpts, invColors,
     retLinks, retInvested, retComps, retSave, retRemove,
-    planMonth, planYear, planSet, planCopy, planView, planOrder, planSetOrder, updateExpense, updateIncome,
+    planKeys, planMonth, planYear, planSet, planCopy, planView, planOrder, planSetOrder, updateExpense, updateIncome,
     exportData, importData, summary
   };
 })();

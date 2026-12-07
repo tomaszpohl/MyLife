@@ -29,7 +29,7 @@ async def main():
         t=await pg.inner_text('#srlist')
         chk('wyszukiwanie „pod”: Poduszka, pole zachowuje focus', 'Poduszka bezpieczeństwa' in t and await pg.evaluate("document.activeElement.id")=='srchq')
         await pg.fill('#srchq','eksport xlsx'); await pg.wait_for_timeout(80)
-        chk('wszystkie wyrazy muszą pasować (3 eksporty)', (await pg.inner_text('#srcap')).startswith('Znaleziono: 3 '))   # v57: + licznik skrótów
+        chk('wszystkie wyrazy muszą pasować (6 eksportów)', (await pg.inner_text('#srcap')).startswith('Znaleziono: 6 '))   # v71 (N22)   # v57: + licznik skrótów
         await pg.fill('#srchq','skład ciała'); await pg.wait_for_timeout(80)
         chk('bez polskich znaków / wielkości liter', 'Skład ciała' in await pg.inner_text('#srlist'))
         await pg.fill('#srchq','SKLAD CIALA'); await pg.wait_for_timeout(80)
