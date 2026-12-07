@@ -1,4 +1,4 @@
-# MyLife – Plan dnia, Dieta, Finanse, Trening, Rozliczenia, Nawyki i Cele (aplikacja na Androida, PWA) · wersja 67
+# MyLife – Plan dnia, Dieta, Finanse, Trening, Rozliczenia, Nawyki i Cele (aplikacja na Androida, PWA) · wersja 68
 
 Aplikacja zbudowana według makiety **„Planer – makieta”** (ciemny motyw, offline) i dokumentu `claude/design.md`.
 Działa jak zwykła aplikacja z ikoną na ekranie telefonu, bez internetu, a wszystkie dane zostają **tylko na telefonie**.
@@ -235,7 +235,7 @@ Klucze powiadomień (VAPID) worker tworzy sam przy pierwszym użyciu. Adres poś
 Aplikacja internetowa musi być raz udostępniona pod adresem **https**, żeby Android pozwolił ją zainstalować. Potem działa bez internetu.
 
 ### Sposób 1 – Netlify (najprościej, bez programowania)
-1. Rozpakuj `mylife-pwa-v67.zip` na komputerze.
+1. Rozpakuj `mylife-pwa-v68.zip` na komputerze.
 2. Załóż darmowe konto na netlify.com (bez konta strona szybko wygasa).
 3. Wejdź na **app.netlify.com/drop** i przeciągnij folder `mylife`.
 4. Dostaniesz adres w stylu `https://twoja-nazwa.netlify.app`. Nazwę możesz zmienić w ustawieniach strony.
@@ -282,7 +282,7 @@ mylife/
 ├─ body-ocr.js           – przygotowanie zdjęcia wydruku i rozpoznanie wartości Tanita BC-418
 ├─ ocr-worker.js         – odczyt tekstu ze zdjęcia w osobnym wątku (modele PaddleOCR w ONNX Runtime Web)
 ├─ fin-core.js           – dane finansów: majątek z historią, wydatki, kategorie, przychody, wynik, poduszka, cele, inwestycje
-├─ fin-import.js         – odczyt pliku .xlsx (import finansów usunięty w v35; zostaje porównywanie nazw kategorii)
+├─ fin-import.js         – porównywanie nazw kategorii (import .xlsx usunięty w v35, martwy kod w v68)
 ├─ fin-ui.js             – ekrany modułu Finanse
 ├─ train-core.js         – dane treningów, postępy (największy ciężar), znaczniki, identyfikatory treningów z Polar, kopia
 ├─ settle-core.js       – dane Rozliczeń: należności, zobowiązania (z pozycjami w Majątku), rozliczenia grupowe, wyliczenie
@@ -314,6 +314,7 @@ Od v56 (design v2): tło `#0A0E13` · karty `#141C27` · druga powierzchnia `#1A
 Fonty: Space Grotesk (nagłówki) + IBM Plex Sans (treść).
 
 ## Historia zmian
+- **v68 (07.12.2026)**: Cele – próg miernika sprawdzany na dokładnej wartości, wartość niespełniona zaokrąglana w stronę „jeszcze nie” i procent nigdy 100% przed spełnieniem (N6); przeciąganie kamienia przewija ekran przy krawędzi (N7). Finanse – ścisły zapis kwot we wszystkich polach, także w Majątku i ROI, z komunikatem pod polem (N8); potwierdzenie ze skutkami przy „Usuń pozycję” w Majątku (N9); notka w Planerze po zmianie trybu kategorii (N10); daty wydatków, przychodów i wpłat inwestycyjnych od 01.01.2000 do dziś (N11); usunięty martwy kod importu .xlsx i nieużywane opisy kafelków (P4).
 - **v67 (06.12.2026)**: Cele – ścisły zapis liczb w mierniku (CE1); mierniki z modułów odświeżane przy starcie i po zmianie danych (CE2); zaliczony kamień z miernikiem zostaje zaliczony i można go cofnąć ręcznie (CE3, CE3a); licznik „z terminem w okresie” (CE4); pytanie o realizację przy otwarciu celu (CE5, CE5a); potwierdzenia przy „Zrealizuj cel” i usuwaniu kroków (CE6, CE6a, CE7); krok wpisany bez „Dodaj” (CE8); kolejność kamieni uchwytem, „następny” = pierwszy na liście (CE9, CE9a). Planer dnia – pole wyboru zadania nie kasuje odhaczeń zachowanych podzadań (N5). Dane bez przeróbki. `worker.js` bez zmian.
 - **v66 (06.12.2026)**: Planer dnia – po wyłączeniu powtarzania i zmianie daty podzadania z innych terminów cyklu nie znikają z danych i wracają po przywróceniu powtarzania (N3); Rozliczenia – kalendarz daty powstania nie pozwala wybrać dnia po terminie zwrotu (N4), istniejące wpisy bez zmian. Dane bez przeróbki (nowe, opcjonalne pole podzadania `off`). `worker.js` bez zmian.
 - **v65 (06.12.2026)**: Rozliczenia – ścisły zapis kwoty (RZ1); synchronizacja zobowiązań z Majątkiem w obie strony (RZ2); cofanie „przeniesiono ✓” i „rozliczono ✓” (RZ3); „Uregulować wpis?” przed wykonaniem zadania o zwrocie przez podzadania lub zmianę daty (RZ4); najmniejsza liczba przelewów (RZ5); edycja wpisów (RZ6); pole „Kategoria” jak w Finansach (N1).

@@ -76,7 +76,11 @@
     return (neg ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + f + ' zł';
   }
   const signed = (n) => (n > 0 ? '+' : '') + money(n);
-  const parseAmt = (t) => { const v = parseFloat(String(t).replace(/\s/g, '').replace(',', '.')); return isFinite(v) && v > 0 ? r2(v) : 0; };
+  // v68 (N8): ścisły zapis kwot jak w Rozliczeniach i w Cele (1234, 1234,5, 1234,56): cyfry, spacje, jeden przecinek lub kropka
+  // i najwyżej dwie cyfry po nim. Inny zapis (np. „1.000,50”, „1,5,5”, „12,345”) to null – nic nie jest cicho przeliczane.
+  const blank = (t) => String(t == null ? '' : t).replace(/\s/g, '') === '';
+  const parseStrict = (t) => { const s = String(t == null ? '' : t).replace(/\s/g, ''); return /^\d+([.,]\d{1,2})?$/.test(s) ? r2(parseFloat(s.replace(',', '.'))) : null; };
+  const parseAmt = (t) => { const v = parseStrict(t); return v !== null && v > 0 ? v : 0; };
   const DOWS = ['niedz.', 'pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.'];
   const dlabel = (k) => { const d = C.parse(k); return DOWS[d.getDay()] + ' ' + C.dmy(k); };
   const dlabelY = (k) => dlabel(k);   // v22: data zawsze z rokiem (DD.MM.RRRR)
@@ -334,42 +338,6 @@
   }
   function retRemove(rid) { db.invRet.links = db.invRet.links.filter((l) => l.id !== rid); save(); }
 
-  // ---------- Import z pliku .xlsx (v9) – dane są dodawane do istniejących, nic nie jest nadpisywane ----------
-  const nkey = (t) => String(t || '').toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/\s+/g, ' ').trim();
-  // parts: wynik FinImport.analyze (tylko zaznaczone). Zwraca podsumowanie.
-  function importParts(parts, fileName) {
-    const res = { exp: 0, expSum: 0, inc: 0, incSum: 0, worth: 0, newCats: [] };
-    parts.forEach((p) => {
-      if (p.kind === 'exp') {
-        // Kategorie z pliku: domyślna lub własna o tej samej nazwie, inaczej nowa własna kategoria (decyzja właściciela).
-        const map = {};
-        const idFor = (name) => {
-          const k = nkey(name);
-          if (!k) return NONE.id;
-          if (map[k]) return map[k];
-          const hit = CATS.find((c) => nkey(c.name) === k) || db.cats.custom.find((c) => nkey(c.name) === k);
-          if (hit) return (map[k] = hit.id);
-          const c = { id: id('c'), name: String(name).trim(), color: nextColor() };
-          db.cats.custom.push(c); res.newCats.push(c.name);
-          return (map[k] = c.id);
-        };
-        const add = p.items.map((e) => ({ id: id('e'), date: e.date, desc: e.desc, amt: r2(e.amt), cat: idFor(e.catName) }));
-        db.exp = db.exp.concat(add); res.exp += add.length; res.expSum = r2(res.expSum + sum(add));
-      } else if (p.kind === 'inc') {
-        const add = p.items.map((e) => ({ id: id('i'), date: e.date, cat: ICATS.some((c) => c.id === e.cat) ? e.cat : 'oth', desc: e.desc, amt: r2(e.amt) }));
-        db.inc = db.inc.concat(add); res.inc += add.length; res.incSum = r2(res.incSum + sum(add));
-      } else if (p.kind === 'worth') {
-        // Każdy wiersz to nowa pozycja (decyzja właściciela). Od v10 osobny wpis historii dla każdej pozycji
-        // (filtr historii); na wykresie i tak jeden punkt na dzień.
-        p.items.forEach((i) => addItem(i.type, i.name, i.val, true));
-        res.worth += p.items.length;
-      }
-    });
-    if (res.newCats.length) db.cats.mode = 'custom';
-    save();
-    return res;
-  }
-
   // ---------- Kopia ----------
   const exportData = () => JSON.parse(JSON.stringify(db));
   function importData(d) {
@@ -406,16 +374,17 @@
     db.exp.forEach((e) => { if (e.date.slice(0, key.length) === key) spentBy[e.cat] = r2((spentBy[e.cat] || 0) + e.amt); });
     const cats = activeCats(), ids = cats.map((c) => c.id), ord = planOrder();
     const rows = ord.map((cid) => cats.find((c) => c.id === cid)).map((c) => ({ id: c.id, name: c.name, color: c.color, plan: bucket[c.id] || 0, spent: spentBy[c.id] || 0, locked: false }));
-    let other = 0;
-    Object.keys(spentBy).forEach((cid) => { if (ids.indexOf(cid) < 0) other = r2(other + spentBy[cid]); });
+    let other = 0, foreign = 0;   // foreign (v68, N10): część „Pozostałych” z kategorii drugiego trybu (nie „Bez kategorii”)
+    const alt = db.cats.mode === 'custom' ? CATS : db.cats.custom;
+    Object.keys(spentBy).forEach((cid) => { if (ids.indexOf(cid) < 0) { other = r2(other + spentBy[cid]); if (alt.some((c) => c.id === cid)) foreign = r2(foreign + spentBy[cid]); } });
     if (other > 0) rows.push({ id: '_other', name: 'Pozostałe (bez kategorii z listy)', color: '#8896A8', plan: 0, spent: other, locked: true });
     const plan = r2(rows.reduce((t, r) => t + r.plan, 0)), spent = r2(rows.reduce((t, r) => t + r.spent, 0));
-    return { rows, plan, spent, left: r2(plan - spent), empty: !Object.keys(bucket).length };
+    return { rows, plan, spent, left: r2(plan - spent), empty: !Object.keys(bucket).length, otherMode: foreign > 0 ? (db.cats.mode === 'custom' ? 'default' : 'custom') : null };
   }
 
   window.Fin = {
     onChange: (f) => listeners.push(f),
-    load, CATS, ICATS, NONE, money, signed, parseAmt, dlabel, dlabelY, sum, r2,
+    load, CATS, ICATS, NONE, money, signed, parseAmt, parseStrict, blank, dlabel, dlabelY, sum, r2,
     catMode, customCats, activeCats, catOf, icatOf, setCatMode, addCustomCat, removeCustomCat,
     expenses, addExpenses, removeExpense, restoreExpense, expIn, assetById, assets, adjAsset, payState, spendFrom, setSpendFrom,
     incomes, addIncome, removeIncome, restoreIncome, incIn, result,
@@ -425,6 +394,6 @@
     goals, goalSave, goalRemove, goalsTotal, goalOf, goalFreeAssets, INV_DEF, gkey, invs, invIn, invSave, invRemove, invGoals, invGoalAdd, invGoalRemove, invGoalOpts, invColors,
     retLinks, retInvested, retComps, retSave, retRemove,
     planMonth, planYear, planSet, planCopy, planView, planOrder, planSetOrder, updateExpense, updateIncome,
-    importParts, exportData, importData, summary
+    exportData, importData, summary
   };
 })();

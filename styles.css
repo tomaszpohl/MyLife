@@ -2131,3 +2131,7 @@ a.dcard { color: var(--text); }
 .slink.sundo { min-height: 44px; }
 .iconbtn.sdpen { color: var(--muted); }
 .modal .ffield .flink { flex: none; }
+
+/* v68 (N8): zły zapis kwoty – bursztynowa ramka pola i komunikat z nazwą pola pod nim */
+.finput.fmtbad { border-color: #F2D9A0; }
+.fmtmsg { font-size: 12px; line-height: 1.4; color: #F2D9A0; }

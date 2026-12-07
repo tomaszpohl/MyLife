@@ -21,6 +21,12 @@
   const navItems = [['home', '#/goals', 'Cele', P.icon], ['progress', '#/goals/progress', 'Postępy', P.trend]];
   const U = { keep: false, tab: 'act', msg: '', warn: false, undo: null, per: '30', open: {}, sh: null, dlg: null, f: null, del: false };
   const nf = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+  // v68 (N6): przy niespełnionym progu wartość „teraz” jest zaokrąglana w stronę „niespełnione” (w dół przy zakresie rosnącym,
+  // w górę przy malejącym), więc np. 999,96 przy progu 1000 pokazuje się jako 999,9, a nie 1000
+  const nfm = (v, from, to) => {
+    if (v == null || !isFinite(from) || !isFinite(to) || from === to || G.meterP({ from, to, cur: v }) >= 1) return nf(v);
+    return String(to > from ? Math.floor(v * 10 + 1e-9) / 10 : Math.ceil(v * 10 - 1e-9) / 10).replace('.', ',');
+  };
   // v67 (CE1): ścisły zapis liczb w polach miernika
   const BADNUM = (label) => 'Pole „' + label + '”: nieprawidłowa liczba. Wpisz np. 1000, 2,5 albo 89,75 – bez minusa, przecinek lub kropka i najwyżej dwie cyfry po niej.';
   const numStr = (v) => String(Math.round(v * 100) / 100).replace('.', ',');   // wartość z modułu wstawiana do pola „Od”
@@ -37,7 +43,7 @@
     const nAct = G.nActive(), st = U.tab === 'act' ? 'active' : U.tab === 'pause' ? 'paused' : 'done';
     const tab = (k, l) => `<button role="tab" aria-selected="${U.tab === k}" class="${U.tab === k ? 'on' : ''}" data-a="gtab" data-v="${k}">${l}</button>`;
     const rows = G.byStatus(st).map((g) => {
-      const t = G.tempo(g), nx = G.nextMs(g), p = Math.round(G.gP(g) * 100), dn = g.ms.filter((m) => G.msDone(m)).length;
+      const t = G.tempo(g), nx = G.nextMs(g), p = G.pct(G.gP(g)), dn = g.ms.filter((m) => G.msDone(m)).length;
       const sub = (g.area ? g.area + ' · ' : '') + (g.due ? 'do ' + dmy(g.due) : 'bez terminu') + ' · ' + dn + ' z ' + g.ms.length + ' kamieni';
       const next = st === 'active' ? (nx ? 'Następny: ' + nx.name + (nx.due ? ' · ' + dmy(nx.due) : '') : (g.ms.length ? 'Wszystkie kamienie zaliczone' : 'Dodaj kamienie milowe')) : '';
       return `<div class="gcard"><a class="gcmain" href="#/goals/g/${g.id}" aria-label="${esc('Otwórz cel: ' + g.name)}" style="border-left-color:${g.color}">
@@ -61,16 +67,16 @@
   function meterText(m) {
     const t = m.meter; if (!t) return '';
     const u = t.unit ? ' ' + t.unit : '';
-    return 'z ' + nf(t.from) + ' do ' + nf(t.to) + u + ' · teraz ' + nf(t.cur) + u + (t.type === 'link' ? ' · ' + (t.detached ? 'odpięty (ostatnia wartość)' : G.elLabel(t.link)) : '');
+    return 'z ' + nf(t.from) + ' do ' + nf(t.to) + u + ' · teraz ' + nfm(t.cur, t.from, t.to) + u + (t.type === 'link' ? ' · ' + (t.detached ? 'odpięty (ostatnia wartość)' : G.elLabel(t.link)) : '');
   }
   function viewDetail(id) {
     G.refresh();
     const g = G.get(id);
     if (!g) return `<main class="screen"><div class="topbar">${A.navBtns()}<h1>Cel</h1>${A.gearLink('margin-left:auto')}</div><div class="dscroll"><div class="gempty">Nie znaleziono celu. <a href="#/goals" style="color:var(--teal)">Wróć do listy</a></div></div></main>`;
-    const t = G.tempo(g), p = Math.round(G.gP(g) * 100), dn = g.ms.filter((m) => G.msDone(m)).length;
+    const t = G.tempo(g), p = G.pct(G.gP(g)), dn = g.ms.filter((m) => G.msDone(m)).length;
     const H = window.Habits, hb = g.hab && H ? H.get(g.hab) : null;
     const ms = g.ms.map((m, i) => {
-      const d = G.msDone(m), pr = Math.round(G.msP(m) * 100), auto = !!m.meter, mt = meterText(m), open = !!U.open[m.id];
+      const d = G.msDone(m), pr = G.pct(G.msP(m)), auto = !!m.meter, mt = meterText(m), open = !!U.open[m.id];
       const sub = d && m.doneAt ? 'Zaliczony ' + dmy(m.doneAt) : m.due ? 'Termin ' + dmy(m.due) : 'Bez terminu';
       const steps = m.steps || [];
       const grip = g.ms.length > 1 ? `<button class="gmsgrip" data-msgrip="${m.id}" aria-label="${esc('Zmień kolejność: ' + m.name + ' (' + (i + 1) + ' z ' + g.ms.length + ')')}" aria-describedby="gmsgrip-help">${A.I.grip}</button>` : '';
@@ -111,7 +117,7 @@
       const m = g.ms.find((x) => x.id === q.mid); if (!m || !m.meter) return '';
       const t = m.meter, u = t.unit ? ' ' + t.unit : '', met = G.meterP(t) >= 1;
       title = 'Cofnąć zaliczenie?';
-      text = 'Kamień „' + m.name + '”: z ' + nf(t.from) + ' do ' + nf(t.to) + u + ', teraz ' + nf(t.cur) + u + '.' + (met ? '' : ' Wartość nie spełnia już progu – kamień wróci do niezaliczonych.');
+      text = 'Kamień „' + m.name + '”: z ' + nf(t.from) + ' do ' + nf(t.to) + u + ', teraz ' + nfm(t.cur, t.from, t.to) + u + '.' + (met ? '' : ' Wartość nie spełnia już progu – kamień wróci do niezaliczonych.');
       if (met) note = 'Wartość nadal spełnia próg – kamień zaliczy się ponownie od razu.';
       ok = 'Cofnij zaliczenie'; cls = 'primary gteal';
     } else if (q.type === 'finish') {
@@ -152,7 +158,7 @@
         ${sh.mt === 'link' ? `<div class="gfld"><label for="gm-src" class="eyebrow">Źródło z innego modułu</label><select id="gm-src" class="finput gselect" data-in="goal-mssrc">${Object.keys(G.SRC).map((k) => `<option value="${k}"${sh.src === k ? ' selected' : ''}>${esc(G.SRC[k])}</option>`).join('')}</select></div>
           ${G.needsRef(sh.src) ? `<div class="gfld"><label for="gm-ref" class="eyebrow">Element</label>${els.length ? `<select id="gm-ref" class="finput gselect" data-in="goal-msref"><option value="">Wybierz…</option>${els.map((e) => `<option value="${esc(e.ref + '|' + (e.param || ''))}"${sh.ref === e.ref && (sh.param || '') === (e.param || '') ? ' selected' : ''}>${esc(e.label)}</option>`).join('')}</select>` : '<div class="gnote">W tym module nie ma jeszcze danych do wyboru.</div>'}</div>` : ''}` : ''}
         ${sh.mt !== 'manual' ? `<div class="ggrid">${fld('gm-from', 'Od', sh.from, 'goal-msfrom', 'inputmode="decimal"')}${fld('gm-to', 'Do', sh.to, 'goal-msto', 'inputmode="decimal"')}
-          ${sh.mt === 'number' ? fld('gm-cur', 'Obecnie', sh.cur, 'goal-mscur', 'inputmode="decimal"') : `<div class="gfld"><div class="eyebrow">Obecnie</div><div class="gro" id="gm-curro">${lv == null ? '—' : nf(lv)}</div></div>`}
+          ${sh.mt === 'number' ? fld('gm-cur', 'Obecnie', sh.cur, 'goal-mscur', 'inputmode="decimal"') : `<div class="gfld"><div class="eyebrow">Obecnie</div><div class="gro" id="gm-curro">${lv == null ? '—' : nfm(lv, parseFloat(String(sh.from).replace(',', '.')), parseFloat(String(sh.to).replace(',', '.')))}</div></div>`}
           ${fld('gm-unit', 'Jednostka', sh.unit, 'goal-msunit', 'maxlength="8" placeholder="kg"')}</div>` : ''}
         ${sh.mt === 'manual' ? `<div class="gfld"><div class="eyebrow">Kroki (opcjonalne)</div>
           ${sh.steps.map((s) => `<div class="gfstep"><span style="flex:1;min-width:0">${esc(s.name)}</span><button class="iconbtn" style="color:var(--danger)" data-a="gstepdel" data-id="${s.id}" aria-label="${esc('Usuń krok: ' + s.name)}">${ic(18, 2, P.x)}</button></div>`).join('')}
@@ -220,7 +226,7 @@
     const act = G.byStatus('active');
     const per = (v, l) => `<button aria-pressed="${U.per === v}" class="${U.per === v ? 'on' : ''}" data-a="gper" data-v="${v}">${l}</button>`;
     const rows = act.map((g) => {
-      const t = G.tempo(g), nx = G.nextMs(g), dn = g.ms.filter((m) => G.msDone(m)).length, n = g.ms.filter((m) => m.done && inP(m.doneAt)).length, p = Math.round(G.gP(g) * 100);
+      const t = G.tempo(g), nx = G.nextMs(g), dn = g.ms.filter((m) => G.msDone(m)).length, n = g.ms.filter((m) => m.done && inP(m.doneAt)).length, p = G.pct(G.gP(g));
       const tile = (k, v, c) => `<span class="gtile"><span>${k}</span><b style="color:${c || 'var(--text)'}">${esc(v)}</b></span>`;
       return `<a class="gprow" href="#/goals/g/${g.id}"><span class="gch"><span class="gdot" style="background:${g.color}"></span><span class="gname" style="flex:1;min-width:0">${esc(g.name)}</span><span class="gpct" style="color:${g.color}">${p}%</span></span>
         ${bar(p, g.color)}<span class="gsub">Zaliczone ${dn} z ${g.ms.length} kamieni${g.due ? ' · termin ' + dmy(g.due) : ''}</span>
@@ -384,6 +390,9 @@
   }
 
   // ---------- Kolejność kamieni: uchwyt (v67, CE9) ----------
+  // v68 (N7): przy przeciąganiu do górnej lub dolnej krawędzi ekran przewija się sam. Pozycje liczone są w układzie z chwili
+  // chwycenia uchwytu (przesunięcie przewinięcia dodaje się do ruchu wskaźnika), więc wysokości i środki kamieni nie zmieniają się.
+  const EDGE = 56, MAXSTEP = 14;   // strefa przy krawędzi (px) i największy krok przewijania na klatkę (px)
   let dr = null;
   const focusGrip = (mid) => { const g = document.querySelector('[data-msgrip="' + mid + '"]'); if (g) g.focus(); };
   function onDown(e) {
@@ -392,15 +401,14 @@
     const me = h.closest('.gms'), list = Array.from(me.parentElement.querySelectorAll(':scope > .gms')), from = list.indexOf(me);
     const rects = list.map((x) => x.getBoundingClientRect());
     const gap = list.length > 1 ? rects[1].top - rects[0].bottom : 12;
-    dr = { gid: curGoal().id, mid: +h.dataset.msgrip, me, list, from, to: from, y0: e.clientY, mids: rects.map((r) => r.top + r.height / 2), h: rects[from].height, shift: rects[from].height + gap, top: rects[from].top };
+    const sc = me.closest('.dscroll');
+    dr = { gid: curGoal().id, mid: +h.dataset.msgrip, me, list, from, to: from, y0: e.clientY, cy: e.clientY, sc, sc0: sc ? sc.scrollTop : 0, max: sc ? Math.max(0, sc.scrollHeight - sc.clientHeight) : 0, raf: 0, mids: rects.map((r) => r.top + r.height / 2), h: rects[from].height, shift: rects[from].height + gap, top: rects[from].top };
     me.classList.add('lifting'); try { h.setPointerCapture(e.pointerId); } catch (err) {}
     list.forEach((x) => { if (x !== me) x.style.transition = 'transform .15s ease'; });
   }
   // Kamienie mają różne wysokości: nowa pozycja wynika z tego, których środki minęła krawędź przeciąganego
-  function onMove(e) {
-    if (!dr) return;
-    e.preventDefault();
-    const dy = e.clientY - dr.y0, top = dr.top + dy, bottom = top + dr.h;
+  function place() {
+    const ds = dr.sc ? dr.sc.scrollTop - dr.sc0 : 0, dy = dr.cy + ds - dr.y0, top = dr.top + dy, bottom = top + dr.h;
     let to = dr.from;
     for (let i = dr.from + 1; i < dr.list.length; i++) if (bottom > dr.mids[i]) to = i;
     for (let i = dr.from - 1; i >= 0; i--) if (top < dr.mids[i]) to = i;
@@ -413,8 +421,29 @@
       x.style.transform = ty ? 'translateY(' + ty + 'px)' : '';
     });
   }
+  function autoScroll() {
+    if (!dr) return;
+    dr.raf = 0;
+    const sc = dr.sc; if (!sc) return;
+    const r = sc.getBoundingClientRect();
+    let step = 0;
+    if (dr.cy < r.top + EDGE) step = -Math.min(1, (r.top + EDGE - dr.cy) / EDGE) * MAXSTEP;
+    else if (dr.cy > r.bottom - EDGE) step = Math.min(1, (dr.cy - (r.bottom - EDGE)) / EDGE) * MAXSTEP;
+    if (!step) return;
+    const before = sc.scrollTop; sc.scrollTop = Math.max(0, Math.min(dr.max, before + step));   // zakres z chwili chwycenia (przesunięty kamień powiększa przewijaną treść)
+    if (sc.scrollTop === before) return;
+    place();
+    dr.raf = requestAnimationFrame(autoScroll);
+  }
+  function onMove(e) {
+    if (!dr) return;
+    e.preventDefault();
+    dr.cy = e.clientY; place();
+    if (!dr.raf) dr.raf = requestAnimationFrame(autoScroll);
+  }
   function onUp(e) {
     if (!dr) return; const d = dr; dr = null;
+    if (d.raf) cancelAnimationFrame(d.raf);
     if (e.type !== 'pointercancel') G.msMove(d.gid, d.mid, d.to);
     R(); focusGrip(d.mid);
   }

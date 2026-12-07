@@ -36,7 +36,6 @@
     if (window.Notif && window.Notif.changed) window.Notif.changed();
   }
   const nid = () => db.next++;
-  const r1 = (n) => Math.round(n * 10) / 10;
 
   // ---------- Odczyt ----------
   const all = () => db.goals.slice().sort((a, b) => a.order - b.order || a.id - b.id);
@@ -68,7 +67,7 @@
         case 'body': { const b = D && D.bodyList().filter((e) => e.v && e.v[l.ref] != null); return b && b.length ? b[b.length - 1].v[l.ref] : null; }
         case 'finGoal': { const g = F && F.goals().find((x) => String(x.id) === String(l.ref)); return g ? g.saved : null; }
         case 'finAsset': case 'finDebt': { const it = F && F.items().find((x) => String(x.id) === String(l.ref) && x.type === (l.src === 'finAsset' ? 'a' : 'l')); return it ? it.val : null; }
-        case 'finCushion': { const c = F && F.cush(); return c && c.monthly > 0 ? r1(F.cushSum() / c.monthly) : null; }
+        case 'finCushion': { const c = F && F.cush(); return c && c.monthly > 0 ? F.cushSum() / c.monthly : null; }
         case 'trainRecord': { const p = T && T.progress().find((x) => x.key === l.ref); return p && p.rows.length ? Math.max.apply(null, p.rows.map((r) => r.kg)) : null; }
         case 'trainCount': { if (!T) return null; const m = C.todayKey().slice(0, 7); return T.list().filter((w) => w.d.slice(0, 7) === m).length; }
         case 'polarDist': { if (!T) return null; let mx = 0; T.list().forEach((w) => { if (w.src !== 'polar') return; w.ex.forEach((x) => { if (x.km > mx) mx = x.km; }); }); return mx; }
@@ -93,7 +92,7 @@
       if (t.type === 'link' && !t.detached) {
         const v = readLink(t.link || {});
         if (v == null) { if (!keepLinks && needsRef(t.link && t.link.src) && !elements(t.link.src).some((x) => x.ref === String(t.link.ref))) { t.detached = true; ch = true; } }
-        else if (r1(v) !== t.cur) { t.cur = r1(v); ch = true; }
+        else if (v !== t.cur) { t.cur = v; ch = true; }   // v68 (N6): wartość dokładna, bez zaokrąglenia do 0,1
       }
       if (!m.done && meterP(t) >= 1) { setDone(g, m, true); ch = true; }
     }));
@@ -110,7 +109,11 @@
   }
 
   // ---------- Postęp, tempo ----------
-  function meterP(t) { if (!t || t.to === t.from || t.cur == null) return 0; return Math.max(0, Math.min(1, (t.cur - t.from) / (t.to - t.from))); }
+  // v68 (N6): próg sprawdzany na dokładnej wartości; 1e-9 to tylko tolerancja na szum zmiennoprzecinkowy (np. 0,1 + 0,2), nie zaokrąglenie
+  const EPS = 1e-9;
+  function meterP(t) { if (!t || t.to === t.from || t.cur == null) return 0; const p = (t.cur - t.from) / (t.to - t.from); return p >= 1 - EPS ? 1 : Math.max(0, p); }
+  // v68 (N6): procent na ekranie – 100% tylko przy spełnionym progu, inaczej najwyżej 99%
+  const pct = (p) => (p >= 1 - EPS ? 100 : Math.min(99, Math.round(p * 100)));
   function msP(m) {
     if (m.done) return 1;
     if (m.meter) return meterP(m.meter);
@@ -188,7 +191,7 @@
         if (!SRC[l.src]) return { err: 'Wybierz źródło miernika.' };
         if (needsRef(l.src) && !l.ref) return { err: 'Wybierz element ze źródła (np. który cel finansowy, ćwiczenie albo nawyk).' };
         meter.link = { src: l.src, ref: l.ref ? String(l.ref) : '', param: l.param || '' };
-        const v = readLink(meter.link); meter.cur = v == null ? a : r1(v);
+        const v = readLink(meter.link); meter.cur = v == null ? a : v;
       } else {
         const c = t.cur === '' || t.cur == null ? a : +t.cur;
         if (!isFinite(c)) return { err: 'Wartość „obecnie” musi być liczbą.' };
@@ -299,7 +302,7 @@
   [window.Diet, window.Fin, window.Train, window.Habits].forEach((s) => { if (s && s.onChange) s.onChange(schedule); });
 
   window.Goals = { KEY, LIMIT, COLORS, AREAS, SRC, all, byStatus, get, nActive, limitMsg, elements, needsRef, srcUnit, readLink, elLabel, refresh,
-    meterP, msP, msDone, gP, nextMs, tempo, upsert, setStatus, remove, restore, setSync, msSave, msRemove, msRestore, msToggle, stepToggle,
+    meterP, pct, msP, msDone, gP, nextMs, tempo, upsert, setStatus, remove, restore, setSync, msSave, msRemove, msRestore, msToggle, stepToggle,
     askFinish, notYet, msUndo, msMove, parseNum, schedule,
     dayItems, setItem, periodStats, month, reminders, firstDay, exportData, importData, summary, wipe, onChange, reload() { db = load(); } };
 })();

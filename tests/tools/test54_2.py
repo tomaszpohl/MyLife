@@ -24,9 +24,10 @@ async def main():
         chk('zapis trwały (localStorage)', sorted(await pg.evaluate("Object.keys(JSON.parse(localStorage['mylife.train.v1']).rec.list[0].miss)"))==sorted([m3,m1]))
         # Dzień wczoraj w UI
         await pg.goto(U+'#/plan/day'); await pg.wait_for_timeout(100)
-        await pg.click(f'[data-a=pick][data-k="{m1}"]'); await pg.wait_for_timeout(100)
+        # v68: w poniedziałek wczoraj jest poza paskiem tygodnia, więc dzień wybieramy wprost (sprawdzenia bez zmian)
+        await pg.evaluate("(k)=>{ App.S.sel=k; App.render(); }", m1); await pg.wait_for_timeout(100)
         chk('Dzień (wczoraj): brak wiersza aktywności, „0 zadań”', await pg.locator('.act-wrap[data-act]').count()==0)
-        await pg.click(f'[data-a=pick][data-k="{T}"]'); await pg.wait_for_timeout(100)
+        await pg.evaluate("(k)=>{ App.S.sel=k; App.render(); }", T); await pg.wait_for_timeout(100)
         chk('Dzień (dziś): aktywność widoczna', await pg.locator('.act-wrap[data-act]').count()==1)
         # Miesiąc: dzień z samą niezrealizowaną aktywnością nie jest „zaległy”
         await pg.goto(U+'#/plan/month'); await pg.wait_for_timeout(120)

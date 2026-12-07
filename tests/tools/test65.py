@@ -142,7 +142,7 @@ async def main():
         chk('RZ2 usunięcie: wpisy, zadania i pozycja znikają, bez wydatku', await debts()==[] and await tasks()==[] and await liab()==[] and await ev("Fin.expenses().length")==0)
         # zwykła pozycja bez zmian
         await ev("Fin.addItem('l','Kredyt',1000)"); iid=await ev("Fin.items().find(i=>i.name==='Kredyt').id")
-        await open_item(); await pg.fill('[data-in=fin-wedit]','900'); await click('[data-a=fweditsave]'); await open_item(); await click('[data-a=fwremove]')
+        await open_item(); await pg.fill('[data-in=fin-wedit]','900'); await click('[data-a=fweditsave]'); await open_item(); await click('[data-a=fwremove]'); await click('[data-a=fwremoveitem]')  # v68 N9: potwierdzenie przy usuwaniu pozycji
         chk('RZ2 zwykła pozycja działa jak dotąd', await liab()==[])
         # kopia samych Finansów – pierwszeństwo mają Rozliczenia
         await ev("(()=>{Settle.addDebt('owe','Olek',70,'prezent',Core.todayKey(),'');const i=Fin.items().find(i=>i.type==='l');Fin.updateItem(i.id,5);Fin.liabSync('dbt_nikt','Nikt',9);Settle.reconcileLiabs();})()")

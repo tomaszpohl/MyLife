@@ -42,7 +42,6 @@
     add: null,      // okno „Nowe wydatki”: { draft: { date, desc, amt, cat }, drafts: [], err, from: 'home'|'exp' }
     cats: null,     // okno „Kategorie wydatków”: { name, err }
     cal: null,      // otwarty kalendarz: { id, vm }
-    imp: { open: false, file: null, pending: null, busy: false, parts: null, sel: {}, msg: '', err: false, done: null }   // Ustawienia → import .xlsx
   };
 
   // ---------- Wspólne ----------
@@ -55,7 +54,9 @@
   const addMonths = (mk, d) => { const [y, m] = mk.split('-').map(Number); const x = new Date(y, m - 1 + d, 1); return x.getFullYear() + '-' + C.pad(x.getMonth() + 1); };
   const monthRange = (mk) => { const [y, m] = mk.split('-').map(Number); return [mk + '-01', mk + '-' + C.pad(C.daysInMonth(y, m - 1))]; };
 
-  // Kalendarz miesięczny (wybór dnia do dziś).
+  // v68 (N11): najwcześniejsza data wydatku, przychodu i wpłaty inwestycyjnej (daty statystyk i historii inwestycji też); istniejące wpisy bez zmian
+  const MIN_DATE = '2000-01-01';
+  // Kalendarz miesięczny (wybór dnia od opts.min do dziś).
   function calendar(cid, selK, opts) {
     const st = U.cal && U.cal.id === cid ? U.cal : (U.cal = { id: cid, vm: ym(selK || today()) });
     const [y, m] = st.vm.split('-').map(Number);
@@ -65,13 +66,13 @@
       const k = st.vm + '-' + C.pad(d);
       const inR = opts.range && k > opts.range[0] && k < opts.range[1];
       const cls = ['ccell', k === selK ? 'sel' : '', k === T ? 'today' : '', inR ? 'inr' : ''].join(' ');
-      cells += k > T ? `<div class="${cls} off" aria-hidden="true">${d}</div>`
+      cells += k > T || (opts.min && k < opts.min) ? `<div class="${cls} off" aria-hidden="true">${d}</div>`
         : `<button class="${cls}" data-a="fcal" data-c="${cid}" data-k="${k}" aria-pressed="${k === selK}" aria-label="${esc(F.dlabelY(k))}">${d}</button>`;
     }
-    const nextOff = st.vm >= ym(T);
+    const nextOff = st.vm >= ym(T), prevOff = !!opts.min && st.vm <= opts.min.slice(0, 7);
     return `<div class="dcal" role="dialog" aria-label="Wybierz datę">
       <div class="navrow">
-        <button class="iconbtn soft" data-a="fcalnav" data-d="-1" aria-label="Poprzedni miesiąc">${I.prev}</button>
+        <button class="iconbtn soft" data-a="fcalnav" data-d="-1" aria-label="Poprzedni miesiąc"${prevOff ? ' disabled' : ''}>${I.prev}</button>
         <div style="font-family:var(--display);font-size:16px;font-weight:600">${C.MONTH_NOM[m - 1]} ${y}</div>
         <button class="iconbtn soft" data-a="fcalnav" data-d="1" aria-label="Następny miesiąc"${nextOff ? ' disabled' : ''}>${I.next}</button>
       </div>
@@ -141,17 +142,10 @@
   }
 
   const pf = (x) => String(Math.round(x * 10) / 10).replace('.', ',') + '%';
-  function cushDesc() { const tg = F.cushTarget(), sm = F.cushSum(); return tg > 0 ? 'Realizacja ' + pf(sm / tg * 100) + ' · ' + F.money(sm) + ' z ' + F.money(tg) : 'Ustaw cel poduszki'; }
 
   // ---------- Planer wydatków (v27, makieta FinPlan 03.11.2026) ----------
   // Plan miesięczny i (od v52, makieta) osobny plan roku wpisywane dla każdej aktywnej kategorii wydatków.
   // Okresy: wstecz bez limitu, do grudnia przyszłego roku (decyzja właściciela).
-  function planDesc() {
-    const T = today(), v = F.planView(ym(T));
-    if (!v.plan) return 'Plan roczny i miesięczny wg kategorii';
-    const mn = C.MONTH_NOM[+T.slice(5, 7) - 1];
-    return v.spent > v.plan ? mn + ': ponad plan o ' + F.money(F.r2(v.spent - v.plan)) : mn + ': zostało ' + F.money(v.left);
-  }
   const planMax = () => (+today().slice(0, 4) + 1);
   const prevYm = (k) => { const y = +k.slice(0, 4), m = +k.slice(5, 7); return m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0'); };
   function planDoCopy() { const P = U.plan, pk = prevYm(P.ym); F.planCopy(pk, P.ym); P.confirm = false; P.err = false; P.msg = 'Skopiowano plan z miesiąca: ' + monthTitle(pk + '-01') + '.'; R_(); }
@@ -165,6 +159,7 @@
     });
     const h = document.getElementById('fp-help'); if (h) h.textContent = q ? 'Pokazano ' + n + ' z ' + m + ' kategorii. Podsumowanie dotyczy wszystkich kategorii.' : 'Przeciągnij uchwyt, aby zmienić kolejność – dotyczy wszystkich miesięcy i roku.';
     const e = document.querySelector('.fpnone'); if (e) e.hidden = !(q && !n);
+    const pn = document.querySelector('.fpnote'), po = document.querySelector('.fprow[data-locked="1"]'); if (pn) pn.hidden = !!po && po.hidden;   // v68 (N10): notka znika razem z wierszem „Pozostałe”
     const c = document.querySelector('[data-a=fpqclear]'); if (c) c.hidden = !U.plan.q;
   }
   // v28: kolejność kategorii planera (wspólna dla miesięcy i roku); „Pozostałe” zawsze na końcu
@@ -224,11 +219,10 @@
         <div id="fp-help" class="fphint" style="font-size:12px;line-height:1.4;color:var(--dim)">${nq ? esc('Pokazano ' + nVis + ' z ' + cnt + ' kategorii. Podsumowanie dotyczy wszystkich kategorii.') : 'Przeciągnij uchwyt, aby zmienić kolejność – dotyczy wszystkich miesięcy i roku.'}</div>
         <div class="para fpnone"${nq && !nVis ? '' : ' hidden'} style="padding:6px 2px">Brak pasujących kategorii.</div>
         <div class="fplist">${rows}</div>
+        ${v.otherMode ? `<div class="fnote fpnote" role="note"${nq && vis({ name: 'Pozostałe (bez kategorii z listy)' }) === false ? ' hidden' : ''}>${esc('Wydatki z trybu „' + (v.otherMode === 'custom' ? 'Własne' : 'Domyślne') + '” są w „Pozostałe”. Ich plany wrócą, gdy przełączysz kategorie z powrotem na „' + (v.otherMode === 'custom' ? 'Własne' : 'Domyślne') + '”.')}</div>` : ''}
       </div></main>`;
   }
 
-  function goalsDesc() { const g = F.goals(); return g.length ? g.length + ' ' + C.plural(g.length, 'cel', 'cele', 'celów') + ' · osiągnięte: ' + F.goalsTotal().done : 'Kwoty docelowe i postęp realizacji'; }
-  function invDesc() { const [a, b] = monthRange(ym(today())); return F.invs().length ? 'W tym miesiącu: ' + F.money(F.sum(F.invIn(a, b).map((e) => ({ amt: e.amt })))) : 'Kwoty, cele i wykres kołowy'; }
 
   // ---------- Cele (v19) ----------
   const okC = 'var(--ok)', goldC = 'var(--gold)';
@@ -236,7 +230,7 @@
     const t = cnum(D.target), s = D.saved === '' ? 0 : cnum(D.saved), nameOk = String(D.name).trim() !== '';
     const ok = nameOk && t !== null && t > 0 && s !== null;
     const msg = ok ? 'Realizacja: ' + pf(s / t * 100) + (s >= t ? ' – cel osiągnięty' : ' · brakuje ' + F.money(F.r2(t - s)))
-      : (!nameOk ? 'Podaj nazwę celu.' : (t === null || t <= 0 ? 'Podaj kwotę docelową większą od zera.' : 'Podaj poprawną odłożoną kwotę.'));
+      : (!nameOk ? 'Podaj nazwę celu.' : (fmtBad('fin-gtarget', D.target) ? '' : fmtBad('fin-gsaved', D.saved) ? '' : t === null || t <= 0 ? 'Podaj kwotę docelową większą od zera.' : 'Podaj poprawną odłożoną kwotę.'));
     return { ok, t, s, msg };
   }
   function viewGoals() {
@@ -256,7 +250,7 @@
     let modal = '';
     if (D) {
       const c = goalCheck(D), freeA = F.goalFreeAssets(D.id), selA = D.aid ? freeA.find((i) => i.id === D.aid) || null : null;
-      const fld = (lab, key, val, mode, ph, max) => `<label class="ffield"><span style="font-size:13px;color:var(--muted)">${lab}</span><input class="finput${mode ? ' amt' : ''}" type="text"${mode ? ` inputmode="${mode}"` : ''} maxlength="${max}" value="${esc(val)}" placeholder="${ph}" data-in="fin-g${key}" autocomplete="off"></label>`;
+      const fld = (lab, key, val, mode, ph, max) => `<label class="ffield"><span style="font-size:13px;color:var(--muted)">${lab}</span><input class="finput${mode ? ' amt' : ''}${fmtCls('fin-g' + key, val)}" type="text"${mode ? ` inputmode="${mode}"` : ''} maxlength="${max}" value="${esc(val)}" placeholder="${ph}" data-in="fin-g${key}" autocomplete="off">${fmtMsg('fin-g' + key, val)}</label>`;
       modal = `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="${D.id ? 'Edytuj cel' : 'Nowy cel'}">
         <div style="font-family:var(--display);font-size:18px;font-weight:600">${D.id ? 'Edytuj cel' : 'Nowy cel'}</div>
         ${fld('Nazwa celu *', 'name', D.name, '', 'np. Wakacje', 40)}
@@ -294,9 +288,9 @@
     V.tab = 'stat'; V.rd = null; V.hmode = 'm'; V.hym = mx ? mx.slice(0, 7) : ym(today()); V.hfy = mx ? +mx.slice(0, 4) : +today().slice(0, 4); V.hfrom = V.from;
   }
   function invCheck(D) {
-    const a = cnum(D.amt), dateOk = /^\d{4}-\d{2}-\d{2}$/.test(D.d) && D.d <= today(), goalOk = String(D.goal).trim() !== '';
+    const a = cnum(D.amt), dateOk = /^\d{4}-\d{2}-\d{2}$/.test(D.d) && D.d >= MIN_DATE && D.d <= today(), goalOk = String(D.goal).trim() !== '';
     const ok = a !== null && a > 0 && goalOk && dateOk;
-    return { ok, a, msg: ok ? '' : (a === null || a <= 0 ? 'Podaj kwotę większą od zera.' : (!goalOk ? 'Podaj cel inwestycji.' : 'Podaj poprawną datę (nie późniejszą niż dziś).')) };
+    return { ok, a, msg: ok ? '' : (fmtBad('fin-vamt', D.amt) ? '' : a === null || a <= 0 ? 'Podaj kwotę większą od zera.' : (!goalOk ? 'Podaj cel inwestycji.' : 'Podaj poprawną datę (od 01.01.2000 do dziś).')) };
   }
   function viewInvest() {
     const V = U.inv, T = today();
@@ -319,7 +313,7 @@
       const cOk = String(D.custom || '').trim() !== '';
       modal = `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="${D.id ? 'Edytuj inwestycję' : 'Nowa inwestycja'}">
         <div style="font-family:var(--display);font-size:18px;font-weight:600">${D.id ? 'Edytuj inwestycję' : 'Nowa inwestycja'}</div>
-        <label class="ffield"><span style="font-size:13px;color:var(--muted)">Kwota inwestycji (zł) *</span><input class="finput amt" type="text" inputmode="decimal" maxlength="12" placeholder="0,00" value="${esc(D.amt)}" data-in="fin-vamt" autocomplete="off"></label>
+        <label class="ffield"><span style="font-size:13px;color:var(--muted)">Kwota inwestycji (zł) *</span><input class="finput amt${fmtCls('fin-vamt', D.amt)}" type="text" inputmode="decimal" maxlength="12" placeholder="0,00" value="${esc(D.amt)}" data-in="fin-vamt" autocomplete="off">${fmtMsg('fin-vamt', D.amt)}</label>
         <div class="ffield"><span style="font-size:13px;color:var(--muted)">Cel inwestycji *</span>
           <button class="select fdd${D.dd ? ' open' : ''}" data-a="fvdd" aria-haspopup="listbox" aria-expanded="${!!D.dd}" aria-label="${esc('Cel inwestycji: ' + (gsel || 'Wybierz cel inwestycji'))}"><span style="color:${gsel ? 'var(--text)' : 'var(--muted)'};min-width:0">${esc(gsel || 'Wybierz cel inwestycji')}</span><span class="frot${D.dd ? ' up' : ''}">${J.down}</span></button>
           ${D.dd ? `<div class="fddbox"><div class="fddlist" role="listbox" aria-label="Cele inwestycji">${opts.map((o) => { const on = F.gkey(D.goal) === o.k; return `<div style="display:flex;align-items:center;gap:4px"><button role="option" aria-selected="${on}" class="fddopt${on ? ' on' : ''}" data-a="fvpick" data-v="${esc(o.name)}"><span style="flex:1;min-width:0">${esc(o.name)}</span><span style="font-size:11px;color:var(--dim)">${o.tag}</span></button>${o.tag === 'własny' ? `<button class="iconbtn soft" data-a="fvgdel" data-v="${esc(o.name)}" aria-label="${esc('Usuń własny cel ' + o.name)}">${J.x}</button>` : ''}</div>`; }).join('')}</div>
@@ -399,7 +393,7 @@
     const rd = U.inv.rd, isNew = rd.t === 'new', asset = F.items().find((i) => i.id === rd.aid && i.type === 'a');
     const nv = parseVal(rd.val), valOk = isNew || (nv !== null && nv >= 0), ok = !!asset && rd.goals.length > 0 && valOk;
     const inv = F.retInvested(rd.goals), cur = isNew ? (asset ? asset.val : 0) : (nv === null ? 0 : nv);
-    const hint = !asset ? 'Wybierz aktywo i co najmniej jeden cel.' : !rd.goals.length ? 'Wybierz co najmniej jeden cel inwestycji.' : !valOk ? 'Wpisz poprawną wartość.' : 'Wpłacono ' + F.money(inv) + ' · wartość ' + F.money(cur) + ' → ' + (cur - inv >= 0 ? 'zysk ' : 'strata ') + F.money(Math.abs(F.r2(cur - inv))) + '.';
+    const hint = !asset ? 'Wybierz aktywo i co najmniej jeden cel.' : !rd.goals.length ? 'Wybierz co najmniej jeden cel inwestycji.' : !valOk ? (fmtBad('fin-rdval', rd.val) ? '' : 'Wpisz poprawną wartość.') : 'Wpłacono ' + F.money(inv) + ' · wartość ' + F.money(cur) + ' → ' + (cur - inv >= 0 ? 'zysk ' : 'strata ') + F.money(Math.abs(F.r2(cur - inv))) + '.';
     return { ok, hint };
   }
   function invRoiDlg() {
@@ -417,7 +411,7 @@
         <div class="ffield"><span style="font-size:13px;color:var(--muted)">Cele inwestycji tego aktywa *</span>
           <div class="ttagrow">${freeG.map((k) => { const on = rd.goals.indexOf(k) >= 0; return `<button role="checkbox" aria-checked="${on}" class="frdgoal${on ? ' on' : ''}" style="--gc:${CO.color(k)}" data-a="fvrdgoal" data-k="${esc(k)}">${on ? '✓ ' : ''}${esc(gname(k))}</button>`; }).join('')}</div>
           ${freeG.length ? '' : '<div style="font-size:13px;color:var(--muted)">Brak wolnych celów – pozostałe są powiązane z innymi aktywami.</div>'}</div>
-        ${isNew ? '' : `<label class="ffield"><span style="font-size:13px;color:var(--muted)">Aktualna wartość aktywa (zł)</span><input class="finput amt" type="text" inputmode="decimal" maxlength="12" value="${esc(rd.val)}" data-in="fin-rdval" aria-label="Aktualna wartość aktywa w złotych" autocomplete="off"></label>`}
+        ${isNew ? '' : `<label class="ffield"><span style="font-size:13px;color:var(--muted)">Aktualna wartość aktywa (zł)</span><input class="finput amt${fmtCls('fin-rdval', rd.val)}" type="text" inputmode="decimal" maxlength="12" value="${esc(rd.val)}" data-in="fin-rdval" aria-label="Aktualna wartość aktywa w złotych" autocomplete="off">${fmtMsg('fin-rdval', rd.val)}</label>`}
         <div data-rdhint role="status" style="font-size:13px;line-height:1.4;color:#F2D9A0">${esc(hint)}</div>
         <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fvrdclose">Anuluj</button><button class="primary gold${ok ? '' : ' dim'}" style="height:48px;font-size:14px" data-a="fvrdsave">Zapisz</button></div>
         ${isNew ? '' : '<button class="btn-del" style="height:44px;font-size:14px" data-a="fvrddel">Usuń powiązanie (aktywo zostaje w Majątku)</button>'}
@@ -450,11 +444,11 @@
         <div class="dcard" style="gap:12px">
           <div class="ffield"><div class="eyebrow">Data</div>
             <button class="select" data-a="fcalopen" data-c="add" data-k="${d.date}" aria-haspopup="dialog" aria-label="Data wydatku: ${esc(F.dlabelY(d.date))}"><span>${esc(F.dlabelY(d.date))}</span><span style="color:var(--muted);display:flex">${J.cal}</span></button></div>
-          ${calOpen('add') ? calendar('add', d.date, {}) : ''}
+          ${calOpen('add') ? calendar('add', d.date, { min: MIN_DATE }) : ''}
           <div class="ffield"><label class="eyebrow" for="fdesc">Opis</label>
             <input id="fdesc" class="finput" type="text" maxlength="60" placeholder="np. Zakupy spożywcze" value="${esc(d.desc)}" data-in="fin-desc" autocomplete="off"></div>
           <div class="ffield"><label class="eyebrow" for="famt">Kwota (PLN)</label>
-            <div style="display:flex;align-items:center;gap:8px"><input id="famt" class="finput amt" type="text" inputmode="decimal" maxlength="9" placeholder="0,00" value="${esc(d.amt)}" data-in="fin-amt" autocomplete="off"><span style="color:var(--muted)">zł</span></div></div>
+            <div style="display:flex;align-items:center;gap:8px"><input id="famt" class="finput amt${fmtCls('fin-amt', d.amt)}" type="text" inputmode="decimal" maxlength="9" placeholder="0,00" value="${esc(d.amt)}" data-in="fin-amt" autocomplete="off"><span style="color:var(--muted)">zł</span></div>${fmtMsg('fin-amt', d.amt)}</div>
           <div class="ffield" style="gap:8px">
             <div class="dhead" style="min-height:0"><div class="eyebrow">Kategoria</div><button class="flink" data-a="fcatsopen" aria-haspopup="dialog">Kategorie: ${F.catMode() === 'custom' ? 'Własne' : 'Domyślne'} · zmień</button></div>
             ${!cats.length ? '<div style="font-size:13px;color:#F2D9A0;line-height:1.4">Nie masz jeszcze własnych kategorii. Dotknij „zmień” i dodaj pierwszą.</div>' : ''}
@@ -463,7 +457,7 @@
           ${window.PayFrom ? window.PayFrom.html('fadd', d, F.parseAmt(d.amt)) : ''}
           ${ed ? `<button class="primary${canAdd ? '' : ' dim'}" style="flex:none" data-a="feditsave">Zapisz zmiany</button>` : de ? `<div style="display:flex;gap:10px"><button class="btn2" style="flex:1;font-weight:600" data-a="fdecancel">Anuluj edycję</button><button class="fnow${canAdd ? '' : ' off'}" data-a="fdesave">Zapisz zmiany</button></div>`
             : `<div style="display:flex;gap:10px"><button class="btn2 ${canAdd ? 'accent' : 'off'}" style="flex:1;font-weight:600" data-a="fadddraft">Dodaj do listy</button><button class="fnow${canAdd ? '' : ' off'}" data-a="faddnow">Dodaj wydatek</button></div>`}
-          <div style="font-size:12px;color:${Ad.err ? 'var(--danger)' : 'var(--dim)'}"${Ad.err ? ' role="alert"' : ''}>${Ad.err ? 'Wpisz kwotę i wybierz kategorię.' : de ? 'Edytujesz pozycję z listy „Do zapisania”. Wymagane są kwota i kategoria.' : ed ? 'Wymagane są kwota i kategoria. Zmiana daty przeniesie wydatek do innego dnia.' : 'Wymagane są kwota i kategoria. „Dodaj wydatek” zapisuje ten jeden od razu, a „Dodaj do listy” zbiera kilka wydatków do zapisania razem.'}</div>
+          <div style="font-size:12px;color:${Ad.err ? 'var(--danger)' : 'var(--dim)'}"${Ad.err ? ' role="alert"' : ''}>${Ad.err ? (fmtBad('fin-amt', d.amt) ? esc(fmtText('fin-amt')) : 'Wpisz kwotę i wybierz kategorię.') : de ? 'Edytujesz pozycję z listy „Do zapisania”. Wymagane są kwota i kategoria.' : ed ? 'Wymagane są kwota i kategoria. Zmiana daty przeniesie wydatek do innego dnia.' : 'Wymagane są kwota i kategoria. „Dodaj wydatek” zapisuje ten jeden od razu, a „Dodaj do listy” zbiera kilka wydatków do zapisania razem.'}</div>
           ${Ad.msg ? okbox(Ad.msg) : ''}
         </div>
         ${n && !ed ? `<div class="dcard tight"><div class="dhead"><div class="eyebrow">Do zapisania</div><div style="font-size:13px;font-weight:600">Razem: ${F.money(tot)}</div></div>
@@ -627,6 +621,8 @@
     const dbts = ed ? owed(ed.id) : [];
     if (ed && W.edit.confirmDel && dbts.length) {
       modal = removeOwedDialog(ed, dbts);
+    } else if (ed && W.edit.confirmDel) {
+      modal = removeItemDialog(ed);   // v68 (N9): potwierdzenie ze skutkami
     } else if (ed && dbts.length > 1) {
       // v65 (RZ2): kilka wpisów na jedną osobę – kwotę zmienia się w Rozliczeniach
       modal = `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="Zaktualizuj: ${esc(ed.name)}">
@@ -637,14 +633,14 @@
         <button class="btn-del" style="height:44px;font-size:14px" data-a="fwremove">Usuń pozycję</button></div></div>`;
     } else if (ed) {
       const one = dbts[0], nv = parseVal(W.edit.val), can = canEdit(ed, one, nv);
-      const pv = editPreview(its, ed, one, nv);
+      const pv = editPreview(its, ed, one, nv, W.edit.val);
       modal = `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="Zaktualizuj: ${esc(ed.name)}">
         <div style="font-family:var(--display);font-size:18px;font-weight:600">Zaktualizuj: ${esc(ed.name)}</div>
         <div style="font-size:13px;color:var(--muted)">Obecna wartość: ${F.money(ed.val)}</div>
         ${one ? `<div class="fnote">${esc('Pozycja z Rozliczeń (jeden wpis: „' + (one.what || 'Bez opisu') + '”). Zmiana kwoty zmieni też ten wpis' + (one.due ? ' i jego zadanie w planie dnia' : '') + '.')}</div>` : ''}
         ${F.inCush(ed.id) ? '<div class="fnote">Ta pozycja jest składnikiem poduszki bezpieczeństwa – zmiana kwoty zaktualizuje też poduszkę.</div>' : ''}
         ${F.goalOf(ed.id) ? `<div class="fnote">${esc('Ta pozycja jest powiązana z celem „' + F.goalOf(ed.id).name + '” – zmiana kwoty zaktualizuje też cel.')}</div>` : ''}
-        <div style="display:flex;align-items:center;gap:8px"><input class="finput amt gold" type="text" inputmode="decimal" maxlength="12" aria-label="Nowa wartość w złotych" value="${esc(W.edit.val)}" data-in="fin-wedit" autocomplete="off"><span style="color:var(--muted)">zł</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><input class="finput amt gold${fmtCls('fin-wedit', W.edit.val)}" type="text" inputmode="decimal" maxlength="12" aria-label="Nowa wartość w złotych" value="${esc(W.edit.val)}" data-in="fin-wedit" autocomplete="off"><span style="color:var(--muted)">zł</span></div>${fmtMsg('fin-wedit', W.edit.val)}
         <div data-pv style="font-size:12px;line-height:1.4;color:var(--muted)">${esc(pv)}</div>
         <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fweditclose">Anuluj</button><button class="primary" style="height:48px;font-size:14px" data-a="fweditsave"${can ? '' : ' disabled'}>Zapisz aktualizację</button></div>
         <button class="btn-del" style="height:44px;font-size:14px" data-a="fwremove">Usuń pozycję</button></div></div>`;
@@ -654,7 +650,7 @@
         <div style="font-family:var(--display);font-size:18px;font-weight:600">Nowa pozycja</div>
         <div class="seg small gold" role="radiogroup" aria-label="Rodzaj pozycji">${[['a', 'Aktywo'], ['l', 'Zobowiązanie']].map(([t, l]) => `<button role="radio" class="${ad.type === t ? 'on' : ''}" aria-checked="${ad.type === t}" data-a="fwaddtype" data-v="${t}">${l}</button>`).join('')}</div>
         <input class="finput" type="text" maxlength="40" aria-label="Nazwa pozycji" placeholder="Nazwa, np. Lokata" value="${esc(ad.name)}" data-in="fin-wname" autocomplete="off">
-        <div style="display:flex;align-items:center;gap:8px"><input class="finput amt" type="text" inputmode="decimal" maxlength="12" aria-label="Wartość w złotych" placeholder="Wartość" value="${esc(ad.val)}" data-in="fin-wval" autocomplete="off"><span style="color:var(--muted)">zł</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><input class="finput amt${fmtCls('fin-wval', ad.val)}" type="text" inputmode="decimal" maxlength="12" aria-label="Wartość w złotych" placeholder="Wartość" value="${esc(ad.val)}" data-in="fin-wval" autocomplete="off"><span style="color:var(--muted)">zł</span></div>${fmtMsg('fin-wval', ad.val)}
         <div style="font-size:12px;line-height:1.4;color:var(--muted)">Dodanie pozycji zapisze nowy punkt w historii majątku.</div>
         <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fwaddclose">Anuluj</button><button class="primary" style="height:48px;font-size:14px" data-a="fwaddsave"${can ? '' : ' disabled'}>Dodaj pozycję</button></div></div></div>`;
     }
@@ -690,16 +686,16 @@
     const D = U.cush.dlg;
     let modal = '';
     if (D) {
-      const num = (t) => { const v = parseFloat(String(t).replace(/\s/g, '').replace(',', '.')); return isFinite(v) && v >= 0 ? F.r2(v) : null; };
+      const num = (t) => F.parseStrict(t);
       const btns = (ok, label, act) => `<div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fcclose">Anuluj</button><button class="primary${ok ? '' : ' dim'}" style="height:48px;font-size:14px" data-a="${act}">${label}</button></div>`;
-      const field = (lab, key, val, mode, ph) => `<label class="ffield"><span style="font-size:13px;color:var(--muted)">${lab}</span><input class="finput amt" type="text" inputmode="${mode}" maxlength="${key === 'n' ? 3 : key === 'pct' ? 5 : 12}" value="${esc(val)}" placeholder="${ph || ''}" data-in="fin-c${key}" autocomplete="off"></label>`;
+      const field = (lab, key, val, mode, ph) => `<label class="ffield"><span style="font-size:13px;color:var(--muted)">${lab}</span><input class="finput amt${fmtCls('fin-c' + key, val)}" type="text" inputmode="${mode}" maxlength="${key === 'n' ? 3 : key === 'pct' ? 5 : 12}" value="${esc(val)}" placeholder="${ph || ''}" data-in="fin-c${key}" autocomplete="off">${fmtMsg('fin-c' + key, val)}</label>`;
       if (D.t === 'goal') {
         const m = num(D.m), n = parseInt(D.n, 10), ok = m > 0 && n >= 1 && n <= 120;
         modal = `<div class="modal-wrap"><div class="modal" style="border-color:var(--line-2)" role="dialog" aria-modal="true" aria-label="Cel poduszki">
           <div style="font-family:var(--display);font-size:18px;font-weight:600">Cel poduszki</div>
           ${field('Kwota miesięczna (zł)', 'm', D.m, 'decimal', 'np. 7000')}
           ${field('Na ile miesięcy ma wystarczyć', 'n', D.n, 'numeric', '6')}
-          <div data-cpv style="font-size:14px;line-height:1.4">${ok ? 'Kwota docelowa: ' + F.money(F.r2(m * n)) : 'Podaj kwotę miesięczną i liczbę miesięcy (1–120).'}</div>
+          <div data-cpv style="font-size:14px;line-height:1.4">${ok ? 'Kwota docelowa: ' + F.money(F.r2(m * n)) : (fmtBad('fin-cm', D.m) ? '' : 'Podaj kwotę miesięczną i liczbę miesięcy (1–120).')}</div>
           ${btns(ok, 'Zapisz cel', 'fcgoalsave')}</div></div>`;
       } else if (D.t === 'new' || D.t === 'link') {
         const pc = num(D.pct), free = F.items().filter((i) => i.type === 'a' && !F.inCush(i.id) && !F.goalOf(i.id));   // v44: bez aktywów powiązanych z celami
@@ -709,7 +705,7 @@
         modal = `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="${D.t === 'new' ? 'Nowy składnik' : 'Składnik z Aktywów'}">
           <div style="font-family:var(--display);font-size:18px;font-weight:600">${D.t === 'new' ? 'Nowy składnik' : 'Składnik z Aktywów'}</div>
           ${D.t === 'new' ? `<input class="finput" type="text" maxlength="40" aria-label="Nazwa składnika" placeholder="Nazwa, np. Lokata awaryjna" value="${esc(D.name || '')}" data-in="fin-cname" autocomplete="off">
-            <div style="display:flex;align-items:center;gap:8px"><input class="finput amt" type="text" inputmode="decimal" maxlength="12" aria-label="Kwota w złotych" placeholder="Kwota" value="${esc(D.amt || '')}" data-in="fin-camt" autocomplete="off"><span style="color:var(--muted)">zł</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><input class="finput amt${fmtCls('fin-camt', D.amt)}" type="text" inputmode="decimal" maxlength="12" aria-label="Kwota w złotych" placeholder="Kwota" value="${esc(D.amt || '')}" data-in="fin-camt" autocomplete="off"><span style="color:var(--muted)">zł</span></div>${fmtMsg('fin-camt', D.amt)}
             <div style="font-size:12px;line-height:1.4;color:var(--muted)">Składnik zostanie też dodany do Aktywów w Majątku.</div>`
           : `<div style="font-size:13px;color:var(--muted)">Wybierz aktywo z Majątku:</div>
             ${free.length ? `<div class="flinkl" role="radiogroup" aria-label="Aktywa">${free.map((a) => `<button role="radio" aria-checked="${D.aid === a.id}" class="fchip${D.aid === a.id ? ' on' : ''}" style="width:100%;justify-content:space-between;border-radius:12px" data-a="fcpick" data-v="${a.id}"><span>${esc(a.name)}</span><b>${F.money(a.val)}</b></button>`).join('')}</div>`
@@ -726,7 +722,7 @@
           modal = `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(x.a.name)}">
             <div style="font-family:var(--display);font-size:18px;font-weight:600">${esc(x.a.name)}</div>
             <div style="font-size:13px;color:var(--muted)">Obecna kwota: ${F.money(x.a.val)}</div>
-            <div style="display:flex;align-items:center;gap:8px"><input class="finput amt" type="text" inputmode="decimal" maxlength="12" aria-label="Nowa kwota w złotych" value="${esc(D.amt)}" data-in="fin-camt" autocomplete="off"><span style="color:var(--muted)">zł</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><input class="finput amt${fmtCls('fin-camt', D.amt)}" type="text" inputmode="decimal" maxlength="12" aria-label="Nowa kwota w złotych" value="${esc(D.amt)}" data-in="fin-camt" autocomplete="off"><span style="color:var(--muted)">zł</span></div>${fmtMsg('fin-camt', D.amt)}
             ${field('Udział w poduszce (%)', 'pct', D.pct, 'decimal')}
             <div style="font-size:12px;line-height:1.4;color:var(--muted)">${am === null || pc === null ? 'Wpisz poprawną kwotę i udział.' : 'Zmiana kwoty zapisze się też w Aktywach (Majątek). Udziały razem: ' + pf(after) + '.'}</div>
             ${btns(ok, 'Zapisz', 'fceditsave')}
@@ -762,11 +758,32 @@
   // v65 (RZ2): pozycje „dbt_…” pochodzą z Rozliczeń – wpisy, z których się składają.
   const owed = (itemId) => (window.Settle && /^dbt_/.test(itemId) ? window.Settle.owedBy(itemId) : []);
   const canEdit = (ed, one, nv) => nv !== null && (one ? nv > 0 && (nv !== ed.val || nv !== one.amt) : nv !== ed.val);
-  function editPreview(its, ed, one, nv) {
-    if (nv === null) return 'Wpisz poprawną kwotę.';
+  function editPreview(its, ed, one, nv, raw) {
+    if (nv === null) return fmtBad('fin-wedit', raw) ? '' : 'Wpisz poprawną kwotę.';   // v68 (N8): przy złym zapisie komunikat jest pod polem
     if (one && !nv) return 'Kwota musi być większa od zera. Aby usunąć zobowiązanie, użyj „Usuń pozycję”.';
     const net = F.net(), nn = F.netOf(its.map((i) => (i.id === ed.id ? Object.assign({}, i, { val: nv }) : i)));
     return 'Majątek netto po zmianie: ' + F.money(nn) + (nn !== net ? ' (' + (nn > net ? '+' : '−') + F.money(Math.abs(F.r2(nn - net))) + ')' : '');
+  }
+  // v68 (N9): „Usuń pozycję” w Majątku pyta o potwierdzenie i wymienia skutki dotyczące tej pozycji (pozycje z Rozliczeń: removeOwedDialog)
+  function removeItemDialog(ed) {
+    const paid = F.expenses().filter((e) => e.pay && e.pay.aid === ed.id).length, goal = F.goalOf(ed.id), notes = [];
+    if (F.inCush(ed.id)) notes.push('Pozycja zniknie ze składników poduszki bezpieczeństwa. Udziały pozostałych składników nie zostaną przeliczone.');
+    if (F.retLinks().some((l) => l.aid === ed.id)) notes.push('Pozycja zniknie z powiązań ROI.');
+    if (goal) notes.push('Cel finansowy „' + goal.name + '” zostanie z ostatnią kwotą, bez powiązania z tym aktywem.');
+    if (paid) {
+      const f = paid === 1 ? ['wydatek zapłacony', 'zostanie'] : (C.plural(paid, 1, 2, 3) === 2 ? ['wydatki zapłacone', 'zostaną'] : ['wydatków zapłaconych', 'zostanie']);
+      notes.push(paid + ' ' + f[0] + ' z tego aktywa ' + f[1] + ' z dopiskiem „aktywo usunięte”, bez zwrotu kwoty.');
+    }
+    const tail = 'W historii majątku pojawi się wpis „Usunięto pozycję”. Tej operacji nie da się cofnąć.';
+    const txt = (t) => `<div style="font-size:13px;line-height:1.45;color:var(--text-2)">${esc(t)}</div>`;
+    const body = notes.length
+      ? txt('Skutki usunięcia:') + notes.map((n) => `<div class="fnote">${esc(n)}</div>`).join('') + txt(tail)
+      : txt((ed.type === 'a' ? 'Pozycja nie jest składnikiem poduszki, nie ma powiązań ROI ani celu i nie zapłacono z niej żadnych wydatków. ' : '') + tail);
+    return `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="Usunąć pozycję?">
+        <div style="font-family:var(--display);font-size:18px;font-weight:600">${esc('Usunąć pozycję „' + ed.name + '”?')}</div>
+        <div style="font-size:13px;color:var(--muted)">Wartość: ${F.money(ed.val)}</div>
+        ${body}
+        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fweditclose">Anuluj</button><button class="btn-del" style="flex:1;height:48px;font-size:15px" data-a="fwremoveitem">Usuń pozycję</button></div></div></div>`;
   }
   function removeOwedDialog(ed, list) {
     const who = list[0].who, tasks = window.Core ? window.Core.all().filter((t) => list.some((e) => e.id === t.debt)).length : 0;
@@ -778,7 +795,7 @@
         <div style="font-size:13px;line-height:1.45;color:var(--text-2)">${esc('Z Rozliczeń znikną wszystkie wpisy wobec tej osoby' + (tasks ? ', z planu dnia – ich zadania (' + tasks + ')' : '') + ', a z Majątku – ta pozycja. Wydatek nie powstanie. Tej operacji nie da się cofnąć.')}</div>
         <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fweditclose">Anuluj</button><button class="btn-del" style="flex:1;height:48px;font-size:15px" data-a="fwremoveyes">Usuń wszystko</button></div></div></div>`;
   }
-  function parseVal(t) { const s = String(t).replace(/\s/g, '').replace(',', '.'); if (!/^\d+(\.\d{0,2})?$/.test(s)) return null; return F.r2(parseFloat(s)); }
+  const parseVal = (t) => F.parseStrict(t);   // v68 (N8): ścisły zapis kwot (Majątek, ROI)
 
   // ---------- Wynik finansowy ----------
   function viewResult() {
@@ -803,8 +820,8 @@
         <div class="ffield" style="gap:6px"><span class="eyebrow">Data</span>${A.dateBtn(ad.date, 'frdate', '', 'Data przychodu')}</div>
         <div class="fchips" role="radiogroup" aria-label="Kategoria przychodu">${F.ICATS.map((c) => `<button role="radio" class="fchip${ad.cat === c.id ? ' on' : ''}" aria-checked="${ad.cat === c.id}" data-a="fraddcat" data-v="${c.id}">${dot(c.color)}${esc(c.name)}</button>`).join('')}</div>
         <input class="finput" type="text" maxlength="60" aria-label="Opis przychodu" placeholder="Opis (opcjonalnie)" value="${esc(ad.desc)}" data-in="fin-idesc" autocomplete="off">
-        <div style="display:flex;align-items:center;gap:8px"><input class="finput amt" type="text" inputmode="decimal" maxlength="10" aria-label="Kwota przychodu" placeholder="Kwota" value="${esc(ad.amt)}" data-in="fin-iamt" autocomplete="off"><span style="color:var(--muted)">zł</span></div>
-        <div style="font-size:12px;line-height:1.4;color:${ad.err ? 'var(--danger)' : 'var(--muted)'}">${ad.err ? 'Wybierz kategorię i wpisz kwotę.' : ed ? 'Zmiana daty może przenieść przychód do innego okresu.' : 'Wynik za wybrany okres przeliczy się od razu.'}</div>
+        <div style="display:flex;align-items:center;gap:8px"><input class="finput amt${fmtCls('fin-iamt', ad.amt)}" type="text" inputmode="decimal" maxlength="10" aria-label="Kwota przychodu" placeholder="Kwota" value="${esc(ad.amt)}" data-in="fin-iamt" autocomplete="off"><span style="color:var(--muted)">zł</span></div>${fmtMsg('fin-iamt', ad.amt)}
+        <div style="font-size:12px;line-height:1.4;color:${ad.err ? 'var(--danger)' : 'var(--muted)'}">${ad.err ? (fmtBad('fin-iamt', ad.amt) ? esc(fmtText('fin-iamt')) : 'Wybierz kategorię i wpisz kwotę.') : ed ? 'Zmiana daty może przenieść przychód do innego okresu.' : 'Wynik za wybrany okres przeliczy się od razu.'}</div>
         <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fraddclose">Anuluj</button><button class="primary${can ? '' : ' dim'}" style="height:48px;font-size:14px" data-a="fraddsave">${ed ? 'Zapisz zmiany' : 'Dodaj przychód'}</button></div></div></div>`;
     }
     return `<main class="screen" style="position:relative">${topbar('Wynik finansowy')}
@@ -834,57 +851,6 @@
           <button class="primary" style="flex:none;height:48px;font-size:15px;margin-top:6px" data-a="fraddopen">${J.plus}<span>Dodaj przychód</span></button>
         </div>
       </div>${modal}</main>`;
-  }
-
-  // ---------- Ustawienia → „Finanse: import danych” (v9) ----------
-  const sizeTxt = (b) => (b >= 1048576 ? (Math.round(b / 104857.6) / 10 + ' MB').replace('.', ',') : Math.max(1, Math.round(b / 1024)) + ' KB');
-  const KIND = { exp: 'Wydatki', inc: 'Przychody', worth: 'Majątek' };
-  function settingsSection() {
-    const M = U.imp, open = M.open;
-    const links = M.done ? [M.done.exp ? '<a href="#/fin/exp">Otwórz listę wydatków</a>' : '', M.done.inc ? '<a href="#/fin/result">Otwórz wynik finansowy</a>' : '', M.done.worth ? '<a href="#/fin/worth">Otwórz majątek</a>' : ''].filter(Boolean).join('') : '';
-    return `<section class="scard sgroup">
-      <button class="sghead" data-a="fimpgroup" aria-expanded="${open}"><span class="sgico gold">${I.wallet.replace(/width="26" height="26"/, 'width="22" height="22"')}</span>
-        <span class="sgtxt"><span>Finanse: import danych</span><span>Wydatki, przychody i majątek z pliku .xlsx</span></span><span class="frot${open ? ' up' : ''}">${J.down}</span></button>
-      ${open ? `<div class="sgbody"><div class="sgpart">
-        <div class="eyebrow">Import danych finansowych</div>
-        <div class="para" style="line-height:1.45">Wczytaj dane z pliku .xlsx: wydatki (data, opis, kwota w PLN, kategoria), przychody miesięczne (rok, miesiąc i kwoty, np. Wynagrodzenie, Inne) oraz majątek (opis, kwota, Aktywa / Zobowiązania). Przed dodaniem zobaczysz podsumowanie każdego arkusza. Dane są dodawane do istniejących, nic nie jest nadpisywane. Kategorie wydatków spoza listy zostaną dodane jako własne kategorie.</div>
-        <button class="bigbtn dashed" data-a="fimppick"${M.busy ? ' disabled' : ''}>${ic(22, 1.8, '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"></path><path d="M14 3v5h5"></path><path d="M12 12v6M9 15l3 3 3-3"></path>')}<span class="two"><span>Wybierz plik .xlsx…</span><span>Tylko pliki .xlsx</span></span></button>
-        <input id="finXlsx" class="sr-only" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-in="fin-xlsx" tabindex="-1" aria-hidden="true">
-        ${M.pending ? `<div class="fpend"><div style="display:flex;align-items:center;gap:10px"><div class="pdfb gold">XLSX</div><div style="flex:1;min-width:0"><div class="fname">${esc(M.pending.name)}</div><div style="font-size:12px;color:var(--muted)">${sizeTxt(M.pending.size)} · ${M.busy ? 'odczytuję…' : 'gotowy do importu'}</div></div></div>
-          <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fimpcancel"${M.busy ? ' disabled' : ''}>Anuluj</button><button class="btn-gold" data-a="fimpnext" aria-haspopup="dialog"${M.busy ? ' disabled' : ''}>${M.busy ? 'Odczytuję plik…' : 'Dalej'}</button></div></div>` : ''}
-        ${M.msg ? `<div class="okbox" role="status">${M.err ? I.warn : I.ok}<span style="display:flex;flex-direction:column;gap:6px"><span>${esc(M.msg)}</span>${links ? `<span class="flinks">${links}</span>` : ''}</span></div>` : ''}
-      </div></div>` : ''}
-    </section>${M.parts ? importDialog() : ''}`;
-  }
-  // Okno podsumowania przed importem – każdy rozpoznany arkusz osobno, z zaznaczeniem (decyzja właściciela: wszystkie arkusze).
-  function importDialog() {
-    const M = U.imp, FI = window.FinImport;
-    const known = new Set(F.CATS.concat(F.customCats()).map((c) => FI.norm(c.name)));
-    const any = M.parts.some((p, i) => M.sel[i]);
-    const kv = (k, v) => `<div class="kv"><span>${k}</span><span style="font-weight:600">${v}</span></div>`;
-    const cards = M.parts.map((p, i) => {
-      const sm = window.FinImport.summarize(p), on = !!M.sel[i];
-      let rows;
-      if (p.kind === 'worth') rows = kv('Pozycje', sm.n) + kv('Aktywa', F.money(sm.assets)) + kv('Zobowiązania', F.money(sm.liabs));
-      else {
-        rows = kv('Wiersze', sm.n + ' ' + C.plural(sm.n, 'wiersz', 'wiersze', 'wierszy')) + kv('Suma', F.money(sm.sum)) + kv('Okres', esc(F.dlabelY(sm.from) + ' – ' + F.dlabelY(sm.to)));
-        if (p.kind === 'exp') {
-          const nw = [...new Set(p.items.map((e) => FI.norm(e.catName)).filter((x) => x && !known.has(x)))].length;
-          if (nw) rows += kv('Nowe własne kategorie', nw);
-        }
-        if (p.monthly) rows += `<div style="font-size:12px;color:var(--muted);padding:2px 0 8px">Kwoty miesięczne – data: 1. dzień miesiąca.</div>`;
-      }
-      if (p.skipped) rows += `<div style="font-size:12px;color:#F2D9A0;padding:2px 0 8px">Pominięte wiersze bez daty lub kwoty: ${p.skipped}</div>`;
-      return `<div class="fimpcard${on ? ' on' : ''}"><button class="bkmod${on ? ' on' : ''}" role="checkbox" aria-checked="${on}" data-a="fimpsel" data-i="${i}"><span class="cbox">${on ? I.check : ''}</span><span><b>${KIND[p.kind]}</b> <span style="color:var(--muted);font-weight:400">· arkusz „${esc(p.sheet)}”</span></span></button>
-        <div style="padding:0 12px">${rows}</div></div>`;
-    }).join('');
-    return `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="Import danych finansowych">
-      <div style="font-family:var(--display);font-size:18px;font-weight:600">Import danych finansowych</div>
-      <div style="font-size:13px;line-height:1.45;color:var(--muted)">Plik „${esc(M.pending ? M.pending.name : '')}” zawiera dane, które zostaną dodane do istniejących. Zaznacz, co zaimportować.</div>
-      ${cards}
-      ${any ? '' : '<div role="alert" style="font-size:13px;color:var(--danger)">Zaznacz co najmniej jeden arkusz.</div>'}
-      <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fimpdlgclose">Anuluj</button><button class="btn-gold" data-a="fimpdo"${any ? '' : ' disabled'}>Importuj dane</button></div>
-    </div></div>`;
   }
 
   // ---------- Akcje ----------
@@ -1022,7 +988,10 @@
     },
     fwremove: () => {
       const W = U.worth;
-      if (owed(W.edit.id).length) { W.edit.confirmDel = true; R_(); return; }   // v65 (RZ2): najpierw potwierdzenie
+      W.edit.confirmDel = true; R_();   // v65 (RZ2): pozycja z Rozliczeń; v68 (N9): każda pozycja – najpierw potwierdzenie
+    },
+    fwremoveitem: () => {
+      const W = U.worth; if (!W.edit) return;
       F.removeItem(W.edit.id); W.edit = null; W.sel = null; R_();
     },
     fwremoveyes: () => {
@@ -1085,7 +1054,7 @@
     fraddopen: () => { U.res.add = { cat: null, desc: '', amt: '', err: false }; U.res.msg = ''; R_(); },
     fraddclose: () => { U.res.add = null; R_(); },
     fredit: (el) => { const e = F.incomes().find((x) => x.id === el.dataset.id); if (!e) return; U.res.add = { id: e.id, cat: e.cat, desc: e.desc || '', amt: e.amt.toFixed(2).replace('.', ','), date: e.date, err: false }; U.res.msg = ''; R_(); },
-    frdate: () => { const ad = U.res.add; A.datePick({ value: ad.date, min: '2000-01-01', max: today(), onPick: (k) => { ad.date = k; } }); },
+    frdate: () => { const ad = U.res.add; A.datePick({ value: ad.date, min: MIN_DATE, max: today(), onPick: (k) => { ad.date = k; } }); },
     fraddcat: (el) => { U.res.add.cat = el.dataset.v; U.res.add.err = false; R_(); },
     fraddsave: (el) => {
       const ad = U.res.add, amt = F.parseAmt(ad.amt);
@@ -1096,35 +1065,6 @@
     },
     // Usunięcie przychodu z „Cofnij” (decyzja właściciela – jak przy wydatkach).
     frdel: (el) => { const e = F.removeIncome(el.dataset.id); if (e) { U.res.undo = e; U.res.msg = 'Usunięto: ' + (e.desc || F.icatOf(e.cat).name) + ' (' + F.money(e.amt) + ').'; } R_(); },
-    fimpgroup: () => { U.imp.open = !U.imp.open; R_(); },
-    fimppick: () => { const f = document.getElementById('finXlsx'); if (f) f.click(); },
-    fimpcancel: () => { Object.assign(U.imp, { file: null, pending: null, parts: null }); R_(); },
-    fimpnext: async () => {
-      const M = U.imp; if (!M.file) return;
-      M.busy = true; M.msg = ''; R_();
-      try {
-        M.parts = await window.FinImport.read(M.file);
-        M.sel = {}; M.parts.forEach((p, i) => { M.sel[i] = true; });
-      } catch (e) {
-        console.error(e);
-        Object.assign(M, { msg: 'Nie udało się odczytać pliku. ' + (e && e.message ? e.message : ''), err: true, done: null, file: null, pending: null, parts: null });
-      }
-      M.busy = false; R_();
-    },
-    fimpsel: (el) => { const M = U.imp, i = +el.dataset.i; M.sel[i] = !M.sel[i]; R_(); },
-    fimpdlgclose: () => { U.imp.parts = null; R_(); },
-    fimpdo: () => {
-      const M = U.imp; if (!M.parts) return;
-      const parts = M.parts.filter((p, i) => M.sel[i]); if (!parts.length) return;
-      const r = F.importParts(parts, M.pending ? M.pending.name : '');
-      const bits = [];
-      if (r.exp) bits.push(wd(r.exp) + ' na kwotę ' + F.money(r.expSum));
-      if (r.inc) bits.push(r.inc + ' ' + C.plural(r.inc, 'przychód', 'przychody', 'przychodów') + ' na kwotę ' + F.money(r.incSum));
-      if (r.worth) bits.push(r.worth + ' ' + C.plural(r.worth, 'pozycję', 'pozycje', 'pozycji') + ' majątku');
-      M.msg = 'Zaimportowano ' + bits.join(', ') + '.' + (r.newCats.length ? ' Dodano ' + r.newCats.length + ' ' + C.plural(r.newCats.length, 'własną kategorię', 'własne kategorie', 'własnych kategorii') + ' (włączone „Własne kategorie”).' : '');
-      M.err = false; M.done = { exp: !!r.exp, inc: !!r.inc, worth: !!r.worth };
-      Object.assign(M, { file: null, pending: null, parts: null }); R_();
-    },
     // Cele (v19)
     fgnew: () => { U.goals.dlg = { id: null, name: '', target: '', saved: '', aid: null, confirm: false }; R_(); },
     fgedit: (el) => { const g = F.goals().find((x) => x.id === el.dataset.id); if (g) U.goals.dlg = { id: g.id, name: g.name, target: String(g.target).replace('.', ','), saved: String(g.saved).replace('.', ','), aid: g.asset ? g.asset.id : null, confirm: false }; R_(); },
@@ -1144,7 +1084,7 @@
       if (V.hmode === 'm') { const n = addMonths(V.hym, d); if (n <= ym(T)) V.hym = n; } else { const n = V.hfy + d; if (n <= +T.slice(0, 4)) V.hfy = n; }
       R_();
     },
-    fvhfrom: () => { const V = U.inv; A.datePick({ value: V.hfrom, min: '2020-01-01', max: today(), onPick: (k) => { V.hfrom = k; } }); },
+    fvhfrom: () => { const V = U.inv; A.datePick({ value: V.hfrom, min: MIN_DATE, max: today(), onPick: (k) => { V.hfrom = k; } }); },
     fvrdnew: () => { U.inv.rd = { t: 'new', id: null, aid: null, goals: [], val: '' }; R_(); },
     fvrdedit: (el) => { const x = F.retComps().find((c) => c.l.id === el.dataset.id); if (!x) return; U.inv.rd = { t: 'edit', id: x.l.id, aid: x.l.aid, goals: x.l.goals.slice(), val: String(x.a.val).replace('.', ',') }; R_(); },
     fvrdclose: () => { U.inv.rd = null; R_(); },
@@ -1158,8 +1098,8 @@
       U.inv.rd = null; R_();
     },
     fvrddel: () => { F.retRemove(U.inv.rd.id); U.inv.rd = null; R_(); },
-    fvdate: () => { const D = U.inv.dlg; A.datePick({ value: D.d, min: '2020-01-01', max: today(), onPick: (k) => { D.d = k; } }); },
-    fvfrom: () => { const V = U.inv; A.datePick({ value: V.from, min: '2020-01-01', max: today(), onPick: (k) => { V.from = k; } }); },
+    fvdate: () => { const D = U.inv.dlg; A.datePick({ value: D.d, min: MIN_DATE, max: today(), onPick: (k) => { D.d = k; } }); },
+    fvfrom: () => { const V = U.inv; A.datePick({ value: V.from, min: MIN_DATE, max: today(), onPick: (k) => { V.from = k; } }); },
     fvmode: (el) => { U.inv.mode = el.dataset.v; U.cal = null; R_(); },
     fvnav: (el) => { const V = U.inv, n = V.yr + +el.dataset.d; if (n <= +today().slice(0, 4)) V.yr = n; R_(); },
     fvnew: () => { U.inv.dlg = { id: null, amt: '', goal: '', d: today(), confirm: false, dd: false, custom: '' }; U.cal = null; R_(); },
@@ -1176,7 +1116,35 @@
     frundo: () => { if (U.res.undo) { F.restoreIncome(U.res.undo); U.res.undo = null; U.res.msg = 'Przywrócono przychód.'; } R_(); }
   };
 
-  function cnum(t) { const v = parseFloat(String(t).replace(/\s/g, '').replace(',', '.')); return isFinite(v) && v >= 0 ? F.r2(v) : null; }
+  const cnum = (t) => F.parseStrict(t);   // v68 (N8): ścisły zapis kwot
+
+  // ---------- Komunikaty o zapisie kwot (v68, N8) ----------
+  // Zły zapis kwoty nie jest cicho przeliczany: pole dostaje bursztynową ramkę, pod nim pojawia się komunikat z nazwą pola, a zapis jest zablokowany.
+  const FMT_HINT = 'wpisz np. 1234, 1234,5 albo 1234,56.';
+  const FMT = {
+    'fin-amt': ['Kwota wydatku'], 'fin-iamt': ['Kwota przychodu'], 'fin-cm': ['Kwota miesięczna'], 'fin-camt': ['Kwota składnika'],
+    'fin-cpct': ['Udział (%)', 'wpisz np. 50 albo 33,5.'], 'fin-wval': ['Wartość pozycji'], 'fin-wedit': ['Nowa wartość'],
+    'fin-gtarget': ['Kwota docelowa'], 'fin-gsaved': ['Odłożono'], 'fin-vamt': ['Kwota inwestycji'], 'fin-rdval': ['Wartość aktywa']
+  };
+  const fmtText = (key) => FMT[key][0] + ': ' + (FMT[key][1] || FMT_HINT);
+  const fmtBad = (key, v) => !!FMT[key] && !F.blank(v) && F.parseStrict(v) === null;
+  const fmtMsg = (key, v) => (fmtBad(key, v) ? `<div class="fmtmsg" role="alert" data-fmtfor="${key}">${esc(fmtText(key))}</div>` : '');
+  const fmtCls = (key, v) => (fmtBad(key, v) ? ' fmtbad' : '');
+  // Odświeżenie ramek i komunikatów podczas pisania (bez przerysowania ekranu)
+  function fmtSweep() {
+    Object.keys(FMT).forEach((key) => {
+      document.querySelectorAll('input[data-in="' + key + '"]').forEach((el) => {
+        const bad = fmtBad(key, el.value), host = el.parentElement;
+        el.classList.toggle('fmtbad', bad);
+        let m = document.querySelector('.fmtmsg[data-fmtfor="' + key + '"]');
+        if (bad && !m) {
+          m = document.createElement('div'); m.className = 'fmtmsg'; m.setAttribute('role', 'alert'); m.dataset.fmtfor = key;
+          if (host.tagName === 'LABEL') host.appendChild(m); else host.after(m);
+        }
+        if (m) { if (bad) m.textContent = fmtText(key); else m.remove(); }
+      });
+    });
+  }
 
   // ---------- Pola tekstowe ----------
   const amtClean = (v, n) => v.replace(/[^\d,.]/g, '').slice(0, n);
@@ -1197,11 +1165,11 @@
     else if (k === 'fin-gname') U.goals.dlg.name = v.slice(0, 40);
     else if (k === 'fin-gtarget') { el.value = amtClean(v, 12); U.goals.dlg.target = el.value; }
     else if (k === 'fin-gsaved') { el.value = amtClean(v, 12); U.goals.dlg.saved = el.value; }
-    else if (k === 'fin-rdval') { el.value = amtClean(v, 12); U.inv.rd.val = el.value; const c = rdCalc(), h = document.querySelector('[data-rdhint]'), b = document.querySelector('[data-a=fvrdsave]'); if (h) h.textContent = c.hint; if (b) b.classList.toggle('dim', !c.ok); return; }
+    else if (k === 'fin-rdval') { el.value = amtClean(v, 12); U.inv.rd.val = el.value; fmtSweep(); const c = rdCalc(), h = document.querySelector('[data-rdhint]'), b = document.querySelector('[data-a=fvrdsave]'); if (h) h.textContent = c.hint; if (b) b.classList.toggle('dim', !c.ok); return; }
     else if (k === 'fin-vamt') { el.value = amtClean(v, 12); U.inv.dlg.amt = el.value; }
     else if (k === 'fin-vcustom') { U.inv.dlg.custom = v.slice(0, 30); const b = document.querySelector('[data-a=fvgadd]'); if (b) b.classList.toggle('off', !v.trim()); return; }
     else if (k === 'fin-planq') { U.plan.q = v.slice(0, 24); planFilter(); return; }
-    else if (k === 'fin-plan') { el.value = v.replace(/[^\d,.\s]/g, '').slice(0, 12); return; }
+    else if (k === 'fin-plan') { el.value = v.replace(/[^\d,.\s]/g, '').slice(0, 12); el.classList.toggle('fmtbad', !F.blank(el.value) && F.parseStrict(el.value) === null); return; }
     else if (k === 'fin-idesc') U.res.add.desc = v;
     else if (k === 'fin-iamt') { el.value = amtClean(v, 10); U.res.add.amt = el.value; }
     live();
@@ -1219,9 +1187,10 @@
   }
   function live() {
     const q = (sel) => document.querySelector(sel);
+    fmtSweep();
     if (U.cush.dlg) {   // Poduszka: stan przycisku i podgląd celu
       const D = U.cush.dlg, b = q('.modal .primary');
-      if (D.t === 'goal') { const m = cnum(D.m), n = parseInt(D.n, 10), ok = m > 0 && n >= 1 && n <= 120; if (b) b.classList.toggle('dim', !ok); const pv = q('[data-cpv]'); if (pv) pv.textContent = ok ? 'Kwota docelowa: ' + F.money(F.r2(m * n)) : 'Podaj kwotę miesięczną i liczbę miesięcy (1–120).'; }
+      if (D.t === 'goal') { const m = cnum(D.m), n = parseInt(D.n, 10), ok = m > 0 && n >= 1 && n <= 120; if (b) b.classList.toggle('dim', !ok); const pv = q('[data-cpv]'); if (pv) pv.textContent = ok ? 'Kwota docelowa: ' + F.money(F.r2(m * n)) : (fmtBad('fin-cm', D.m) ? '' : 'Podaj kwotę miesięczną i liczbę miesięcy (1–120).'); }
       else if (b) { const pc = cnum(D.pct), ok = pc !== null && pc > 0 && pc <= 100 && (D.t !== 'new' || (String(D.name || '').trim() && cnum(D.amt) !== null)) && (D.t !== 'link' || !!D.aid); b.classList.toggle('dim', !ok); }
     }
     if (U.goals.dlg) { const c = goalCheck(U.goals.dlg), b = q('[data-a=fgsave]'), pv = q('[data-gpv]'); if (b) b.classList.toggle('dim', !c.ok); if (pv) { pv.textContent = c.msg; pv.style.color = c.ok ? 'var(--text-2)' : '#F2D9A0'; } }
@@ -1234,21 +1203,15 @@
       const its = F.items(), ed = its.find((i) => i.id === W.edit.id); if (!ed) return;
       const nv = parseVal(W.edit.val), b = q('[data-a=fweditsave]'), pv = q('[data-pv]'), one = owed(ed.id)[0];
       if (b) b.disabled = !canEdit(ed, one, nv);
-      if (pv) pv.textContent = editPreview(its, ed, one, nv);
+      if (pv) pv.textContent = editPreview(its, ed, one, nv, W.edit.val);
     }
   }
   function onChange(el, k) {
     if (k === 'fin-plan') {   // zapis planu po zatwierdzeniu pola (jak w makiecie)
       const t = String(el.value).trim(), v = t === '' ? 0 : cnum(t), P = U.plan;
-      if (v === null) { P.msg = 'Podaj poprawną kwotę planu.'; P.err = true; A.render(); return; }
+      if (v === null) { P.msg = 'Plan kategorii „' + String(el.getAttribute('aria-label') || '').replace(/^Plan: /, '') + '”: ' + FMT_HINT; P.err = true; A.render(); return; }
       F.planSet(P.scope === 'year' ? String(P.y) : P.ym, el.dataset.cat, v); P.msg = ''; P.err = false; A.render(); return;
     }
-    if (k !== 'fin-xlsx') return;
-    const f = el.files && el.files[0]; el.value = '';
-    if (!f) return;
-    const M = U.imp;
-    if (!/\.xlsx$/i.test(f.name)) { Object.assign(M, { msg: 'Wybierz plik w formacie .xlsx.', err: true, done: null }); A.render(); return; }
-    Object.assign(M, { file: f, pending: { name: f.name, size: f.size }, msg: '', err: false, done: null, parts: null }); A.render();
   }
   function onKey(e) {
     if (e.key !== 'Enter') return false;
@@ -1266,7 +1229,6 @@
     if (U.add) { U.add = null; return true; }
     if (U.worth.edit || U.worth.add) { U.worth.edit = null; U.worth.add = null; return true; }
     if (U.res.add) { U.res.add = null; return true; }
-    if (U.imp.parts) { U.imp.parts = null; return true; }
     return false;
   }
   let addNext = false;   // v57 (R18): skrót „Dodaj wydatek” – okno otwiera się po wejściu na Wydatki
@@ -1298,9 +1260,8 @@
 
   window.FinUI = {
     init(app) { A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions); if (window.PayFrom) window.PayFrom.reg('fadd', { st: () => U.add && U.add.draft, amt: () => (U.add ? F.parseAmt(U.add.draft.amt) : 0), after: () => { if (U.add) addBtns(); } }); },
-    view, navKey, onInput, onChange, onKey, onEscape, onRoute, settingsSection, planMove, openAdd,
+    view, navKey, onInput, onChange, onKey, onEscape, onRoute, planMove, openAdd,
     catsOpen: () => !!U.cats, catsHtml: () => (U.cats ? catsOverlay() : ''),   // v65 (N1): okno kategorii także w oknach wydatku Rozliczeń
     resMonth(m) { U.res.period = 'month'; U.res.mk = m; },   // v47: kafelek „Wynik finansowy” w Podsumowaniu miesiąca
-    resetSettings() { Object.assign(U.imp, { msg: '', done: null, parts: null }); }
   };
 })();

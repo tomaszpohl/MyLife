@@ -101,7 +101,7 @@
     G.refresh();
     const a = G.byStatus('active');
     const rows = a.slice(0, 3).map((g) => {
-      const t = G.tempo(g), nx = G.nextMs(g), p = Math.round(G.gP(g) * 100);
+      const t = G.tempo(g), nx = G.nextMs(g), p = G.pct(G.gP(g));
       return `<button class="tdrow tdgoal" data-a="tdgoal" data-id="${g.id}" aria-label="${esc('Otwórz cel: ' + g.name)}">
           <span aria-hidden="true" class="gdot" style="background:${g.color};margin-top:0"></span>
           <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px"><span style="font-size:14px;line-height:1.3">${esc(g.name)}</span><span class="gbar" style="height:5px" aria-hidden="true"><span style="width:${p}%;background:${g.color}"></span></span><span style="font-size:12px;color:${t.c}">${esc(t.t + (nx && nx.due ? ' · następny: ' + nx.name + ', ' + C.dmy(nx.due).slice(0, 5) : ''))}</span></span>
