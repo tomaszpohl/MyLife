@@ -42,7 +42,7 @@
     const f = (x) => { const dt = new Date(x.t); return pad(dt.getHours()) + ':' + pad(dt.getMinutes()); };
     const fb = {
       d: (() => { const L = C.forDay(T).map((x) => x.task.title); return L.length ? { title: 'Plan dnia: ' + C.tasksWord(L.length), body: L.slice(0, 6).join(', ') } : { title: 'Plan dnia: 4 zadania', body: 'Przegląd samochodu, Spotkanie zespołu, Zakupy, Wizyta u dentysty' }; })(),
-      h: (() => { const L = window.Habits ? window.Habits.forDay(T).map((x) => x.name) : []; return L.length ? { title: 'Nawyki na dziś: ' + L.length, body: L.slice(0, 6).join(', ') } : { title: 'Nawyki na dziś: 5', body: 'Woda 2 l, Czytanie 20 min, Spacer 30 min, Medytacja, Bez słodyczy' }; })()
+      h: (() => { const L = window.Habits ? window.Habits.forDay(T).filter((x) => !x.rem).map((x) => x.name) : []; return L.length ? { title: 'Nawyki na dziś: ' + L.length, body: L.slice(0, 6).join(', ') } : { title: 'Nawyki na dziś: 5', body: 'Woda 2 l, Czytanie 20 min, Spacer 30 min, Medytacja, Bez słodyczy' }; })()
     };
     const g = p.find((x) => x.id[0] === 'g');
     const gx = g ? { when: C.dmy(C.key(new Date(g.t))) + ' 9:00', title: g.title, body: g.body } : { when: '14.11.2026 9:00', title: 'Jutro termin kamienia: 90 kg', body: 'Cel: Zejść do 82 kg' };
@@ -78,7 +78,7 @@
           ${c.task ? `<div class="ntbody">${sample(ex.t.when, ex.t.title, ex.t.body)}</div>` : ''}
         </div>
         <div class="ntcard"><div class="nth"><div class="ico" style="background:#222A14;color:#C8E26B">${ic(18, 1.8, P.hab)}</div><div class="eyebrow">Nawyki</div></div>
-          ${sw('hab', c.hab, 'Lista nawyków na początek dnia', 'Jedno zbiorcze powiadomienie z nawykami zaplanowanymi na ten dzień.', true)}
+          ${sw('hab', c.hab, 'Lista nawyków na początek dnia', 'Jedno zbiorcze powiadomienie z nawykami na ten dzień, bez tych z własnym przypomnieniem.', true)}
           ${c.hab ? `<div class="ntbody">${clock('th-lbl', 'Godzina powiadomienia o nawykach', c.habH, c.habM, 'habH', 'habM')}${sample(pad(c.habH) + ':' + pad(c.habM), ex.h.title, ex.h.body)}</div>` : ''}
         </div>
         <div class="ntcard"><div class="nth"><div class="ico" style="background:#0F2E2B;color:#38D6C0">${ic(18, 1.8, '<circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.2"></circle>')}</div><div class="eyebrow">Cele</div></div>

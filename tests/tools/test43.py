@@ -40,7 +40,7 @@ async def main():
         chk('karta „Dziś” na ekranie głównym', await pg.locator('a.tdcard[href="#/today"]').count()==1)
         await pg.click('a.tdcard'); await pg.wait_for_timeout(150)
         t=await pg.inner_text('main'); await pg.screenshot(path=SH+'today.png', full_page=True)
-        chk('ekran Dziś: 5 sekcji (v56: Cele)', await pg.locator('.tdsec').count()==5)
+        chk('ekran Dziś: 6 sekcji (v56: Cele, v72: Nawyki)', await pg.locator('.tdsec').count()==6)
         chk('zadania: maks. 5 + „Jeszcze 2 zadania”', 'Jeszcze 2 zadania w planie dnia' in t and 'Zrobione 0 z 7' in t)
         chk('posiłki: zjedzone 2', 'Zjedzone 2 z' in t)
         bal=await pg.evaluate("Diet.balance(Core.todayKey())")

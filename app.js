@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v71 · 07.12.2026';
+  const APP_VERSION = 'v72 · 07.12.2026';
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
   const svg = (w, sw, body, extra) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${body}</svg>`;
@@ -1348,12 +1348,13 @@
     if (e.key === 'Escape' && window.FinUI && window.FinUI.onEscape()) { render(); return; }
     if (e.key === 'Escape' && window.TrainUI && route().name === 'train' && window.TrainUI.onEscape()) { render(); return; }
     if (e.key === 'Escape' && window.SettleUI && route().name === 'settle' && window.SettleUI.onEscape()) { render(); return; }
-    if (e.key === 'Escape' && window.HabitsUI && route().name === 'habits' && window.HabitsUI.onEscape()) { render(); return; }
+    if (e.key === 'Escape' && window.HabitsUI && (route().name === 'habits' || route().name === 'today') && window.HabitsUI.onEscape()) { render(); return; }
     if (e.key === 'Escape' && window.GoalsUI && route().name === 'goals' && window.GoalsUI.onEscape()) { render(); return; }
     if (e.key === 'Enter' && window.GoalsUI && route().name === 'goals' && window.GoalsUI.onKey(e)) { e.preventDefault(); return; }
     if (window.SettleUI && e.target.dataset && e.target.dataset.key && window.SettleUI.onKey(e)) return;
     if (window.DietUI && e.target.dataset && e.target.dataset.key && window.DietUI.onKey(e)) return;
     if (window.FinUI && e.target.dataset && e.target.dataset.key && window.FinUI.onKey(e)) return;
+    if (e.target.id === 'h-qty' && e.key === 'Enter') { e.preventDefault(); actions.hqadd(); return; }
     if (e.target.id === 'subnew' && e.key === 'Enter') { e.preventDefault(); S.ui.subDraft = e.target.value.slice(0, 60); actions.fsubadd(); return; }
     if (e.target.id === 'quick' && e.key === 'Enter') {
       const v = e.target.value.trim(); if (!v) return;

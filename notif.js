@@ -2,7 +2,7 @@
    Ustawienia w localStorage['mylife.notif.v1'] = { dayList, dayH, dayM, task, hab, habH, habM, goal (v56) } (domyślnie wszystko włączone, 08:00).
    Jak to działa (aplikacja w przeglądarce nie może sama zaplanować powiadomienia na później):
    1. Telefon układa plan na 7 dni naprzód: lista zadań dnia (o dayH:dayM, tylko gdy są zadania), każde zadanie z godziną
-      (o jego godzinie), lista nawyków (o habH:habM, tylko gdy są nawyki). Pusty dzień – bez powiadomienia (decyzja 20.11.2026).
+      (o jego godzinie), lista nawyków (o habH:habM, tylko gdy są nawyki), przypomnienia nawyków z własną godziną (v72, N25). Pusty dzień – bez powiadomienia (decyzja 20.11.2026).
    2. Treść planu zostaje na telefonie – w pamięci Cache Storage „mylife-notif” (czyta ją service worker).
    3. Do pośrednika (ten sam Worker co dla Polar) trafiają tylko godziny (znaczniki czasu) i adres subskrypcji push.
       O czasie worker wysyła pusty „push” (bez treści), a service worker pokazuje powiadomienia, których pora właśnie minęła.
@@ -13,7 +13,7 @@
   const C = window.Core;
   const KEY = 'mylife.notif.v1', PKEY = 'mylife.notif.push';
   const CACHE = 'mylife-notif', PLAN = 'notif-plan.json';
-  const DAYS = 7, MAXT = 150;
+  const DAYS = 7, MAXT = 200;
   const DEF = { dayList: true, dayH: 8, dayM: 0, task: true, hab: true, habH: 8, habM: 0, goal: true };   // v56: goal – przypomnienia o terminach kamieni
   let cfg = load(), ps = loadP(), timer = null, busy = false;
   const listeners = [];
@@ -33,7 +33,8 @@
     try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
     changed();
   }
-  const anyOn = () => cfg.dayList || cfg.task || cfg.hab || cfg.goal;
+  // v72 (N25): przypomnienie ustawione w nawyku działa niezależnie od przełączników na ekranie Powiadomienia
+  const anyOn = () => cfg.dayList || cfg.task || cfg.hab || cfg.goal || !!(window.Habits && window.Habits.own().some((h) => h.rem));
   const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol !== 'file:';
   const perm = () => ('Notification' in window ? Notification.permission : 'denied');
   const workerUrl = () => String((window.Polar && window.Polar.state().url) || (window.Polar && window.Polar.DEF_URL) || '').trim().replace(/\/+$/, '');
@@ -58,10 +59,14 @@
         if (t > now) out.push({ id: 't|' + x.task.id + '|' + k, t, title: x.task.title, body: 'Zadanie z planu dnia · ' + when + ', ' + pad(+tm[1]) + ':' + tm[2], url: '#/plan/day', tag: 'mylife-t' + x.task.id });
       });
       if (cfg.hab && window.Habits) {
-        const H = window.Habits.forDay(k).filter((h) => !window.Habits.isDone(h, k));
+        const H = window.Habits.forDay(k).filter((h) => !h.rem && !window.Habits.isDone(h, k));   // v72: z własną godziną – osobno
         const t = at(k, cfg.habH, cfg.habM);
         if (H.length && t > now) out.push({ id: 'h|' + k, t, title: 'Nawyki na dziś: ' + H.length, body: names(H.map((h) => h.name)), url: '#/habits', tag: 'mylife-hab' });
       }
+      if (window.Habits) window.Habits.forDay(k).filter((h) => h.rem && !window.Habits.isDone(h, k)).forEach((h) => {
+        const t = at(k, +h.rem.slice(0, 2), +h.rem.slice(3));
+        if (t > now) out.push({ id: 'r|' + h.id + '|' + k, t, title: h.name, body: 'Przypomnienie o nawyku' + (h.goal ? ' · ' + window.Habits.qtyText(h, k) : ''), url: '#/habits', tag: 'mylife-hab' + h.id });
+      });
     }
     // v56 (R16f, makieta Notifications): o 9:00 dzień przed terminem kamienia milowego aktywnego celu i w dniu terminu
     if (cfg.goal && window.Goals) window.Goals.reminders(T, C.addDays(T, DAYS - 1)).forEach((r) => {

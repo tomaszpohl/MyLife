@@ -1,6 +1,7 @@
 /* MyLife – moduł Nawyki: dane (v53, makieta v263–v269: HabitsHome, HabitProgress, HabitEdit; design.md „20.11.2026”).
    localStorage['mylife.habits.v1'] = { version: 1, next, list: [{ id, name, color, days: [1–7] (puste = codziennie; 1 = pon.), from: 'RRRR-MM-DD', sync }],
-                                      log: { 'RRRR-MM-DD': [id nawyku, …] } }.
+                                      log: { 'RRRR-MM-DD': [id nawyku, …] }, qty: { 'RRRR-MM-DD': { id nawyku: [wpisy ilości] } } }.
+   v72: w nawyku opcjonalnie rem: 'GG:MM' (N25, przypomnienie) oraz goal i unit (N26, cel dzienny z ilością). O realizacji dnia decyduje zawsze log.
    Nawyk z aktywności cyklicznej („Dodaj do nawyku” w Treningu, a.habit = true) nie jest kopiowany: terminy = terminy aktywności,
    wykonanie = wykonanie terminu aktywności (TrainRec). Reguła dnia: zrealizowany (wykonany) albo – dzień miniony i niewykonany – porzucony.
    Dane tylko na telefonie; szósty moduł kopii danych (decyzja właściciela z 20.11.2026). */
@@ -10,18 +11,40 @@
   const KEY = 'mylife.habits.v1';
   const ACT_COLOR = '#B9A2FF';
   const RC = () => window.TrainRec;
-  const empty = () => ({ version: 1, next: 1, list: [], log: {} });
+  const empty = () => ({ version: 1, next: 1, list: [], log: {}, qty: {} });
+  // v72 (N26): cel i wpis – większe od zera, najwyżej 100 000, do 2 miejsc po przecinku
+  const MAXQ = 100000;
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const okQ = (v) => typeof v === 'number' && isFinite(v) && r2(v) > 0 && v <= MAXQ;
+  function parseQty(t) {
+    const s = String(t == null ? '' : t).replace(/\s/g, '');
+    if (!/^\d+([.,]\d{1,2})?$/.test(s)) return null;
+    const v = parseFloat(s.replace(',', '.'));
+    return okQ(v) ? v : null;
+  }
+  const okRem = (t) => /^([01]\d|2[0-3]):[0-5][05]$/.test(t || '');
+  // v72: pola opcjonalne nawyku zapisywane tylko wtedy, gdy są ustawione
+  function extras(h, src) {
+    if (okRem(src.rem)) h.rem = src.rem; else delete h.rem;
+    if (okQ(src.goal)) { h.goal = r2(src.goal); h.unit = String(src.unit || '').trim().slice(0, 8); } else { delete h.goal; delete h.unit; }
+    return h;
+  }
   let db = load();
 
   function norm(o) {
     const d = empty();
     if (!o || typeof o !== 'object') return d;
     d.next = Math.max(1, +o.next || 1);
-    d.list = (Array.isArray(o.list) ? o.list : []).filter((h) => h && h.id && h.name).map((h) => ({
+    d.list = (Array.isArray(o.list) ? o.list : []).filter((h) => h && h.id && h.name).map((h) => extras({
       id: +h.id, name: String(h.name).slice(0, 40), color: /^#[0-9A-Fa-f]{6}$/.test(h.color) ? h.color : '#C8E26B',
-      days: (Array.isArray(h.days) ? h.days : []).map(Number).filter((x) => x >= 1 && x <= 7).sort(), from: /^\d{4}-\d{2}-\d{2}$/.test(h.from) ? h.from : C.todayKey(), sync: !!h.sync }));
+      days: (Array.isArray(h.days) ? h.days : []).map(Number).filter((x) => x >= 1 && x <= 7).sort(), from: /^\d{4}-\d{2}-\d{2}$/.test(h.from) ? h.from : C.todayKey(), sync: !!h.sync }, h));
     d.list.forEach((h) => { if (h.id >= d.next) d.next = h.id + 1; });
     if (o.log && typeof o.log === 'object') Object.keys(o.log).forEach((k) => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(o.log[k])) { const v = o.log[k].map(Number).filter(Boolean); if (v.length) d.log[k] = v; } });
+    if (o.qty && typeof o.qty === 'object') Object.keys(o.qty).forEach((k) => {
+      const day = o.qty[k];
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !day || typeof day !== 'object') return;
+      Object.keys(day).forEach((id) => { const v = Array.isArray(day[id]) ? day[id].filter(okQ).map(r2) : []; if (+id && v.length) (d.qty[k] = d.qty[k] || {})[+id] = v; });
+    });
     return d;
   }
   function load() { try { return norm(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return empty(); } }
@@ -41,11 +64,49 @@
     return !h.days.length || h.days.indexOf(dow(k)) >= 0;
   }
   const isDone = (h, k) => (h.act ? !!(h.a.done && h.a.done[k]) : (db.log[k] || []).indexOf(h.id) >= 0);
+  function mark(id, k, on) {
+    const cur = (db.log[k] || []).filter((x) => x !== id);
+    if (on) cur.push(id);
+    if (cur.length) db.log[k] = cur; else delete db.log[k];
+  }
+  // v72 (N26): wpisy ilości
+  const entries = (h, k) => ((db.qty[k] || {})[h.id] || []);
+  const total = (list) => r2(list.reduce((a, v) => a + v, 0));
+  function setEntries(id, k, list) {
+    const day = db.qty[k] || {};
+    if (list.length) day[id] = list; else delete day[id];
+    if (Object.keys(day).length) db.qty[k] = day; else delete db.qty[k];
+  }
+  // Ilość pokazywana w dniu k: suma wpisów; dzień odhaczony bez wpisów (sprzed dodania celu) – pełny cel
+  const amount = (h, k) => (entries(h, k).length ? total(entries(h, k)) : isDone(h, k) ? h.goal : 0);
+  const fmtQ = (v) => String(r2(v)).replace('.', ',');
+  const qtyText = (h, k) => fmtQ(amount(h, k)) + ' z ' + fmtQ(h.goal) + (h.unit ? ' ' + h.unit : '');
+  function addQty(h, k, v) {
+    if (!h || h.act || !h.goal || !okQ(v)) return;
+    let list = entries(h, k).slice();
+    if (!list.length && isDone(h, k)) list = [h.goal];   // dzień odhaczony bez wpisów pokazuje pełny cel – dopisujemy do niego
+    list.push(r2(v));
+    setEntries(h.id, k, list);
+    if (total(list) >= h.goal) mark(h.id, k, true);
+    save();
+  }
+  // Cofnięcie ostatniego wpisu. Dzień przestaje być zrealizowany, gdy ta zmiana zabiera osiągnięty cel albo ostatni wpis
+  // (dzień zaliczony przed podniesieniem celu zostaje zaliczony).
+  function undoQty(h, k) {
+    if (!h || h.act || !h.goal) return;
+    const list = entries(h, k).slice(); if (!list.length) return;
+    const before = total(list);
+    list.pop();
+    setEntries(h.id, k, list);
+    if (!list.length || (before >= h.goal && total(list) < h.goal)) mark(h.id, k, false);
+    save();
+  }
   function setDone(h, k, on) {
     if (h.act) { RC().setDone(h.act, [k], on); if (window.Notif) window.Notif.changed(); return; }
-    const cur = (db.log[k] || []).filter((x) => x !== h.id);
-    if (on) cur.push(h.id);
-    if (cur.length) db.log[k] = cur; else delete db.log[k];
+    // v72 (N26): zaznaczenie dopisuje brakującą do celu ilość (tylko dzień jeszcze niezaznaczony), odznaczenie zeruje ilość dnia
+    if (!on) setEntries(h.id, k, []);
+    else if (h.goal && !isDone(h, k)) { const miss = r2(h.goal - total(entries(h, k))); if (miss > 0) setEntries(h.id, k, entries(h, k).concat([miss])); }
+    mark(h.id, k, on);
     save();
   }
   const toggle = (h, k) => setDone(h, k, !isDone(h, k));
@@ -138,9 +199,13 @@
     if (e.id) {
       const h = db.list.find((x) => x.id === +e.id); if (!h) return null;
       Object.assign(h, { name, color: e.color, days, sync: !!e.sync });
+      extras(h, Object.assign({ rem: h.rem, goal: h.goal, unit: h.unit }, e));
+      // v72 (N26): po zmianie celu minione dni bez zmian; dziś zalicza się, gdy suma sięga nowego celu
+      const T = C.todayKey();
+      if (h.goal && sched(h, T) && entries(h, T).length && total(entries(h, T)) >= h.goal) mark(h.id, T, true);
       save(); return h;
     }
-    const h = { id: db.next++, name, color: e.color, days, from: C.todayKey(), sync: !!e.sync };
+    const h = extras({ id: db.next++, name, color: e.color, days, from: C.todayKey(), sync: !!e.sync }, e);
     db.list.push(h); save(); return h;
   }
   // Usunięcie nawyku własnego – zwraca dane do „Cofnij” (miejsce na liście i dni wykonania).
@@ -148,13 +213,16 @@
     const idx = db.list.findIndex((x) => x.id === +id); if (idx < 0) return null;
     const h = db.list[idx], dates = [];
     Object.keys(db.log).forEach((k) => { if (db.log[k].indexOf(h.id) >= 0) { dates.push(k); db.log[k] = db.log[k].filter((x) => x !== h.id); if (!db.log[k].length) delete db.log[k]; } });
+    const qty = {};
+    Object.keys(db.qty).forEach((k) => { if (db.qty[k][h.id]) { qty[k] = db.qty[k][h.id]; setEntries(h.id, k, []); } });
     db.list.splice(idx, 1); save();
-    return { h: JSON.parse(JSON.stringify(h)), idx, dates };
+    return { h: JSON.parse(JSON.stringify(h)), idx, dates, qty };
   }
   function restore(u) {
     if (!u || !u.h || db.list.some((x) => x.id === u.h.id)) return;
     db.list.splice(Math.min(u.idx, db.list.length), 0, u.h);
     u.dates.forEach((k) => { db.log[k] = (db.log[k] || []).concat([u.h.id]); });
+    Object.keys(u.qty || {}).forEach((k) => setEntries(u.h.id, k, u.qty[k]));
     if (u.h.id >= db.next) db.next = u.h.id + 1;
     save();
   }
@@ -169,5 +237,5 @@
   function wipe() { db = empty(); save(); }
 
   window.Habits = { onChange: (f) => listeners.push(f), KEY, ACT_COLOR, all, own, linked, get, sched, isDone, setDone, toggle, forDay, syncFor, streak, best, daysLabel, range, month,
-    stat, isDaily, goalPct, per30, nameTaken, upsert, remove, restore, unlink, relink, exportData, importData, summary, wipe, dow, reload() { db = load(); } };
+    parseQty, fmtQ, qtyText, amount, entries, addQty, undoQty, stat, isDaily, goalPct, per30, nameTaken, upsert, remove, restore, unlink, relink, exportData, importData, summary, wipe, dow, reload() { db = load(); } };
 })();

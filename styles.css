@@ -2138,3 +2138,27 @@ a.dcard { color: var(--text); }
 .fmtmsg[hidden] { display: none; }
 .bfin.fmt { border-color: #F2D9A0; }
 .bfnote.fmt { color: #F2D9A0; }
+
+/* ---------- v72: nawyki w „Dziś” (N24), przypomnienie (N25), cel z ilością (N26) ---------- */
+.tdbox { flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 8px; border: 2px solid; display: flex; align-items: center; justify-content: center; color: #06222A; }
+.tdrow.tdhab { min-height: 60px; }
+.hqbar { display: block; height: 5px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.hqbar > span { display: block; height: 100%; }
+.tdhab .tdtxt { gap: 4px; }
+.hqplus { flex: none; align-self: center; width: 44px; height: 44px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line-2); color: var(--lime); display: flex; align-items: center; justify-content: center; padding: 0; }
+.hqsheet > * { flex: none; }
+.hqdate { font-size: 13px; color: var(--muted); }
+.hqsum { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; color: var(--muted); }
+.hqsum b { font-family: var(--display); font-size: 32px; }
+.hqrow { display: flex; gap: 10px; align-items: flex-end; }
+.hqrow > .ffield { flex: 1; min-width: 0; gap: 6px; }
+.hqrow > .ffield.unit { flex: none; width: 38%; }
+.hqrow .finput { flex: none; height: 48px; background: var(--bg); }
+.hqadd { flex: none; height: 48px; padding: 0 20px; border-radius: 12px; border: none; background: var(--lime); color: var(--lime-ink); font-size: 15px; font-weight: 600; font-family: inherit; }
+.hqbtn { min-height: 48px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line-2); color: var(--text); font-size: 15px; font-weight: 500; font-family: inherit; }
+.hferr { font-size: 13px; line-height: 1.4; color: var(--danger); }
+.hferr.warn { color: #F2D9A0; }
+.hferr a { color: inherit; text-decoration: underline; }
+.hfnote { font-size: 12px; color: var(--muted); }
+.hform > .ffield, .hform .ntclock { flex: none; }
+

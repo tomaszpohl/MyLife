@@ -1,5 +1,5 @@
 /* MyLife – ekran „Dziś” (v43, makieta v204 – Today). Trasa #/today, karta „Dziś” na ekranie głównym.
-   Cztery sekcje w kolorach modułów: Zadania (Plan dnia), Posiłki (Dieta · Dziennik + Bilans dnia), Aktywności (Trening),
+   Sekcje w kolorach modułów: Zadania (Plan dnia), Nawyki (v72, N24), Posiłki (Dieta · Dziennik + Bilans dnia), Aktywności (Trening),
    Wydatki (Finanse). Dane czytane na żywo z modułów; wiersze są tylko przejściami – zmiany robi się w module. */
 (function () {
   'use strict';
@@ -51,6 +51,23 @@
         ${head('tdplan', 'var(--accent)', P.plan, 'Zadania', 'Zrobione ' + done + ' z ' + list.length)}
         ${list.length ? rows : empty('Brak zadań na dziś.')}
         ${more > 0 ? `<button class="tdmore" data-a="tdplan"><span>${esc('Jeszcze ' + more + ' ' + C.plural(more, 'zadanie', 'zadania', 'zadań') + ' w planie dnia')}</span>${CHEV}</button>` : ''}
+      </section>`;
+  }
+
+  // v72 (N24): nawyki na dziś (własne i z aktywności) – pole odhacza od razu w Nawykach, reszta wiersza otwiera moduł
+  function habitsSection(T) {
+    const H = window.Habits, UI = window.HabitsUI; if (!H || !UI) return '';
+    const list = H.forDay(T), done = list.filter((h) => H.isDone(h, T)).length;
+    const rows = list.map((h) => {
+      const dn = H.isDone(h, T), st = H.streak(h);
+      const sub = (h.goal ? H.qtyText(h, T) + ' · ' : '') + (st > 0 ? 'Seria: ' + st + ' ' + C.plural(st, 'dzień', 'dni', 'dni') : 'Bez serii');
+      return `<div class="tdrow tdrowx tdhab${dn ? ' done' : ''}"><button class="tdchk" role="checkbox" aria-checked="${dn}" data-a="tdhabtog" data-id="${h.id}" aria-label="${esc((dn ? 'Odznacz nawyk: ' : 'Oznacz jako zrobiony: ') + h.name)}"><span class="tdbox" style="border-color:${h.color};background:${dn ? h.color : 'transparent'}">${dn ? CHECK : ''}</span></button>
+        <button class="tdlink" data-a="tdhabits" aria-label="${esc((dn ? 'Zrobione: ' : 'Do zrobienia: ') + h.name + '. Otwórz Nawyki')}"><span class="tdtxt"><span class="t">${esc(h.name)}</span>${h.goal ? UI.qtyBar(h, T) : ''}<span class="s">${esc(sub)}</span></span></button>
+        ${h.goal ? UI.plusBtn(h, T) : ''}<span class="tdchev" aria-hidden="true">${CHEV}</span></div>`;
+    }).join('');
+    return `<section class="tdsec tdhabsec" style="border-color:var(--lime-line)">
+        ${head('tdhabits', 'var(--lime)', UI.icon, 'Nawyki', 'Zrealizowane ' + done + ' z ' + list.length)}
+        ${list.length ? rows : empty('Brak nawyków na dziś. Dodasz je w Nawykach.')}
       </section>`;
   }
 
@@ -115,12 +132,12 @@
 
   function view() {
     const T = C.todayKey(), d = C.parse(T);
-    return `<main class="screen"><div class="topbar">${A.navBtns()}
+    return `<main class="screen" style="position:relative"><div class="topbar">${A.navBtns()}
         <div style="display:flex;flex-direction:column;gap:1px"><h1>Dziś</h1><div style="font-size:12px;color:var(--muted)">${esc(C.DAY_NAME[d.getDay()] + ', ' + C.dmy(T))}</div></div>${A.gearLink('margin-left:auto')}</div>
       <div class="dscroll tdscroll" data-scroll="today">
-        ${tasksSection(T)}${mealsSection(T)}${actsSection(T)}${expSection(T)}${goalsSection()}
-        <div class="tdfoot">Każdy wiersz otwiera swój moduł. Zmiany zrobisz tam, a tu zobaczysz je od razu.</div>
-      </div></main>`;
+        ${tasksSection(T)}${habitsSection(T)}${mealsSection(T)}${actsSection(T)}${expSection(T)}${goalsSection()}
+        <div class="tdfoot">Zadania, posiłki i nawyki odhaczysz tutaj. Dotknięcie wiersza otwiera moduł.</div>
+      </div>${window.HabitsUI ? window.HabitsUI.qtySheet() : ''}</main>`;
   }
   // Karta „Dziś” na ekranie głównym (nad „Moduły”)
   const homeCard = () => `<a class="module tdcard" href="#/today">
@@ -133,6 +150,8 @@
     // v51 (makieta v236): posiłek otwiera swój przepis (w Dzienniku diety); „Wróć” z przepisu zostawia w Dzienniku
     tdrec: (el) => { if (window.DietUI && window.DietUI.openRecipe) window.DietUI.openRecipe(C.todayKey(), el.dataset.slot); A.go('#/diet/journal'); },
     tdmeal: (el) => { window.Diet.markMeal(C.todayKey(), el.dataset.slot, el.dataset.v); A.render(); },
+    tdhabtog: (el) => { const H = window.Habits, h = H.get(el.dataset.id); if (h) H.toggle(h, C.todayKey()); A.render(); },
+    tdhabits: () => A.go('#/habits'),
     tdplan: () => { A.S.sel = C.todayKey(); A.go('#/plan/day'); },
     tdtplan: (el) => A.go('#/train/plan/' + el.dataset.id),
     tddiet: () => { location.hash = '#/diet'; },
