@@ -7,7 +7,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 1. Pracuj na aktualnym kodzie z `https://github.com/tomaszpohl/MyLife` (gałąź `main`), nie na wcześniejszych kopiach ani paczkach.
 2. Uruchom `py tests/run.py` (Linux: `python3 tests/run.py`), żeby znać stan przed zmianą.
 3. Przeczytaj dokumenty projektu dotyczące zmienianego modułu:
-   - Moduł ze specyfikacją w `claude/spec/` (na razie: Nawyki, `claude/spec/nawyki.md`; Planer dnia, `claude/spec/planer.md`; Rozliczenia, `claude/spec/rozliczenia.md`; Cele, `claude/spec/cele.md`; Finanse, `claude/spec/finanse.md`): przeczytaj specyfikację. Pierwszeństwo: decyzja właściciela > specyfikacja > makieta > kod. Specyfikacja ma pierwszeństwo przed `design.md` i dziennikami zmian.
+   - Moduł ze specyfikacją w `claude/spec/` (na razie: Nawyki, `claude/spec/nawyki.md`; Planer dnia, `claude/spec/planer.md`; Rozliczenia, `claude/spec/rozliczenia.md`; Cele, `claude/spec/cele.md`; Finanse, `claude/spec/finanse.md`; Trening, `claude/spec/trening.md`): przeczytaj specyfikację. Pierwszeństwo: decyzja właściciela > specyfikacja > makieta > kod. Specyfikacja ma pierwszeństwo przed `design.md` i dziennikami zmian.
    - Pozostałe moduły: fragmenty `claude/design.md` (wygląd i reguły) oraz historia techniczna: `claude/dev-od-v61.md` (od v61) i `claude/dev.md` (do v60, archiwum). Przy rozbieżności pierwszeństwo ma `design.md`.
 
 ## Jak pracować
@@ -31,7 +31,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 | Dieta | `diet-pdf.js`, `diet-core.js`, `diet-ui.js`, `diet-prod.js`, `diet-scan.js` |
 | Skład ciała | `body-ui.js`, `body-cam.js`, `body-ocr.js`, `ocr-worker.js` |
 | Finanse | `fin-core.js`, `fin-ui.js`, `fin-import.js`, `pay-from.js` |
-| Trening | `train-core.js`, `train-ui.js`, `train-rec.js`, `train-rec-ui.js`, `train-muscles.js` |
+| Trening | `train-core.js`, `train-ui.js`, `train-rec.js`, `train-rec-ui.js`, `train-muscles.js`, `polar.js`, `polar-ui.js`, `polar-sports.js` |
 | Rozliczenia | `settle-core.js`, `settle-ui.js` |
 | Nawyki | `habits-core.js`, `habits-ui.js` |
 | Cele | `goals-core.js`, `goals-ui.js` |
