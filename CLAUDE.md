@@ -44,6 +44,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 - Testy interfejsu: Playwright, widok 390×844. Układ sprawdzają pliki `layout*.py`.
 - Nowa funkcja ma nowy test w `tests/tools/` (`testNN.py`). Ścieżki tylko z `tests/tools/paths.py`.
 - `test42.py` jest pomijany, gdy brak nagrania z kamery.
+- Test nie może zależeć od dnia tygodnia ani od dzisiejszej daty (np. „wczoraj” bywa poza paskiem tygodnia w poniedziałek): dzień ustaw jawnie (np. przez `App.S.sel`), a dane buduj względem ustalonej daty.
 - Czerwony test oznacza błąd do wyjaśnienia. Nie usuwaj i nie osłabiaj sprawdzeń, żeby przeszedł.
 
 ## Nowa wersja
