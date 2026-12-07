@@ -7,8 +7,8 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 1. Pracuj na aktualnym kodzie z `https://github.com/tomaszpohl/MyLife` (gałąź `main`), nie na wcześniejszych kopiach ani paczkach.
 2. Uruchom `py tests/run.py` (Linux: `python3 tests/run.py`), żeby znać stan przed zmianą.
 3. Przeczytaj dokumenty projektu dotyczące zmienianego modułu:
-   - Moduł ze specyfikacją w `claude/spec/` (Nawyki, `claude/spec/nawyki.md`; Planer dnia, `claude/spec/planer.md`; Rozliczenia, `claude/spec/rozliczenia.md`; Cele, `claude/spec/cele.md`; Finanse, `claude/spec/finanse.md`; Trening, `claude/spec/trening.md`; Dieta, `claude/spec/dieta.md`; Platforma – ekran główny, „Dziś”, Podsumowanie, wyszukiwarka, skróty, nawigacja, powiadomienia, Ustawienia i kopia danych, `claude/spec/platforma.md`): przeczytaj specyfikację. Pierwszeństwo: decyzja właściciela > specyfikacja > makieta > kod. Specyfikacja ma pierwszeństwo przed `design.md` i dziennikami zmian.
-   - `claude/design.md` to archiwum (makieta i historia decyzji do v69), nie zmieniamy go. Historia techniczna: `claude/dev-od-v61.md` (od v61) i `claude/dev.md` (do v60, archiwum).
+   - Moduł ze specyfikacją w `claude/spec/` (Nawyki, `claude/spec/nawyki.md`; Planer dnia, `claude/spec/planer.md`; Rozliczenia, `claude/spec/rozliczenia.md`; Cele, `claude/spec/cele.md`; Finanse, `claude/spec/finanse.md`; Trening, `claude/spec/trening.md`; Dieta, `claude/spec/dieta.md`; Platforma – ekran główny, „Dziś”, Podsumowanie, wyszukiwarka, skróty, nawigacja, powiadomienia, Ustawienia i kopia danych, `claude/spec/platforma.md`): przeczytaj specyfikację. Pierwszeństwo: decyzja właściciela > specyfikacja > makieta > kod. Specyfikacja ma pierwszeństwo przed dawnym `design.md` i dziennikami zmian.
+   - Dawne `design.md` (makieta i historia decyzji do v69) i `dev.md` (historia do v60) są archiwum poza projektem i repozytorium; nie są potrzebne do pracy. Historia techniczna od v61: `claude/dev-od-v61.md`.
 
 ## Jak pracować
 - Gdy potrzebna jest decyzja, zapytaj. Nie rozstrzygaj sam i nie zmieniaj nic poza zleconym zakresem.
@@ -50,7 +50,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 ## Nowa wersja
 1. Podbij `VERSION` w `sw.js` (`mylife-vN`) i `APP_VERSION` w `app.js`.
 2. Nowy plik aplikacji dodaj do `index.html` i do listy plików offline w `sw.js`.
-3. Dopisz wpis na górze `claude/dev-od-v61.md` (`claude/dev.md` to archiwum do v60 – nie zmieniaj go) i w „Historii zmian” w `README.md`. Zaktualizuj specyfikację w `claude/spec/`, jeśli zmieniło się opisane w niej zachowanie (także przez zmianę w innym module).
+3. Dopisz krótki wpis (ok. 10 linii: zakres, decyzje, testy, niesprawdzone; format w `claude/wydawanie.md`) na górze `claude/dev-od-v61.md`. Szczegóły techniczne daj do commita, nie do wpisu. Nie dopisuj „Historii zmian” w `README.md`. Zaktualizuj specyfikację w `claude/spec/`, jeśli zmieniło się opisane w niej zachowanie (także przez zmianę w innym module).
 4. Uruchom wszystkie testy.
 5. Dostarcz tylko pełną paczkę `mylife-pwa-vN.zip`: aplikacja razem z `tests/` (bez `tests/out/`) i `.gitignore`.
 6. Wypisz pliki usunięte w tej wersji (kopiowanie paczki ich nie usuwa).
