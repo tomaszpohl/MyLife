@@ -2126,3 +2126,9 @@ a.dcard { color: var(--text); }
 /* v69 (N13): zły zapis liczby w formularzu treningu – bursztynowa ramka pola i komunikat pod nim (jak Finanse N8) */
 .tin.fmtbad { border-color: #F2D9A0; }
 .terr.tfmt { color: #F2D9A0; line-height: 1.4; }
+
+/* v70 (N16–N18): zły zapis liczby w Diecie – bursztynowa ramka pola i komunikat pod nim (jak Finanse N8, Trening N13) */
+.wkg.fmtbad, .quick.fmtbad { border-color: #F2D9A0; }
+.fmtmsg[hidden] { display: none; }
+.bfin.fmt { border-color: #F2D9A0; }
+.bfnote.fmt { color: #F2D9A0; }

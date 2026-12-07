@@ -21,6 +21,10 @@
 
   // ---------- Formatowanie ----------
   const nrm = (t) => String(t || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '');
+  // v70 (N16): ścisły zapis liczb – kcal: do 1 miejsca, masa sztuki i ilość: do 2 miejsc po przecinku. `orig` = wartość zapisana wcześniej, niezmieniona w polu, przyjmowana bez zmian.
+  const sn = (v, dec, orig) => { const s = String(v == null ? '' : v).trim(); if (s === '') return null; if (orig != null && s === orig) return num(s); const r = D.sNum(s, dec); return r === null ? NaN : r; };
+  const fbad = (v, dec, orig) => String(v == null ? '' : v).trim() !== '' && isNaN(sn(v, dec, orig));
+  const MSG = { kcal: 'Kcal: wpisz np. 395 albo 395,5.', piece: 'Masa sztuki: wpisz np. 24 albo 24,25.', pcQ: 'Masa sztuki: wpisz np. 30 albo 30,25.', szt: 'Liczba sztuk: wpisz np. 2 albo 2,5 (do 2 miejsc po przecinku).', amt: 'Ilość: wpisz np. 150 albo 150,5 (do 2 miejsc po przecinku).' };
   const num = (v) => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? NaN : n; };
   const fq = (n) => D.fmtNum(Math.round(n * 10) / 10);
   const kcalTxt = (p) => (p.kcal100 == null ? 'brak kcal w bazie' : fq(p.kcal100) + ' kcal / 100 ' + p.unit);
@@ -78,11 +82,12 @@
 
   // ---------- Formularz produktu ----------
   function formCheck(F) {
-    const k = num(F.kcal), pc = F.piece ? num(F.piece) : null;
-    const kcalOk = String(F.kcal).trim() !== '' && !isNaN(k) && k >= 0 && k <= 900;
+    const kF = fbad(F.kcal, 1, F.kcalO), pF = fbad(F.piece, 2, F.pieceO);
+    const k = kF ? NaN : sn(F.kcal, 1, F.kcalO), pc = String(F.piece).trim() === '' ? null : (pF ? NaN : sn(F.piece, 2, F.pieceO));
+    const kcalOk = String(F.kcal).trim() !== '' && !kF && !isNaN(k) && k >= 0 && k <= 900;
     const eanOk = !F.ean || eanValid(F.ean);
-    const pieceOk = pc == null || (!isNaN(pc) && pc > 0 && pc <= 5000);
-    return { k, pc, kcalOk, eanOk, pieceOk, ok: !!String(F.name).trim() && kcalOk && eanOk && pieceOk };
+    const pieceOk = pc == null || (!pF && !isNaN(pc) && pc > 0 && pc <= 5000);
+    return { k, pc, kF, pF, kcalOk, eanOk, pieceOk, ok: !!String(F.name).trim() && kcalOk && eanOk && pieceOk };
   }
   const calcNote = (F, c) => (c.kcalOk ? (c.pc > 0 ? '1 sztuka = ' + fq(c.pc) + ' ' + F.unit + ' → ' + Math.round(c.k * c.pc / 100) + ' kcal.' : '100 ' + F.unit + ' → ' + fq(c.k) + ' kcal.') : 'Aplikacja zapisuje tylko kcal – bez białka, tłuszczu i węglowodanów.');
   function formView() {
@@ -96,12 +101,14 @@
           <div style="display:flex;gap:8px"><input id="pf-ean" class="finput" type="text" inputmode="numeric" maxlength="14" placeholder="13 cyfr" value="${esc(F.ean)}" data-in="diet-prod-ean"><button class="pscanbtn" data-a="pfscan" aria-label="Zeskanuj kod">${ic(20, 1.8, P.bars)}</button></div>
           ${(F.tried && !c.eanOk) ? '<div class="perr">Kod EAN ma 8 albo 13 cyfr.</div>' : ''}${F.dup ? `<div class="perr">Ten kod ma już produkt „${esc(F.dup)}”.</div>` : ''}</div>
         <div class="pfld"><label for="pf-kcal" class="plab" id="pf-kcal-l">kcal na 100 ${unitUp}</label>
-          <div style="display:flex;gap:8px"><input id="pf-kcal" class="finput" type="text" inputmode="decimal" maxlength="5" placeholder="Np. 395" value="${esc(F.kcal)}" data-in="diet-prod-kcal">
+          <div style="display:flex;gap:8px"><input id="pf-kcal" class="finput${c.kF ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="7" placeholder="Np. 395" value="${esc(F.kcal)}" data-in="diet-prod-kcal">
             <div class="seg punit" role="radiogroup" aria-label="Jednostka">${['g', 'ml'].map((u) => `<button role="radio" aria-checked="${F.unit === u}" class="${F.unit === u ? 'on' : ''}" data-a="pfunit" data-v="${u}">${u}</button>`).join('')}</div></div>
-          ${(F.tried && !c.kcalOk) ? `<div class="perr">Podaj kcal na 100 ${F.unit} (0–900). Białka, tłuszczu i węglowodanów aplikacja nie zapisuje.</div>` : ''}</div>
+          <div class="fmtmsg" id="pf-kcal-f" role="alert"${c.kF ? '' : ' hidden'}>${MSG.kcal}</div>
+          ${(F.tried && !c.kcalOk && !c.kF) ? `<div class="perr">Podaj kcal na 100 ${F.unit} (0–900). Białka, tłuszczu i węglowodanów aplikacja nie zapisuje.</div>` : ''}</div>
         <div class="pfld"><label for="pf-piece" class="plab">Masa jednej sztuki (opcjonalnie)</label>
-          <div style="display:flex;align-items:center;gap:8px"><input id="pf-piece" class="finput" type="text" inputmode="decimal" maxlength="6" placeholder="Np. 24" value="${esc(F.piece)}" data-in="diet-prod-piece"><span style="flex:none;font-size:14px;color:var(--muted)">${F.unit}</span></div>
-          ${(F.tried && !c.pieceOk) ? '<div class="perr">Masa sztuki: liczba większa od 0 albo puste.</div>' : ''}
+          <div style="display:flex;align-items:center;gap:8px"><input id="pf-piece" class="finput${c.pF ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="7" placeholder="Np. 24" value="${esc(F.piece)}" data-in="diet-prod-piece"><span style="flex:none;font-size:14px;color:var(--muted)">${F.unit}</span></div>
+          <div class="fmtmsg" id="pf-piece-f" role="alert"${c.pF ? '' : ' hidden'}>${MSG.piece}</div>
+          ${(F.tried && !c.pieceOk && !c.pF) ? '<div class="perr">Masa sztuki: liczba większa od 0 albo puste.</div>' : ''}
           <div class="pnote">Pozwala wpisywać w Dzienniku ilość w sztukach. Bez niej aplikacja zapyta o masę przy pierwszym użyciu.</div></div>
         <div id="pf-calc" style="font-size:13px;line-height:1.45;color:var(--muted)">${esc(calcNote(F, c))}</div>
         ${F.src === 'off' && F.id ? '<div class="pedited">Wartość zmieniona ręcznie – pozostanie taka przy ponownym pobraniu z Open Food Facts.</div>' : ''}
@@ -114,10 +121,11 @@
     const c = formCheck(F), b = document.getElementById('pf-save'), n = document.getElementById('pf-calc');
     if (b) { b.classList.toggle('dim', !c.ok); b.setAttribute('aria-disabled', String(!c.ok)); }
     if (n) n.textContent = calcNote(F, c);
+    [['pf-kcal', 'pf-kcal-f', c.kF], ['pf-piece', 'pf-piece-f', c.pF]].forEach(([i, m, on]) => { const e = document.getElementById(i), g = document.getElementById(m); if (e) e.classList.toggle('fmtbad', !!on); if (g) g.hidden = !on; });
   }
   const blankForm = (o) => Object.assign({ id: null, name: '', ean: '', kcal: '', unit: 'g', piece: '', src: 'own', edited: false, tried: false, back: null, dup: '' }, o || {});
-  const formOf = (p, back) => blankForm({ id: p.id, name: p.name, ean: p.ean || '', kcal: p.kcal100 == null ? '' : String(p.kcal100).replace('.', ','), unit: p.unit, piece: p.pieceG ? String(p.pieceG).replace('.', ',') : '', src: p.src, edited: p.edited, back });
-  const formOff = (o, back) => blankForm({ name: o.name, ean: o.ean || '', kcal: o.kcal100 == null ? '' : String(o.kcal100).replace('.', ','), unit: o.unit || 'g', piece: o.pieceG ? String(o.pieceG).replace('.', ',') : '', src: 'off', back });
+  const formOf = (p, back) => { const f = blankForm({ id: p.id, name: p.name, ean: p.ean || '', kcal: p.kcal100 == null ? '' : String(p.kcal100).replace('.', ','), unit: p.unit, piece: p.pieceG ? String(p.pieceG).replace('.', ',') : '', src: p.src, edited: p.edited, back }); f.kcalO = f.kcal; f.pieceO = f.piece; return f; };
+  const formOff = (o, back) => { const f = blankForm({ name: o.name, ean: o.ean || '', kcal: o.kcal100 == null ? '' : String(o.kcal100).replace('.', ','), unit: o.unit || 'g', piece: o.pieceG ? String(o.pieceG).replace('.', ',') : '', src: 'off', back }); f.kcalO = f.kcal; f.pieceO = f.piece; return f; };
   // Produkt z OFF z kcal – zapis od razu (działa potem offline)
   const saveOff = (o) => D.prodByEan(normEan(o.ean)) || D.prodUpsert({ ean: normEan(o.ean), name: o.name, kcal100: o.kcal100, unit: o.unit, pieceG: o.pieceG, src: 'off' });
 
@@ -271,10 +279,12 @@
   function sheetQty(H) {
     const p = D.prodGet(H.pid);
     if (!p) return { ok: false };
-    const amt = num(H.amt), needPiece = H.unit === 'szt' && !p.pieceG, piece = needPiece ? num(H.piece) : p.pieceG;
-    const okAmt = !isNaN(amt) && amt > 0 && amt <= 9999, okPiece = !needPiece || (!isNaN(piece) && piece > 0 && piece <= 5000);
+    // v70 (N16): ilość i masa sztuki – ścisły zapis do 2 miejsc; ilość z edycji wpisu, niezmieniona w polu, przyjmowana bez zmian
+    const aF = fbad(H.amt, 2, H.amtO), needPiece = H.unit === 'szt' && !p.pieceG, pF = needPiece && fbad(H.piece, 2);
+    const amt = aF ? NaN : sn(H.amt, 2, H.amtO), piece = needPiece ? (pF ? NaN : sn(H.piece, 2)) : p.pieceG;
+    const okAmt = !aF && amt != null && !isNaN(amt) && amt > 0 && amt <= 9999, okPiece = !needPiece || (!pF && piece != null && !isNaN(piece) && piece > 0 && piece <= 5000);
     const ok = okAmt && okPiece, kcal = ok ? D.prodKcal(p, amt, H.unit, piece) : null;
-    return { p, amt, piece, needPiece, ok, kcal };
+    return { p, amt, piece, needPiece, aF, pF, ok, kcal };
   }
   const qtyNote = (H, q) => (q.ok ? (H.unit === 'szt' ? fq(q.amt) + ' szt. × ' + fq(q.piece) + ' ' + q.p.unit + ' = ' + fq(q.amt * q.piece) + ' ' + q.p.unit : fq(q.amt) + ' ' + q.p.unit) + ' · wliczone do „Zjedzone” w bilansie' : (q.needPiece && !(q.piece > 0) ? 'Podaj masę jednej sztuki.' : 'Podaj ilość większą od 0.'));
   function sheetView() {
@@ -300,8 +310,8 @@
       const unitLbl = p.unit === 'ml' ? 'ml' : 'g';
       body = `<div class="dcard"><div style="font-size:16px;font-weight:600;line-height:1.3">${esc(p.name)}</div><div style="font-size:13px;color:var(--coral)">${esc(kcalTxt(p))}</div></div>
         <div class="pfld"><div class="plab">Ilość w</div><div class="seg" role="radiogroup" aria-label="Jednostka ilości">${[['szt', 'Sztuki'], [unitLbl, unitLbl === 'ml' ? 'Mililitry' : 'Gramy']].map(([v, l]) => `<button role="radio" aria-checked="${H.unit === v}" class="${H.unit === v ? 'on' : ''}" data-a="jpunit" data-v="${v}">${l}</button>`).join('')}</div></div>
-        <div class="pfld"><label for="jp-amt" class="plab">${H.unit === 'szt' ? 'Liczba sztuk' : 'Ilość (' + unitLbl + ')'}</label><input id="jp-amt" class="finput" type="text" inputmode="decimal" maxlength="6" value="${esc(H.amt)}" data-in="diet-prod-amt"></div>
-        ${q.needPiece ? `<div class="pneedpc"><label for="jp-piece" style="font-size:13px;color:var(--gold-text)">Ile waży jedna sztuka (${unitLbl})?</label><input id="jp-piece" class="finput" type="text" inputmode="decimal" maxlength="6" placeholder="Np. 30" value="${esc(H.piece)}" data-in="diet-prod-pc"><div style="font-size:12px;line-height:1.4;color:#D9C48A">Pytam tylko raz – masa zapisze się w produkcie.</div></div>` : ''}
+        <div class="pfld"><label for="jp-amt" class="plab">${H.unit === 'szt' ? 'Liczba sztuk' : 'Ilość (' + unitLbl + ')'}</label><input id="jp-amt" class="finput${q.aF ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="7" value="${esc(H.amt)}" data-in="diet-prod-amt"><div class="fmtmsg" id="jp-amt-f" role="alert"${q.aF ? '' : ' hidden'}>${H.unit === 'szt' ? MSG.szt : MSG.amt}</div></div>
+        ${q.needPiece ? `<div class="pneedpc"><label for="jp-piece" style="font-size:13px;color:var(--gold-text)">Ile waży jedna sztuka (${unitLbl})?</label><input id="jp-piece" class="finput${q.pF ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="7" placeholder="Np. 30" value="${esc(H.piece)}" data-in="diet-prod-pc"><div class="fmtmsg" id="jp-pc-f" role="alert"${q.pF ? '' : ' hidden'}>${MSG.pcQ}</div><div style="font-size:12px;line-height:1.4;color:#D9C48A">Pytam tylko raz – masa zapisze się w produkcie.</div></div>` : ''}
         <div class="dcard pres${q.ok ? ' ok' : ''}" id="jp-res"><div class="eyebrow">Do bilansu dnia</div><div class="v" id="jp-kcal">${q.ok ? q.kcal + ' kcal' : '—'}</div><div id="jp-note" style="font-size:12px;color:var(--muted)">${esc(qtyNote(H, q))}</div></div>`;
       foot = `<div class="footbar"><button class="primary pcoral${q.ok ? '' : ' dim'}" id="jp-save" data-a="jpsave" aria-disabled="${!q.ok}">${isEdit ? 'Zapisz zmiany' : 'Dodaj do dziennika'}</button></div>`;
     }
@@ -315,6 +325,7 @@
     if (v) v.textContent = q.ok ? q.kcal + ' kcal' : '—';
     if (n) n.textContent = qtyNote(H, q);
     if (c) c.classList.toggle('ok', q.ok);
+    [['jp-amt', 'jp-amt-f', q.aF], ['jp-piece', 'jp-pc-f', q.pF]].forEach(([i, m, on]) => { const e = document.getElementById(i), g = document.getElementById(m); if (e) e.classList.toggle('fmtbad', !!on); if (g) g.hidden = !on; });
     if (b) { b.classList.toggle('dim', !q.ok); b.setAttribute('aria-disabled', String(!q.ok)); }
   }
   const toQty = (p, extra) => { U.sh = Object.assign({}, U.sh, { step: 'qty', pid: p.id, unit: p.pieceG ? 'szt' : p.unit, amt: p.pieceG ? '1' : '100', piece: '', edit: null, msg: '' }, extra || {}); U.scan = null; };
@@ -408,7 +419,7 @@
       const H = U.sh; if (!H) return;
       const q = sheetQty(H); if (!q.ok) return;
       if (q.needPiece) D.prodUpsert(Object.assign({}, q.p, { pieceG: q.piece }));
-      const e = { pid: q.p.id, name: q.p.name, qty: Math.round(q.amt * 10) / 10, unit: H.unit, kcal: q.kcal };
+      const e = { pid: q.p.id, name: q.p.name, qty: Math.round(q.amt * 100) / 100, unit: H.unit, kcal: q.kcal };
       if (H.edit) D.updateProd(H.k, H.edit, e); else D.addProd(H.k, e);
       U.sh = null; R();
     },
@@ -416,7 +427,7 @@
       const k = jk(), x = D.jday(k).prods.find((y) => y.id === el.dataset.id); if (!x) return;
       const p = D.prodGet(x.pid);
       if (!p) { A.toast('Produktu nie ma już w bazie – usuń wpis i dodaj go ponownie.'); return; }
-      U.jundo = null; U.sh = { step: 'qty', k, pid: p.id, unit: x.unit, amt: String(x.qty).replace('.', ','), piece: '', edit: x.id, q: '', msg: '' }; R();
+      U.jundo = null; U.sh = { step: 'qty', k, pid: p.id, unit: x.unit, amt: String(x.qty).replace('.', ','), amtO: String(x.qty).replace('.', ','), piece: '', edit: x.id, q: '', msg: '' }; R();
     },
     jpdel: (el) => { U.jundo = D.removeProd(jk(), el.dataset.id); R(); },
     jpundo: () => { if (U.jundo) { D.restoreProd(U.jundo); U.jundo = null; R(); } }
@@ -441,14 +452,14 @@
     if (F) {
       if (k === 'diet-prod-name') F.name = v.slice(0, 60);
       else if (k === 'diet-prod-ean') { el.value = v.replace(/\D/g, '').slice(0, 14); F.ean = el.value; F.dup = ''; }
-      else if (k === 'diet-prod-kcal') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 5); F.kcal = el.value; }
-      else if (k === 'diet-prod-piece') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 6); F.piece = el.value; }
+      else if (k === 'diet-prod-kcal') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 7); F.kcal = el.value; }
+      else if (k === 'diet-prod-piece') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 7); F.piece = el.value; }
       formLive();
       return;
     }
     const H = U.sh;
-    if (H && k === 'diet-prod-amt') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 6); H.amt = el.value; qtyLive(); }
-    else if (H && k === 'diet-prod-pc') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 6); H.piece = el.value; qtyLive(); }
+    if (H && k === 'diet-prod-amt') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 7); H.amt = el.value; qtyLive(); }
+    else if (H && k === 'diet-prod-pc') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 7); H.piece = el.value; qtyLive(); }
   }
   function onKey(e) {
     if (e.key !== 'Enter') return false;

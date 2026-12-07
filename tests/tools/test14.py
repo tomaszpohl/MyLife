@@ -10,6 +10,7 @@ async def importPdf(pg):
     if await pg.locator('[data-a=dpickpdf]').count()==0: await pg.click('[data-a=dsetgroup]')
     async with pg.expect_file_chooser() as fc: await pg.click('[data-a=dpickpdf]')
     await (await fc.value).set_files(PDF); await pg.click('[data-a=dimport]'); await pg.wait_for_selector('.modal-wrap', timeout=60000)
+    if await pg.locator('[data-a=ddupok]').count(): await pg.click('[data-a=ddupok]'); await pg.wait_for_timeout(100)   # v70 (N19): ten sam plik po raz drugi – okno „Taki jadłospis już jest”
     await pg.click('[data-a=dfirstok]'); await pg.wait_for_timeout(150)
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')

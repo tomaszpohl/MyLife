@@ -29,7 +29,6 @@
     const s = Math.abs(n).toFixed(dec).replace('.', ','), p = s.split(',');
     return (n < 0 ? '−' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (p[1] ? ',' + p[1] : '');
   }
-  const parseNum = (t) => { const v = parseFloat(String(t).replace(/\s/g, '').replace(',', '.')); return isFinite(v) ? v : null; };
   const dl = (iso) => C.dmy(iso);
   const dlong = (iso) => DN[C.parse(iso).getDay()] + ', ' + dl(iso);
   const unitTxt = (m) => (m.unit === '' ? '' : m.unit === '%' ? '%' : ' ' + m.unit);
@@ -43,14 +42,18 @@
   // ---------- Okno „Odczytane wartości” / „Nowy pomiar” / „Edytuj pomiar” ----------
   function revState() {
     const r = B.rev, M = D.BODY, T = today();
-    const parsed = M.map((m) => (r.vals[m.id] === '' ? null : parseNum(r.vals[m.id])));
-    const bad = M.map((m, i) => r.vals[m.id] !== '' && (parsed[i] === null || parsed[i] < m.min || parsed[i] > m.max));
+    // v70 (N16): ścisły zapis – liczba miejsc po przecinku wg wskaźnika (waga, BMI, tkanka, masy, TBW: 1; tłuszcz trzewny i BMR: liczba całkowita)
+    const parsed = M.map((m) => (r.vals[m.id] === '' ? null : D.sNum(r.vals[m.id], m.dec)));
+    const fmtBad = M.map((m) => D.fmtBadNum(r.vals[m.id], m.dec));
+    const bad = M.map((m, i) => fmtBad[i] || (r.vals[m.id] !== '' && (parsed[i] === null || parsed[i] < m.min || parsed[i] > m.max)));
     const cnt = parsed.filter((x) => x !== null).length;
     const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.date <= T && r.date >= '2020-01-01';
     const clash = dateOk && r.date !== r.orig && D.bodyList().some((x) => x.d === r.date);
-    return { parsed, bad, cnt, dateOk, clash, ok: !bad.some(Boolean) && cnt > 0 && dateOk };
+    return { parsed, bad, fmtBad, cnt, dateOk, clash, ok: !bad.some(Boolean) && cnt > 0 && dateOk };
   }
+  const FMT_EX = { weight: '72 albo 72,4', bmi: '24 albo 24,5', fat: '21 albo 21,5', fatmass: '15 albo 15,5', ffm: '60 albo 60,5', tbw: '45 albo 45,5', visc: '7', bmr: '1650' };
   function fieldNote(m, i, st) {
+    if (st.fmtBad[i]) return { cls: 'fmt', text: m.name + ': ' + (m.dec ? 'wpisz np. ' + FMT_EX[m.id] + '.' : 'wpisz liczbę całkowitą (np. ' + FMT_EX[m.id] + ').') };
     if (st.bad[i]) return { cls: 'bad', text: 'Wartość poza zakresem (' + fmt(m.min, m.dec) + '–' + fmt(m.max, m.dec) + (m.unit ? ' ' + m.unit : '') + ').' };
     if (B.rev.miss[m.id] && B.rev.vals[m.id] === '') return { cls: 'miss', text: 'Nie udało się odczytać – wpisz ręcznie albo zostaw puste.' };
     if (B.rev.unsure && B.rev.unsure[m.id] && B.rev.vals[m.id] === B.rev.read[m.id]) return { cls: 'miss', text: 'Odczyt niepewny – porównaj z wydrukiem.' };
@@ -104,7 +107,7 @@
     const st = revState();
     D.BODY.forEach((m, i) => {
       const n = fieldNote(m, i, st), inp = document.getElementById('bf-' + m.id), note = document.getElementById('bfn-' + m.id);
-      if (inp) { inp.classList.toggle('bad', !!n && n.cls === 'bad'); inp.classList.toggle('miss', !!n && n.cls === 'miss'); }
+      if (inp) { inp.classList.toggle('bad', !!n && n.cls === 'bad'); inp.classList.toggle('miss', !!n && n.cls === 'miss'); inp.classList.toggle('fmt', !!n && n.cls === 'fmt'); }
       if (note) { note.className = 'bfnote ' + (n ? n.cls : ''); note.textContent = n ? n.text : ''; }
     });
     const b = document.getElementById('bdsave'); if (b) b.disabled = !st.ok;

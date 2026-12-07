@@ -63,6 +63,9 @@
     save();
     return m;
   }
+  // v70 (N19): duplikat po treści – te same dni (posiłek, kcal, nazwa dania) i ten sam cel kcal; nazwa pliku bez znaczenia; tylko jadłospisy z listy (bez usuniętych)
+  const menuSig = (days, dishes, kcal) => JSON.stringify([kcal || null, (days || []).map((d) => (d.meals || []).map((x) => [x.slot, x.kcal, (dishes && dishes[x.dish] ? dishes[x.dish].name : '')]))]);
+  const dupMenu = (parsed) => { const s = menuSig(parsed.days, parsed.dishes, parsed.kcalTarget); return menus().find((m) => menuSig(m.days, m.dishes, m.kcalTarget) === s) || null; };
   // ---------- Podobne składniki przy imporcie (v14) ----------
   // Grupy nazw składników z jednego pliku o wspólnym pierwszym słowie (decyzja właściciela: szeroko, tylko w obrębie pliku).
   // Pierwsze słowo bez wielkości liter i polskich znaków, skrócone do 5 liter („pomidor” = „pomidory”).
@@ -355,7 +358,7 @@
   const prodByEan = (ean) => (ean ? db.products.list.find((p) => p.ean === String(ean)) || null : null);
   const eanOk = (e) => !e || /^(\d{8}|\d{12}|\d{13})$/.test(String(e));
   function prodUpsert(p) {
-    const P = db.products, o = { ean: String(p.ean || ''), name: String(p.name || '').trim().slice(0, 80), kcal100: Math.round(+p.kcal100 * 10) / 10, unit: p.unit === 'ml' ? 'ml' : 'g', pieceG: p.pieceG > 0 ? Math.round(+p.pieceG * 10) / 10 : null };
+    const P = db.products, o = { ean: String(p.ean || ''), name: String(p.name || '').trim().slice(0, 80), kcal100: Math.round(+p.kcal100 * 10) / 10, unit: p.unit === 'ml' ? 'ml' : 'g', pieceG: p.pieceG > 0 ? Math.round(+p.pieceG * 100) / 100 : null };
     if (!o.name || !(o.kcal100 >= 0)) return null;
     if (o.ean) { const d = P.list.find((x) => x.ean === o.ean && x.id !== p.id); if (d) return { dup: d }; }
     let x = p.id ? prodGet(p.id) : null;
@@ -466,6 +469,9 @@
   // ---------- Skład ciała (v16) ----------
   // Pomiar: { d: 'RRRR-MM-DD', t: 'GG:MM' (z wydruku, opcjonalnie), v: { weight, bmi, fat, fatmass, ffm, tbw, visc, bmr }, fatR, massR }.
   // Jeden pomiar na dzień – zapis w tym samym dniu zastępuje poprzedni. Osobno od Wagi (decyzja właściciela).
+  // v70 (N16): ścisły zapis liczby – cyfry, po nich opcjonalnie przecinek lub kropka i do `dec` cyfr (dec 0 = tylko liczba całkowita); inaczej null.
+  const sNum = (t, dec) => { const s = String(t == null ? '' : t).replace(/\s/g, ''); return (dec ? new RegExp('^\\d+([.,]\\d{1,' + dec + '})?$') : /^\d+$/).test(s) ? parseFloat(s.replace(',', '.')) : null; };
+  const fmtBadNum = (t, dec) => String(t == null ? '' : t).trim() !== '' && sNum(t, dec) === null;
   const BODY = [
     { id: 'weight', name: 'Waga', unit: 'kg', dec: 1, good: 0, min: 30, max: 250 },
     { id: 'bmi', name: 'BMI', unit: '', dec: 1, good: 0, min: 10, max: 60 },
@@ -497,8 +503,8 @@
 
   window.Diet = {
     load, save, onChange: (fn) => listeners.push(fn),
-    fmtNum, dayShort, dateLong, dateDots, slotShort,
-    menus, getMenu, addMenu, similarGroups, applyMerges, aliasOf, simKey, deleteMenu, restoreMenu, renameMenu, actText, menuInfo, status, activate, cancelPlan, currentMenu, actOn,
+    sNum, fmtBadNum, fmtNum, dayShort, dateLong, dateDots, slotShort,
+    menus, getMenu, addMenu, dupMenu, similarGroups, applyMerges, aliasOf, simKey, deleteMenu, restoreMenu, renameMenu, actText, menuInfo, status, activate, cancelPlan, currentMenu, actOn,
     planFor, slotOptions, setOverride,
     jday, markMeal, addDev, removeDev, addActivity, removeActivity, updateDev, updateActivity, stats, firstJournalDay: firstEntryDay, recEntry, dayActs, bodyCount: (fromK, toK) => bodyList().filter((e) => !fromK || (e.d >= fromK && e.d <= toK)).length,
     weights, setWeight, removeWeight,

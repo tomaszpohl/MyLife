@@ -427,6 +427,7 @@
       // v31: wpis z aktywności cyklicznych (bez usuwania) + wpisy ręczne; suma liczy oba.
       const allActs = D.dayActs(k);
       const mins = allActs.reduce((t, a) => t + (a.min || 0), 0), kms = allActs.reduce((t, a) => t + (a.km || 0), 0);
+      const aC = actCheck(Jn);   // v70 (N16, N18)
       const actTotal = (mins || kms) ? 'Razem ' + [mins ? mins + ' min' : '', kms ? D.fmtNum(kms) + ' km' : ''].filter(Boolean).join(' · ') : '';
       body = `<div class="navrow" style="margin:-4px 0 -11px">
           <button class="iconbtn soft" data-a="djnav" data-d="-1" aria-label="Poprzedni dzień">${I.prev}</button>
@@ -448,9 +449,10 @@
           ${allActs.length ? allActs.map((e) => { const t = D.actText(e, ' · '); if (e.auto) return `<div class="jentry"><div style="flex:1;display:flex;flex-direction:column;gap:2px;padding:4px 0"><div>${esc(t)}</div><div class="jauto">${J.rep}<span>${e.str ? 'Z treningu siłowego (dane z Polar Flow dołączone do treningu)' : e.polar ? 'Z treningu Polar (synchronizacja)' : 'Z aktywności cyklicznych (zmienisz w Treningu lub w planie dnia)'}</span></div></div></div>`; return `<div class="jentry${Jn.actEdit === e.id ? ' editing' : ''}"><div style="flex:1">${esc(t)}</div>${penBtn('djacted', e.id, t, Jn.actEdit === e.id)}<button class="iconbtn soft" data-a="djactdel" data-id="${e.id}" aria-label="Usuń wpis: ${esc(t)}">${J.trash}</button></div>`; }).join('') : '<div class="para">Brak aktywności tego dnia.</div>'}
           ${Jn.actEdit ? `<div class="jedbar"><span>Edytujesz aktywność</span><button data-a="djactedno">Anuluj edycję</button></div>` : ''}
           <input class="quick" style="flex:none" type="text" aria-label="Rodzaj aktywności (wymagane)" placeholder="Rodzaj, np. spacer" value="${esc(Jn.actName)}" data-in="diet-actname">
-          <div class="jadd"><input class="quick" type="text" inputmode="numeric" maxlength="3" aria-label="Czas w minutach (opcjonalnie)" placeholder="Czas (min)" value="${esc(Jn.actMin)}" data-in="diet-actmin">
-            <input class="quick" type="text" inputmode="decimal" maxlength="5" aria-label="Dystans w kilometrach (opcjonalnie)" placeholder="Dystans (km)" value="${esc(Jn.actKm)}" data-in="diet-actkm">
-            <button class="plus${Jn.actName.trim() ? '' : ' off'}" data-a="djactadd" aria-disabled="${!Jn.actName.trim()}" aria-label="${Jn.actEdit ? 'Zapisz zmiany aktywności' : 'Dodaj aktywność'}">${Jn.actEdit ? J.check : J.plus}</button></div>
+          <div class="jadd"><input class="quick${aC.minBad ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="5" aria-label="Czas w minutach (opcjonalnie)" placeholder="Czas (min)" value="${esc(Jn.actMin)}" data-in="diet-actmin">
+            <input class="quick${aC.kmBad ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="6" aria-label="Dystans w kilometrach (opcjonalnie)" placeholder="Dystans (km)" value="${esc(Jn.actKm)}" data-in="diet-actkm">
+            <button class="plus${Jn.actName.trim() && aC.ok ? '' : ' off'}" data-a="djactadd" aria-disabled="${!(Jn.actName.trim() && aC.ok)}" aria-label="${Jn.actEdit ? 'Zapisz zmiany aktywności' : 'Dodaj aktywność'}">${Jn.actEdit ? J.check : J.plus}</button></div>
+          <div class="fmtmsg" id="actmsg" role="alert"${aC.msgs.length ? '' : ' hidden'}>${actMsgHtml(aC)}</div>
           <div style="font-size:12px;line-height:1.4;color:var(--dim)">Wymagany jest tylko rodzaj aktywności. Czas i dystans są opcjonalne. Wpis zmienisz ołówkiem. Wykonane aktywności cykliczne dopisują się same jako jeden wpis sumaryczny.</div></div>`;
       body += balCard(k, T);
     } else {
@@ -486,13 +488,47 @@
       <div class="dscroll" data-scroll="diet-journal-${Jn.tab}">${body}</div>${rec}${Jn.tab === 'day' && window.ProdUI ? window.ProdUI.sheet() : ''}</main>`;
   }
 
+  // ---------- v70 (N16–N18): ścisły zapis liczb: Waga i aktywność ----------
+  // Waga: do 1 miejsca po przecinku, 20–400 kg. Zły zapis i zakres: komunikat pod polem, ramka, zapis zablokowany.
+  const WMSG_F = 'Waga: wpisz np. 72 albo 72,4.', WMSG_R = 'Waga: 20–400 kg.';
+  function weightInfo(t) {
+    const fmt = D.fmtBadNum(t, 1), cur = fmt ? NaN : (D.sNum(t, 1) === null ? NaN : D.sNum(t, 1));
+    return { fmt, cur, msg: fmt ? WMSG_F : (!isNaN(cur) && (cur < 20 || cur > 400) ? WMSG_R : '') };
+  }
+  // Aktywność: czas 1–600 min (liczba całkowita) albo puste, dystans 0,1–999,9 km (wpis do 2 miejsc, zapis zaokrąglony do 0,1) albo puste.
+  // Wpis zapisany wcześniej (edycja ołówkiem) z niezmienionym polem jest przyjmowany bez zmian.
+  const AMSG = { minF: 'Czas: liczba całkowita minut (np. 45).', minR: 'Czas: 1–600 min (puste = brak).', kmF: 'Dystans: cyfry, ewentualnie przecinek i do 2 miejsc po przecinku (np. 5,25). Zapisze się zaokrąglony do 0,1 km.', kmR: 'Dystans: 0,1–999,9 km (puste = brak).' };
+  function actCheck(Jn) {
+    const s1 = String(Jn.actMin).trim(), s2 = String(Jn.actKm).trim(), o = Jn.actEdit && Jn.actOrig ? Jn.actOrig : {};
+    const r = { min: 0, km: 0, minBad: false, kmBad: false, msgs: [] };
+    if (s1 !== '') {
+      if (s1 === o.min) r.min = Math.round(parseFloat(s1.replace(',', '.'))) || 0;
+      else { const v = D.sNum(s1, 0); if (v === null) { r.minBad = true; r.msgs.push(AMSG.minF); } else if (v < 1 || v > 600) { r.minBad = true; r.msgs.push(AMSG.minR); } else r.min = v; }
+    }
+    if (s2 !== '') {
+      if (s2 === o.km) r.km = Math.round(parseFloat(s2.replace(',', '.')) * 100) / 100 || 0;
+      else { const v = D.sNum(s2, 2); if (v === null) { r.kmBad = true; r.msgs.push(AMSG.kmF); } else if (v < 0.1 || v > 999.9) { r.kmBad = true; r.msgs.push(AMSG.kmR); } else r.km = Math.round(v * 10) / 10; }
+    }
+    r.ok = !r.minBad && !r.kmBad;
+    return r;
+  }
+  const actMsgHtml = (r) => r.msgs.map((m) => '<div>' + esc(m) + '</div>').join('');
+  function actLive() {
+    const Jn = U.journal, r = actCheck(Jn), mi = document.querySelector('[data-in="diet-actmin"]'), ki = document.querySelector('[data-in="diet-actkm"]');
+    if (mi) mi.classList.toggle('fmtbad', r.minBad);
+    if (ki) ki.classList.toggle('fmtbad', r.kmBad);
+    const m = document.getElementById('actmsg'); if (m) { m.innerHTML = actMsgHtml(r); m.hidden = !r.msgs.length; }
+    const b = document.querySelector('[data-a=djactadd]'), off = !Jn.actName.trim() || !r.ok;
+    if (b) { b.classList.toggle('off', off); b.setAttribute('aria-disabled', String(off)); }
+  }
+
   // ---------- Waga ----------
   function viewWeight() {
     const W = U.weight, T = today(), list = D.weights();
     const todayE = list.find((x) => x.k === T);
     const prev = list.filter((x) => x.k < T).slice(-1)[0];
     if (W.kg === '') W.kg = todayE ? D.fmtNum(todayE.kg, 1) : prev ? D.fmtNum(prev.kg, 1) : '';
-    const cur = parseFloat(String(W.kg).replace(',', '.'));
+    const wi = weightInfo(W.kg), cur = wi.cur;
     const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + D.fmtNum(Math.abs(v), 1);
     let deltaText = '', deltaSub = 'pierwszy wpis';
     if (prev && !isNaN(cur)) { const dl = Math.round((cur - prev.kg) * 10) / 10; deltaText = dl === 0 ? 'bez zmian' : sign(dl) + ' kg'; deltaSub = 'względem ' + C.dmy(prev.k) + ' (' + D.fmtNum(prev.kg, 1) + ' kg)'; }
@@ -532,10 +568,11 @@
       <div class="dscroll" data-scroll="diet-weight">
         <div class="dcard accent"><div class="dhead"><div class="eyebrow">Waga na dziś</div><div style="font-size:12px;color:var(--muted)">${esc(D.dayShort(T, true))}</div></div>
           <div class="wrow"><button class="round" data-a="dwstep" data-d="-1" aria-label="Zmniejsz o 0,1 kg">−</button>
-            <div style="display:flex;align-items:baseline;gap:6px"><input class="wkg" type="text" inputmode="decimal" maxlength="5" aria-label="Waga w kilogramach" placeholder="0,0" value="${esc(W.kg)}" data-in="diet-kg"><span style="color:var(--muted)">kg</span></div>
+            <div style="display:flex;align-items:baseline;gap:6px"><input class="wkg${wi.msg ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="5" aria-label="Waga w kilogramach" placeholder="0,0" value="${esc(W.kg)}" data-in="diet-kg"><span style="color:var(--muted)">kg</span></div>
             <button class="round" data-a="dwstep" data-d="1" aria-label="Zwiększ o 0,1 kg">+</button></div>
+          <div class="fmtmsg" id="wmsg" role="alert"${wi.msg ? '' : ' hidden'}>${esc(wi.msg)}</div>
           <div class="wdelta"><div class="t" style="color:${deltaText && deltaText !== 'bez zmian' ? 'var(--accent)' : '#C9D3DF'}">${esc(deltaText)}</div><div class="s">${esc(deltaSub)}</div></div>
-          <button class="primary" style="flex:none" data-a="dwsave"${isNaN(cur) ? ' disabled' : ''}>${todayE ? 'Zaktualizuj wpis na dziś' : 'Zapisz wagę na dziś'}</button>
+          <button class="primary${wi.msg ? ' dim' : ''}" id="wsave" style="flex:none" data-a="dwsave" aria-disabled="${!!wi.msg}"${isNaN(cur) && !wi.msg ? ' disabled' : ''}>${todayE ? 'Zaktualizuj wpis na dziś' : 'Zapisz wagę na dziś'}</button>
           ${W.saved ? `<div class="okbox" role="status">${I.ok}<span>Zapisano wpis na dziś</span></div>` : ''}</div>
         <div class="dcard"><div class="dhead"><div class="eyebrow">Wykres</div><div style="font-size:12px;color:var(--muted)">${esc(chartSub)}</div></div>${chart}</div>
         <div class="dcard tight"><div class="eyebrow" style="padding-bottom:6px">Historia wpisów</div>${hist || '<div class="para">Brak wpisów.</div>'}</div>
@@ -586,9 +623,19 @@
         ${St.expMsg ? `<div class="okbox" role="status">${St.expErr ? I.warn : I.ok}<span>${esc(St.expMsg)}</span></div>` : ''}
           </div></div>` : ''}
       </section>
-      ${St.parsed ? (St.sim ? similarDialog() : firstDayDialog()) : ''}`;
+      ${St.parsed ? (St.dup ? dupDialog() : St.sim ? similarDialog() : firstDayDialog()) : ''}`;
   }
   // Okno „Pierwszy dzień diety” (makieta: Ustawienia → Import diety).
+  // v70 (N19): okno „Taki jadłospis już jest” – po odczycie PDF, przed „Pierwszym dniem diety”
+  function dupDialog() {
+    const St = U.settings, m = St.dup, s = D.status(m);
+    return `<div class="modal-wrap" role="dialog" aria-modal="true" aria-label="Taki jadłospis już jest">
+      <div class="modal">
+        <div style="font-family:var(--display);font-size:18px;font-weight:600">Taki jadłospis już jest</div>
+        <div style="font-size:14px;line-height:1.5;color:var(--text-2)">Plik „${esc(St.fileName)}” ma te same dni co jadłospis „${esc(m.name)}” (${esc(s.label.toLowerCase())}). Dodać drugi taki sam?</div>
+        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="ddupcancel">Anuluj</button><button class="primary" style="height:48px" data-a="ddupok">Dodaj mimo to</button></div>
+      </div></div>`;
+  }
   function firstDayDialog() {
     const St = U.settings, n = St.parsed.days.length, f = St.firstDay;
     const order = [...Array(n)].map((_, i) => 'Dzień ' + (((f - 1 + i) % n) + 1)).join(' → ');
@@ -752,13 +799,14 @@
     // v32 (makieta 09.11.2026): edycja odstępstwa i aktywności – wpis wczytany do formularza pod listą
     djdeved: (el) => { const Jn = U.journal, e = D.jday(Jn.k).devs.find((x) => x.id === el.dataset.id); if (!e) return; Jn.devEdit = e.id; Jn.dev = e.text; R(); const f = document.querySelector('[data-in="diet-dev"]'); if (f) f.focus(); },
     djdevedno: () => { const Jn = U.journal; Jn.devEdit = null; Jn.dev = ''; R(); },
-    djacted: (el) => { const Jn = U.journal, e = D.jday(Jn.k).acts.find((x) => x.id === el.dataset.id); if (!e) return; Jn.actEdit = e.id; Jn.actName = e.name; Jn.actMin = e.min ? String(e.min) : ''; Jn.actKm = e.km ? String(e.km).replace('.', ',') : ''; Jn.actErr = false; R(); const f = document.querySelector('[data-in="diet-actname"]'); if (f) f.focus(); },
+    djacted: (el) => { const Jn = U.journal, e = D.jday(Jn.k).acts.find((x) => x.id === el.dataset.id); if (!e) return; Jn.actEdit = e.id; Jn.actName = e.name; Jn.actMin = e.min ? String(e.min) : ''; Jn.actKm = e.km ? String(e.km).replace('.', ',') : ''; Jn.actOrig = { min: Jn.actMin, km: Jn.actKm }; Jn.actErr = false; R(); const f = document.querySelector('[data-in="diet-actname"]'); if (f) f.focus(); },
     djactedno: () => { const Jn = U.journal; Jn.actEdit = null; Jn.actName = Jn.actMin = Jn.actKm = ''; Jn.actErr = false; R(); },
     djactadd: () => {
       // v7: wymagany tylko rodzaj; czas i dystans opcjonalne (puste = 0, nie są pokazywane).
-      const Jn = U.journal, name = Jn.actName.trim(), min = parseInt(Jn.actMin, 10) || 0, km = parseFloat(String(Jn.actKm).replace(',', '.')) || 0;
+      const Jn = U.journal, name = Jn.actName.trim(), ck = actCheck(Jn), min = ck.min, km = ck.km;
       if (!name) return;   // v52: przycisk nieaktywny do czasu wpisania rodzaju (makieta)
-      if (Jn.actEdit) D.updateActivity(Jn.k, Jn.actEdit, name, min, Math.round(km * 100) / 100); else D.addActivity(Jn.k, name, min, Math.round(km * 100) / 100);
+      if (!ck.ok) return;  // v70 (N16, N18): zły zapis albo poza granicami – komunikat pod polem, zapis zablokowany
+      if (Jn.actEdit) D.updateActivity(Jn.k, Jn.actEdit, name, min, km); else D.addActivity(Jn.k, name, min, km);
       Jn.actName = Jn.actMin = Jn.actKm = ''; Jn.actErr = false; Jn.actEdit = null; R();
     },
     djactdel: (el) => { const Jn = U.journal; D.removeActivity(Jn.k, el.dataset.id); if (Jn.actEdit === el.dataset.id) { Jn.actEdit = null; Jn.actName = Jn.actMin = Jn.actKm = ''; Jn.actErr = false; } R(); },
@@ -767,12 +815,13 @@
     djsortpick: (el) => { U.journal.sort = el.dataset.v; U.journal.sortOpen = false; R(); },
     // Waga
     dwstep: (el) => {
-      const W = U.weight; let v = parseFloat(String(W.kg).replace(',', '.'));
+      const W = U.weight, wi = weightInfo(W.kg); if (wi.fmt) return;   // v70 (N16): przy złym zapisie ± nic nie robią, komunikat zostaje
+      let v = wi.cur;
       if (isNaN(v)) { const l = D.weights().slice(-1)[0]; v = l ? l.kg : 70; }
       v = Math.max(20, Math.min(400, Math.round((v + 0.1 * +el.dataset.d) * 10) / 10));
       W.kg = D.fmtNum(v, 1); W.saved = false; R();
     },
-    dwsave: () => { const v = parseFloat(String(U.weight.kg).replace(',', '.')); if (isNaN(v) || v < 20 || v > 400) return; D.setWeight(today(), v); U.weight.saved = true; U.weight.tip = null; R(); },
+    dwsave: () => { const wi = weightInfo(U.weight.kg), v = wi.cur; if (isNaN(v) || wi.msg) return; D.setWeight(today(), v); U.weight.saved = true; U.weight.tip = null; R(); },
     dwdel: (el) => { D.removeWeight(el.dataset.k); U.weight.tip = null; if (el.dataset.k === today()) U.weight.kg = ''; R(); },
     dwtip: (el) => { U.weight.tip = +el.dataset.i; R(); },
     // Ustawienia
@@ -800,6 +849,7 @@
       try {
         St.parsed = await readPdf(St.file);
         St.fileName = St.file.name; St.fileSize = St.file.size; St.firstDay = 1;
+        St.dup = D.dupMenu(St.parsed);   // v70 (N19)
       } catch (e) {
         console.error(e);
         St.impMsg = 'Nie udało się odczytać jadłospisu z tego pliku. ' + (e && e.message ? e.message : '') + ' Aplikacja odczytuje jadłospisy w układzie „Indywidualny plan żywieniowy” (dni, posiłki, tabele składników).';
@@ -807,8 +857,10 @@
       }
       St.busy = false; R();
     },
+    ddupok: () => { U.settings.dup = null; R(); },
+    ddupcancel: () => { const St = U.settings; St.dup = null; St.parsed = null; St.sim = null; St.pending = null; St.file = null; R(); },
     dfirst: (el) => { U.settings.firstDay = +el.dataset.n; R(); },
-    dfirstcancel: () => { const St = U.settings; St.parsed = null; St.sim = null; R(); },
+    dfirstcancel: () => { const St = U.settings; St.parsed = null; St.sim = null; St.dup = null; R(); },
     dfirstok: () => {
       const St = U.settings; if (!St.parsed) return;
       // v14: najpierw okno „Podobne składniki” (gdy są grupy); zapamiętane połączenia są od razu zaznaczone.
@@ -842,15 +894,17 @@
     const St = U.settings;
     const m = D.addMenu(St.parsed, St.fileName, St.fileSize, St.firstDay);
     St.impMsg = 'Zaimportowano plik „' + St.fileName + '” jako jadłospis „' + m.name + '”. Pierwszym dniem diety jest Dzień ' + m.startDay + '.' + (merged ? ' Połączono podobne składniki: ' + merged + ' ' + C.plural(merged, 'grupa', 'grupy', 'grup') + '.' : '') + ' Jadłospis dodano do listy ze statusem nieaktywny.';
-    St.impErr = false; St.parsed = null; St.sim = null; St.pending = null; St.file = null; R();
+    St.impErr = false; St.parsed = null; St.sim = null; St.dup = null; St.pending = null; St.file = null; R();
   }
 
   // ---------- Wejście z pól tekstowych ----------
   // v45 (makieta v208): „Dodaj wydatek” na liście zakupów – kwota (wymagana), opis, data (kalendarz, do dziś), kategoria (domyślnie Jedzenie)
+  const SHXP_FMT = 'Kwota wydatku: wpisz np. 1234, 1234,5 albo 1234,56.';
   function shopXpCheck(X) {
-    const a = parseFloat(String(X.amt).replace(/\s/g, '').replace(',', '.'));
-    const err = !isFinite(a) || a <= 0 ? 'Podaj kwotę większą od zera.' : !X.cat ? 'Wybierz kategorię.' : '';
-    return { a: Math.round(a * 100) / 100, err };
+    // v70 (N16): ścisły zapis kwoty jak Finanse N8 (cyfry, po nich opcjonalnie przecinek lub kropka i 1–2 cyfry)
+    const F = window.Fin, a = F.parseStrict(X.amt), fmt = !F.blank(X.amt) && a === null;
+    const err = fmt ? SHXP_FMT : a === null || a <= 0 ? 'Podaj kwotę większą od zera.' : !X.cat ? 'Wybierz kategorię.' : '';
+    return { a: a === null ? NaN : a, err, fmt };
   }
   // v57 (R17): „Płatność z” – blokada bez potwierdzenia przy za małym saldzie aktywa
   const shopPfB = (X, c) => !!(window.PayFrom && window.PayFrom.blocked(X, c.err ? 0 : c.a));
@@ -858,14 +912,14 @@
     const X = U.shop.xp, F = window.Fin, cats = F.activeCats(), c = shopXpCheck(X);
     return `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="Dodaj wydatek">
       <div style="display:flex;align-items:center;justify-content:space-between"><div style="font-family:var(--display);font-size:20px;font-weight:600">Dodaj wydatek</div><button class="iconbtn soft" style="margin:-8px -8px -8px 0" data-a="dshxpno" aria-label="Zamknij">${A.svg(16, 2, '<path d="M6 6l12 12M18 6 6 18"></path>')}</button></div>
-      <label class="shxpf"><span class="eyebrow">Kwota (zł)</span><input class="finput" type="text" inputmode="decimal" maxlength="12" placeholder="0,00" value="${esc(X.amt)}" data-in="diet-shxp-amt" autocomplete="off"></label>
+      <label class="shxpf"><span class="eyebrow">Kwota (zł)</span><input class="finput${c.fmt ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="9" placeholder="0,00" value="${esc(X.amt)}" data-in="diet-shxp-amt" autocomplete="off"><div class="fmtmsg" id="shxpfmt" data-fmtfor="diet-shxp-amt" role="alert"${c.fmt ? '' : ' hidden'}>${esc(SHXP_FMT)}</div></label>
       <label class="shxpf"><span class="eyebrow">Opis</span><input class="finput" type="text" maxlength="60" value="${esc(X.desc)}" data-in="diet-shxp-desc" autocomplete="off"></label>
       <div class="shxpf"><span class="eyebrow">Data</span>${A.dateBtn(X.d, 'dshxpdate', '', 'Data wydatku')}</div>
       <div class="shxpf" style="gap:8px"><div class="dhead" style="min-height:0"><span class="eyebrow">Kategoria</span><button class="flink" data-a="dshxpcats">Kategorie: ${F.catMode() === 'custom' ? 'Własne' : 'Domyślne'} · zmień</button></div>
         ${!cats.length ? '<div style="font-size:13px;color:#F2D9A0;line-height:1.4">Nie masz jeszcze własnych kategorii. Dotknij „zmień” i dodaj pierwszą.</div>' : ''}
         ${shopCatDropdown(X, cats)}</div>
       ${window.PayFrom ? window.PayFrom.html('shxp', X, c.err ? 0 : c.a) : ''}
-      <div id="shxphint" style="font-size:13px;line-height:1.4;color:${c.err ? '#F2D9A0' : 'var(--muted)'}">${esc(c.err || 'Wydatek trafi do Finanse · Wydatki. Kwoty nie da się wyliczyć z listy (brak cen).')}</div>
+      <div id="shxphint" style="font-size:13px;line-height:1.4;color:${c.err && !c.fmt ? '#F2D9A0' : 'var(--muted)'}">${esc((c.fmt ? '' : c.err) || 'Wydatek trafi do Finanse · Wydatki. Kwoty nie da się wyliczyć z listy (brak cen).')}</div>
       <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="dshxpno">Anuluj</button><button id="shxpok" class="primary" style="flex:1;height:48px" data-a="dshxpok"${c.err || shopPfB(X, c) ? ' disabled' : ''}>Dodaj wydatek</button></div>
     </div></div>`;
   }
@@ -885,13 +939,15 @@
   function shopXpLive() {
     const X = U.shop.xp; if (!X) return; const c = shopXpCheck(X);
     const h = document.getElementById('shxphint'), b = document.getElementById('shxpok');
-    if (h) { h.textContent = c.err || 'Wydatek trafi do Finanse · Wydatki. Kwoty nie da się wyliczyć z listy (brak cen).'; h.style.color = c.err ? '#F2D9A0' : 'var(--muted)'; }
+    const he = c.fmt ? '' : c.err, fm = document.getElementById('shxpfmt'), fi = document.querySelector('[data-in="diet-shxp-amt"]');
+    if (fm) fm.hidden = !c.fmt; if (fi) fi.classList.toggle('fmtbad', !!c.fmt);
+    if (h) { h.textContent = he || 'Wydatek trafi do Finanse · Wydatki. Kwoty nie da się wyliczyć z listy (brak cen).'; h.style.color = he ? '#F2D9A0' : 'var(--muted)'; }
     if (b) b.disabled = !!c.err || shopPfB(X, c);
   }
   function onInput(el, k) {
     if (k.indexOf('diet-prod-') === 0) { if (window.ProdUI) window.ProdUI.onInput(el, k); return; }
     const v = el.value;
-    if (k === 'diet-shxp-amt' && U.shop.xp) { el.value = v.replace(/[^\d,.]/g, '').slice(0, 12); U.shop.xp.amt = el.value; if (window.PayFrom) window.PayFrom.live('shxp'); else shopXpLive(); return; }
+    if (k === 'diet-shxp-amt' && U.shop.xp) { el.value = v.replace(/[^\d,.]/g, '').slice(0, 9); U.shop.xp.amt = el.value; if (window.PayFrom) window.PayFrom.live('shxp'); else shopXpLive(); return; }
     if (k === 'diet-shxp-desc' && U.shop.xp) { U.shop.xp.desc = v.slice(0, 60); return; }
     if (k === 'diet-shxp-catq' && U.shop.xp) {   // filtrowanie bez przerysowania (pole zachowuje fokus)
       U.shop.xp.q = v.slice(0, 24); const q = nrm(U.shop.xp.q); let n = 0;
@@ -907,9 +963,14 @@
     }
     else if (k === 'diet-dev') U.journal.dev = v;
     else if (k === 'diet-actname') { U.journal.actName = v; const b = document.querySelector('[data-a=djactadd]'); if (b) { b.classList.toggle('off', !v.trim()); b.setAttribute('aria-disabled', String(!v.trim())); } }
-    else if (k === 'diet-actmin') { el.value = v.replace(/\D/g, '').slice(0, 3); U.journal.actMin = el.value; }
-    else if (k === 'diet-actkm') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 5); U.journal.actKm = el.value; }
-    else if (k === 'diet-kg') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 5); U.weight.kg = el.value; U.weight.saved = false; }
+    else if (k === 'diet-actmin') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 5); U.journal.actMin = el.value; actLive(); }
+    else if (k === 'diet-actkm') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 6); U.journal.actKm = el.value; actLive(); }
+    else if (k === 'diet-kg') {
+      el.value = v.replace(/[^\d,.]/g, '').slice(0, 5); U.weight.kg = el.value; U.weight.saved = false;
+      const wi = weightInfo(el.value), m = document.getElementById('wmsg'), b = document.getElementById('wsave');
+      el.classList.toggle('fmtbad', !!wi.msg); if (m) { m.textContent = wi.msg; m.hidden = !wi.msg; }
+      if (b) { b.classList.toggle('dim', !!wi.msg); b.setAttribute('aria-disabled', String(!!wi.msg)); b.disabled = isNaN(wi.cur) && !wi.msg; }
+    }
   }
   function onChange(el, k) {
     if (k === 'diet-kg') R();
