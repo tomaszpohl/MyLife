@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v72 · 07.12.2026';
+  const APP_VERSION = 'v73 · 07.12.2026';
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
   const svg = (w, sw, body, extra) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${body}</svg>`;
@@ -1295,7 +1295,12 @@
       case 'date': if (el.value) { d.date = el.value; render(); } break;
       case 'time': d.time = /^([01]\d|2[0-3]):[0-5]\d$/.test(el.value) ? el.value : ''; render(); break;
       case 'enddate': r.repeat.endDate = el.value || null; render(); break;
-      case 'count': r.repeat.count = Math.max(1, parseInt(el.value, 10) || 1); r.repeat.endMode = 'count'; render(); break;
+      case 'count': {   // v73: bez przerysowania – inaczej „Gotowe” dotknięte zaraz po wpisaniu przepadało
+        r.repeat.count = Math.max(1, parseInt(el.value, 10) || 1); r.repeat.endMode = 'count'; el.value = r.repeat.count;
+        app.querySelectorAll('[data-a=end]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.v === 'count')));
+        const dp = app.querySelector('[data-a=renddate]'); if (dp) dp.remove();
+        break;
+      }
       case 'import': {
         const f = el.files && el.files[0]; if (!f) return;
         const want = S.bk && S.bk.mode === 'load' ? { tasks: S.bk.tasks, diet: S.bk.diet, fin: S.bk.fin, train: S.bk.train, settle: S.bk.settle, habits: S.bk.habits, goals: S.bk.goals, sc: S.bk.sc } : { tasks: true, diet: true, fin: true, train: true, settle: true, habits: true, goals: true, sc: true };

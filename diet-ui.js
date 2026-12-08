@@ -560,15 +560,28 @@
   }
 
   // ---------- Waga ----------
+  const wSign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + D.fmtNum(Math.abs(v), 1);
+  // v73 (N27): porównanie z poprzednim wpisem i wartość startowa pola – wspólne dla widoku i odświeżania bez przerysowania
+  const wPrev = () => D.weights().filter((x) => x.k < today()).slice(-1)[0];
+  function wDefault() { const e = D.weights().find((x) => x.k === today()) || wPrev(); return e ? D.fmtNum(e.kg, 1) : ''; }
+  function wDeltaHtml(cur) {
+    const prev = wPrev(); let text = '', sub = 'pierwszy wpis';
+    if (prev && !isNaN(cur)) { const dl = Math.round((cur - prev.kg) * 10) / 10; text = dl === 0 ? 'bez zmian' : wSign(dl) + ' kg'; sub = 'względem ' + C.dmy(prev.k) + ' (' + D.fmtNum(prev.kg, 1) + ' kg)'; }
+    return `<div class="t" style="color:${text && text !== 'bez zmian' ? 'var(--accent)' : '#C9D3DF'}">${esc(text)}</div><div class="s">${esc(sub)}</div>`;
+  }
+  // v73 (N27): pole Wagi nie przerysowuje ekranu – inaczej przycisk znika w trakcie dotknięcia i dotknięcie przepada
+  function wLive(el) {
+    const wi = weightInfo(el.value), m = document.getElementById('wmsg'), b = document.getElementById('wsave'), d = document.querySelector('.wdelta'), okb = document.querySelector('.wrow ~ .okbox');
+    el.classList.toggle('fmtbad', !!wi.msg); if (m) { m.textContent = wi.msg; m.hidden = !wi.msg; }
+    if (b) { b.classList.toggle('dim', !!wi.msg); b.setAttribute('aria-disabled', String(!!wi.msg)); b.disabled = isNaN(wi.cur) && !wi.msg; }
+    if (d) d.innerHTML = wDeltaHtml(wi.cur);
+    if (okb) okb.remove();
+  }
   function viewWeight() {
     const W = U.weight, T = today(), list = D.weights();
     const todayE = list.find((x) => x.k === T);
-    const prev = list.filter((x) => x.k < T).slice(-1)[0];
-    if (W.kg === '') W.kg = todayE ? D.fmtNum(todayE.kg, 1) : prev ? D.fmtNum(prev.kg, 1) : '';
+    if (W.kg === '') W.kg = wDefault();
     const wi = weightInfo(W.kg), cur = wi.cur;
-    const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + D.fmtNum(Math.abs(v), 1);
-    let deltaText = '', deltaSub = 'pierwszy wpis';
-    if (prev && !isNaN(cur)) { const dl = Math.round((cur - prev.kg) * 10) / 10; deltaText = dl === 0 ? 'bez zmian' : sign(dl) + ' kg'; deltaSub = 'względem ' + C.dmy(prev.k) + ' (' + D.fmtNum(prev.kg, 1) + ' kg)'; }
     // Wykres
     let chart = '<div class="para">Brak wpisów.</div>';
     if (list.length) {
@@ -592,13 +605,13 @@
       </div>`;
     }
     const first = list[0];
-    const chartSub = list.length > 1 ? 'Od ' + C.dmy(first.k) + ' · ' + sign(Math.round((list[list.length - 1].kg - first.kg) * 10) / 10) + ' kg' : 'brak wcześniejszych wpisów';
+    const chartSub = list.length > 1 ? 'Od ' + C.dmy(first.k) + ' · ' + wSign(Math.round((list[list.length - 1].kg - first.kg) * 10) / 10) + ' kg' : 'brak wcześniejszych wpisów';
     const hist = list.slice().reverse().map((e, i, arr) => {
       const older = arr[i + 1];
       const dl = older ? Math.round((e.kg - older.kg) * 10) / 10 : null;
       const cls = dl == null || dl === 0 ? '' : dl < 0 ? 'down' : 'up';
       return `<div class="whist"><div style="flex:1;min-width:0">${esc(C.dmy(e.k))}${e.k === T ? ' (dziś)' : ''}</div><div style="font-family:var(--display);font-weight:600">${D.fmtNum(e.kg, 1)} kg</div>
-        <div class="wdl ${cls}">${dl == null ? 'pierwszy' : dl === 0 ? 'bez zmian' : sign(dl) + ' kg'}</div>
+        <div class="wdl ${cls}">${dl == null ? 'pierwszy' : dl === 0 ? 'bez zmian' : wSign(dl) + ' kg'}</div>
         <button class="iconbtn soft wdel" data-a="dwdel" data-k="${e.k}" aria-label="Usuń wpis wagi z ${esc(C.dmy(e.k))}">${A.svg(16, 2, '<path d="M6 6l12 12M18 6 6 18"></path>')}</button></div>`;
     }).join('');
     return `<main class="screen">${topbar('Waga')}
@@ -608,7 +621,7 @@
             <div style="display:flex;align-items:baseline;gap:6px"><input class="wkg${wi.msg ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="5" aria-label="Waga w kilogramach" placeholder="0,0" value="${esc(W.kg)}" data-in="diet-kg"><span style="color:var(--muted)">kg</span></div>
             <button class="round" data-a="dwstep" data-d="1" aria-label="Zwiększ o 0,1 kg">+</button></div>
           <div class="fmtmsg" id="wmsg" role="alert"${wi.msg ? '' : ' hidden'}>${esc(wi.msg)}</div>
-          <div class="wdelta"><div class="t" style="color:${deltaText && deltaText !== 'bez zmian' ? 'var(--accent)' : '#C9D3DF'}">${esc(deltaText)}</div><div class="s">${esc(deltaSub)}</div></div>
+          <div class="wdelta">${wDeltaHtml(cur)}</div>
           <button class="primary${wi.msg ? ' dim' : ''}" id="wsave" style="flex:none" data-a="dwsave" aria-disabled="${!!wi.msg}"${isNaN(cur) && !wi.msg ? ' disabled' : ''}>${todayE ? 'Zaktualizuj wpis na dziś' : 'Zapisz wagę na dziś'}</button>
           ${W.saved ? `<div class="okbox" role="status">${I.ok}<span>Zapisano wpis na dziś</span></div>` : ''}</div>
         <div class="dcard"><div class="dhead"><div class="eyebrow">Wykres</div><div style="font-size:12px;color:var(--muted)">${esc(chartSub)}</div></div>${chart}</div>
@@ -1014,13 +1027,11 @@
     else if (k === 'diet-actkm') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 6); U.journal.actKm = el.value; actLive(); }
     else if (k === 'diet-kg') {
       el.value = v.replace(/[^\d,.]/g, '').slice(0, 5); U.weight.kg = el.value; U.weight.saved = false;
-      const wi = weightInfo(el.value), m = document.getElementById('wmsg'), b = document.getElementById('wsave');
-      el.classList.toggle('fmtbad', !!wi.msg); if (m) { m.textContent = wi.msg; m.hidden = !wi.msg; }
-      if (b) { b.classList.toggle('dim', !!wi.msg); b.setAttribute('aria-disabled', String(!!wi.msg)); b.disabled = isNaN(wi.cur) && !wi.msg; }
+      wLive(el);
     }
   }
   function onChange(el, k) {
-    if (k === 'diet-kg') R();
+    if (k === 'diet-kg' && el.value === '') { el.value = U.weight.kg = wDefault(); wLive(el); }   // puste pole po zejściu: ostatnia waga (bez przerysowania)
     if (k === 'diet-pdf') {
       const f = el.files && el.files[0]; el.value = '';
       if (!f) return;

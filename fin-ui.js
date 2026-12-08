@@ -168,6 +168,27 @@
     ids.splice(from, 1); ids.splice(to, 0, id); F.planSetOrder(ids); return true;
   }
   function planInit() { const T = today(); U.plan.ym = ym(T); U.plan.y = +T.slice(0, 4); U.plan.msg = ''; U.plan.err = false; U.plan.confirm = false; U.plan.q = ''; }
+  // v73: po zatwierdzeniu pola planu ekran nie jest przerysowywany (dotknięcie następnego pola lub przycisku przepadało).
+  // Podmieniane są tylko elementy bez przycisków i pól: karta sumy, komunikat oraz opis i pasek wierszy.
+  // Edytowane pole zostaje w tym samym miejscu ekranu, także gdy nad listą pojawi się komunikat.
+  function planRefresh(el) {
+    const host = el.closest('.dscroll'), top = el.getBoundingClientRect().top;
+    const t = document.createElement('template'); t.innerHTML = viewPlan();
+    const swap = (sel, from, root) => { const a = (root || host).querySelector(sel), b = from.querySelector(sel); if (a && b) a.replaceWith(b); };
+    swap('.fpsum', t.content);
+    t.content.querySelectorAll('.fprow').forEach((n) => {
+      const o = host.querySelector('.fprow[data-pid="' + n.dataset.pid + '"]'); if (!o) return;
+      swap('.fpname', n, o); swap('.fprog', n, o);
+    });
+    planMsg(host, t.content.querySelector('.fpmsg'));
+    const r = U.plan, row = F.planView(r.scope === 'year' ? String(r.y) : r.ym).rows.find((x) => x.id === el.dataset.cat);
+    el.value = row && row.plan > 0 ? row.plan.toFixed(2).replace('.', ',') : ''; el.classList.remove('fmtbad');
+    host.scrollTop += el.getBoundingClientRect().top - top;
+  }
+  function planMsg(host, node) {
+    const old = host.querySelector('.fpmsg');
+    if (old && node) old.replaceWith(node); else if (old) old.remove(); else if (node) host.querySelector('.fpsearch').before(node);
+  }
   function viewPlan() {
     const P = U.plan; if (!P.ym) planInit();
     const isY = P.scope === 'year', key = isY ? String(P.y) : P.ym, v = F.planView(key);
@@ -202,7 +223,7 @@
         <div class="navrow"><button class="iconbtn soft boxed" data-a="fpprev" aria-label="Poprzedni okres">${I.prev}</button>
           <div class="big l">${esc(title)}</div>
           <button class="iconbtn soft boxed" data-a="fpnext" aria-label="Następny okres"${nextOff ? ' disabled' : ''}>${I.next}</button></div>
-        <div class="dcard" style="gap:8px;border-color:${over ? '#6A2F36' : '#2B5A3C'}">
+        <div class="dcard fpsum" style="gap:8px;border-color:${over ? '#6A2F36' : '#2B5A3C'}">
           <div class="eyebrow">${esc(isY ? 'Rok ' + P.y : title)}</div>
           <div style="font-family:var(--display);font-size:28px;font-weight:700;color:${col}">${over ? 'Ponad plan o ' + F.money(F.r2(v.spent - v.plan)) : 'Zostało ' + F.money(v.left)}</div>
           <div class="fprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, tp))}" aria-label="Wykorzystanie planu"><span style="width:${Math.min(100, Math.round(tp * 10) / 10)}%;background:${col}"></span></div>
@@ -213,7 +234,7 @@
             <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fpcopyno">Anuluj</button><button class="fpreplace" data-a="fpcopyok">Zastąp plan</button></div></div>`
           : prevHas ? `<button class="btn2" style="min-height:44px" data-a="fpcopy">${esc('Skopiuj z poprzedniego miesiąca (' + prevLbl + ')')}</button>`
           : `<button class="btn2 off" style="min-height:44px" disabled>${esc('Brak planu w poprzednim miesiącu (' + prevLbl + ')')}</button>`}
-        ${P.msg ? `<div role="status" style="font-size:13px;color:${P.err ? '#F2D9A0' : okC}">${esc(P.msg)}</div>` : ''}
+        ${P.msg ? `<div class="fpmsg" role="status" style="font-size:13px;color:${P.err ? '#F2D9A0' : okC}">${esc(P.msg)}</div>` : ''}
         <div class="fsearch fpsearch">${J.search}<input type="text" maxlength="24" aria-label="Szukaj kategorii" placeholder="Szukaj kategorii…" value="${esc(P.q || '')}" data-in="fin-planq" autocomplete="off"><button class="fpclear" data-a="fpqclear" aria-label="Wyczyść wyszukiwanie"${P.q ? '' : ' hidden'}>${I.close}</button></div>
         <div class="eyebrow" style="padding:4px 2px 0">Kategorie wydatków</div>
         <div id="fp-help" class="fphint" style="font-size:12px;line-height:1.4;color:var(--dim)">${nq ? esc('Pokazano ' + nVis + ' z ' + cnt + ' kategorii. Podsumowanie dotyczy wszystkich kategorii.') : 'Przeciągnij uchwyt, aby zmienić kolejność – dotyczy wszystkich miesięcy i roku.'}</div>
@@ -1169,7 +1190,7 @@
     else if (k === 'fin-vamt') { el.value = amtClean(v, 12); U.inv.dlg.amt = el.value; }
     else if (k === 'fin-vcustom') { U.inv.dlg.custom = v.slice(0, 30); const b = document.querySelector('[data-a=fvgadd]'); if (b) b.classList.toggle('off', !v.trim()); return; }
     else if (k === 'fin-planq') { U.plan.q = v.slice(0, 24); planFilter(); return; }
-    else if (k === 'fin-plan') { el.value = v.replace(/[^\d,.\s]/g, '').slice(0, 12); el.classList.toggle('fmtbad', !F.blank(el.value) && F.parseStrict(el.value) === null); return; }
+    else if (k === 'fin-plan') { el.value = v.replace(/[^\d,.\s]/g, '').slice(0, 12); el.classList.toggle('fmtbad', !F.blank(el.value) && F.parseStrict(el.value) === null); if (U.plan.msg) { U.plan.msg = ''; U.plan.err = false; const h = el.closest('.dscroll'), y = el.getBoundingClientRect().top; planMsg(h, null); h.scrollTop += el.getBoundingClientRect().top - y; } return; }
     else if (k === 'fin-idesc') U.res.add.desc = v;
     else if (k === 'fin-iamt') { el.value = amtClean(v, 10); U.res.add.amt = el.value; }
     live();
@@ -1209,8 +1230,8 @@
   function onChange(el, k) {
     if (k === 'fin-plan') {   // zapis planu po zatwierdzeniu pola (jak w makiecie)
       const t = String(el.value).trim(), v = t === '' ? 0 : cnum(t), P = U.plan;
-      if (v === null) { P.msg = 'Plan kategorii „' + String(el.getAttribute('aria-label') || '').replace(/^Plan: /, '') + '”: ' + FMT_HINT; P.err = true; A.render(); return; }
-      F.planSet(P.scope === 'year' ? String(P.y) : P.ym, el.dataset.cat, v); P.msg = ''; P.err = false; A.render(); return;
+      if (v === null) { P.msg = 'Plan kategorii „' + String(el.getAttribute('aria-label') || '').replace(/^Plan: /, '') + '”: ' + FMT_HINT; P.err = true; planRefresh(el); return; }
+      F.planSet(P.scope === 'year' ? String(P.y) : P.ym, el.dataset.cat, v); P.msg = ''; P.err = false; planRefresh(el); return;
     }
   }
   function onKey(e) {
