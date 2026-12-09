@@ -953,6 +953,9 @@ a.dcard { color: var(--text); }
 .fpgrip:focus-visible { outline: 2px solid var(--accent); }
 .fprow.lifting { position: relative; z-index: 5; border-color: #2A6F80; box-shadow: 0 8px 24px rgba(0,0,0,0.55); }
 .fprow[hidden], .fpnone[hidden] { display: none; }
+.dscroll[data-scroll="fin-plan"] { position: relative; }
+.fpmsg { position: absolute; right: 16px; width: min(260px, calc(100% - 32px)); z-index: 6; pointer-events: none; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; font-size: 13px; line-height: 1.4; background: #12261A; border: 1px solid #2B5A3C; color: var(--ok); }
+.fpmsg.err { background: #2A2416; border-color: #F2D9A0; color: #F2D9A0; }
 .fpsearch { position: relative; }
 .fpclear { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: none; border: none; color: var(--dim); cursor: pointer; }
 .fpclear[hidden] { display: none; }

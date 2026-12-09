@@ -148,7 +148,7 @@
   // Okresy: wstecz bez limitu, do grudnia przyszłego roku (decyzja właściciela).
   const planMax = () => (+today().slice(0, 4) + 1);
   const prevYm = (k) => { const y = +k.slice(0, 4), m = +k.slice(5, 7); return m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0'); };
-  function planDoCopy() { const P = U.plan, pk = prevYm(P.ym); F.planCopy(pk, P.ym); P.confirm = false; P.err = false; P.msg = 'Skopiowano plan z miesiąca: ' + monthTitle(pk + '-01') + '.'; R_(); }
+  function planDoCopy() { const P = U.plan, pk = prevYm(P.ym); F.planCopy(pk, P.ym); P.confirm = false; P.err = false; P.msg = 'Skopiowano plan z miesiąca: ' + monthTitle(pk + '-01') + '.'; R_(); const h = document.querySelector('.dscroll[data-scroll="fin-plan"]'); if (h) planToast(h, h.querySelector('.seg'), P.msg, false); }
   // v28: filtr na żywo – bez przerysowania, pole zachowuje fokus
   function planFilter() {
     const q = window.FinImport.norm(U.plan.q || ''); let n = 0, m = 0;
@@ -172,7 +172,7 @@
   // Podmieniane są tylko elementy bez przycisków i pól: karta sumy, komunikat oraz opis i pasek wierszy.
   // Edytowane pole zostaje w tym samym miejscu ekranu, także gdy nad listą pojawi się komunikat.
   function planRefresh(el) {
-    const host = el.closest('.dscroll'), top = el.getBoundingClientRect().top;
+    const host = el.closest('.dscroll');
     const t = document.createElement('template'); t.innerHTML = viewPlan();
     const swap = (sel, from, root) => { const a = (root || host).querySelector(sel), b = from.querySelector(sel); if (a && b) a.replaceWith(b); };
     swap('.fpsum', t.content);
@@ -180,14 +180,27 @@
       const o = host.querySelector('.fprow[data-pid="' + n.dataset.pid + '"]'); if (!o) return;
       swap('.fpname', n, o); swap('.fprog', n, o);
     });
-    planMsg(host, t.content.querySelector('.fpmsg'));
+    const rw = el.closest('.fprow'); if (U.plan.msg && rw) planToast(host, rw, U.plan.msg, U.plan.err); else planToastOff();
     const r = U.plan, row = F.planView(r.scope === 'year' ? String(r.y) : r.ym).rows.find((x) => x.id === el.dataset.cat);
     el.value = row && row.plan > 0 ? row.plan.toFixed(2).replace('.', ',') : ''; el.classList.remove('fmtbad');
-    host.scrollTop += el.getBoundingClientRect().top - top;
   }
-  function planMsg(host, node) {
-    const old = host.querySelector('.fpmsg');
-    if (old && node) old.replaceWith(node); else if (old) old.remove(); else if (node) host.querySelector('.fpsearch').before(node);
+  // v75 (Z1): komunikat planera to dymek wyjęty z układu (position:absolute w przewijanej liście), więc nic się nie przesuwa
+  // i dotknięcie zaraz po błędzie nie przepada. Pod kotwicą (wiersz z błędem, przełącznik Miesiąc/Rok); gdy brakuje miejsca – nad nią.
+  // Przewija się razem z listą. Znika po pisaniu, po dotknięciu gdziekolwiek i po 5 s; nie przechwytuje dotyku (pointer-events:none).
+  let planToastT = 0;
+  function planToastOff() {
+    clearTimeout(planToastT); document.removeEventListener('pointerdown', planToastOff, true);
+    document.querySelectorAll('.fpmsg').forEach((n) => n.remove());
+  }
+  function planToast(host, anchor, text, err) {
+    planToastOff(); if (!host || !anchor || !text) return;
+    const n = document.createElement('div'); n.className = 'fpmsg' + (err ? ' err' : ''); n.setAttribute('role', 'status'); n.textContent = text;
+    host.appendChild(n);
+    const hr = host.getBoundingClientRect(), ar = anchor.getBoundingClientRect(), nh = n.offsetHeight;
+    const below = ar.bottom - hr.top + 4 + nh <= host.clientHeight;
+    n.style.top = (below ? ar.bottom - hr.top + host.scrollTop + 4 : ar.top - hr.top + host.scrollTop - 4 - nh) + 'px';
+    document.addEventListener('pointerdown', planToastOff, true);
+    planToastT = setTimeout(planToastOff, 5000);
   }
   function viewPlan() {
     const P = U.plan; if (!P.ym) planInit();
@@ -234,7 +247,6 @@
             <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fpcopyno">Anuluj</button><button class="fpreplace" data-a="fpcopyok">Zastąp plan</button></div></div>`
           : prevHas ? `<button class="btn2" style="min-height:44px" data-a="fpcopy">${esc('Skopiuj z poprzedniego miesiąca (' + prevLbl + ')')}</button>`
           : `<button class="btn2 off" style="min-height:44px" disabled>${esc('Brak planu w poprzednim miesiącu (' + prevLbl + ')')}</button>`}
-        ${P.msg ? `<div class="fpmsg" role="status" style="font-size:13px;color:${P.err ? '#F2D9A0' : okC}">${esc(P.msg)}</div>` : ''}
         <div class="fsearch fpsearch">${J.search}<input type="text" maxlength="24" aria-label="Szukaj kategorii" placeholder="Szukaj kategorii…" value="${esc(P.q || '')}" data-in="fin-planq" autocomplete="off"><button class="fpclear" data-a="fpqclear" aria-label="Wyczyść wyszukiwanie"${P.q ? '' : ' hidden'}>${I.close}</button></div>
         <div class="eyebrow" style="padding:4px 2px 0">Kategorie wydatków</div>
         <div id="fp-help" class="fphint" style="font-size:12px;line-height:1.4;color:var(--dim)">${nq ? esc('Pokazano ' + nVis + ' z ' + cnt + ' kategorii. Podsumowanie dotyczy wszystkich kategorii.') : 'Przeciągnij uchwyt, aby zmienić kolejność – dotyczy wszystkich miesięcy i roku.'}</div>
@@ -1204,7 +1216,7 @@
     else if (k === 'fin-vamt') { el.value = amtClean(v, 12); U.inv.dlg.amt = el.value; }
     else if (k === 'fin-vcustom') { U.inv.dlg.custom = v.slice(0, 30); const b = document.querySelector('[data-a=fvgadd]'); if (b) b.classList.toggle('off', !v.trim()); return; }
     else if (k === 'fin-planq') { U.plan.q = v.slice(0, 24); planFilter(); return; }
-    else if (k === 'fin-plan') { el.value = v.replace(/[^\d,.\s]/g, '').slice(0, 12); el.classList.toggle('fmtbad', !F.blank(el.value) && F.parseStrict(el.value) === null); if (U.plan.msg) { U.plan.msg = ''; U.plan.err = false; const h = el.closest('.dscroll'), y = el.getBoundingClientRect().top; planMsg(h, null); h.scrollTop += el.getBoundingClientRect().top - y; } return; }
+    else if (k === 'fin-plan') { el.value = v.replace(/[^\d,.\s]/g, '').slice(0, 12); el.classList.toggle('fmtbad', !F.blank(el.value) && F.parseStrict(el.value) === null); if (U.plan.msg) { U.plan.msg = ''; U.plan.err = false; planToastOff(); } return; }
     else if (k === 'fin-idesc') U.res.add.desc = v;
     else if (k === 'fin-iamt') { el.value = amtClean(v, 10); U.res.add.amt = el.value; }
     live();

@@ -279,7 +279,9 @@
           let e;
           try { e = await api('GET', '/' + enc(t.g.id), null, token); }
           catch (err) { if (err.status === 404 || err.status === 410) e = { status: 'cancelled' }; else { errs.push(errFor(t, err, 'get')); continue; } }
-          if (e.status === 'cancelled') { delete st.known[t.id]; C.remove(t.id); continue; }
+          // v75 (Z26): zadanie znika tylko wtedy, gdy aplikacja znała to powiązanie (seria usunięta w Google). Bez „known” (np. po wczytaniu kopii
+          // przy innym koncie albo pustym kalendarzu) zadanie zostaje, a wydarzenie powstaje od nowa w kroku wysyłania.
+          if (e.status === 'cancelled') { if (st.known[t.id]) { delete st.known[t.id]; C.remove(t.id); } continue; }
           if (t.g.up === e.updated) continue;
           if (t.g.sig !== sig(t) && localNewer(t, e)) { t.g.up = e.updated; continue; }
           const f = fromEvent(e);
