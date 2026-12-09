@@ -355,7 +355,10 @@ async def main():
         await g.reload(); await g.wait_for_timeout(300)
         tid=await g.evaluate("""()=>{const k=Core.todayKey();const e=Settle.addDebt('owe','Ktoś Zmyślony',5,'kawa',k,k);const t=Core.get(e.tid);t.time='12:00';
           t.subs=[{id:'s0',title:'a'}];t.subDone={[k]:{s0:true}};t.done={};Core.upsert(t);return t.id;}""")
+        # v74 (Z9): zadanie o zwrocie nie jest wysyłane do Google – powiązanie z wydarzeniem (jak w danych z v73) tworzymy, zdejmując na chwilę znacznik zwrotu
+        await g.evaluate(f"()=>{{const t=Core.get('{tid}'); window.__dd=t.debt; delete t.debt; Core.upsert(t);}}")
         await g.evaluate("GCal.sync(false)")
+        await g.evaluate(f"()=>{{const t=Core.get('{tid}'); t.debt=window.__dd; Core.upsert(t);}}")
         gev=EV[(await g.evaluate(f"Core.get('{tid}').g"))['id']]
         gev['start']={'dateTime':N+'T10:00:00'}; gev['end']={'dateTime':N+'T11:00:00'}; gev['updated']=stamp(120)
         await g.evaluate("GCal.sync(false)")

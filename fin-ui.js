@@ -690,6 +690,22 @@
         ${sec('h', 'Historia zmian', '', histRows)}
       </div>${modal}</main>`;
   }
+  // v74 (Z3, Z6): stan przycisku i podgląd okien składnika Poduszki – jedno miejsce dla widoku i odświeżania na żywo.
+  function cushPrev(D) {
+    const num = (t) => F.parseStrict(t), sp = F.cushPctSum(), tg = F.cushTarget(), pc = num(D.pct), pcOk = pc !== null && pc > 0 && pc <= 100;
+    if (D.t === 'edit') {
+      const x = F.cushComps().find((y) => y.k.id === D.kid); if (!x) return { ok: false, text: '' };
+      const am = num(D.amt), ok = am !== null && pcOk && (am !== x.a.val || pc !== x.k.pct), after = Math.round((sp - x.k.pct + (pc || 0)) * 10) / 10;
+      return { ok, text: am === null || pc === null ? 'Wpisz poprawną kwotę i udział.' : 'Zmiana kwoty zapisze się też w Aktywach (Majątek). Udziały razem: ' + pf(after) + '.' };
+    }
+    const free = F.items().filter((i) => i.type === 'a' && !F.inCush(i.id) && !F.goalOf(i.id));   // v44: bez aktywów powiązanych z celami
+    const sel = D.t === 'link' ? free.find((i) => i.id === D.aid) : null;
+    const base = D.t === 'new' ? !!(String(D.name || '').trim() && num(D.amt) !== null) : !!sel, ok = pcOk && base;
+    if (ok) { const after = Math.round((sp + pc) * 10) / 10; return { ok, text: 'Udziały po dodaniu: ' + pf(after) + (after === 100 ? '' : ' (powinno być 100%)') + '. Część celu dla składnika: ' + F.money(tg * pc / 100) + '.' }; }
+    if (D.t === 'link' && !sel) return { ok, text: 'Wybierz aktywo.' };
+    if (D.t === 'new' && !base) return { ok, text: 'Uzupełnij nazwę i kwotę.' };
+    return { ok, text: fmtBad('fin-cpct', D.pct) ? '' : 'Udział w %: wpisz liczbę większą od 0 i najwyżej 100.' };   // v74 (Z6)
+  }
   // ---------- Poduszka bezpieczeństwa (v10) ----------
   function viewCushion() {
     const c = F.cush(), tg = F.cushTarget(), comps = F.cushComps(), sm = F.cushSum(), sp = F.cushPctSum();
@@ -719,10 +735,7 @@
           <div data-cpv style="font-size:14px;line-height:1.4">${ok ? 'Kwota docelowa: ' + F.money(F.r2(m * n)) : (fmtBad('fin-cm', D.m) ? '' : 'Podaj kwotę miesięczną i liczbę miesięcy (1–120).')}</div>
           ${btns(ok, 'Zapisz cel', 'fcgoalsave')}</div></div>`;
       } else if (D.t === 'new' || D.t === 'link') {
-        const pc = num(D.pct), free = F.items().filter((i) => i.type === 'a' && !F.inCush(i.id) && !F.goalOf(i.id));   // v44: bez aktywów powiązanych z celami
-        const sel = D.t === 'link' ? free.find((i) => i.id === D.aid) : null;
-        const ok = pc !== null && pc > 0 && pc <= 100 && (D.t === 'new' ? String(D.name || '').trim() && num(D.amt) !== null : !!sel);
-        const after = Math.round((sp + (pc || 0)) * 10) / 10;
+        const pv = cushPrev(D), ok = pv.ok, free = F.items().filter((i) => i.type === 'a' && !F.inCush(i.id) && !F.goalOf(i.id));
         modal = `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="${D.t === 'new' ? 'Nowy składnik' : 'Składnik z Aktywów'}">
           <div style="font-family:var(--display);font-size:18px;font-weight:600">${D.t === 'new' ? 'Nowy składnik' : 'Składnik z Aktywów'}</div>
           ${D.t === 'new' ? `<input class="finput" type="text" maxlength="40" aria-label="Nazwa składnika" placeholder="Nazwa, np. Lokata awaryjna" value="${esc(D.name || '')}" data-in="fin-cname" autocomplete="off">
@@ -732,20 +745,19 @@
             ${free.length ? `<div class="flinkl" role="radiogroup" aria-label="Aktywa">${free.map((a) => `<button role="radio" aria-checked="${D.aid === a.id}" class="fchip${D.aid === a.id ? ' on' : ''}" style="width:100%;justify-content:space-between;border-radius:12px" data-a="fcpick" data-v="${a.id}"><span>${esc(a.name)}</span><b>${F.money(a.val)}</b></button>`).join('')}</div>`
               : '<div style="font-size:14px;color:var(--danger)">Wszystkie aktywa są już składnikami poduszki.</div>'}`}
           ${field('Udział w poduszce (%)', 'pct', D.pct, 'decimal')}
-          <div style="font-size:12px;line-height:1.4;color:var(--muted)">${ok ? 'Udziały po dodaniu: ' + pf(after) + (after === 100 ? '' : ' (powinno być 100%)') + '. Część celu dla składnika: ' + F.money(tg * pc / 100) + '.' : (D.t === 'link' && !sel ? 'Wybierz aktywo.' : 'Uzupełnij nazwę, kwotę i udział (1–100%).')}</div>
+          <div data-cpv style="font-size:12px;line-height:1.4;color:var(--muted)">${esc(pv.text)}</div>
           ${btns(ok, 'Dodaj składnik', 'fcaddsave')}</div></div>`;
       } else if (D.t === 'edit') {
         const x = comps.find((y) => y.k.id === D.kid);
         if (!x) U.cush.dlg = null;
         else {
-          const am = num(D.amt), pc = num(D.pct), ok = am !== null && pc !== null && pc > 0 && pc <= 100 && (am !== x.a.val || pc !== x.k.pct);
-          const after = Math.round((sp - x.k.pct + (pc || 0)) * 10) / 10;
+          const pv = cushPrev(D), ok = pv.ok;
           modal = `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(x.a.name)}">
             <div style="font-family:var(--display);font-size:18px;font-weight:600">${esc(x.a.name)}</div>
             <div style="font-size:13px;color:var(--muted)">Obecna kwota: ${F.money(x.a.val)}</div>
             <div style="display:flex;align-items:center;gap:8px"><input class="finput amt${fmtCls('fin-camt', D.amt)}" type="text" inputmode="decimal" maxlength="12" aria-label="Nowa kwota w złotych" value="${esc(D.amt)}" data-in="fin-camt" autocomplete="off"><span style="color:var(--muted)">zł</span></div>${fmtMsg('fin-camt', D.amt)}
             ${field('Udział w poduszce (%)', 'pct', D.pct, 'decimal')}
-            <div style="font-size:12px;line-height:1.4;color:var(--muted)">${am === null || pc === null ? 'Wpisz poprawną kwotę i udział.' : 'Zmiana kwoty zapisze się też w Aktywach (Majątek). Udziały razem: ' + pf(after) + '.'}</div>
+            <div data-cpv style="font-size:12px;line-height:1.4;color:var(--muted)">${esc(pv.text)}</div>
             ${btns(ok, 'Zapisz', 'fceditsave')}
             <button class="btn-del" style="height:44px;font-size:14px" data-a="fcremove">Usuń z poduszki</button>
             <div style="font-size:12px;line-height:1.4;color:var(--muted)">Aktywo zostaje w Majątku – znika tylko z poduszki.</div></div></div>`;
@@ -842,7 +854,7 @@
         <div class="fchips" role="radiogroup" aria-label="Kategoria przychodu">${F.ICATS.map((c) => `<button role="radio" class="fchip${ad.cat === c.id ? ' on' : ''}" aria-checked="${ad.cat === c.id}" data-a="fraddcat" data-v="${c.id}">${dot(c.color)}${esc(c.name)}</button>`).join('')}</div>
         <input class="finput" type="text" maxlength="60" aria-label="Opis przychodu" placeholder="Opis (opcjonalnie)" value="${esc(ad.desc)}" data-in="fin-idesc" autocomplete="off">
         <div style="display:flex;align-items:center;gap:8px"><input class="finput amt${fmtCls('fin-iamt', ad.amt)}" type="text" inputmode="decimal" maxlength="10" aria-label="Kwota przychodu" placeholder="Kwota" value="${esc(ad.amt)}" data-in="fin-iamt" autocomplete="off"><span style="color:var(--muted)">zł</span></div>${fmtMsg('fin-iamt', ad.amt)}
-        <div style="font-size:12px;line-height:1.4;color:${ad.err ? 'var(--danger)' : 'var(--muted)'}">${ad.err ? (fmtBad('fin-iamt', ad.amt) ? esc(fmtText('fin-iamt')) : 'Wybierz kategorię i wpisz kwotę.') : ed ? 'Zmiana daty może przenieść przychód do innego okresu.' : 'Wynik za wybrany okres przeliczy się od razu.'}</div>
+        <div style="font-size:12px;line-height:1.4;color:${ad.err ? 'var(--danger)' : 'var(--muted)'}">${ad.err ? (ad.dateErr ? 'Podaj poprawną datę (od 01.01.2000 do dziś).' : fmtBad('fin-iamt', ad.amt) ? esc(fmtText('fin-iamt')) : 'Wybierz kategorię i wpisz kwotę.') : ed ? 'Zmiana daty może przenieść przychód do innego okresu.' : 'Wynik za wybrany okres przeliczy się od razu.'}</div>
         <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fraddclose">Anuluj</button><button class="primary${can ? '' : ' dim'}" style="height:48px;font-size:14px" data-a="fraddsave">${ed ? 'Zapisz zmiany' : 'Dodaj przychód'}</button></div></div></div>`;
     }
     return `<main class="screen" style="position:relative">${topbar('Wynik finansowy')}
@@ -1074,12 +1086,14 @@
     frinc: () => { U.res.incOpen = !U.res.incOpen; R_(); },
     fraddopen: () => { U.res.add = { cat: null, desc: '', amt: '', err: false }; U.res.msg = ''; R_(); },
     fraddclose: () => { U.res.add = null; R_(); },
-    fredit: (el) => { const e = F.incomes().find((x) => x.id === el.dataset.id); if (!e) return; U.res.add = { id: e.id, cat: e.cat, desc: e.desc || '', amt: e.amt.toFixed(2).replace('.', ','), date: e.date, err: false }; U.res.msg = ''; R_(); },
-    frdate: () => { const ad = U.res.add; A.datePick({ value: ad.date, min: MIN_DATE, max: today(), onPick: (k) => { ad.date = k; } }); },
+    fredit: (el) => { const e = F.incomes().find((x) => x.id === el.dataset.id); if (!e) return; U.res.add = { id: e.id, cat: e.cat, desc: e.desc || '', amt: e.amt.toFixed(2).replace('.', ','), date: e.date, od: e.date, err: false }; U.res.msg = ''; R_(); },
+    frdate: () => { const ad = U.res.add; A.datePick({ value: ad.date, min: MIN_DATE, max: today(), onPick: (k) => { ad.date = k; ad.dateErr = false; } }); },
     fraddcat: (el) => { U.res.add.cat = el.dataset.v; U.res.add.err = false; R_(); },
     fraddsave: (el) => {
       const ad = U.res.add, amt = F.parseAmt(ad.amt);
-      if (!(amt > 0) || !ad.cat) { ad.err = true; R_(); return; }
+      if (!(amt > 0) || !ad.cat) { ad.err = true; ad.dateErr = false; R_(); return; }
+      const dt = ad.date || today();   // v74 (Z4): data od 01.01.2000 do dziś; niezmieniona data starego wpisu zostaje przyjęta
+      if (!(dt <= today() && (dt >= MIN_DATE || (ad.id && dt === ad.od)))) { ad.err = true; ad.dateErr = true; R_(); return; }
       const x = ad.id ? F.updateIncome(ad.id, { date: ad.date, cat: ad.cat, desc: ad.desc, amt }) : F.addIncome({ date: ad.date || today(), cat: ad.cat, desc: ad.desc, amt });
       U.res.add = null; U.res.undo = null; U.res.incOpen = true;
       if (x) U.res.msg = (ad.id ? 'Zapisano zmiany przychodu: ' : 'Dodano przychód: ') + (x.desc || F.icatOf(x.cat).name) + ' (' + F.money(x.amt) + ').'; R_();
@@ -1212,7 +1226,7 @@
     if (U.cush.dlg) {   // Poduszka: stan przycisku i podgląd celu
       const D = U.cush.dlg, b = q('.modal .primary');
       if (D.t === 'goal') { const m = cnum(D.m), n = parseInt(D.n, 10), ok = m > 0 && n >= 1 && n <= 120; if (b) b.classList.toggle('dim', !ok); const pv = q('[data-cpv]'); if (pv) pv.textContent = ok ? 'Kwota docelowa: ' + F.money(F.r2(m * n)) : (fmtBad('fin-cm', D.m) ? '' : 'Podaj kwotę miesięczną i liczbę miesięcy (1–120).'); }
-      else if (b) { const pc = cnum(D.pct), ok = pc !== null && pc > 0 && pc <= 100 && (D.t !== 'new' || (String(D.name || '').trim() && cnum(D.amt) !== null)) && (D.t !== 'link' || !!D.aid); b.classList.toggle('dim', !ok); }
+      else { const pv = cushPrev(D); if (b) b.classList.toggle('dim', !pv.ok); const pe = q('[data-cpv]'); if (pe) pe.textContent = pv.text; }   // v74 (Z3)
     }
     if (U.goals.dlg) { const c = goalCheck(U.goals.dlg), b = q('[data-a=fgsave]'), pv = q('[data-gpv]'); if (b) b.classList.toggle('dim', !c.ok); if (pv) { pv.textContent = c.msg; pv.style.color = c.ok ? 'var(--text-2)' : '#F2D9A0'; } }
     if (U.inv.dlg) { const c = invCheck(U.inv.dlg), b = q('[data-a=fvsave]'), pv = q('[data-vpv]'); if (b) b.classList.toggle('dim', !c.ok); if (pv) pv.textContent = c.msg; }

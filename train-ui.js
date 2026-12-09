@@ -632,7 +632,7 @@
   }
   function xcDelete(key) {
     const X = XC(), e = xcAll().find((x) => x.key === key); if (!e) return;
-    X.undo = MU.del(e.name); X.ed = null; X.del = false; X.msg = '';
+    X.undo = MU.del(e.name); X.ed = null; X.del = false; X.msg = 'Usunięto ćwiczenie „' + e.name + '”.';   // v74 (Z20): komunikat z „Cofnij”
   }
   // Karta w Ustawieniach (nad „Trening: eksport”)
   const settingsCard = () => `<a class="scard xcset" href="#/train/catalog"><span class="sgico violet">${ic(22, 1.8, P.book)}</span><span class="sgtxt"><span>Trening: katalog ćwiczeń</span><span>Ćwiczenia i ich partie mięśni</span></span>${K.chev}</a>`;
@@ -999,7 +999,7 @@
     trdelyes: () => {
       const w = TR.remove(T.draft && T.draft.id); if (!w) return;
       T.flash = { text: 'Usunięto trening z ' + dl(w.d) + '.', undo: w, fresh: true };
-      T.draft = null; T.confirm = false; A.back();
+      T.draft = null; T.confirm = false; A.replace('#/train/history');   // v74 (Z20): po usunięciu zawsze Historia (z komunikatem i „Cofnij”), także gdy formularz otwarto z „Trening z dnia”
     },
     trundo: () => { const f = T.flash; if (!f || !f.undo) return; TR.restore(f.undo); T.flash = { text: 'Przywrócono trening z ' + dl(f.undo.d) + '.' }; R(); },
     trdd: () => { T.dd = !T.dd; R(); },
@@ -1045,7 +1045,7 @@
     trxcdelask: () => { XC().del = true; R(); const f = document.querySelector('.xcdel [data-a=trxcdelno]'); if (f) f.focus(); },
     trxcdelno: () => { XC().del = false; R(); },
     trxcdelyes: () => { const X = XC(); if (X.ed) xcDelete(X.ed.key); R(); },
-    trxcundo: () => { const X = XC(); if (X.undo) MU.undel(X.undo); X.undo = null; R(); },
+    trxcundo: () => { const X = XC(); if (X.undo) { MU.undel(X.undo); X.msg = 'Przywrócono ćwiczenie „' + X.undo.name + '”.'; } X.undo = null; R(); },
     trptag: (el) => { T.ptag = el.dataset.t; T.tday = null; T.tdd = false; R(); },
     trtdd: () => { T.tdd = !T.tdd; R(); },
     trtday: (el) => { T.tday = +el.dataset.id; R(); },

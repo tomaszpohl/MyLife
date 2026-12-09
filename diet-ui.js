@@ -435,7 +435,7 @@
     if (Jn.balWeek) {
       const rows = [];
       for (let i = 0; i < 7; i++) {
-        const d = C.addDays(T, -i), x = D.balance(d), xa = x.eat + (x.out || 0);
+        const d = C.addDays(k, -i), x = D.balance(d), xa = x.eat + (x.out || 0);
         rows.push(`<button class="jbalrow${d === k ? ' on' : ''}" data-a="djbalday" data-k="${d}" aria-label="${esc('Przejdź do dnia ' + D.dayShort(d))}"><span style="flex:1;min-width:0">${esc(D.dayShort(d))}</span><span class="e">${xa ? kc(xa) : '—'}</span><span class="b">${x.burn ? kc(x.burn) : '—'}</span><span class="n">${x.has ? sgK(x.net) : '—'}</span></button>`);
       }
       week = `<div class="jbalweek"><div class="jbalhead" aria-hidden="true"><span style="flex:1">Dzień</span><span class="e">Zjedz.</span><span class="b">Polar</span><span class="n">Bilans</span></div>${rows.join('')}</div>`;
@@ -657,7 +657,7 @@
           <div class="sgsep"></div>
           <div class="sgpart">
         <div class="eyebrow">Eksport diety</div>
-        <div class="para" style="line-height:1.45">Plik .xlsx z dwoma arkuszami. „Dziennik”: wiersz na dzień – data, dzień tygodnia, dla każdego posiłku dwie kolumny (zjedzone: 1, niezjedzone: 0, brak danych: puste oraz nazwa posiłku), odstępstwa od diety i aktywności fizyczne (każdy wpis to jedna wartość, wpisy oddzielone średnikiem). „Skład ciała”: domyślnie wszystkie wprowadzone wyniki.</div>
+        <div class="para" style="line-height:1.45">Plik .xlsx z trzema arkuszami. „Dziennik”: wiersz na dzień – data, dzień tygodnia, dla każdego posiłku dwie kolumny (zjedzone: 1, niezjedzone: 0, brak danych: puste oraz nazwa posiłku), odstępstwa od diety i aktywności fizyczne (każdy wpis to jedna wartość, wpisy oddzielone średnikiem). „Skład ciała”: domyślnie wszystkie wprowadzone wyniki. „Produkty”: baza produktów z telefonu (kod EAN, nazwa, kcal na 100 g lub 100 ml, masa sztuki, źródło).</div>
         <div class="seg small" role="radiogroup" aria-label="Początek zakresu dziennika">${[['first', 'Od pierwszego wpisu'], ['day', 'Od wybranego dnia']].map(([v, l]) => `<button role="radio" aria-checked="${St.expMode === v}" class="${St.expMode === v ? 'on' : ''}" data-a="dexpmode" data-v="${v}">${l}</button>`).join('')}</div>
         ${St.expMode === 'day' ? `<div class="ddrop"><button class="select" data-a="dexpcal" aria-haspopup="dialog" aria-expanded="${St.calOpen}"><span><span style="color:var(--muted)">Od dnia (włącznie): </span>${esc(D.dateLong(St.expFrom))}</span><span style="color:var(--muted);display:flex">${St.calOpen ? J.up : J.down}</span></button>
           ${St.calOpen ? calendar('exp', St.expFrom, { max: T, label: 'Eksport od dnia' }) : ''}</div>` : ''}
@@ -1022,7 +1022,7 @@
       if (sum) sum.textContent = n ? 'Połączone zostaną ' + n + ' ' + C.plural(n, 'grupa', 'grupy', 'grup') + '.' : 'Nic nie zostanie połączone.';
     }
     else if (k === 'diet-dev') U.journal.dev = v;
-    else if (k === 'diet-actname') { U.journal.actName = v; const b = document.querySelector('[data-a=djactadd]'); if (b) { b.classList.toggle('off', !v.trim()); b.setAttribute('aria-disabled', String(!v.trim())); } }
+    else if (k === 'diet-actname') { U.journal.actName = v; actLive(); }   // v74 (Z17): „+” wygląda na wyłączony także przy błędnym czasie lub dystansie
     else if (k === 'diet-actmin') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 5); U.journal.actMin = el.value; actLive(); }
     else if (k === 'diet-actkm') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 6); U.journal.actKm = el.value; actLive(); }
     else if (k === 'diet-kg') {

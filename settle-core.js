@@ -136,7 +136,7 @@
     if (!g || !n || g.people.some((x) => key(x) === key(n))) return false;
     g.people.push(n); save(); return true;
   }
-  const personUsed = (g, p) => g.pays.some((x) => key(x.who) === key(p) || (x.for || []).some((k) => key(k) === key(p))) || (g.done || []).some((x) => key(x.from) === key(p) || key(x.to) === key(p));   // v23: także osoby, na które dzielono wydatek; v54.1: i z rozliczeniami
+  const personUsed = (g, p) => g.pays.some((x) => key(x.who) === key(p) || !(x.for || []).length || (x.for || []).some((k) => key(k) === key(p))) || (g.done || []).some((x) => key(x.from) === key(p) || key(x.to) === key(p));   // v23: także osoby, na które dzielono wydatek; v74 (Z7): płatność „na wszystkich” (for: []) obejmuje każdą osobę; v54.1: i z rozliczeniami
   function removePerson(id, p) { const g = group(id); if (!g || personUsed(g, p) || g.people.length <= 2) return; g.people = g.people.filter((x) => x !== p); save(); }
   function addPay(id, who, amt, what, d, forList) { const g = group(id); if (!g) return; g.pays.push({ id: g.pnext++, who, amt: r2(amt), what: String(what || '').trim().slice(0, 60), d, for: forList || [] }); save(); }
   // v23: edycja płatności – podmiana wpisu o tym samym id (kolejność id bez zmian).

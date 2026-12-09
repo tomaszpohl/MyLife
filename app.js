@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v73 · 07.12.2026';
+  const APP_VERSION = 'v74 · 09.12.2026';
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
   const svg = (w, sw, body, extra) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${body}</svg>`;
@@ -984,15 +984,15 @@
     pick: (el) => { S.sel = el.dataset.k; S.undo = null; render(); },
     nbmore: (el) => { S.moreOpen = S.moreOpen === el.dataset.m ? null : el.dataset.m; render(); const b = document.querySelector('.nbsheet a'); if (S.moreOpen && b) b.focus(); },
     nbmoreclose: () => { S.moreOpen = null; render(); },
-    openday: (el) => { S.sel = el.dataset.k; go('#/plan/day'); },
-    shift: (el) => { S.sel = C.addDays(S.sel, +el.dataset.d); render(); },
+    openday: (el) => { S.sel = el.dataset.k; S.undo = null; go('#/plan/day'); },
+    shift: (el) => { S.sel = C.addDays(S.sel, +el.dataset.d); S.undo = null; render(); },
     mshift: (el) => {
       const [y, m] = S.monthCursor.split('-').map(Number);
       const d = new Date(y, m - 1 + +el.dataset.d, 1);
       S.monthCursor = d.getFullYear() + '-' + C.pad(d.getMonth() + 1);
       render();
     },
-    mpick: (el) => { S.sel = el.dataset.k; S.monthCursor = S.sel.slice(0, 7); render(); },
+    mpick: (el) => { S.sel = el.dataset.k; S.undo = null; S.monthCursor = S.sel.slice(0, 7); render(); },
     wtoggle: (el) => { S.weekOpen[el.dataset.k] = !S.weekOpen[el.dataset.k]; render(); },
     wall: () => {
       const mon = C.mondayOf(S.sel); const keys = [...Array(7)].map((_, i) => C.addDays(mon, i));

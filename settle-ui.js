@@ -317,7 +317,7 @@
     const c = SE.calc(g), m = (cents) => money(cents / 100), ini = (s) => String(s).trim().charAt(0).toUpperCase();
     const mx = Math.max(1, ...c.rows.map((r) => Math.abs(r.bal))), mx2 = Math.max(1, ...c.rows.map((r) => Math.max(r.paid, r.share)));
     let body;
-    if (!c.totalC) body = '<div class="dcard"><div class="para" style="text-align:center;font-size:14px">Dodaj płatności, aby zobaczyć wyliczenie.</div></div>';
+    if (!c.totalC && !(g.done || []).length) body = '<div class="dcard"><div class="para" style="text-align:center;font-size:14px">Dodaj płatności, aby zobaczyć wyliczenie.</div></div>';
     else body = `<div class="eyebrow" style="margin-top:4px">Kto komu ile zalega</div>
       ${c.tr.length ? c.tr.map((t) => `<div class="dcard strans" role="group" aria-label="${esc(t.from + ' oddaje ' + m(t.c) + ' dla ' + t.to)}">
           <div style="display:flex;align-items:center;gap:6px">

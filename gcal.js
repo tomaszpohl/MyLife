@@ -105,6 +105,7 @@
   function wants(t) {
     if (t.g && t.g.src === 'g') return st.mode === 'both';
     if (st.mode === 'get') return false;
+    if (t.debt) return false;   // v74 (Z9): zadanie o zwrocie z Rozliczeń nie trafia do Kalendarza Google, także z dopisaną godziną
     return !!t.time && inScope(t);
   }
   // Zadanie przywrócone przez „Cofnij” (ma powiązanie, ale nie ma go na liście znanych) też czeka na wysłanie.

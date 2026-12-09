@@ -274,7 +274,10 @@ async def main():
         allx=await mk('Komplet',0,['x','y'],2)
         e=await pg.evaluate("(k)=>{ const e=Settle.addDebt('owe','Ktoś Zmyślony',5,'kawa',k,k); const t=Core.get(e.tid); t.time='12:00'; Core.upsert(t); return [e.id,e.tid]; }",T)
         for i in (one,allx): await pg.evaluate("(i)=>{ const t=Core.get(i); t.time='10:00'; Core.upsert(t); }",i)
+        # v74 (Z9): zadanie o zwrocie nie jest wysyłane do Google – powiązanie z wydarzeniem (jak w danych z v73) tworzymy, zdejmując na chwilę znacznik zwrotu
+        await pg.evaluate("(i)=>{ const t=Core.get(i); window.__dd=t.debt; delete t.debt; Core.upsert(t); }",e[1])
         await pg.evaluate("GCal.sync(false)")
+        await pg.evaluate("(i)=>{ const t=Core.get(i); t.debt=window.__dd; Core.upsert(t); }",e[1])
         for i in (one,allx,e[1]):
             ev=EV[(await get(i,'g'))['id']]
             ev['start']={'dateTime':N+'T10:00:00'}; ev['end']={'dateTime':N+'T11:00:00'}; ev['updated']=stamp(120)
