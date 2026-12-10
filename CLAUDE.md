@@ -38,7 +38,6 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 | Cele | `goals-core.js`, `goals-ui.js` |
 | Usługi zewnętrzne | `gcal.js`, `gcal-ui.js`, `notif.js`, `notif-ui.js` (Polar: wiersz Trening) |
 | Pośrednik Cloudflare | `worker.js` |
-| Wydanie wersji (PowerShell) | `tools/wydaj.ps1` |
 
 ## Testy
 - Wszystkie: `py tests/run.py`. Wybrane: `py tests/run.py 55 60`. Logi: `tests/out/`.
@@ -57,16 +56,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 5. Dostarcz tylko pełną paczkę `mylife-pwa-vN.zip`: aplikacja razem z `tests/` (bez `tests/out/`) i `.gitignore`. Paczki nie wgrywa się przez stronę GitHub.
 6. Wypisz pliki usunięte w tej wersji (kopiowanie paczki ich nie usuwa) albo napisz, że nic nie usunięto.
 7. Napisz, czy zmienił się `worker.js` (wymaga osobnego wdrożenia w Cloudflare).
-8. Na końcu odpowiedzi z paczką podaj właścicielowi komendę ze skryptu `tools/wydaj.ps1` z wpisanym numerem wersji (sekcja „Komendy właściciela”).
-
-## Komendy właściciela (PowerShell)
-Skrypt `tools/wydaj.ps1` rozpakowuje paczkę z folderu Pobrane, sprawdza numer wersji w `sw.js`, kopiuje pliki, uruchamia testy i dopiero po potwierdzeniu robi `git add`, `commit` i `push` (albo, przy błędzie, przywraca ostatnią opublikowaną wersję). Nie wysyłaj zmian do repozytorium za właściciela: commit i push robi on.
-
-Uruchomienie z folderu repozytorium (`C:\Users\Tomek\mylife-porzadki\MyLife-czyste`), z numerem wersji zamiast 77:
-```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\wydaj.ps1 -V 77
-```
-Skrypt zatrzymuje się, gdy folder ma niezapisane zmiany, gdy brakuje paczki albo gdy `sw.js` nie zawiera `mylife-vN`. Pliki usunięte w danej wersji trzeba usunąć ręcznie (`git rm <plik>`) i uruchomić testy jeszcze raz. Przed publikacją przejrzyj listę z `git status`: zrzuty, PDF-y, prawdziwe dane albo zmiany w `tests/`, o których nie było mowy, oznaczają zatrzymanie (repozytorium jest publiczne). Nagłówek `README.md` („wersja NN”) poprawia osobny commit po publikacji. Gdy zmieni się sam skrypt, podaj nową wersję pliku w paczce.
+8. Na końcu odpowiedzi z paczką przypomnij właścicielowi o testach przed publikacją i podaj komendy PowerShell z `claude/wydawanie.md` z wpisanym numerem wersji (komend nie kopiuj do `CLAUDE.md`).
 
 ## Nie rób
 - Nie dodawaj do repozytorium zrzutów ekranu, PDF-ów, kopii danych ani prawdziwych danych. Repozytorium jest publiczne. W testach tylko dane zmyślone.
