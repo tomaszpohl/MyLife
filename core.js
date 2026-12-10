@@ -522,6 +522,12 @@
     save();
     return db.tasks.length;
   }
+  // v76 (D1): sprawdzenie danych z kopii bez zapisu – te same reguły co importData, na kopii obiektu.
+  function checkData(d) {
+    if (!d || !Array.isArray(d.tasks)) throw new Error('Plik nie zawiera zadań.');
+    const c = JSON.parse(JSON.stringify(d));
+    migrate({ tasks: c.tasks, order: c.order || {}, version: c.version });
+  }
   function wipe() { db = { version: 3, tasks: [], order: {} }; save(); }
 
   window.Core = {
@@ -531,6 +537,6 @@
     setCalHidden, visible, trial,
     load, save, onChange, all, get, upsert, remove, snapshot, toggleDone, skipOccurrence, moveOccurrence, moveUndoable, carrySubDone, endCycle, fromDay, forDay, setDayOrder, dayOrder,
     newSubId, subsFor, subCount, applySubToggle, stripSub, toggleSub, addSub, removeSub, renameSub, moveSub, hideSub, reorderSubs,
-    exportJSON, importJSON, exportData, importData, wipe, lastBackup
+    exportJSON, importJSON, exportData, importData, checkData, wipe, lastBackup
   };
 })();

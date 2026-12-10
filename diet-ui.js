@@ -480,12 +480,13 @@
           ${j.devs.length ? j.devs.map((e) => `<div class="jentry${Jn.devEdit === e.id ? ' editing' : ''}"><div style="flex:1">${esc(e.text)}</div>${penBtn('djdeved', e.id, e.text, Jn.devEdit === e.id)}<button class="iconbtn soft" data-a="djdevdel" data-id="${e.id}" aria-label="Usuń wpis: ${esc(e.text)}">${J.trash}</button></div>`).join('') : (j.prods.length ? '' : '<div class="para">Brak odstępstw tego dnia.</div>')}
           ${window.ProdUI ? window.ProdUI.journalRows(k) : ''}
           ${Jn.devEdit ? `<div class="jedbar"><span>Edytujesz odstępstwo</span><button data-a="djdevedno">Anuluj edycję</button></div>` : ''}
-          <div class="jadd"><input class="quick" type="text" aria-label="Opis odstępstwa" placeholder="Np. pizza zamiast kolacji" value="${esc(Jn.dev)}" data-in="diet-dev" data-key="diet-dev"><button class="plus" data-a="djdevadd" aria-label="${Jn.devEdit ? 'Zapisz zmiany odstępstwa' : 'Dodaj odstępstwo'}">${Jn.devEdit ? J.check : J.plus}</button></div>
+          <div class="jadd"><input class="quick${devBad(Jn) ? ' fmtbad' : ''}" type="text" maxlength="${TXT_MAX}" aria-label="Opis odstępstwa" placeholder="Np. pizza zamiast kolacji" value="${esc(Jn.dev)}" data-in="diet-dev" data-key="diet-dev"><button class="plus" data-a="djdevadd" aria-label="${Jn.devEdit ? 'Zapisz zmiany odstępstwa' : 'Dodaj odstępstwo'}">${Jn.devEdit ? J.check : J.plus}</button></div>
+          <div class="fmtmsg" id="devmsg" role="alert"${devBad(Jn) ? '' : ' hidden'}>${esc(AMSG.dev)}</div>
           ${window.ProdUI ? window.ProdUI.journalBtn() : ''}</div>
         <div class="dcard"><div class="dhead"><div class="eyebrow">Aktywność fizyczna</div>${actTotal ? `<div style="font-size:12px;color:var(--muted)">${actTotal}</div>` : ''}</div>
           ${allActs.length ? allActs.map((e) => { const t = D.actText(e, ' · '); if (e.auto) return `<div class="jentry"><div style="flex:1;display:flex;flex-direction:column;gap:2px;padding:4px 0"><div>${esc(t)}</div><div class="jauto">${J.rep}<span>${e.str ? 'Z treningu siłowego (dane z Polar Flow dołączone do treningu)' : e.polar ? 'Z treningu Polar (synchronizacja)' : 'Z aktywności cyklicznych (zmienisz w Treningu lub w planie dnia)'}</span></div></div></div>`; return `<div class="jentry${Jn.actEdit === e.id ? ' editing' : ''}"><div style="flex:1">${esc(t)}</div>${penBtn('djacted', e.id, t, Jn.actEdit === e.id)}<button class="iconbtn soft" data-a="djactdel" data-id="${e.id}" aria-label="Usuń wpis: ${esc(t)}">${J.trash}</button></div>`; }).join('') : '<div class="para">Brak aktywności tego dnia.</div>'}
           ${Jn.actEdit ? `<div class="jedbar"><span>Edytujesz aktywność</span><button data-a="djactedno">Anuluj edycję</button></div>` : ''}
-          <input class="quick" style="flex:none" type="text" aria-label="Rodzaj aktywności (wymagane)" placeholder="Rodzaj, np. spacer" value="${esc(Jn.actName)}" data-in="diet-actname">
+          <input class="quick${aC.nameBad ? ' fmtbad' : ''}" style="flex:none" type="text" maxlength="${TXT_MAX}" aria-label="Rodzaj aktywności (wymagane)" placeholder="Rodzaj, np. spacer" value="${esc(Jn.actName)}" data-in="diet-actname">
           <div class="jadd"><input class="quick${aC.minBad ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="5" aria-label="Czas w minutach (opcjonalnie)" placeholder="Czas (min)" value="${esc(Jn.actMin)}" data-in="diet-actmin">
             <input class="quick${aC.kmBad ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="6" aria-label="Dystans w kilometrach (opcjonalnie)" placeholder="Dystans (km)" value="${esc(Jn.actKm)}" data-in="diet-actkm">
             <button class="plus${Jn.actName.trim() && aC.ok ? '' : ' off'}" data-a="djactadd" aria-disabled="${!(Jn.actName.trim() && aC.ok)}" aria-label="${Jn.actEdit ? 'Zapisz zmiany aktywności' : 'Dodaj aktywność'}">${Jn.actEdit ? J.check : J.plus}</button></div>
@@ -534,10 +535,13 @@
   }
   // Aktywność: czas 1–600 min (liczba całkowita) albo puste, dystans 0,1–999,9 km (wpis do 2 miejsc, zapis zaokrąglony do 0,1) albo puste.
   // Wpis zapisany wcześniej (edycja ołówkiem) z niezmienionym polem jest przyjmowany bez zmian.
-  const AMSG = { minF: 'Czas: liczba całkowita minut (np. 45).', minR: 'Czas: 1–600 min (puste = brak).', kmF: 'Dystans: cyfry, ewentualnie przecinek i do 2 miejsc po przecinku (np. 5,25). Zapisze się zaokrąglony do 0,1 km.', kmR: 'Dystans: 0,1–999,9 km (puste = brak).' };
+  const AMSG = { minF: 'Czas: liczba całkowita minut (np. 45).', minR: 'Czas: 1–600 min (puste = brak).', kmF: 'Dystans: cyfry, ewentualnie przecinek i do 2 miejsc po przecinku (np. 5,25). Zapisze się zaokrąglony do 0,1 km.', kmR: 'Dystans: 0,1–999,9 km (puste = brak).', name: 'Rodzaj: najwyżej 60 znaków.', dev: 'Odstępstwo: najwyżej 60 znaków.' };
+  const TXT_MAX = 60;   // v76 (D4): odstępstwo (tekst) i rodzaj aktywności
   function actCheck(Jn) {
     const s1 = String(Jn.actMin).trim(), s2 = String(Jn.actKm).trim(), o = Jn.actEdit && Jn.actOrig ? Jn.actOrig : {};
-    const r = { min: 0, km: 0, minBad: false, kmBad: false, msgs: [] };
+    const r = { min: 0, km: 0, minBad: false, kmBad: false, nameBad: false, msgs: [] };
+    // v76 (D4): wpis zapisany wcześniej z dłuższym rodzajem przyjmowany bez zmiany pola; po zmianie limit 60
+    if (Jn.actName.trim().length > TXT_MAX && !(Jn.actEdit && Jn.actOrig && Jn.actName === Jn.actOrig.name)) { r.nameBad = true; r.msgs.push(AMSG.name); }
     if (s1 !== '') {
       if (s1 === o.min) r.min = Math.round(parseFloat(s1.replace(',', '.'))) || 0;
       else { const v = D.sNum(s1, 0); if (v === null) { r.minBad = true; r.msgs.push(AMSG.minF); } else if (v < 1 || v > 600) { r.minBad = true; r.msgs.push(AMSG.minR); } else r.min = v; }
@@ -546,7 +550,7 @@
       if (s2 === o.km) r.km = Math.round(parseFloat(s2.replace(',', '.')) * 100) / 100 || 0;
       else { const v = D.sNum(s2, 2); if (v === null) { r.kmBad = true; r.msgs.push(AMSG.kmF); } else if (v < 0.1 || v > 999.9) { r.kmBad = true; r.msgs.push(AMSG.kmR); } else r.km = Math.round(v * 10) / 10; }
     }
-    r.ok = !r.minBad && !r.kmBad;
+    r.ok = !r.minBad && !r.kmBad && !r.nameBad;
     return r;
   }
   const actMsgHtml = (r) => r.msgs.map((m) => '<div>' + esc(m) + '</div>').join('');
@@ -554,9 +558,17 @@
     const Jn = U.journal, r = actCheck(Jn), mi = document.querySelector('[data-in="diet-actmin"]'), ki = document.querySelector('[data-in="diet-actkm"]');
     if (mi) mi.classList.toggle('fmtbad', r.minBad);
     if (ki) ki.classList.toggle('fmtbad', r.kmBad);
+    const ni = document.querySelector('[data-in="diet-actname"]'); if (ni) ni.classList.toggle('fmtbad', r.nameBad);
     const m = document.getElementById('actmsg'); if (m) { m.innerHTML = actMsgHtml(r); m.hidden = !r.msgs.length; }
     const b = document.querySelector('[data-a=djactadd]'), off = !Jn.actName.trim() || !r.ok;
     if (b) { b.classList.toggle('off', off); b.setAttribute('aria-disabled', String(off)); }
+  }
+  // v76 (D4): odstępstwo – limit 60 znaków; wpis zapisany wcześniej z dłuższym tekstem przyjmowany bez zmiany pola
+  const devBad = (Jn) => Jn.dev.trim().length > TXT_MAX && !(Jn.devEdit && Jn.dev === Jn.devOrig);
+  function devLive() {
+    const Jn = U.journal, bad = devBad(Jn), i = document.querySelector('[data-in="diet-dev"]'), m = document.getElementById('devmsg');
+    if (i) i.classList.toggle('fmtbad', bad);
+    if (m) m.hidden = !bad;
   }
 
   // ---------- Waga ----------
@@ -854,12 +866,12 @@
     djnav: (el) => { const Jn = U.journal; Jn.rec = null; const n = C.addDays(Jn.k, +el.dataset.d); if (n <= today()) Jn.k = n; Jn.actErr = false;
       Jn.devEdit = Jn.actEdit = null; Jn.dev = Jn.actName = Jn.actMin = Jn.actKm = ''; R(); },   // v32: zmiana dnia kończy edycję i czyści formularze
     djmark: (el) => { D.markMeal(U.journal.k, el.dataset.slot, el.dataset.v); R(); },
-    djdevadd: () => { const Jn = U.journal, t = Jn.dev.trim(); if (!t) return; if (Jn.devEdit) D.updateDev(Jn.k, Jn.devEdit, t); else D.addDev(Jn.k, t); Jn.dev = ''; Jn.devEdit = null; R(); },
+    djdevadd: () => { const Jn = U.journal, t = Jn.dev.trim(); if (!t) return; if (devBad(Jn)) { devLive(); return; } if (Jn.devEdit) D.updateDev(Jn.k, Jn.devEdit, t); else D.addDev(Jn.k, t); Jn.dev = ''; Jn.devEdit = null; R(); },
     djdevdel: (el) => { const Jn = U.journal; D.removeDev(Jn.k, el.dataset.id); if (Jn.devEdit === el.dataset.id) { Jn.devEdit = null; Jn.dev = ''; } R(); },
     // v32 (makieta 09.11.2026): edycja odstępstwa i aktywności – wpis wczytany do formularza pod listą
-    djdeved: (el) => { const Jn = U.journal, e = D.jday(Jn.k).devs.find((x) => x.id === el.dataset.id); if (!e) return; Jn.devEdit = e.id; Jn.dev = e.text; R(); const f = document.querySelector('[data-in="diet-dev"]'); if (f) f.focus(); },
+    djdeved: (el) => { const Jn = U.journal, e = D.jday(Jn.k).devs.find((x) => x.id === el.dataset.id); if (!e) return; Jn.devEdit = e.id; Jn.dev = e.text; Jn.devOrig = e.text; R(); const f = document.querySelector('[data-in="diet-dev"]'); if (f) f.focus(); },
     djdevedno: () => { const Jn = U.journal; Jn.devEdit = null; Jn.dev = ''; R(); },
-    djacted: (el) => { const Jn = U.journal, e = D.jday(Jn.k).acts.find((x) => x.id === el.dataset.id); if (!e) return; Jn.actEdit = e.id; Jn.actName = e.name; Jn.actMin = e.min ? String(e.min) : ''; Jn.actKm = e.km ? String(e.km).replace('.', ',') : ''; Jn.actOrig = { min: Jn.actMin, km: Jn.actKm }; Jn.actErr = false; R(); const f = document.querySelector('[data-in="diet-actname"]'); if (f) f.focus(); },
+    djacted: (el) => { const Jn = U.journal, e = D.jday(Jn.k).acts.find((x) => x.id === el.dataset.id); if (!e) return; Jn.actEdit = e.id; Jn.actName = e.name; Jn.actMin = e.min ? String(e.min) : ''; Jn.actKm = e.km ? String(e.km).replace('.', ',') : ''; Jn.actOrig = { min: Jn.actMin, km: Jn.actKm, name: Jn.actName }; Jn.actErr = false; R(); const f = document.querySelector('[data-in="diet-actname"]'); if (f) f.focus(); },
     djactedno: () => { const Jn = U.journal; Jn.actEdit = null; Jn.actName = Jn.actMin = Jn.actKm = ''; Jn.actErr = false; R(); },
     djactadd: () => {
       // v7: wymagany tylko rodzaj; czas i dystans opcjonalne (puste = 0, nie są pokazywane).
@@ -1021,7 +1033,7 @@
       const n = simMerges().length, sum = document.getElementById('simsum');   // bez przerysowania (klawiatura zostaje)
       if (sum) sum.textContent = n ? 'Połączone zostaną ' + n + ' ' + C.plural(n, 'grupa', 'grupy', 'grup') + '.' : 'Nic nie zostanie połączone.';
     }
-    else if (k === 'diet-dev') U.journal.dev = v;
+    else if (k === 'diet-dev') { U.journal.dev = v; devLive(); }
     else if (k === 'diet-actname') { U.journal.actName = v; actLive(); }   // v74 (Z17): „+” wygląda na wyłączony także przy błędnym czasie lub dystansie
     else if (k === 'diet-actmin') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 5); U.journal.actMin = el.value; actLive(); }
     else if (k === 'diet-actkm') { el.value = v.replace(/[^\d,.]/g, '').slice(0, 6); U.journal.actKm = el.value; actLive(); }

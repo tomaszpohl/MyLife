@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v75 · 09.12.2026';
+  const APP_VERSION = 'v76 · 10.12.2026';
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
   const svg = (w, sw, body, extra) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${body}</svg>`;
@@ -422,8 +422,9 @@
     if (D) {
       const p = D.planFor(T), j = D.jday(T), meals = p ? p.meals.filter((x) => x.dish) : [];
       if (meals.length) o.td.meals = meals.filter((x) => j.meals[x.slot] === 'eaten').length + ' z ' + meals.length;
+      // v76 (D3): kcal z Polar to spalone, nie zjedzone – kafla nie zasilają
       const b = D.balance(T), plan = meals.reduce((t, x) => t + (x.kcal || 0), 0);
-      o.diet = plan ? [Math.round(b.eat + (b.out || 0)) + ' kcal', 'zjedzone z ' + Math.round(plan)] : b.has ? [Math.round(b.eat + (b.out || 0)) + ' kcal', 'zjedzone dziś'] : ['—', 'brak jadłospisu na dziś'];
+      o.diet = plan ? [Math.round(b.eat + (b.out || 0)) + ' kcal', 'zjedzone z ' + Math.round(plan)] : (b.nEaten || b.nOut) ? [Math.round(b.eat + (b.out || 0)) + ' kcal', 'zjedzone dziś'] : ['—', 'brak jadłospisu na dziś'];
     } else o.diet = ['—', 'brak danych'];
     if (window.TrainRec) { const a = window.TrainRec.forDay(T); if (a.length) o.td.acts = a.filter((x) => x.done).length + ' z ' + a.length; }
     if (F) {
@@ -536,7 +537,7 @@
       <span id="grip-help" class="sr-only">Przeciągnij albo użyj strzałek w górę i w dół, aby przenieść zadanie.</span>
       <div class="footbar">
         <label class="sr-only" for="quick">Szybko dodaj zadanie</label>
-        <input id="quick" class="quick" type="text" enterkeyhint="done" autocomplete="off" placeholder="${k === today ? 'Szybko dodaj zadanie na dziś' : 'Szybko dodaj zadanie na ten dzień'}">
+        <input id="quick" class="quick" type="text" maxlength="120" enterkeyhint="done" autocomplete="off" placeholder="${k === today ? 'Szybko dodaj zadanie na dziś' : 'Szybko dodaj zadanie na ten dzień'}">
         <button class="plus" data-a="new" aria-label="Dodaj zadanie ze szczegółami">${I.plus}</button>
       </div>
       ${S.sheet ? viewSheet() : ''}
@@ -819,7 +820,7 @@
       <div class="topbar">${navBtns('Zamknij bez zapisywania', 'cancel', I.close)}<h1>${editing ? 'Edytuj zadanie' : 'Nowe zadanie'}</h1>${gearLink('margin-left:auto')}</div>
       <div class="form" data-scroll="form">
         <div class="field"><label class="eyebrow" for="tytul">Tytuł</label>
-          <input id="tytul" class="title-input" type="text" autocomplete="off" placeholder="Co masz do zrobienia?" value="${esc(d.title)}" data-in="title"></div>
+          <input id="tytul" class="title-input" type="text" maxlength="120" autocomplete="off" placeholder="Co masz do zrobienia?" value="${esc(d.title)}" data-in="title"></div>
         <div class="group">
           <button type="button" class="datecard dcbtn" data-a="fdate" aria-haspopup="dialog" aria-label="${esc('Data zadania: ' + calFmt(d.date) + '. Zmień dzień')}"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;text-align:left"><div class="eyebrow">${C.isRecurring(d) ? 'Data (początek)' : 'Data'}</div><div class="v">${esc(relDate(d.date))}</div></div>
             <span class="dcchg">Zmień dzień${svg(16, 2, '<rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M8 3v4M16 3v4M3.5 10h17"></path>')}</span></button>
@@ -1236,6 +1237,9 @@
     const d = S.draft;
     d.title = d.title.trim();
     if (!d.title) { toast('Wpisz tytuł zadania'); const t = document.getElementById('tytul'); if (t) t.focus(); return; }
+    // v76 (D4): tytuł do 120 znaków; zadanie zapisane wcześniej z dłuższym tytułem zapisuje się bez zmiany tytułu
+    const old = d.id ? C.get(d.id) : null;
+    if (d.title.length > 120 && !(old && String(old.title || '').trim() === d.title)) { toast('Tytuł: najwyżej 120 znaków.'); const t = document.getElementById('tytul'); if (t) t.focus(); return; }
     if (!d.date) d.date = S.sel;
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time || '')) d.time = '';
     if (d.g && d.g.src === 'g') d.repeat = C.blankTask().repeat;   // v35: wydarzenie z Google – bez powtarzania w MyLife
@@ -1305,11 +1309,19 @@
         const f = el.files && el.files[0]; if (!f) return;
         const want = S.bk && S.bk.mode === 'load' ? { tasks: S.bk.tasks, diet: S.bk.diet, fin: S.bk.fin, train: S.bk.train, settle: S.bk.settle, habits: S.bk.habits, goals: S.bk.goals, sc: S.bk.sc } : { tasks: true, diet: true, fin: true, train: true, settle: true, habits: true, goals: true, sc: true };
         f.text().then((txt) => {
-          const p = JSON.parse(txt);
+          let p;
+          try { p = JSON.parse(txt); } catch (e) { throw new Error('Plik jest uszkodzony albo to nie jest kopia MyLife.'); }
           // Kopia v5+: { modules: { tasks, diet } }; starsza (v1–v4): same zadania.
           const data = p && p.modules ? p.modules : (p && Array.isArray(p.tasks) ? { tasks: p } : null);
           if (!data || (!data.tasks && !data.diet && !data.fin && !data.train && !data.settle && !data.habits && !data.goals && !data.shortcuts)) throw new Error('To nie jest kopia MyLife.');
           const missing = [want.tasks && !data.tasks ? 'Zadania' : '', want.diet && !data.diet ? 'Dieta' : '', want.fin && !data.fin ? 'Finanse' : '', want.train && !data.train ? 'Trening' : '', want.settle && !data.settle ? 'Rozliczenia' : '', want.habits && !data.habits ? 'Nawyki' : '', want.goals && !data.goals ? 'Cele' : '', want.sc && window.Shortcuts && !data.shortcuts ? 'Pasek skrótów' : ''].filter(Boolean);
+          // v76 (D1): najpierw sprawdzenie wszystkich wybranych modułów, zapis dopiero po pozytywnym wyniku
+          const chk = [[want.tasks && data.tasks, 'Zadania', () => C.checkData(data.tasks)], [want.diet && data.diet && window.Diet, 'Dieta', () => window.Diet.checkData(data.diet)],
+            [want.fin && data.fin && window.Fin, 'Finanse', () => window.Fin.checkData(data.fin)], [want.train && data.train && window.Train, 'Trening', () => window.Train.checkData(data.train)],
+            [want.settle && data.settle && window.Settle, 'Rozliczenia', () => window.Settle.checkData(data.settle)], [want.habits && data.habits && window.Habits, 'Nawyki', () => window.Habits.checkData(data.habits)],
+            [want.goals && data.goals && window.Goals, 'Cele', () => window.Goals.checkData(data.goals)], [want.sc && data.shortcuts && window.Shortcuts, 'Pasek skrótów', () => window.Shortcuts.checkData(data.shortcuts)]].filter((x) => x[0]);
+          if (!chk.length) throw new Error('W pliku nie ma wybranych modułów (' + missing.join(', ') + ').');
+          chk.forEach((x) => { try { x[2](); } catch (e) { const m = String((e && e.message) || 'błędne dane.'); const er = new Error(x[1] + ' – ' + m.charAt(0).toLowerCase() + m.slice(1)); er.mod = true; throw er; } });
           const done = [];
           if (want.tasks && data.tasks) done.push('zadania: ' + C.tasksWord(C.importData(data.tasks)));
           if (want.diet && data.diet && window.Diet) { window.Diet.importData(data.diet); done.push('dieta: ' + window.Diet.summary()); }
@@ -1320,10 +1332,9 @@
           if (want.habits && data.habits && window.Habits) { window.Habits.importData(data.habits); done.push('nawyki: ' + window.Habits.summary(data.habits)); }
           if (want.goals && data.goals && window.Goals) { window.Goals.importData(data.goals); done.push('cele: ' + window.Goals.summary(data.goals)); }
           if (want.sc && data.shortcuts && window.Shortcuts) { window.Shortcuts.importData(data.shortcuts); done.push('pasek skrótów: ' + window.Shortcuts.summary()); }
-          if (!done.length) throw new Error('W pliku nie ma wybranych modułów (' + missing.join(', ') + ').');
           S.set = { loadStep: 0, msg: 'Wczytano kopię – ' + done.join('; ') + '. Pozostałe moduły bez zmian.' + (missing.length ? ' W pliku nie było: ' + missing.join(', ') + '.' : '') };
           S.bk = null; render();
-        }).catch((err) => { S.set = { loadStep: 0, msg: 'Nie udało się wczytać: ' + err.message, err: true }; S.bk = null; render(); });
+        }).catch((err) => { const m = String((err && err.message) || ''); S.set = { loadStep: 0, msg: 'Nic nie wczytano, dane w aplikacji bez zmian. Przyczyna: ' + (!m ? 'nieznany błąd.' : err.mod ? m : m.charAt(0).toLowerCase() + m.slice(1)), err: true }; S.bk = null; render(); });
         el.value = '';
         break;
       }
@@ -1362,7 +1373,7 @@
     if (e.target.id === 'h-qty' && e.key === 'Enter') { e.preventDefault(); actions.hqadd(); return; }
     if (e.target.id === 'subnew' && e.key === 'Enter') { e.preventDefault(); S.ui.subDraft = e.target.value.slice(0, 60); actions.fsubadd(); return; }
     if (e.target.id === 'quick' && e.key === 'Enter') {
-      const v = e.target.value.trim(); if (!v) return;
+      const v = e.target.value.trim().slice(0, 120); if (!v) return;   // v76 (D4)
       const t = C.blankTask(S.sel); t.title = v; C.upsert(t);
       e.target.value = '';
       render();

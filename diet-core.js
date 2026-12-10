@@ -525,6 +525,12 @@
     if (!d || !Array.isArray(d.menus)) throw new Error('Plik nie zawiera danych diety.');
     db = Object.assign(empty(), d); tidy(); save();
   }
+  // v76 (D1): sprawdzenie bez zapisu
+  function checkData(d) {
+    if (!d || !Array.isArray(d.menus)) throw new Error('Plik nie zawiera danych diety.');
+    const c = Object.assign(empty(), JSON.parse(JSON.stringify(d)));
+    if (!Array.isArray(c.acts)) throw new Error('Plik nie zawiera danych diety.');
+  }
   const summary = () => menus().length + ' ' + C.plural(menus().length, 'jadłospis', 'jadłospisy', 'jadłospisów') + ', ' +
     Object.keys(db.journal).length + ' ' + C.plural(Object.keys(db.journal).length, 'dzień', 'dni', 'dni') + ' w dzienniku, ' + Object.keys(db.weights).length + ' ' + C.plural(Object.keys(db.weights).length, 'wpis', 'wpisy', 'wpisów') + ' wagi, ' +
     (db.body || []).length + ' ' + C.plural((db.body || []).length, 'pomiar', 'pomiary', 'pomiarów') + ' składu ciała' +
@@ -539,7 +545,7 @@
     weights, setWeight, removeWeight,
     shopDays, shopping, shopSet, shopItems, shopSelected, shopPrune, shopSource, shopToggle, shopUndo,
     BODY, bodyList, bodySave, bodyRemove, bodyRestore, bodyRows,
-    balance, exportXlsx, journalRows, exportData, importData, summary,
+    balance, exportXlsx, journalRows, exportData, importData, checkData, summary,
     prodList, prodGet, prodByEan, prodUpsert, prodRemove, prodRestore, prodKcal, eanOk, addProd, updateProd, removeProd, restoreProd, prodText, prodRows
   };
 })();

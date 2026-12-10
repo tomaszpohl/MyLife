@@ -299,8 +299,13 @@
     const all = {}; oldOwe.concat(debts('owe').map((e) => e.who)).forEach((w) => { all[key(w)] = w; });
     Object.keys(all).forEach((k) => syncLiab(all[k]));
   }
+  // v76 (D1): sprawdzenie bez zapisu
+  function checkData(d) {
+    if (!d || !d.debts || !d.groups) throw new Error('Plik nie zawiera rozliczeń.');
+    norm(JSON.parse(JSON.stringify(d)));
+  }
   const summary = () => db.debts.list.length + ' ' + C.plural(db.debts.list.length, 'wpis', 'wpisy', 'wpisów') + ' należności i zobowiązań, ' +
     db.groups.list.length + ' ' + C.plural(db.groups.list.length, 'rozliczenie grupowe', 'rozliczenia grupowe', 'rozliczeń grupowych');
 
-  window.Settle = { load, key, debts, sum, addDebt, setDue, settleDebts, debtById, dueTitle, syncExp, setSyncExp, instantPending, settleInstant, undoInfo, undoDone, updateDebt, owedBy, reconcileLiabs, parseAmt, knownPeople, liabId, groups, group, addGroup, removeGroup, addPerson, removePerson, personUsed, addPay, updatePay, removePay, setMe, meOf, myTransfers, moveTransfers, calc, forOf, exportData, importData, summary };
+  window.Settle = { load, key, debts, sum, addDebt, setDue, settleDebts, debtById, dueTitle, syncExp, setSyncExp, instantPending, settleInstant, undoInfo, undoDone, updateDebt, owedBy, reconcileLiabs, parseAmt, knownPeople, liabId, groups, group, addGroup, removeGroup, addPerson, removePerson, personUsed, addPay, updatePay, removePay, setMe, meOf, myTransfers, moveTransfers, calc, forOf, exportData, importData, checkData, summary };
 })();

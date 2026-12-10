@@ -291,6 +291,7 @@
   // ---------- Kopia danych ----------
   const exportData = () => JSON.parse(JSON.stringify(db));
   function importData(d) { db = norm(d); save(); }
+  function checkData(d) { norm(JSON.parse(JSON.stringify(d))); }   // v76 (D1): sprawdzenie bez zapisu
   function summary(d) {
     const x = norm(d || db), a = x.goals.filter((g) => g.status === 'active').length, n = x.goals.length;
     return n + ' ' + C.plural(n, 'cel', 'cele', 'celów') + ' (aktywne: ' + a + ')';
@@ -304,5 +305,5 @@
   window.Goals = { KEY, LIMIT, COLORS, AREAS, SRC, all, byStatus, get, nActive, limitMsg, elements, needsRef, srcUnit, readLink, elLabel, refresh,
     meterP, pct, msP, msDone, gP, nextMs, tempo, upsert, setStatus, remove, restore, setSync, msSave, msRemove, msRestore, msToggle, stepToggle,
     askFinish, notYet, msUndo, msMove, parseNum, schedule,
-    dayItems, setItem, periodStats, month, reminders, firstDay, exportData, importData, summary, wipe, onChange, reload() { db = load(); } };
+    dayItems, setItem, periodStats, month, reminders, firstDay, exportData, importData, checkData, summary, wipe, onChange, reload() { db = load(); } };
 })();

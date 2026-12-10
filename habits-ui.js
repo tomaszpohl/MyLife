@@ -219,7 +219,9 @@
     hbtog: (el) => { const h = H.get(el.dataset.id); if (!h) return; H.toggle(h, U.sel || C.todayKey()); U.msg = ''; U.undo = null; R(); },
     hbundo: () => {
       const u = U.undo; if (!u) return;
-      if (u.act) H.relink(u.act); else H.restore(u);
+      if (u.act) H.relink(u.act);
+      else if (u.h && H.nameTaken(u.h.name)) { U.msg = 'Nie przywrócono nawyku: ' + u.name + '. Istnieje już nawyk o tej nazwie.'; U.undo = null; R(); return; }   // v76 (D2): nawyk zostaje usunięty
+      else H.restore(u);
       U.msg = 'Przywrócono nawyk: ' + u.name + '.'; U.undo = null; R();
     },
     hpper: (el) => { U.per = el.dataset.v; R(); },

@@ -40,6 +40,7 @@
   function setLabels(v) { db.labels = !!v; save(); }
   const exportData = () => ({ ids: ids(), bar: db.bar, labels: db.labels });
   function importData(o) { db = norm(o); db.ids = ids(); save(); }
+  function checkData(o) { norm(JSON.parse(JSON.stringify(o))); }   // v76 (D1): sprawdzenie bez zapisu
   const summary = (o) => { const n = (o && Array.isArray(o.ids) ? norm(o) : db).ids.filter(valid).length; return n + ' ' + (n === 1 ? 'skrót' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'skróty' : 'skrótów'); };
   load();
 
@@ -191,6 +192,6 @@
     document.addEventListener('pointerdown', onDown, true); document.addEventListener('pointermove', onMove); document.addEventListener('pointerup', onUp); document.addEventListener('pointercancel', onUp);
     document.addEventListener('keydown', onKey);
   }
-  window.Shortcuts = { LIMIT, ids, has, add, remove, restore, move, barOn, setBar, setLabels, exportData, importData, summary, load };
+  window.Shortcuts = { LIMIT, ids, has, add, remove, restore, move, barOn, setBar, setLabels, exportData, importData, checkData, summary, load };
   window.ShortcutsUI = { init, view, homeBar, tabHtml, settingsCard, star, swipeDelete, onEscape, onRoute };
 })();

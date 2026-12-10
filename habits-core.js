@@ -219,12 +219,14 @@
     return { h: JSON.parse(JSON.stringify(h)), idx, dates, qty };
   }
   function restore(u) {
-    if (!u || !u.h || db.list.some((x) => x.id === u.h.id)) return;
+    if (!u || !u.h || db.list.some((x) => x.id === u.h.id)) return false;
+    if (nameTaken(u.h.name)) return false;   // v76 (D2): nazwa zajęta przez inny nawyk własny – bez przywracania
     db.list.splice(Math.min(u.idx, db.list.length), 0, u.h);
     u.dates.forEach((k) => { db.log[k] = (db.log[k] || []).concat([u.h.id]); });
     Object.keys(u.qty || {}).forEach((k) => setEntries(u.h.id, k, u.qty[k]));
     if (u.h.id >= db.next) db.next = u.h.id + 1;
     save();
+    return true;
   }
   // Nawyk z aktywności: „usunięcie” tylko wyłącza przełącznik „Dodaj do nawyku” (aktywność i historia zostają).
   const unlink = (actId) => { RC().setHabit(actId, false); if (window.Notif) window.Notif.changed(); };
@@ -233,9 +235,10 @@
   // Kopia danych (szósty moduł)
   const exportData = () => JSON.parse(JSON.stringify(db));
   function importData(o) { db = norm(o); save(); }
+  function checkData(o) { norm(JSON.parse(JSON.stringify(o))); }   // v76 (D1): sprawdzenie bez zapisu
   function summary(o) { const d = norm(o); return d.list.length + ' ' + C.plural(d.list.length, 'nawyk', 'nawyki', 'nawyków'); }
   function wipe() { db = empty(); save(); }
 
   window.Habits = { onChange: (f) => listeners.push(f), KEY, ACT_COLOR, all, own, linked, get, sched, isDone, setDone, toggle, forDay, syncFor, streak, best, daysLabel, range, month,
-    parseQty, fmtQ, qtyText, amount, entries, addQty, undoQty, stat, isDaily, goalPct, per30, nameTaken, upsert, remove, restore, unlink, relink, exportData, importData, summary, wipe, dow, reload() { db = load(); } };
+    parseQty, fmtQ, qtyText, amount, entries, addQty, undoQty, stat, isDaily, goalPct, per30, nameTaken, upsert, remove, restore, unlink, relink, exportData, importData, checkData, summary, wipe, dow, reload() { db = load(); } };
 })();

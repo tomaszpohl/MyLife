@@ -344,6 +344,11 @@
     if (!d || !Array.isArray(d.exp)) throw new Error('Plik nie zawiera danych finansów.');
     db = norm(d); save();
   }
+  // v76 (D1): sprawdzenie bez zapisu
+  function checkData(d) {
+    if (!d || !Array.isArray(d.exp)) throw new Error('Plik nie zawiera danych finansów.');
+    norm(JSON.parse(JSON.stringify(d)));
+  }
   const summary = () => db.exp.length + ' ' + C.plural(db.exp.length, 'wydatek', 'wydatki', 'wydatków') + ', ' +
     db.inc.length + ' ' + C.plural(db.inc.length, 'przychód', 'przychody', 'przychodów') + ', ' +
     db.worth.items.length + ' ' + C.plural(db.worth.items.length, 'pozycja', 'pozycje', 'pozycji') + ' majątku' +
@@ -395,6 +400,6 @@
     goals, goalSave, goalRemove, goalsTotal, goalOf, goalFreeAssets, INV_DEF, gkey, invs, invIn, invSave, invRemove, invGoals, invGoalAdd, invGoalRemove, invGoalOpts, invColors,
     retLinks, retInvested, retComps, retSave, retRemove,
     planKeys, planMonth, planYear, planSet, planCopy, planView, planOrder, planSetOrder, updateExpense, updateIncome,
-    exportData, importData, summary
+    exportData, importData, checkData, summary
   };
 })();

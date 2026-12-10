@@ -136,6 +136,12 @@
     db.next = Math.max(db.next || 1, ...db.list.map((w) => w.id + 1), 1);
     save();
   }
+  // v76 (D1): sprawdzenie bez zapisu
+  function checkData(d) {
+    if (!d || !Array.isArray(d.list)) throw new Error('Plik nie zawiera treningów.');
+    const c = JSON.parse(JSON.stringify(d)); delete c.muscles;
+    const n = norm(Object.assign(empty(), c)); Math.max(1, ...n.list.map((w) => w.id + 1));
+  }
   const summary = () => db.list.length + ' ' + C.plural(db.list.length, 'trening', 'treningi', 'treningów') +
     (db.rec.list.length ? ', ' + db.rec.list.length + ' ' + C.plural(db.rec.list.length, 'aktywność cykliczna', 'aktywności cykliczne', 'aktywności cyklicznych') : '') +
     (db.plans.list.length ? ', ' + db.plans.list.length + ' ' + C.plural(db.plans.list.length, 'plan', 'plany', 'planów') : '');
@@ -240,6 +246,6 @@
     return plans().filter((p) => { const q = nameSet(p.ex); return q.length === k.length && q.every((n, i) => n === k[i]); });
   }
 
-  window.Train = { onChange: (f) => listeners.push(f), renameEx, plans, plan, planUpsert, planRemove, planDups, schedule, planTasks, load, save, list, get, upsert, remove, restore, stats, volOf, ivMinutes, norm, daysSinceLast, progress, known, exportData, importData, summary, recDb, tags, polSeen, tagColors, tagAdd, tagRemove, sportOf,
+  window.Train = { onChange: (f) => listeners.push(f), renameEx, plans, plan, planUpsert, planRemove, planDups, schedule, planTasks, load, save, list, get, upsert, remove, restore, stats, volOf, ivMinutes, norm, daysSinceLast, progress, known, exportData, importData, checkData, summary, recDb, tags, polSeen, tagColors, tagAdd, tagRemove, sportOf,
     linked, polQ, polFree, polQAdd, polLink, polUnlink, polSkip, polAuto };
 })();
