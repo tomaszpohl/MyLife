@@ -32,7 +32,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 | Dieta | `diet-pdf.js`, `diet-core.js`, `diet-ui.js`, `diet-prod.js`, `diet-scan.js` |
 | Skład ciała | `body-ui.js`, `body-cam.js`, `body-ocr.js`, `ocr-worker.js` |
 | Finanse | `fin-core.js`, `fin-ui.js`, `fin-import.js` (tylko `norm`), `pay-from.js` |
-| Trening | `train-core.js`, `train-ui.js`, `train-rec.js`, `train-rec-ui.js`, `train-muscles.js`, `polar.js`, `polar-ui.js`, `polar-sports.js` |
+| Trening | `train-core.js`, `train-ui.js`, `train-rec.js`, `train-rec-ui.js`, `train-muscles.js`, `polar.js`, `polar-ui.js`, `polar-sports.js`; samodzielne strony diagnostyczne Polar, poza aplikacją offline i testami: `polar-sports.html`, `polar-test.html` |
 | Rozliczenia | `settle-core.js`, `settle-ui.js` |
 | Nawyki | `habits-core.js`, `habits-ui.js` |
 | Cele | `goals-core.js`, `goals-ui.js` |
