@@ -46,6 +46,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 - Nowa funkcja ma nowy test w `tests/tools/` (`testNN.py`). Ścieżki tylko z `tests/tools/paths.py`.
 - `test42.py` jest ręczny i pomijany, gdy brak nagrania z kamery.
 - Test nie może zależeć od dnia tygodnia ani od dzisiejszej daty (np. „wczoraj” bywa poza paskiem tygodnia w poniedziałek): dzień ustaw jawnie (np. przez `App.S.sel`), a dane buduj względem ustalonej daty.
+- Test, który zawiódł przez timeout albo nakładkę aparatu przy uruchomieniu równoległym (zdarzało się np. `test55.py`, `test64_2.py`), uruchom jeszcze raz osobno (`py tests/run.py NN`). Jeśli przejdzie, odnotuj to we wpisie o wersji; jeśli nie, to błąd.
 - Czerwony test oznacza błąd do wyjaśnienia. Nie usuwaj i nie osłabiaj sprawdzeń, żeby przeszedł; przy zmianie decyzji zmieniaj w teście tylko kliknięcie, nie sprawdzenia.
 
 ## Nowa wersja
