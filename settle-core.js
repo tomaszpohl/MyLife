@@ -59,11 +59,43 @@
     const ex = db.debts.list.find((e) => key(e.who) === key(who));
     const e = { id: db.debts.next++, kind, who: ex ? ex.who : String(who).trim().slice(0, 40), amt: r2(amt), what: String(what || '').trim().slice(0, 60), d };
     if (due && /^\d{4}-\d{2}-\d{2}$/.test(due) && window.Core) { e.due = due; addDueTask(e); }
-    db.debts.list.push(e); save();
+    db.debts.list.push(e); placeTop(e); save();
     if (kind === 'owe') syncLiab(e.who);
     return e;
   }
   const debtById = (id) => db.debts.list.find((e) => e.id === id) || null;
+  // v77: kolejność wpisów osoby (osobno w każdej zakładce). `pos` dostają dopiero wpisy osoby przestawionej uchwytem;
+  // bez `pos` obowiązuje data (od najnowszego), więc stare dane i kopie działają bez migracji.
+  const sortOwn = (items) => items.slice().sort((a, b) => {
+    const pa = typeof a.pos === 'number' ? a.pos : -Infinity, pb = typeof b.pos === 'number' ? b.pos : -Infinity;
+    if (pa !== pb) return pa < pb ? -1 : 1;
+    return a.d < b.d ? 1 : a.d > b.d ? -1 : b.id - a.id;
+  });
+  // Wpis dochodzący do osoby (nowy, przeniesiony z grupy, przepisany) – zawsze na górę jej listy. Pole `pos` powstaje tylko wtedy,
+  // gdy osoba ma już ustawioną kolejność albo sama data postawiłaby wpis niżej (data powstania starsza niż w innych wpisach).
+  function placeTop(e) {
+    delete e.pos;
+    const rest = db.debts.list.filter((x) => x !== e && x.kind === e.kind && key(x.who) === key(e.who));
+    const set = rest.filter((x) => typeof x.pos === 'number').map((x) => x.pos);
+    if (set.length) e.pos = Math.min(...set) - 1;
+    else if (sortOwn(rest.concat(e))[0] !== e) [e].concat(sortOwn(rest)).forEach((x, i) => { x.pos = i; });
+  }
+  // Przestawienie wpisu w obrębie osoby na miejsce `to` (liczone od góry); zwraca true, gdy coś się zmieniło.
+  function moveDebt(id, to) {
+    const e = debtById(id); if (!e) return false;
+    const list = sortOwn(debts(e.kind).filter((x) => key(x.who) === key(e.who))), from = list.indexOf(e);
+    if (to < 0 || to >= list.length || to === from) return false;
+    list.splice(from, 1); list.splice(to, 0, e); list.forEach((x, i) => { x.pos = i; }); save();
+    return true;
+  }
+  // v77: podpowiedzi osób – nazwa zawiera frazę (bez wielkości liter i polskich znaków), obie zakładki, najwyżej 5; bez frazy brak.
+  const plain = (s) => String(s || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+  function suggestPeople(text) {
+    const q = plain(text); if (!q) return [];
+    const seen = {}, out = [];
+    db.debts.list.forEach((e) => { const k = key(e.who); if (!seen[k] && plain(e.who).indexOf(q) >= 0) { seen[k] = 1; out.push(e.who); } });
+    return out.sort((a, b) => (plain(a).indexOf(q) === 0 ? 0 : 1) - (plain(b).indexOf(q) === 0 ? 0 : 1)).slice(0, 5);
+  }
   // v64 (PL8): „Zwrot do” podąża za datą zadania o zwrocie; zwraca funkcję przywracającą poprzedni termin („Cofnij”).
   function setDue(id, due) {
     const e = debtById(id); if (!e || e.due === due) return null;
@@ -83,6 +115,7 @@
     const touched = same && who !== oldWho ? db.debts.list.filter((x) => key(x.who) === key(oldWho)) : [e];
     const titles = touched.map((x) => ({ x, old: taskTitle(x) }));
     touched.forEach((x) => { x.who = who; });
+    if (!same) placeTop(e);   // v77: przepisany na inną osobę – na górę jej listy
     if (p.amt !== undefined) e.amt = r2(p.amt);
     if (p.what !== undefined) e.what = String(p.what).trim().slice(0, 60);
     if (p.d !== undefined) e.d = p.d;
@@ -124,7 +157,6 @@
   // v44 (makieta v205): „Synchronizacja z wydatkami” w Zobowiązaniach – spłata dodaje wydatek w Finansach (domyślnie wyłączona)
   const syncExp = () => !!db.syncExp;
   function setSyncExp(on) { db.syncExp = !!on; save(); }
-  const knownPeople = (kind) => { const seen = {}, out = []; debts(kind).forEach((e) => { const k = key(e.who); if (!seen[k]) { seen[k] = 1; out.push(e.who); } }); return out; };
 
   // ---------- Rozliczenia grupowe ----------
   const groups = () => db.groups.list;
@@ -307,5 +339,5 @@
   const summary = () => db.debts.list.length + ' ' + C.plural(db.debts.list.length, 'wpis', 'wpisy', 'wpisów') + ' należności i zobowiązań, ' +
     db.groups.list.length + ' ' + C.plural(db.groups.list.length, 'rozliczenie grupowe', 'rozliczenia grupowe', 'rozliczeń grupowych');
 
-  window.Settle = { load, key, debts, sum, addDebt, setDue, settleDebts, debtById, dueTitle, syncExp, setSyncExp, instantPending, settleInstant, undoInfo, undoDone, updateDebt, owedBy, reconcileLiabs, parseAmt, knownPeople, liabId, groups, group, addGroup, removeGroup, addPerson, removePerson, personUsed, addPay, updatePay, removePay, setMe, meOf, myTransfers, moveTransfers, calc, forOf, exportData, importData, checkData, summary };
+  window.Settle = { load, key, debts, sum, addDebt, setDue, settleDebts, debtById, dueTitle, syncExp, setSyncExp, instantPending, settleInstant, undoInfo, undoDone, updateDebt, owedBy, reconcileLiabs, parseAmt, sortOwn, moveDebt, suggestPeople, liabId, groups, group, addGroup, removeGroup, addPerson, removePerson, personUsed, addPay, updatePay, removePay, setMe, meOf, myTransfers, moveTransfers, calc, forOf, exportData, importData, checkData, summary };
 })();

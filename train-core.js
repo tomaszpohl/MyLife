@@ -56,6 +56,16 @@
       const n = db.list.length; db.list = db.list.filter((w) => !bad(w)); db.pol.c37 = 1;
       if (db.list.length !== n || localStorage.getItem(KEY)) { try { save(); } catch (e) {} }
     }
+    if (adoptMuscles() && localStorage.getItem(KEY)) { try { save(); } catch (e) {} }
+  }
+  // v77: partie ćwiczeń z treningów i planów zapisanych przed v77 trafiają raz do własnego słownika
+  // (znacznik musOwn w mylife.train.v1 – jedzie w kopii, więc starsza kopia jest przepisywana przy wczytaniu).
+  function adoptMuscles() {
+    if (db.musOwn || !window.TrainMus) return false;
+    const names = [], scan = (w) => (w.ex || []).forEach((x) => { if (x.kind === 'str') names.push(x.name); });
+    db.list.forEach(scan); db.plans.list.forEach(scan);
+    window.TrainMus.adopt(names); db.musOwn = 1;
+    return true;
   }
   const listeners = [];   // v67: Cele odświeżają mierniki po zapisie
   function save() {
@@ -134,6 +144,7 @@
     if (mus && window.TrainMus) window.TrainMus.importDict(mus);   // starsze kopie bez pola – słownik bez zmian
     db = norm(Object.assign(empty(), c));
     db.next = Math.max(db.next || 1, ...db.list.map((w) => w.id + 1), 1);
+    adoptMuscles();
     save();
   }
   // v76 (D1): sprawdzenie bez zapisu

@@ -255,8 +255,7 @@
           <span class="sgtxt"><span>${d.title}</span><span>${d.sub}</span></span><span class="frot${st.open ? ' up' : ''}">${A.svg(20, 2, '<path d="m6 9 6 6 6-6"></path>')}</span></button>
         ${body}</section>`;
   }
-  // v59 (R20): karta „Trening: katalog ćwiczeń” nad „Trening: eksport” (makieta Settings v308)
-  const settingsSections = () => (window.Fin ? section('xf') : '') + (window.TrainUI && window.TrainUI.settingsCard ? window.TrainUI.settingsCard() : '') + (window.Train ? section('xt') : '')
+  const settingsSections = () => (window.Fin ? section('xf') : '') + (window.Train ? section('xt') : '')
     + (window.Settle ? section('xs') : '') + (window.Habits ? section('xh') : '') + (window.Goals ? section('xg') : '');
   const actions = {
     xltog: (el) => { const st = U[el.dataset.k]; st.open = !st.open; st.msg = ''; A.render(); },

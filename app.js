@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v76 · 10.12.2026';
+  const APP_VERSION = 'v77 · 12.12.2026';
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
   const svg = (w, sw, body, extra) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${body}</svg>`;
@@ -809,6 +809,20 @@
     }
     return true;
   }
+  // v77: bez godziny – przycisk „Dodaj godzinę”; pole pokazuje się po dotknięciu albo gdy zadanie ma już godzinę.
+  // W zadaniu pobranym z Kalendarza Google godziny nie da się usunąć.
+  function timeCard(d, fromCalD) {
+    const hint = fromCalD ? 'Wydarzenie z Kalendarza Google – zmiany wrócą do Google przy synchronizacji.' : 'Bez godziny zadanie trwa cały dzień. Zadanie z godziną trafia do Kalendarza Google, gdy synchronizacja jest włączona.';
+    if (!d.time && !S.ui.time) return `<div class="panel tmcard">
+          <button type="button" class="select tmadd" data-a="ftimeadd">${I.plus}<span>Dodaj godzinę</span></button>
+          <div class="para tmhint">${hint}</div>
+        </div>`;
+    return `<div class="panel tmcard">
+          <div class="tmhead"><label class="eyebrow" for="godzina">Godzina</label>${fromCalD ? '' : '<button type="button" class="tmclr" data-a="ftimeclr">Usuń godzinę</button>'}</div>
+          <input id="godzina" class="finput tminput" type="time" value="${esc(d.time || '')}" data-in="time" aria-label="Godzina zadania">
+          <div class="para tmhint">${hint}</div>
+        </div>`;
+  }
   function viewForm(arg) {
     if (!ensureDraft(arg)) return `<main class="screen"><div class="topbar">${navBtns()}<h1>Nie ma takiego zadania</h1></div></main>`;
     const d = S.draft, editing = !!d.id, fromCalD = !!(window.GCal && window.GCal.fromCal(d));
@@ -825,11 +839,7 @@
           <button type="button" class="datecard dcbtn" data-a="fdate" aria-haspopup="dialog" aria-label="${esc('Data zadania: ' + calFmt(d.date) + '. Zmień dzień')}"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;text-align:left"><div class="eyebrow">${C.isRecurring(d) ? 'Data (początek)' : 'Data'}</div><div class="v">${esc(relDate(d.date))}</div></div>
             <span class="dcchg">Zmień dzień${svg(16, 2, '<rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M8 3v4M16 3v4M3.5 10h17"></path>')}</span></button>
         </div>
-        <div class="panel tmcard">
-          <div class="tmhead"><label class="eyebrow" for="godzina">Godzina <span class="opt">(opcjonalnie)</span></label>${d.time ? '<button type="button" class="tmclr" data-a="ftimeclr">Usuń godzinę</button>' : ''}</div>
-          <input id="godzina" class="finput tminput" type="time" value="${esc(d.time || '')}" data-in="time" aria-label="Godzina zadania, opcjonalnie">
-          <div class="para tmhint">${fromCalD ? 'Wydarzenie z Kalendarza Google – zmiany wrócą do Google przy synchronizacji. Bez godziny wydarzenie trwa cały dzień.' : 'Bez godziny zadanie trwa cały dzień. Zadanie z godziną trafia do Kalendarza Google, gdy synchronizacja jest włączona.'}</div>
-        </div>
+        ${timeCard(d, fromCalD)}
         ${fromCalD ? `<div class="panel"><div class="eyebrow">Powtarzanie</div><div class="hint">${I.calS}<span>Wydarzenie z Kalendarza Google – powtarzanie zmienisz w Google.</span></div></div>` : `<div class="panel">
           <div class="eyebrow">Powtarzanie</div>
           <div style="display:flex;flex-direction:column;gap:6px">
@@ -1012,7 +1022,13 @@
     dptoday: () => { const P = S.dp; S.dp = null; if (P && P.cb) P.cb(C.todayKey()); render(); },
     dpclose: () => { S.dp = null; render(); },
     // Nowe / Edytuj zadanie: data z kalendarza („Zmień dzień”, od dziś wzwyż); Własne powtarzanie: koniec „Do dnia” od daty początku.
-    ftimeclr: () => { if (S.draft) { S.draft.time = ''; render(); } },
+    ftimeclr: () => { if (S.draft) { S.draft.time = ''; S.ui.time = false; render(); const b = app.querySelector('[data-a=ftimeadd]'); if (b) b.focus(); } },
+    // v77: pole godziny i od razu zegar telefonu (showPicker wymaga, aby wywołanie było wprost z dotknięcia)
+    ftimeadd: () => {
+      if (!S.draft) return; S.ui.time = true; render();
+      const i = document.getElementById('godzina'); if (!i) return;
+      i.focus(); try { if (i.showPicker) i.showPicker(); } catch (e) {}
+    },
     fdate: () => { const d = S.draft, T = C.todayKey(); datePick({ value: d.date, min: d.date < T ? d.date : T, onPick: (k) => { d.date = k; } }); },
     renddate: () => { const r = S.rdraft; datePick({ value: r.repeat.endDate || r.date, min: r.date, onPick: (k) => { r.repeat.endDate = k; } }); },
     subtog: (el) => { const key = el.dataset.s; S.subOpen[key] = !S.subOpen[key]; render(); },
@@ -1242,6 +1258,8 @@
     if (d.title.length > 120 && !(old && String(old.title || '').trim() === d.title)) { toast('Tytuł: najwyżej 120 znaków.'); const t = document.getElementById('tytul'); if (t) t.focus(); return; }
     if (!d.date) d.date = S.sel;
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time || '')) d.time = '';
+    // v77: zadanie z Kalendarza Google, które miało godzinę, nie może zostać bez niej
+    if (!d.time && old && old.time && window.GCal && window.GCal.fromCal(old)) { toast('Zadanie z Kalendarza Google musi mieć godzinę.'); const t = document.getElementById('godzina'); if (t) t.focus(); return; }
     if (d.g && d.g.src === 'g') d.repeat = C.blankTask().repeat;   // v35: wydarzenie z Google – bez powtarzania w MyLife
     const prev = d.id ? C.get(d.id) : null;
     if (prev && !C.isRecurring(prev) && !C.isRecurring(d)) {
@@ -1604,7 +1622,7 @@
   // ---------- Przesunięcie: w prawo = usuń, w lewo = przełóż (jak w makiecie) ----------
   let sw = null;
   app.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('[data-grip], [data-sgrip], [data-scgrip], [data-msgrip]')) return;
+    if (e.target.closest('[data-grip], [data-sgrip], [data-scgrip], [data-msgrip], [data-dgrip]')) return;
     const strip = e.target.closest('[data-strip]');
     if (strip) { sw = { strip: true, el: strip, x0: e.clientX, y0: e.clientY, dx: 0 }; return; }
     const row = e.target.closest('.row[data-swipe], .mcard[data-mswipe]');

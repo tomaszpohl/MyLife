@@ -507,7 +507,7 @@
     const q = window.FinImport ? window.FinImport.norm(Ad.q || '') : String(Ad.q || '').toLowerCase();
     const list = cats.filter((c) => !q || (window.FinImport ? window.FinImport.norm(c.name) : c.name.toLowerCase()).indexOf(q) >= 0);
     return `<button class="select fdd${open ? ' open' : ''}" data-a="fcatdd" aria-haspopup="listbox" aria-expanded="${open}" aria-label="Kategoria wydatku: ${esc(sel ? sel.name : 'Wybierz kategorię')}">
-        <span style="display:flex;align-items:center;gap:10px;min-width:0">${dot(sel ? sel.color : 'transparent')}<span style="color:${sel ? 'var(--text)' : 'var(--muted)'};min-width:0">${esc(sel ? sel.name : 'Wybierz kategorię')}</span></span><span class="frot${open ? ' up' : ''}">${J.down}</span></button>
+        <span style="display:flex;align-items:center;gap:10px;min-width:0">${sel ? dot(sel.color) : ''}<span style="color:${sel ? 'var(--text)' : 'var(--muted)'};min-width:0">${esc(sel ? sel.name : 'Wybierz kategorię')}</span></span><span class="frot${open ? ' up' : ''}">${J.down}</span></button>
       ${open ? `<div class="fddbox">
         <div class="fsearch">${J.search}<input type="text" maxlength="24" aria-label="Szukaj kategorii" placeholder="Szukaj kategorii…" value="${esc(Ad.q || '')}" data-in="fin-catq" autocomplete="off"></div>
         <div class="fddlist" role="listbox" aria-label="Kategorie">${list.map((c) => `<button role="option" aria-selected="${c.id === selId}" class="fddopt${c.id === selId ? ' on' : ''}" data-a="faddcat" data-v="${c.id}">${dot(c.color)}<span style="flex:1;min-width:0">${esc(c.name)}</span>${c.id === selId ? `<span style="color:var(--accent);display:flex">${J.check}</span>` : ''}</button>`).join('')}

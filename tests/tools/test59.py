@@ -23,12 +23,14 @@ async def main():
           Train.upsert({id:0,d:Core.addDays(T,-2),name:'B',tags:[],ex:[{name:'wyciskanie sztangi lezac',kind:'str',bw:false,sets:[{n:3,kg:55,reps:10}]},{name:'Martwy ciąg',kind:'str',bw:false,sets:[{n:3,kg:100,reps:5}]}]});
           Train.upsert({id:0,d:Core.addDays(T,-3),name:'Pol',tags:[],src:'polar',pid:'p1',pol:{},ex:[{name:'Polarowe',kind:'str',bw:false,sets:[{n:1,kg:1,reps:1}]}]});
           Train.planUpsert({name:'Plan A',tags:[],ex:[{name:'Martwy ciąg',kind:'str',bw:false,sets:[{n:3,kg:90,reps:5}]},{name:'Plank',kind:'str',bw:true,sets:[{n:3,kg:0,reps:1}]}]}); }""")
+        # v77: partie tylko ze słownika własnego (jak po jednorazowym przepisaniu)
+        await pg.evaluate("TrainMus.adopt(['Wyciskanie sztangi leżąc','Martwy ciąg','Plank'])")
         # wejścia
         await pg.goto(U+'#/train'); await pg.wait_for_timeout(100)
         chk('kafelek na ekranie Trening', await pg.locator('a.ftile[href="#/train/catalog"]').count()==1)
         await pg.goto(U+'#/settings'); await pg.wait_for_timeout(120)
-        h=await pg.evaluate("(()=>{const a=document.querySelector('a.xcset'); const t=[...document.querySelectorAll('.sghead')].find(x=>x.innerText.includes('Trening: eksport')); return !!a && !!t && (a.compareDocumentPosition(t) & 4) > 0})()")
-        chk('karta w Ustawieniach nad „Trening: eksport”', h)
+        h=await pg.evaluate("!document.querySelector('a.xcset') && !document.querySelector('[data-scroll=settings]').innerText.includes('Trening: katalog ćwiczeń') && document.querySelector('[data-scroll=settings]').innerText.includes('Trening: eksport')")
+        chk('v77: w Ustawieniach bez karty katalogu, „Trening: eksport” zostaje', h)
         hits=await pg.evaluate("SearchUI.hits('katalog cwiczen').map(p=>p[0][1])")
         chk('wyszukiwarka – „Katalog ćwiczeń”', 'Katalog ćwiczeń' in hits, hits)
         await pg.goto(U+'#/train/catalog'); await pg.wait_for_timeout(150)
@@ -64,15 +66,18 @@ async def main():
         await pg.click('[data-a=trxcsave]'); await pg.wait_for_timeout(100)
         chk('komunikat „Dodano ćwiczenie”', 'Dodano ćwiczenie: Przysiad sumo.' in await pg.inner_text('.xcmsg'))
         chk('na liście „jeszcze nieużywane” z 5 chipami', await pg.locator('.xcw[data-id="przysiad sumo"] .mchip').count()==5 and 'jeszcze nieużywane' in await pg.inner_text('.xcw[data-id="przysiad sumo"]'))
-        sg=await pg.evaluate("TrainMus.names().some(n=>n.name==='Przysiad sumo')")
-        chk('trafia do podpowiedzi', sg)
+        await pg.goto(U+'#/train/edit/new'); await pg.wait_for_timeout(120)
+        await pg.locator('#ex-0-name').press_sequentially('Przysiad su'); await pg.wait_for_timeout(120)
+        sg=await pg.locator('.tsugg button').count()
+        chk('v77: ćwiczenie dodane w Katalogu nie jest podpowiadane przed pierwszym treningiem', sg==0, sg)
+        await pg.goto(U+'#/train/catalog'); await pg.wait_for_timeout(120)
         # partie Zagadki
         await pg.click('.xcw[data-id="zagadka"] .xcopen'); await pg.wait_for_timeout(80)
         await pg.click('.xcover [data-a=trxcmain][data-m=back]'); await pg.click('[data-a=trxcsave]'); await pg.wait_for_timeout(80)
         chk('Zagadka ma partie, filtr Bez partii (0)', 'Bez partii (0)' in await pg.inner_text('[role=radiogroup]'))
         # zmiana nazwy
         await pg.click('.xcw[data-id="wyciskanie sztangi lezac"] .xcopen'); await pg.wait_for_timeout(80)
-        chk('edycja – partie z katalogu', await pg.locator('.xcover [data-a=trxcmain][data-m=chest].on').count()==1 and 'Zmiana dotyczy wszystkich: 2 treningi' in await pg.inner_text('.xcover'))
+        chk('edycja – partie z dawnego katalogu w słowniku', await pg.locator('.xcover [data-a=trxcmain][data-m=chest].on').count()==1 and 'Zmiana dotyczy wszystkich: 2 treningi' in await pg.inner_text('.xcover'))
         await pg.fill('#xc-name','Wyciskanie na ławce płaskiej'); await pg.dispatch_event('#xc-name','input'); await pg.wait_for_timeout(60)
         chk('notka zmiany nazwy', 'Nowa nazwa zastąpi starą w 2 treningach.' in await pg.inner_text('[data-xcnote]'))
         await pg.click('[data-a=trxcsave]'); await pg.wait_for_timeout(100)
@@ -84,14 +89,14 @@ async def main():
         await pg.fill('#xc-name','Martwy ciąg klasyczny'); await pg.dispatch_event('#xc-name','input'); await pg.click('[data-a=trxcsave]'); await pg.wait_for_timeout(80)
         chk('plan i trening po zmianie nazwy', await pg.evaluate("Train.plans()[0].ex[0].name")=='Martwy ciąg klasyczny' and 'Martwy ciąg klasyczny' in await pg.evaluate("Train.list().flatMap(w=>w.ex.map(x=>x.name))"))
         chk('Polar bez zmian', await pg.evaluate("Train.list().find(w=>w.src==='polar').ex[0].name")=='Polarowe')
-        # przywróć domyślne
+        # v77: „Przywróć domyślne partie” usunięte
         await pg.click('.xcw[data-id="martwy ciag klasyczny"] .xcopen'); await pg.wait_for_timeout(60)
-        chk('ćwiczenie spoza katalogu – bez „Przywróć”', await pg.locator('[data-a=trxcrest]').count()==0)
+        chk('brak „Przywróć domyślne partie” (ćwiczenie własne)', await pg.locator('[data-a=trxcrest]').count()==0)
         await pg.click('[data-a=trxcclose]'); await pg.wait_for_timeout(60)
         await pg.evaluate("TrainMus.set('Plank','abs',['shoulders','glutes'])"); await pg.goto(U+'#/train'); await pg.goto(U+'#/train/catalog'); await pg.wait_for_timeout(100)
         await pg.click('.xcw[data-id="plank"] .xcopen'); await pg.wait_for_timeout(60)
-        await pg.click('[data-a=trxcrest]'); await pg.wait_for_timeout(80)
-        chk('Przywróć domyślne partie', 'Przywrócono domyślne partie: Plank.' in await pg.inner_text('.xcmsg') and await pg.evaluate("TrainMus.part('Plank').a")==['shoulders'])
+        chk('brak „Przywróć domyślne partie” (ćwiczenie z dawnego katalogu)', await pg.locator('[data-a=trxcrest]').count()==0 and await pg.evaluate("TrainMus.part('Plank').a")==['shoulders','glutes'])
+        await pg.click('[data-a=trxcclose]'); await pg.wait_for_timeout(60)
         # usuwanie przesunięciem
         await swipe(pg, '.xcw[data-id="zagadka"] .mcard', 60)
         chk('krótkie przesunięcie – zostaje', await pg.locator('.xcw[data-id="zagadka"]').count()==1)
@@ -108,7 +113,7 @@ async def main():
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(60)
         chk('Escape zamyka najpierw okno usuwania', await pg.locator('.xcdel').count()==0 and await pg.locator('.xcover').count()==1)
         await pg.click('[data-a=trxcdelask]'); await pg.click('[data-a=trxcdelyes]'); await pg.wait_for_timeout(80)
-        chk('usunięte przyciskiem', await pg.locator('.xcw[data-id="przysiad sumo"]').count()==0 and not await pg.evaluate("TrainMus.names().some(n=>n.name==='Przysiad sumo')"))
+        chk('usunięte przyciskiem', await pg.locator('.xcw[data-id="przysiad sumo"]').count()==0 and await pg.evaluate("TrainMus.dict()['przysiad sumo'].x")==True)
         await pg.click('[data-a=trxcflt][data-v=none]'); await pg.wait_for_timeout(60)
         chk('„Cofnij” znika po następnej czynności', await pg.locator('[data-a=trxcundo]').count()==0)
         # usunięte z katalogu wbudowanego trafia do Bez partii w Postępach

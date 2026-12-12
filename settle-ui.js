@@ -60,19 +60,25 @@
     if (!err && D.id) return { ok: true, a, msg: owe ? 'Zmiany trafią też do Finanse · Majątek i do zadania w planie dnia.' : 'Zmiany trafią też do zadania w planie dnia.' };
     return { ok: !err, a, msg: err || (owe ? 'Po zapisaniu pozycja trafi do Finanse · Majątek (zobowiązania), a kwoty tej samej osoby zsumują się.' : 'Należność zostanie zapisana tylko tutaj, bez wpisu w Majątku.') };
   }
+  // v77: podpowiedzi osób pod polem „Kto” / „Komu”
+  function sugHtml(who) {
+    const l = SE.suggestPeople(who);
+    return l.length ? `<div class="fchips">${l.map((n) => `<button class="fchip static${SE.key(n) === SE.key(who) ? ' on' : ''}" data-a="sdpick" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
+  }
   function viewDebts() {
     const owe = U.tab === 'owe', T = U.tab, mine = SE.debts(T);
     const gm = {}, order = [];
     mine.forEach((e) => { const k = SE.key(e.who); if (!gm[k]) { gm[k] = { k, who: e.who, items: [], sum: 0 }; order.push(k); } gm[k].items.push(e); gm[k].sum += e.amt; });
     const people = order.map((k) => gm[k]).sort((a, b) => b.sum - a.sum).map((g) => {
-      const items = g.items.slice().sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.id - a.id));
+      const items = SE.sortOwn(g.items);
       const allOn = U.conf && U.conf.type === 'all' && U.conf.k === g.k;
       return `<div class="dcard sperson">
         <div class="dhead" style="min-height:0;align-items:baseline"><div><div class="sname">${esc(g.who)}</div><div style="font-size:12px;color:var(--muted)">${pl(items.length, owe ? 'zobowiązanie' : 'należność', owe ? 'zobowiązania' : 'należności', owe ? 'zobowiązań' : 'należności')}</div></div>
           <div class="ssum ${owe ? 'owe' : 'recv'}">${money(Math.round(g.sum * 100) / 100)}</div></div>
-        ${items.map((e) => {
+        ${items.map((e, i) => {
           const on = U.conf && U.conf.type === 'one' && U.conf.id === e.id;
-          return `<div class="sitem"><div class="sirow"><div style="flex:1;min-width:0"><div style="font-size:15px;word-break:break-word">${esc(e.what || 'Bez opisu')}</div><div style="font-size:12px;color:var(--muted)">Powstało: ${dmy(e.d)}${e.due ? ' · <span style="color:#C9D3DF">Zwrot do: ' + dmy(e.due) + '</span>' : ''}</div></div>
+          const grip = items.length > 1 ? `<button class="sdgrip" data-dgrip="${e.id}" aria-label="${esc('Zmień kolejność: ' + (e.what || 'Bez opisu') + ', ' + g.who + ' (' + (i + 1) + ' z ' + items.length + ')')}" aria-describedby="sdgrip-help">${A.I.grip}</button>` : '';
+          return `<div class="sitem"><div class="sirow${grip ? ' sdrow' : ''}">${grip}<div style="flex:1;min-width:0"><div style="font-size:15px;word-break:break-word">${esc(e.what || 'Bez opisu')}</div><div style="font-size:12px;color:var(--muted)">Powstało: ${dmy(e.d)}${e.due ? ' · <span style="color:#C9D3DF">Zwrot do: ' + dmy(e.due) + '</span>' : ''}</div></div>
             <b style="font-size:15px">${money(e.amt)}</b>
             ${on ? '' : `<button class="iconbtn sdpen" data-a="sdedit" data-id="${e.id}" aria-label="${esc('Edytuj wpis: ' + (e.what || 'Bez opisu') + ', ' + g.who)}">${K.pen}</button><button class="iconbtn scheck" data-a="sdask" data-id="${e.id}" aria-label="${esc('Oznacz jako uregulowane: ' + (e.what || 'Bez opisu') + ', ' + g.who)}">${K.check}</button>`}</div>
             ${on ? confirmBox(owe ? 'Zobowiązanie uregulowane? Wpis zostanie usunięty.' : 'Należność oddana? Wpis zostanie usunięty.', 'sdno', 'sdyes', 'Tak', ` data-id="${e.id}"`) : ''}</div>`;
@@ -84,11 +90,11 @@
     const D = U.dlg;
     let modal = '';
     if (D) {
-      const c = debtCheck(D), known = SE.knownPeople(T), title = D.id ? (owe ? 'Edytuj zobowiązanie' : 'Edytuj należność') : (owe ? 'Nowe zobowiązanie' : 'Nowa należność');
+      const c = debtCheck(D), title = D.id ? (owe ? 'Edytuj zobowiązanie' : 'Edytuj należność') : (owe ? 'Nowe zobowiązanie' : 'Nowa należność');
       modal = `<div class="modal-wrap"><div class="modal smodal" role="dialog" aria-modal="true" aria-label="${title}">
         <div style="display:flex;align-items:center;justify-content:space-between"><div style="font-family:var(--display);font-size:20px;font-weight:600">${title}</div><button class="iconbtn soft" style="margin:-8px -8px -8px 0" data-a="sdclose" aria-label="Zamknij">${K.xl}</button></div>
         <label class="ffield"><span class="eyebrow">${owe ? 'Komu' : 'Kto'}</span><input class="finput" type="text" maxlength="40" placeholder="Imię lub nazwa" value="${esc(D.who)}" data-in="settle-who" autocomplete="off"></label>
-        ${known.length ? `<div class="fchips">${known.map((n) => `<button class="fchip static${SE.key(n) === SE.key(D.who) ? ' on' : ''}" data-a="sdpick" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+        <div data-ssug>${sugHtml(D.who)}</div>
         <label class="ffield"><span class="eyebrow">Kwota (zł)</span><input class="finput amt" type="text" inputmode="decimal" maxlength="12" placeholder="0,00" value="${esc(D.amt)}" data-in="settle-amt" autocomplete="off"${badCss(D.amt)}></label>
         <label class="ffield"><span class="eyebrow">Za co</span><input class="finput" type="text" maxlength="60" placeholder="np. obiad, pożyczka" value="${esc(D.what)}" data-in="settle-what" autocomplete="off"></label>
         <div class="ffield"><span class="eyebrow">${owe ? 'Kiedy powstało zobowiązanie' : 'Kiedy powstała należność'}</span>${A.dateBtn(D.date, 'sddate', '', 'Data powstania')}</div>
@@ -110,6 +116,7 @@
         ${owe && window.Fin ? syncCard() : ''}
         ${U.msg ? `<div class="okbox" role="status">${esc(U.msg)}</div>` : ''}
         ${people || `<div class="dcard"><div class="para" style="text-align:center;font-size:14px">${owe ? 'Brak zobowiązań.' : 'Brak należności.'}</div></div>`}
+        ${mine.length > 1 ? '<span id="sdgrip-help" class="sr-only">Przeciągnij albo użyj strzałek w górę i w dół, aby przenieść wpis.</span>' : ''}
       </div>${modal}${U.xp ? xpDialog() : ''}${catsHtml()}</main>`;
   }
   // v44 (makieta v205): przełącznik „Synchronizacja z wydatkami” i okno „Dodaj wydatek” przy spłacie zobowiązania
@@ -369,7 +376,7 @@
         <div class="dhead" style="min-height:0"><div class="eyebrow">Kategoria</div><button class="flink" data-a="fcatsopen" aria-haspopup="dialog">Kategorie: ${F.catMode() === 'custom' ? 'Własne' : 'Domyślne'} · zmień</button></div>
         ${!all.length ? '<div style="font-size:13px;color:#F2D9A0;line-height:1.4">Nie masz jeszcze własnych kategorii. Dotknij „zmień” i dodaj pierwszą.</div>' : ''}
         <button class="select fdd${X.open ? ' open' : ''}" data-a="scxtog" aria-haspopup="listbox" aria-expanded="${!!X.open}" aria-label="Kategoria wydatku: ${esc(name)}">
-          <span style="display:flex;align-items:center;gap:10px;min-width:0">${dot(sel ? sel.color : 'transparent')}<span style="color:${sel ? 'var(--text)' : 'var(--muted)'};min-width:0">${esc(name)}</span></span><span class="frot${X.open ? ' up' : ''}">${A.svg(20, 2, '<path d="m6 9 6 6 6-6"></path>')}</span></button>
+          <span style="display:flex;align-items:center;gap:10px;min-width:0">${sel ? dot(sel.color) : ''}<span style="color:${sel ? 'var(--text)' : 'var(--muted)'};min-width:0">${esc(name)}</span></span><span class="frot${X.open ? ' up' : ''}">${A.svg(20, 2, '<path d="m6 9 6 6 6-6"></path>')}</span></button>
         ${X.open ? `<div class="fddbox"><div class="fsearch">${ic(16, 2, '<circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path>')}<input id="sxc-q" type="text" maxlength="24" autocomplete="off" aria-label="Szukaj kategorii" placeholder="Szukaj kategorii…" value="${esc(X.q || '')}" data-in="settle-ixq"></div>
           <div role="listbox" aria-label="Kategorie" id="sxclist" class="fddlist">${ixpCatList()}</div></div>` : ''}</div>`;
   }
@@ -545,11 +552,77 @@
     sgdyes: () => { SE.removeGroup(curGroup()); U.dc = false; A.go('#/settle/groups'); }
   };
 
+  // ---------- v77: kolejność wpisów osoby za uchwyt (przeciąganie albo strzałki ↑/↓), jak kamienie w Celach ----------
+  const EDGE = 56, MAXSTEP = 14;
+  let dr = null;
+  const focusGrip = (id) => { const g = document.querySelector('[data-dgrip="' + id + '"]'); if (g) g.focus(); };
+  function onDown(e) {
+    const h = e.target.closest && e.target.closest('[data-dgrip]'); if (!h || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault(); e.stopPropagation();
+    const me = h.closest('.sitem'), list = Array.from(me.parentElement.querySelectorAll(':scope > .sitem')), from = list.indexOf(me);
+    const rects = list.map((x) => x.getBoundingClientRect());
+    const gap = list.length > 1 ? rects[1].top - rects[0].bottom : 0;
+    const sc = me.closest('.dscroll');
+    dr = { id: +h.dataset.dgrip, me, list, from, to: from, y0: e.clientY, cy: e.clientY, sc, sc0: sc ? sc.scrollTop : 0, max: sc ? Math.max(0, sc.scrollHeight - sc.clientHeight) : 0, raf: 0, mids: rects.map((r) => r.top + r.height / 2), h: rects[from].height, shift: rects[from].height + gap, top: rects[from].top, lo: rects[0].top, hi: rects[rects.length - 1].bottom };
+    me.classList.add('lifting'); try { h.setPointerCapture(e.pointerId); } catch (err) {}
+    list.forEach((x) => { if (x !== me) x.style.transition = 'transform .15s ease'; });
+  }
+  // Wpisy mają różne wysokości; przeciągany wpis nie wychodzi poza listę swojej osoby.
+  function place() {
+    const ds = dr.sc ? dr.sc.scrollTop - dr.sc0 : 0;
+    const dy = Math.max(dr.lo - dr.top, Math.min(dr.hi - dr.h - dr.top, dr.cy + ds - dr.y0)), top = dr.top + dy, bottom = top + dr.h;
+    let to = dr.from;
+    for (let i = dr.from + 1; i < dr.list.length; i++) if (bottom > dr.mids[i]) to = i;
+    for (let i = dr.from - 1; i >= 0; i--) if (top < dr.mids[i]) to = i;
+    dr.to = to;
+    dr.me.style.transform = 'translateY(' + dy + 'px)';
+    dr.list.forEach((x, i) => {
+      if (x === dr.me) return;
+      let ty = 0;
+      if (i > dr.from && i <= to) ty = -dr.shift; else if (i < dr.from && i >= to) ty = dr.shift;
+      x.style.transform = ty ? 'translateY(' + ty + 'px)' : '';
+    });
+  }
+  function autoScroll() {
+    if (!dr) return;
+    dr.raf = 0;
+    const sc = dr.sc; if (!sc) return;
+    const r = sc.getBoundingClientRect();
+    let step = 0;
+    if (dr.cy < r.top + EDGE) step = -Math.min(1, (r.top + EDGE - dr.cy) / EDGE) * MAXSTEP;
+    else if (dr.cy > r.bottom - EDGE) step = Math.min(1, (dr.cy - (r.bottom - EDGE)) / EDGE) * MAXSTEP;
+    if (!step) return;
+    const before = sc.scrollTop; sc.scrollTop = Math.max(0, Math.min(dr.max, before + step));
+    if (sc.scrollTop === before) return;
+    place();
+    dr.raf = requestAnimationFrame(autoScroll);
+  }
+  function onMove(e) {
+    if (!dr) return;
+    e.preventDefault();
+    dr.cy = e.clientY; place();
+    if (!dr.raf) dr.raf = requestAnimationFrame(autoScroll);
+  }
+  function onUp(e) {
+    if (!dr) return; const d = dr; dr = null;
+    if (d.raf) cancelAnimationFrame(d.raf);
+    if (e.type !== 'pointercancel') SE.moveDebt(d.id, d.to);
+    R(); focusGrip(d.id);
+  }
+  function onArrow(e) {
+    const h = e.target.closest && e.target.closest('[data-dgrip]'); if (!h || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    const id = +h.dataset.dgrip, me = h.closest('.sitem'), list = Array.from(me.parentElement.querySelectorAll(':scope > .sitem'));
+    if (SE.moveDebt(id, list.indexOf(me) + (e.key === 'ArrowUp' ? -1 : 1))) { R(); focusGrip(id); }
+  }
+
   window.SettleUI = {
     askDue, dueOverlay, dueOpen: () => !!U.due,
     dueEsc() { if (!U.due || catsOpen()) return false; if (U.due.open) { U.due.open = false; U.due.q = ''; } else U.due = null; return true; },
     init(app) {
       A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions);
+      document.addEventListener('pointerdown', onDown, true); document.addEventListener('pointermove', onMove, { passive: false });
+      document.addEventListener('pointerup', onUp); document.addEventListener('pointercancel', onUp); document.addEventListener('keydown', onArrow);
       if (PF()) {
         const okCat = (X) => !!X && window.Fin.activeCats().some((c) => c.id === X.cat);
         PF().reg('sxp', { st: () => U.xp, amt: () => (U.xp ? U.xp.amt : 0), after: () => btnState('[data-a=sxpok]', okCat(U.xp) && !pfb(U.xp, U.xp.amt)) });
@@ -572,7 +645,7 @@
       if (k === 'settle-duedesc' && U.due) { U.due.desc = el.value.slice(0, 60); dueLive(); return; }
       if (k === 'settle-ixq') { const X = pickState(); if (X) { X.q = el.value.slice(0, 24); const l = document.getElementById('sxclist'); if (l) l.innerHTML = ixpCatList(); } return; }
       const v = el.value, amt = () => { el.value = v.replace(/\s/g, '').slice(0, 12); return el.value; };   // v65 (RZ1): nie poprawiamy zapisu po cichu
-      if (k === 'settle-who') U.dlg.who = v.slice(0, 40);
+      if (k === 'settle-who') { U.dlg.who = v.slice(0, 40); const box = document.querySelector('[data-ssug]'); if (box) box.innerHTML = sugHtml(U.dlg.who); }
       else if (k === 'settle-amt') U.dlg.amt = amt();
       else if (k === 'settle-what') U.dlg.what = v.slice(0, 60);
       else if (k === 'settle-date') U.dlg.date = v;

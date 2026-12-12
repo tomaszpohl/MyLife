@@ -1,7 +1,8 @@
 /* MyLife – synchronizacja planu dnia z Kalendarzem Google (v35, makieta 11.11, wariant A: bezpośrednio z aplikacji).
    Logowanie: Google Identity Services (token dostępu ~1 h, bez serwera); dane: Google Calendar API v3, kalendarz główny („primary”).
    Decyzje właściciela (11.11.2026): identyfikator klienta wpisywany w Ustawieniach; kalendarz główny; do Google trafiają tylko
-   zadania z godziną (wydarzenia z Google – także całodniowe – trafiają do planera); usunięty import finansów.
+   zadania z godziną; usunięty import finansów.
+   v77: z Google nie trafiają do planera wydarzenia bez godziny (całodniowe).
    Stan w localStorage „mylife.cal.v1” = { on, cid, since, mode: 'send'|'get'|'both', last, err: [...], known: { idZadania: {...} }, ign: { idWydarzenia: 1 } }.
    Powiązanie zadania z wydarzeniem jest w samym zadaniu (kopia modułu Zadania): t.g = { id, src: 'm' (z MyLife) | 'g' (z Google), up, sig, dur, span, rec }. */
 (function () {
@@ -188,6 +189,8 @@
     t.g.sig = sig(t);
     st.known[t.id] = knownOf(t);
   }
+  // v77: zerwanie powiązania z wydarzeniem, które zostaje w Google (nie będzie pobrane ponownie)
+  function unlink(t, eid) { st.ign[eid] = 1; delete st.known[t.id]; delete t.g; }
   function applyEvent(t, f) {
     t.title = f.title; t.note = f.note; t.time = f.time;
     const from = t.date;
@@ -218,6 +221,7 @@
     applying = true;
     try {
       const writes = st.mode !== 'get';
+      const byEv = {};   // wydarzenia z pobranego okna
       let tasks = C.all();
       const byId = {}; tasks.forEach((t) => { byId[t.id] = t; });
       // 1. Zadania usunięte w MyLife
@@ -242,6 +246,7 @@
           pt = r.nextPageToken || '';
         } while (pt);
         const seen = {};
+        items.forEach((x) => { byEv[x.id] = x; });
         for (const e of items) {
           if (e.status === 'cancelled' || !e.start) continue;
           const own = e.extendedProperties && e.extendedProperties.private && e.extendedProperties.private.mylife;
@@ -252,6 +257,7 @@
           if (own && !t) continue;   // zadanie usunięte w MyLife (wydarzenie zostało usunięte wyżej albo czeka na ponowienie)
           const f = fromEvent(e);
           if (!t) {
+            if (!f.time) continue;   // v77: wydarzeń całodniowych nie pobieramy
             if (!f.date || f.date < since) continue;
             const nt = C.blankTask(f.date);
             nt.title = f.title; nt.note = f.note; nt.time = f.time;
@@ -261,13 +267,18 @@
             byId[saved.id] = saved; seen[saved.id] = 1;
             continue;
           }
+          // v77: przestarzałe wydarzenie całodniowe własnego zadania (powiązanie już zerwane albo nowe) – pomijamy
+          if (own && !f.time && (!t.g || t.g.id !== e.id)) { st.ign[e.id] = 1; continue; }
           seen[t.id] = 1;
           t.g = t.g || { id: e.id, src: 'm' };
           if (t.g.up === e.updated) continue;
           const changed = t.g.sig !== sig(t);
           if (changed && localNewer(t, e)) { t.g.up = e.updated; continue; }   // zmiana w MyLife nowsza – wyślemy ją niżej
           applyEvent(t, f);
-          if (t.g.src === 'm' && !t.time) t.g.src = 'g';   // własne wydarzenie zmienione w Google na całodniowe
+          if (!t.time) {   // v77: zmienione w Google na całodniowe
+            if (own === t.id) { unlink(t, e.id); continue; }   // utworzone w MyLife: zostaje bez godziny, bez powiązania
+            continue;   // pobrane z Google: usuwa je krok 2a
+          }
           t.g.id = e.id; t.g.up = e.updated; t.g.sig = sig(t); st.known[t.id] = knownOf(t);
         }
         // Wydarzenia usunięte w Google (w oknie pobierania): jednorazowe zadania z powiązaniem, których już nie ma.
@@ -285,11 +296,24 @@
           if (t.g.up === e.updated) continue;
           if (t.g.sig !== sig(t) && localNewer(t, e)) { t.g.up = e.updated; continue; }
           const f = fromEvent(e);
+          if (e.start && !f.time) { t.title = f.title; t.note = f.note; t.time = ''; unlink(t, t.g.id); continue; }   // v77: seria z MyLife zmieniona na całodniową
           t.title = f.title; t.note = f.note; if (f.time) t.time = f.time; if (f.dur) t.g.dur = f.dur;
           t.g.up = e.updated; t.g.sig = sig(t); st.known[t.id] = knownOf(t);
           // Powtarzanie zadania z MyLife zmienia się w MyLife – przy różnicy wysyłamy je ponownie.
           if (JSON.stringify(e.recurrence || []) !== JSON.stringify(rrule(t, firstOcc(t)))) t.g.sig = '';
         }
+      }
+      // 2a. v77: w planie dnia nie ma zadań z Google bez godziny (także pobranych wcześniej; w każdym trybie).
+      // Wydarzenia w Google zostają: usuwamy tylko zadanie i wpis na liście znanych, więc krok 1 nie skasuje wydarzenia.
+      for (const t of C.all().filter((x) => x.g && x.g.id && x.g.src === 'g' && !x.time)) {
+        let e = byEv[t.g.id];
+        if (!e) {
+          try { e = await api('GET', '/' + enc(t.g.id), null, token); }
+          catch (err) { if (err.status !== 404 && err.status !== 410) { errs.push(errFor(t, err, 'get')); continue; } }
+        }
+        // Starsze wersje oznaczały „z Google” także własne zadanie zmienione w Google na całodniowe – ono zostaje w MyLife.
+        const mine = !!(e && e.extendedProperties && e.extendedProperties.private && e.extendedProperties.private.mylife === t.id);
+        if (mine) unlink(t, t.g.id); else { delete st.known[t.id]; C.remove(t.id); }
       }
       // 3. Wysłanie zmian z MyLife
       if (writes) {

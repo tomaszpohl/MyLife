@@ -14,6 +14,8 @@ async def main():
         chk('skala: 0,15 → brąz, 1 → #ff5a3c', await pg.evaluate("TrainMus.heatCol(1)")=='#ff5a3c' and await pg.evaluate("TrainMus.heatCol(0)")=='#7a5a2e')
         chk('liczby serii: 1 seria, 3 serie, 5 serii, 1,5 serii', await pg.evaluate("[1,3,5,1.5,22].map(TrainMus.setsTxt).join('|')")=='1 seria|3 serie|5 serii|1,5 serii|22 serie')
         await pg.evaluate("""()=>{ Train.upsert({id:0,d:Core.todayKey(),name:'A',tags:[],ex:[{name:'Wyciskanie sztangi leżąc',kind:'str',bw:false,sets:[{n:3,kg:60,reps:10},{n:1,kg:70,reps:5}]},{name:'Uginanie ramion ze sztangą',kind:'str',bw:false,sets:[{n:2,kg:20,reps:10}]},{name:'Rower',kind:'car',min:20,iv:false,ivs:[],watts:null,km:null}]}); }""")
+        # v77: partie pochodzą tylko ze słownika własnego – przygotowujemy go tak, jak robi to jednorazowe przepisanie
+        await pg.evaluate("TrainMus.adopt(['Wyciskanie sztangi leżąc','Uginanie ramion ze sztangą','Przysiad ze sztangą','Wiosłowanie sztangą','Martwy ciąg','Uginanie młotkowe'])")
         wid=await pg.evaluate("Train.list()[0].id")
         await pg.goto(U+f'#/train/day/{wid}'); await pg.wait_for_timeout(150)
         ch=await pg.evaluate("[...document.querySelectorAll('.tmuscard .mhchip')].map(e=>e.textContent)")

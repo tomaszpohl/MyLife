@@ -83,11 +83,11 @@
         <div class="hdays" role="group" aria-label="Wybór dnia">${days}</div>
         <div class="htiles"><div><div class="eyebrow">${sel === T ? 'Dziś' : C.dmy(sel).slice(0, 5)}</div><div class="v" style="color:${LIME}">${nDone} z ${sch.length}</div></div>
           <div><div class="eyebrow">Ostatnie 7 dni</div><div class="v">${ps ? Math.round(100 * pd / ps) + '%' : '—'}</div></div></div>
+        <a class="hadd" href="#/habits/edit/new">${K.plus}Dodaj nawyk</a>
         <div class="eyebrow" style="margin-top:2px">${sel === T ? 'Nawyki na dziś' : 'Nawyki · ' + esc(WDL[H.dow(sel)]) + ' ' + C.dmy(sel).slice(0, 5)}</div>
-        ${!L.length ? '<div class="hempty">Nie masz jeszcze żadnych nawyków. Dodaj pierwszy przyciskiem poniżej.</div>' : !sch.length ? '<div class="hempty" style="padding:20px 16px">Na ten dzień nie zaplanowano żadnych nawyków.</div>' : ''}
+        ${!L.length ? '<div class="hempty">Nie masz jeszcze żadnych nawyków. Dodaj pierwszy przyciskiem „Dodaj nawyk”.</div>' : !sch.length ? '<div class="hempty" style="padding:20px 16px">Na ten dzień nie zaplanowano żadnych nawyków.</div>' : ''}
         ${rows}
         ${rows ? '<div class="hhint">Przeciągnij nawyk w prawo, aby go usunąć; „Cofnij” przywraca go razem z historią.</div>' : ''}
-        <a class="hadd" href="#/habits/edit/new">${K.plus}Dodaj nawyk</a>
       </div>${qtySheet()}</main>`;
   }
 

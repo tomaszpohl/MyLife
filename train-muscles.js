@@ -1,7 +1,8 @@
 /* MyLife – moduł Trening: partie mięśniowe (v58, R19, makieta v304).
-   Katalog ćwiczeń siłowych (nazwa → partia główna i pomocnicze), własny słownik korekt w localStorage
+   Partie (nazwa ćwiczenia → partia główna i pomocnicze) są tylko we własnym słowniku w localStorage
    „mylife.train.muscles.v1” = { klucz: { m, a: [], n } } (klucz = nazwa bez wielkości liter i polskich znaków, n = nazwa wyświetlana).
-   Kolejność: własna korekta → katalog → brak. Partie nie są zapisywane w treningach – liczone z nazwy przy wyświetlaniu.
+   v77: nie ma już wbudowanego katalogu; dawna tabela służy tylko do jednorazowego przepisania partii (adopt).
+   Partie nie są zapisywane w treningach – liczone z nazwy przy wyświetlaniu.
    Sylwetka: schematyczne SVG (przód i tył), 11 obszarów (bez „Całe ciało”). */
 (function () {
   'use strict';
@@ -25,6 +26,8 @@
   const T = (s) => String(s || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
 
   // Katalog: [nazwa, główna, pomocnicze, ciężar własny (1)]
+  // v77: tabela służy WYŁĄCZNIE do jednorazowego przepisania partii do własnego słownika (adopt) przy danych i kopiach
+  // sprzed v77. Nie jest katalogiem: nie daje partii, podpowiedzi ani pozycji w „Katalogu ćwiczeń”.
   const C = [
     // Klatka
     ['Wyciskanie sztangi leżąc', 'chest', 'triceps,shoulders'],
@@ -165,30 +168,29 @@
   }
   function saveDict(d) { dictCache = d; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { alert('Nie udało się zapisać partii na telefonie: ' + e.message); } }
 
+  // v77: partie pochodzą tylko z własnego słownika.
   function part(name) {
-    const k = T(name); if (!k) return { m: null, a: [], src: 'none' };
-    const d = dict();
-    if (d[k]) {
-      if (!d[k].m) return { m: null, a: [], src: 'none' };   // v59: x / dodane bez partii
-      const c = cat[k], same = c && c.m === d[k].m && c.a.slice().sort().join() === d[k].a.slice().sort().join();
-      return { m: d[k].m, a: d[k].a.slice(), src: same ? 'cat' : 'own' };
-    }
-    if (cat[k]) return { m: cat[k].m, a: cat[k].a.slice(), src: 'cat' };
-    return { m: null, a: [], src: 'none' };
+    const k = T(name), v = k && dict()[k];
+    return v && v.m ? { m: v.m, a: v.a.slice(), src: 'own' } : { m: null, a: [], src: 'none' };   // v59: x / dodane bez partii
   }
   const ofEx = (x) => (x && x.kind === 'str' ? part(x.name) : { m: null, a: [], src: 'none' });
-  // Zapis wyboru: gdy równy katalogowi – korekta znika (zostaje katalog).
   function set(name, m, a) {
     const nm = String(name || '').trim(), k = T(nm); if (!k || !by[m]) return;
-    const aa = m === 'full' ? [] : a.filter((id, i, arr) => by[id] && id !== 'full' && id !== m && arr.indexOf(id) === i);
-    const d = Object.assign({}, dict()), c = cat[k];
-    if (c && c.m === m && c.a.slice().sort().join(',') === aa.slice().sort().join(',')) delete d[k];
-    else d[k] = { m, a: aa, n: nm.slice(0, 50) };
+    const d = Object.assign({}, dict());
+    d[k] = { m, a: m === 'full' ? [] : a.filter((id, i, arr) => by[id] && id !== 'full' && id !== m && arr.indexOf(id) === i), n: nm.slice(0, 50) };
     saveDict(d);
   }
-  function restore(name) { const k = T(name), d = Object.assign({}, dict()); if (d[k]) { delete d[k]; saveDict(d); } }
-  const hasOwn = (name) => part(name).src === 'own';
-  const inCat = (name) => !!cat[T(name)];
+  // v77: jednorazowe przepisanie partii ćwiczeń już użytych w treningach i planach. Tylko brakujące wpisy:
+  // istniejące (także usunięte z Katalogu – flaga x) zostają bez zmian.
+  function adopt(names) {
+    const d = Object.assign({}, dict()); let n = 0;
+    (names || []).forEach((name) => {
+      const nm = String(name || '').trim(), k = T(nm); if (!k || d[k] || !cat[k]) return;
+      d[k] = { m: cat[k].m, a: cat[k].a.slice(), n: nm.slice(0, 50) }; n += 1;
+    });
+    if (n) saveDict(d);
+    return n;
+  }
 
   // ---------- Podsumowanie ćwiczeń (trening, plan) ----------
   function sum(exs) {
@@ -279,13 +281,6 @@
     });
     return Object.keys(acc).map((k) => acc[k]).sort((a, b) => a.name.localeCompare(b.name, 'pl'));
   }
-  // Nazwy do podpowiedzi: katalog i słownik własny (z ciężarem własnym z katalogu)
-  function names() {
-    const out = C.map((r) => ({ name: r[0], kind: 'str', bw: !!r[3] }));
-    const d = dict(); Object.keys(d).forEach((k) => { if (!cat[k] && !d[k].x) out.push({ name: d[k].n, kind: 'str', bw: false }); });
-    return out;
-  }
-
   // ---------- v59 (R20, makieta v308): Katalog ćwiczeń ----------
   // Wpisy: ćwiczenia siłowe z treningów (bez Polar) i planów + wpisy słownika z nazwą; bez usuniętych (x). Bez katalogu wbudowanego.
   function entries(list, plans) {
@@ -314,14 +309,10 @@
     return { key: k, prev, name: nm };
   }
   function undel(u) { if (!u) return; const d = Object.assign({}, dict()); if (u.prev) d[u.key] = u.prev; else delete d[u.key]; saveDict(d); }
-  // „Przywróć domyślne partie” – wpis z katalogu wbudowanego, nazwa zostaje
-  function restoreCat(name) { const k = T(name), c = cat[k]; if (!c) return; const d = Object.assign({}, dict()); if (d[k] && d[k].n && T(d[k].n) === k && d[k].n !== (C.find((r) => T(r[0]) === k) || [''])[0]) d[k] = { m: c.m, a: c.a.slice(), n: d[k].n }; else delete d[k]; saveDict(d); }
-  const catPart = (name) => { const c = cat[T(name)]; return c ? { m: c.m, a: c.a.slice() } : null; };
-
   // ---------- Kopia (w module Trening) ----------
   const exportDict = () => JSON.parse(JSON.stringify(dict()));
   function importDict(d) { if (d && typeof d === 'object' && !Array.isArray(d)) saveDict(clean(d)); }
   function reload() { dictCache = null; }
 
-  window.TrainMus = { heatCol, heatFills, setsTxt, heatOf, legend, HEAT_GRAD, entries, save, del, undel, restoreCat, catPart, G, by, R, KEY, norm: T, catalog: C, part, ofEx, set, restore, hasOwn, inCat, sum, levels, heat, chip, chipsOf, chipsSum, desc, sil, noneList, names, exportDict, importDict, reload, dict };
+  window.TrainMus = { heatCol, heatFills, setsTxt, heatOf, legend, HEAT_GRAD, entries, save, del, undel, G, by, R, KEY, norm: T, part, ofEx, set, adopt, sum, levels, heat, chip, chipsOf, chipsSum, desc, sil, noneList, exportDict, importDict, reload, dict };
 })();

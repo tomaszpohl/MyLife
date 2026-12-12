@@ -52,14 +52,14 @@
           <span class="gfoot">${tempoPill(t, st === 'done' ? 'Zrealizowany ' + (g.doneAt ? dmy(g.doneAt) : '') : '')}<span class="gnext">${esc(next)}</span></span></a>
         ${st !== 'active' ? `<button class="gact" data-a="gresume" data-id="${g.id}">${st === 'paused' ? 'Wznów cel' : 'Przywróć do aktywnych'}</button>` : ''}</div>`;
     }).join('');
-    const empty = U.tab === 'act' ? 'Nie masz aktywnych celów. Dodaj pierwszy przyciskiem poniżej.' : U.tab === 'pause' ? 'Żaden cel nie jest wstrzymany.' : 'Archiwum jest puste. Zrealizowane cele pojawią się tu z historią.';
+    const empty = U.tab === 'act' ? 'Nie masz aktywnych celów. Dodaj pierwszy przyciskiem „Dodaj cel”.' : U.tab === 'pause' ? 'Żaden cel nie jest wstrzymany.' : 'Archiwum jest puste. Zrealizowane cele pojawią się tu z historią.';
     return `<main class="screen"><div class="topbar">${A.navBtns()}<h1>Cele</h1>${A.gearLink('margin-left:auto')}</div>
       <div class="dscroll glist" data-scroll="goals">
         ${msgBox('gundo')}
         <div class="gseg" role="tablist" aria-label="Status celów">${tab('act', 'Aktywne ' + nAct + '/5')}${tab('pause', 'Wstrzymane ' + G.byStatus('paused').length)}${tab('arch', 'Archiwum ' + G.byStatus('done').length)}</div>
         ${U.tab === 'act' ? `<div class="glimit"><span>Aktywne cele · ${nAct} z 5</span><span class="glsegs" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<i${i < nAct ? ' class="on"' : ''}></i>`).join('')}</span></div>` : ''}
+        ${nAct < G.LIMIT ? `<a class="gadd" href="#/goals/edit/new">${ic(20, 2.4, P.plus)}<span>Dodaj cel</span></a>` : `<button class="gadd full" data-a="gfull" aria-disabled="true">Dodaj cel (limit 5 aktywnych)</button>`}
         ${rows || `<div class="gempty">${empty}</div>`}
-        ${U.tab === 'act' ? (nAct < G.LIMIT ? `<a class="gadd" href="#/goals/edit/new">${ic(20, 2.4, P.plus)}<span>Dodaj cel</span></a>` : `<button class="gadd full" data-a="gfull" aria-disabled="true">Dodaj cel (limit 5 aktywnych)</button>`) : ''}
       </div></main>`;
   }
 

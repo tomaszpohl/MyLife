@@ -871,6 +871,10 @@ a.dcard { color: var(--text); }
 .sitem { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
 .dcard.sitem { border-top: 1px solid var(--line); }
 .sirow { display: flex; align-items: center; gap: 10px; }
+/* v77: uchwyt kolejności wpisów w Rozliczeniach (od 2 wpisów osoby) */
+.sdgrip { flex: none; align-self: stretch; width: 20px; margin: 0 0 0 -6px; min-height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: none; padding: 0; color: var(--dim); cursor: grab; touch-action: none; }
+.sirow.sdrow { gap: 6px; }
+.sitem.lifting { position: relative; z-index: 5; background: var(--surface-2); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.55); }
 .scheck { flex: none; background: var(--green-bg); border: 1px solid var(--green-line); border-radius: 12px; color: var(--ok); }
 .sall { flex: none; width: 100%; min-height: 44px; height: auto; padding: 8px 12px; font-size: 13px; line-height: 1.3; }
 .smodal { border-color: var(--line-2); }
@@ -1034,6 +1038,7 @@ a.dcard { color: var(--text); }
 .tmclr { height: 44px; margin: -10px -8px -10px 0; padding: 0 8px; background: none; border: none; color: var(--accent); font-size: 13px; }
 .tminput { flex: none; height: 48px; min-height: 48px; box-sizing: border-box; border-radius: 12px; padding: 0 14px; color-scheme: dark; }
 .tmhint { font-size: 12px; line-height: 1.4; }
+.select.tmadd { justify-content: center; gap: 8px; min-height: 48px; color: var(--accent); font-weight: 600; }
 .sgico.gblue { background: #16233A; color: #8AB4F8; }
 .gkv { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
 .gkv .kv:first-child { border-top: none; }
@@ -1412,6 +1417,7 @@ a.dcard { color: var(--text); }
 .subsw.g .subswbg { left: 30px; }
 /* 3. Aktywność cykliczna z uchwytem kolejności (fiolet) */
 .act-wrap .actgrip { color: var(--violet); }
+.row-wrap.mod .grip { color: var(--mc); }   /* v77: uchwyt w kolorze modułu, z którego pochodzi pozycja */
 /* 2. Planer wydatków: pola ściskane w kolumnie flex (jak okna dialogowe w v45) – stała wysokość */
 .fsearch { flex: none; }
 .finput.fpin { flex: none; }
@@ -2022,7 +2028,6 @@ a.dcard { color: var(--text); }
 .tmprow .abt.on { border-color: var(--mc); color: var(--mc); }
 .tmprow .abt:disabled { color: #4A5A6E; opacity: .55; }
 .tmpsum { font-size: 12px; color: var(--muted); padding-top: 6px; border-top: 1px solid var(--line); }
-.tmprest { margin-top: 6px; min-height: 48px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line-2); color: var(--text-2); font-size: 14px; font-weight: 600; }
 @media (max-width: 360px) { .tmphead .c1, .tmprow .mbt { width: 70px; } .tmphead .c2, .tmprow .abt { width: 92px; } .tmprow { gap: 6px; } .tmprow .nm { font-size: 14px; } }
 .tmusprog { gap: 10px; }
 .tmweek { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -2098,8 +2103,6 @@ a.dcard { color: var(--text); }
 .xcdel .b { display: flex; gap: 10px; }
 .xcdel .b .btn2 { height: 52px; padding: 0 20px; }
 .xcdelyes { flex: 1; height: 52px; border-radius: 14px; border: none; background: #FF9C8A; color: #2A0F12; font-size: 16px; font-weight: 600; }
-.scard.xcset { min-height: 68px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
-.scard.xcset > svg { flex: none; color: var(--muted); }
 
 /* v60 (makiety v313–v314): zwijanie kart partii i mapa ciepła */
 .tmusfold { width: 100%; min-height: 44px; margin: -6px 0; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 500; text-align: left; }
@@ -2112,7 +2115,7 @@ a.dcard { color: var(--text); }
 .mhchip.big .d { width: 9px; height: 9px; border-radius: 5px; }
 .tmfchip.on .mhchip { background: #273547; border-color: var(--text); }
 .mheatleg { display: flex; flex-direction: column; gap: 6px; }
-.mheatleg .bar { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+.mheatleg .bar { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); height: auto; overflow: visible; background: none; border-radius: 0; }   /* v77: bez wysokości i obcinania z paska postępu (.bar) */
 .mheatleg .bar .g { flex: 1; height: 8px; border-radius: 4px; }
 .mheatleg .n { font-size: 12px; line-height: 1.4; color: var(--dim); }
 .mheatleg .bar > span:not(.g) { flex: none; white-space: nowrap; }

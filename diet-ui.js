@@ -1002,7 +1002,7 @@
     const list = cats.filter((c) => !q || nrm(c.name).indexOf(q) >= 0);
     const dot = (c) => `<span style="flex:none;width:10px;height:10px;border-radius:5px;background:${c}"></span>`;
     return `<button class="select fdd${open ? ' open' : ''}" data-a="dshxpdd" aria-haspopup="listbox" aria-expanded="${open}" aria-label="Kategoria wydatku: ${esc(sel ? sel.name : 'Wybierz kategorię')}">
-        <span style="display:flex;align-items:center;gap:10px;min-width:0">${dot(sel ? sel.color : 'transparent')}<span style="color:${sel ? 'var(--text)' : 'var(--muted)'};min-width:0">${esc(sel ? sel.name : 'Wybierz kategorię')}</span></span><span class="frot${open ? ' up' : ''}" style="color:var(--muted);display:flex">${J.down}</span></button>
+        <span style="display:flex;align-items:center;gap:10px;min-width:0">${sel ? dot(sel.color) : ''}<span style="color:${sel ? 'var(--text)' : 'var(--muted)'};min-width:0">${esc(sel ? sel.name : 'Wybierz kategorię')}</span></span><span class="frot${open ? ' up' : ''}" style="color:var(--muted);display:flex">${J.down}</span></button>
       ${open ? `<div class="fddbox">
         <div class="fsearch"><input type="text" maxlength="24" aria-label="Szukaj kategorii" placeholder="Szukaj kategorii…" value="${esc(X.q || '')}" data-in="diet-shxp-catq" autocomplete="off"></div>
         <div class="fddlist sxpdd" role="listbox" aria-label="Kategorie">${list.map((c) => `<button role="option" aria-selected="${c.id === X.cat}" class="fddopt${c.id === X.cat ? ' on' : ''}" data-a="dshxpcat" data-id="${esc(c.id)}">${dot(c.color)}<span style="flex:1;min-width:0">${esc(c.name)}</span>${c.id === X.cat ? `<span style="color:var(--accent);display:flex">${J.check}</span>` : ''}</button>`).join('')}

@@ -98,8 +98,8 @@
   function musRow(x, i) {
     if (!x || x.kind !== 'str' || !String(x.name || '').trim()) return '';
     const p = MU.part(x.name);
-    if (!p.m) return `<div class="tmusneed"><span>Tego ćwiczenia nie ma w katalogu. Wybierz jego partie.</span><button data-a="trmpopen" data-i="${i}" aria-haspopup="dialog">Wybierz partie</button></div>`;
-    return `<button class="tmusrow" data-a="trmpopen" data-i="${i}" aria-haspopup="dialog" aria-label="${esc('Partie ćwiczenia: ' + MU.desc(p) + '. Dotknij, aby zmienić.')}"><span class="l">Partie</span>${MU.chipsOf(p)}<span class="src">${p.src === 'own' ? 'ustawione przez Ciebie' : 'z katalogu'}</span></button>`;
+    if (!p.m) return `<div class="tmusneed"><span>To ćwiczenie nie ma jeszcze partii. Wybierz je.</span><button data-a="trmpopen" data-i="${i}" aria-haspopup="dialog">Wybierz partie</button></div>`;
+    return `<button class="tmusrow" data-a="trmpopen" data-i="${i}" aria-haspopup="dialog" aria-label="${esc('Partie ćwiczenia: ' + MU.desc(p) + '. Dotknij, aby zmienić.')}"><span class="l">Partie</span>${MU.chipsOf(p)}</button>`;
   }
   function liveMus(i) {
     const D = T.draft, el = document.querySelector('[data-mus="' + i + '"]'); if (!el || !D || !D.ex[i]) return;
@@ -136,13 +136,13 @@
   function noneCard() {
     const l = MU.noneList(TR.list()); if (!l.length) return '';
     return `<div class="dcard tnonecard"><div class="h">Bez partii (${l.length})</div>
-        <div class="s">Tych ćwiczeń nie ma w katalogu, więc nie liczą się w partiach. Jeden wybór dotyczy wszystkich treningów z taką nazwą.</div>
+        <div class="s">Te ćwiczenia nie mają ustawionych partii, więc nie liczą się w partiach. Jeden wybór dotyczy wszystkich treningów z taką nazwą.</div>
         ${l.map((e) => { const sub = e.n === 1 ? 'w 1 treningu' : 'w ' + e.n + ' treningach'; return `<button class="tnonerow" data-a="trmpopen" data-nm="${esc(e.name)}" aria-haspopup="dialog" aria-label="${esc(e.name + ', ' + sub + '. Dotknij, aby wybrać partie.')}"><span class="n">${esc(e.name)}</span><span class="c">${sub}</span>${K.chev}</button>`; }).join('')}</div>`;
   }
   // Okno „Partie: nazwa ćwiczenia” (pełny ekran).
   function musDialog() {
     const mp = T.mp; if (!mp) return '';
-    const nm = mp.nm, c = MU.inCat(nm), own = MU.hasOwn(nm);
+    const nm = mp.nm;
     const rows = MU.G.map((g) => {
       const isM = mp.m === g.id, isA = mp.a.indexOf(g.id) >= 0, dis = g.id === 'full' || isM || mp.m === 'full';
       return `<div class="tmprow"><span class="dot" style="background:${g.c}"></span><span class="nm">${esc(g.n)}</span>
@@ -156,7 +156,6 @@
           <div class="tmphead" aria-hidden="true"><span style="flex:1">Partia</span><span class="c1">Główna</span><span class="c2">Pomocnicza</span></div>
           <div role="radiogroup" aria-label="Partia główna" style="display:contents">${rows}</div>
           <div role="status" class="tmpsum">${(mp.a.length ? 'Pomocnicze: ' + mp.a.length : 'Bez pomocniczych') + (mp.m === 'full' ? ' · „Całe ciało” działa jak partia główna bez pomocniczych' : '')}</div>
-          ${own && c ? '<button class="tmprest" data-a="trmprest">Przywróć z katalogu</button>' : ''}
         </div>
         <div class="tcfoot" style="display:flex;gap:10px"><button class="btn2" style="height:52px;padding:0 20px" data-a="trmpclose">Anuluj</button>
           ${mp.m ? '<button class="tprimary" style="flex:1" data-a="trmpsave">Zapisz partie</button>' : '<button class="tprimary off" style="flex:1" data-a="trmpsave" aria-disabled="true" aria-label="Zapisz partie – najpierw wybierz partię główną">Wybierz partię główną</button>'}</div></div>`;
@@ -587,9 +586,8 @@
           <button role="radio" class="mbt${isM ? ' on' : ''}" style="--mc:${g.c}" aria-checked="${isM}" aria-label="${esc(g.n + ': partia główna')}" data-a="trxcmain" data-m="${g.id}">Główna</button>
           <button role="checkbox" class="abt${isA ? ' on' : ''}" style="--mc:${g.c}${isA ? ';background:' + g.c + '33' : ''}" aria-checked="${isA}" aria-label="${esc(g.n + ': partia pomocnicza')}" data-a="trxcaux" data-m="${g.id}"${dis && !isA ? ' aria-disabled="true" disabled' : ''}>Pomocnicza</button></div>`;
     }).join('');
-    const scope = ed.isNew ? 'Ćwiczenie trafi do katalogu i do podpowiedzi nazwy w formularzach.' : (st.used > 0 ? 'Zmiana dotyczy wszystkich: ' + useAll(cur) + ', także dawnych.' : 'Zmiana obowiązuje od razu w treningach i planach z tym ćwiczeniem.');
+    const scope = ed.isNew ? 'Ćwiczenie trafi do katalogu. Nazwa będzie podpowiadana po pierwszym zapisanym treningu z tym ćwiczeniem.' : (st.used > 0 ? 'Zmiana dotyczy wszystkich: ' + useAll(cur) + ', także dawnych.' : 'Zmiana obowiązuje od razu w treningach i planach z tym ćwiczeniem.');
     const aux = !ed.m ? 'Najpierw wybierz partię główną. Pomocnicze są opcjonalne.' : ed.m === 'full' ? '„Całe ciało” działa jak partia główna bez pomocniczych' : ed.a.length ? 'Pomocnicze: ' + ed.a.length : 'Bez pomocniczych';
-    const canRest = !!cur && MU.inCat(cur.name) && MU.hasOwn(cur.name);
     const delSheet = X.del && cur ? `<div class="xcdelw"><button class="xcdelbg" data-a="trxcdelno" aria-label="Zamknij okno usuwania"></button>
         <div class="xcdel" role="dialog" aria-modal="true" aria-label="Usuń ćwiczenie"><div class="grab" aria-hidden="true"></div>
           <div><h2>Usuń ćwiczenie</h2><div class="s">${esc(cur.name)}</div></div>
@@ -606,7 +604,6 @@
           <div class="tmphead" aria-hidden="true"><span style="flex:1">Partia</span><span class="c1">Główna</span><span class="c2">Pomocnicza</span></div>
           <div role="radiogroup" aria-label="Partia główna" style="display:contents">${rows}</div>
           <div role="status" class="tmpsum">${aux}</div>
-          ${canRest ? '<button class="tmprest" data-a="trxcrest">Przywróć domyślne partie</button>' : ''}
           ${cur ? `<button class="xcdelbtn" data-a="trxcdelask">${K.trash}<span>Usuń ćwiczenie</span></button>` : ''}
         </div>
         <div class="tcfoot" style="display:flex;gap:10px"><button class="btn2" style="height:52px;padding:0 20px" data-a="trxcclose">Anuluj</button>
@@ -634,8 +631,6 @@
     const X = XC(), e = xcAll().find((x) => x.key === key); if (!e) return;
     X.undo = MU.del(e.name); X.ed = null; X.del = false; X.msg = 'Usunięto ćwiczenie „' + e.name + '”.';   // v74 (Z20): komunikat z „Cofnij”
   }
-  // Karta w Ustawieniach (nad „Trening: eksport”)
-  const settingsCard = () => `<a class="scard xcset" href="#/train/catalog"><span class="sgico violet">${ic(22, 1.8, P.book)}</span><span class="sgtxt"><span>Trening: katalog ćwiczeń</span><span>Ćwiczenia i ich partie mięśni</span></span>${K.chev}</a>`;
 
   // ---------- Formularz treningu ----------
   const blankIv = () => ({ work: '', rest: '', rounds: '' });
@@ -868,9 +863,7 @@
     const D = T.draft; if (!D || !D.ex[i]) return [];
     const qn = norm(D.ex[i].name.trim()); if (!qn) return [];
     const seen = {}, all = [], add = (x) => { const k = norm(x.name.trim()); if (!k || seen[k]) return; seen[k] = 1; all.push({ name: x.name.trim(), kind: x.kind, bw: x.kind === 'str' && !!x.bw }); };
-    D.ex.forEach((x, j) => { if (j !== i) add(x); });
-    TR.known().forEach(add);
-    MU.names().forEach(add);   // v58: także ćwiczenia z katalogu partii i słownika własnego
+    TR.known().forEach(add);   // v77: tylko z zapisanych (zrealizowanych) treningów
     const c = all.filter((k) => norm(k.name) !== qn && norm(k.name).indexOf(qn) >= 0);
     c.sort((a, b) => (norm(a.name).indexOf(qn) === 0 ? 0 : 1) - (norm(b.name).indexOf(qn) === 0 ? 0 : 1));
     return c.slice(0, 5);
@@ -1020,7 +1013,6 @@
     trmpaux: (el) => { const mp = T.mp, id = el.dataset.m; if (!mp) return; const on = mp.a.indexOf(id) >= 0; if (!on && (id === 'full' || mp.m === id || mp.m === 'full')) return; mp.a = on ? mp.a.filter((q) => q !== id) : mp.a.concat([id]); R(); },
     trmpclose: () => { T.mp = null; R(); },
     trmpsave: () => { const mp = T.mp; if (!mp || !mp.m) return; MU.set(mp.nm, mp.m, mp.a); T.mp = null; R(); },
-    trmprest: () => { const mp = T.mp; if (!mp) return; MU.restore(mp.nm); T.mp = null; R(); },
     trmf: (el) => { const id = el.dataset.m || null; T.mf = id && T.mf !== id ? id : null; R(); },
     trmwk: (el) => { T.mwk = Math.min(0, (+el.dataset.k || 0)); R(); },
     trmm: (el) => { T.mm = el.dataset.v === 'vol' ? 'vol' : 'sets'; R(); },
@@ -1041,7 +1033,6 @@
       MU.save(st.cur ? st.cur.key : null, st.nm, ed.m, ed.a);
       X.msg = (ed.isNew ? 'Dodano ćwiczenie: ' : 'Zapisano: ') + st.nm + '.'; X.ed = null; X.undo = null; R();
     },
-    trxcrest: () => { const X = XC(), ed = X.ed; if (!ed) return; const nm = ed.name; MU.restoreCat(nm); X.ed = null; X.msg = 'Przywrócono domyślne partie: ' + nm + '.'; R(); },
     trxcdelask: () => { XC().del = true; R(); const f = document.querySelector('.xcdel [data-a=trxcdelno]'); if (f) f.focus(); },
     trxcdelno: () => { XC().del = false; R(); },
     trxcdelyes: () => { const X = XC(); if (X.ed) xcDelete(X.ed.key); R(); },
@@ -1105,7 +1096,6 @@
       document.addEventListener('focusin', (e) => { const t = e.target; if (t && t.dataset && t.dataset.in === 'train-name' && T.draft) { T.sg = +t.dataset.i; showSugg(T.sg); } });
       document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.id === 'tc-catname' && T.cat) { e.preventDefault(); A.actions.trcatadd(); } });
       document.addEventListener('focusout', (e) => { const t = e.target; if (t && t.dataset && t.dataset.in === 'train-name') { const i = +t.dataset.i; setTimeout(() => { if (T.sg === i && !(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.in === 'train-name' && +document.activeElement.dataset.i === i)) { T.sg = null; showSugg(-1); } }, 200); } }); if (window.TrainRecUI) window.TrainRecUI.init(app); },
-    settingsCard,
     swipeDelete(key) { xcDelete(key); A.render(); },
     view(r) {
       if (r.arg === 'recur' && window.TrainRecUI) return window.TrainRecUI.view();

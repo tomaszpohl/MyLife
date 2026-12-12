@@ -1,5 +1,5 @@
 # v69: test N15 – Trening: Katalog ćwiczeń, plany treningowe i łączenie z Polar (zakres: claude/spec/trening.md, punkt 9, N15). Dane zmyślone.
-#   Katalog: zmiana nazwy w treningach i planach, usunięcie z „Cofnij”, „Przywróć domyślne partie”
+#   Katalog: zmiana nazwy w treningach i planach, usunięcie z „Cofnij”, partie ze słownika własnego (v77: bez „Przywróć domyślne partie”)
 #   Plany: kopiowanie treningu do planu z ostrzeżeniem o duplikacie, „Zaplanuj trening” (jedno zadanie na plan na dzień), usunięcie planu z zadaniami (bez „Cofnij”)
 #   Polar: łączenie automatyczne (tylko gdy jednoznaczne), ręczne, odłączanie, „Pomiń”
 # Test nie zależy od dnia tygodnia ani od dzisiejszej daty: wszystkie daty są stałe (przeszłe), dni nie są wybierane względem „dziś”.
@@ -49,17 +49,17 @@ async def main():
         chk('Katalog: usunięcie nie kasuje ćwiczeń z treningów', (await names()).count('Przysiad nowy')==3)
         await click('[data-a=trxcundo]',160)
         chk('Katalog: „Cofnij” przywraca wpis', await pg.locator(f'[data-a=trxcopen][data-k="{k2}"]').count()==1 and await pg.locator('[data-a=trxcundo]').count()==0)
-        # „Przywróć domyślne partie” – ćwiczenie z katalogu wbudowanego
+        # v77: partie ze słownika własnego; „Przywróć domyślne partie” usunięte
         await ev("Train.upsert(%s)" % tr(D3,'Klatka',[st('Wyciskanie sztangi leżąc')]))
+        await ev("TrainMus.adopt(['Wyciskanie sztangi leżąc'])")
         await go('#/train'); await go('#/train/catalog'); kd=await key('Wyciskanie sztangi leżąc')
         dom=await ev("(n)=>TrainMus.part(n).m", 'Wyciskanie sztangi leżąc')
         await click(f'[data-a=trxcopen][data-k="{kd}"]'); await click('[data-a=trxcmain][data-m=back]'); await click('[data-a=trxcsave]',160)
         zm=await ev("(n)=>TrainMus.part(n).m", 'Wyciskanie sztangi leżąc')
-        chk('Katalog: własna partia główna nadpisuje domyślną', zm=='back' and dom!='back', (dom,zm))
+        chk('Katalog: zmiana partii głównej zapisuje się', zm=='back' and dom=='chest', (dom,zm))
         await click(f'[data-a=trxcopen][data-k="{kd}"]')
-        chk('Katalog: w oknie jest „Przywróć domyślne partie”', await pg.locator('[data-a=trxcrest]').count()==1)
-        await click('[data-a=trxcrest]',160)
-        chk('Katalog: „Przywróć domyślne partie” przywraca partię z katalogu wbudowanego, nazwa zostaje', await ev("(n)=>TrainMus.part(n).m", 'Wyciskanie sztangi leżąc')==dom and 'Wyciskanie sztangi leżąc' in await names())
+        chk('Katalog: w oknie nie ma „Przywróć domyślne partie”', await pg.locator('[data-a=trxcrest]').count()==0 and 'Przywróć domyślne' not in await pg.inner_text('.xcover'))
+        await click('[data-a=trxcclose]')
         await pg.screenshot(path=SH+'katalog.png')
 
         # ============ Plany ============
