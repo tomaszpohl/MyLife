@@ -163,6 +163,7 @@
     const c = document.querySelector('[data-a=fpqclear]'); if (c) c.hidden = !U.plan.q;
   }
   // v28: kolejność kategorii planera (wspólna dla miesięcy i roku); „Pozostałe” zawsze na końcu
+  const worthMove = (id, to) => F.moveItem(id, to);   // v78 (Finanse 1)
   function planMove(id, to) {
     const ids = F.planOrder(), from = ids.indexOf(id); if (from < 0 || to < 0 || to >= ids.length || to === from) return false;
     ids.splice(from, 1); ids.splice(to, 0, id); F.planSetOrder(ids); return true;
@@ -636,13 +637,14 @@
     const sec = (key, label, extra, inner) => `<div class="dcard tight" style="padding-bottom:4px">
         <button class="fsec" data-a="fwsec" data-v="${key}" aria-expanded="${!!W.open[key]}"><span class="eyebrow" style="flex:1">${label}</span>${extra}<span class="frot${W.open[key] ? ' up' : ''}">${J.down}</span></button>
         ${W.open[key] ? inner : ''}</div>`;
-    const rowsOf = (t) => its.filter((i) => i.type === t).map((i) => `<button class="fitem" data-a="fwedit" data-id="${i.id}" aria-label="${esc('Zaktualizuj: ' + i.name + ', ' + F.money(i.val))}"><span style="flex:1;min-width:0;font-size:15px;word-break:break-word">${esc(i.name)}</span>${F.inCush(i.id) ? '<span class="fbadge">Poduszka</span>' : ''}${F.goalOf(i.id) ? '<span class="fbadge goal">Cel</span>' : ''}<b>${F.money(i.val)}</b><span style="color:var(--dim);display:flex">${J.chevS}</span></button>`).join('') || '<div class="para" style="padding:8px 0 10px">Brak pozycji.</div>';
+    const rowsOf = (t) => its.filter((i) => i.type === t).map((i) => `<div class="wrow" data-wid="${i.id}"><button class="fpgrip" data-wgrip="${i.id}" aria-label="${esc('Zmień kolejność: ' + i.name)}" aria-describedby="fw-help">${I.grip}</button><button class="fitem" data-a="fwedit" data-id="${i.id}" aria-label="${esc('Zaktualizuj: ' + i.name + ', ' + F.money(i.val))}"><span style="flex:1;min-width:0;font-size:15px;word-break:break-word">${esc(i.name)}</span>${F.inCush(i.id) ? '<span class="fbadge">Poduszka</span>' : ''}${F.goalOf(i.id) ? '<span class="fbadge goal">Cel</span>' : ''}<b>${F.money(i.val)}</b><span style="color:var(--dim);display:flex">${J.chevS}</span></button></div>`).join('') || '<div class="para" style="padding:8px 0 10px">Brak pozycji.</div>';
     // Historia zmian z filtrem: „Wszystkie” albo jedna pozycja (wartość przed → po; dla zobowiązań spadek jest zielony).
     const fItem = W.hf !== 'all' ? its.find((i) => i.id === W.hf) : null;
     if (W.hf !== 'all' && !fItem) W.hf = 'all';
     const KIND = { upd: 'Aktualizacja', add: 'Dodano', del: 'Usunięto' };
     const hfChips = `<div class="fhf" role="radiogroup" aria-label="Filtr historii wg pozycji">${[{ id: 'all', name: 'Wszystkie' }].concat(its).map((c) => `<button role="radio" aria-checked="${W.hf === c.id}" class="fhfc${W.hf === c.id ? ' on' : ''}" data-a="fwhf" data-v="${c.id}">${c.type ? `<span class="fdot" style="width:8px;height:8px;background:${c.type === 'a' ? 'var(--ok)' : 'var(--danger)'}"></span>` : ''}${esc(c.name)}</button>`).join('')}</div>`;
     const histFiltered = fItem ? F.itemHist(fItem).slice().reverse().map((h) => {
+      if (h.kind === 'ren') return `<div class="frow" style="min-height:56px"><span class="ft"><span>${esc(h.note)}</span><span>${esc(F.dlabelY(h.d))}</span></span></div>`;
       const d = F.r2(h.to - h.from), good = fItem.type === 'a' ? d > 0 : d < 0;
       return `<div class="frow" style="min-height:56px"><span class="ft"><span>${esc((KIND[h.kind] || 'Zmiana') + ': ' + F.money(h.from) + ' → ' + F.money(h.to))}</span><span>${esc(F.dlabelY(h.d))}</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><b style="font-family:var(--display);font-size:14px">${F.money(h.to)}</b><span style="font-size:12px;font-weight:600;color:${d === 0 ? 'var(--muted)' : good ? 'var(--ok)' : 'var(--danger)'}">${d === 0 ? 'bez zmian' : sign(d)}</span></span></div>`;
     }).join('') || '<div class="para" style="padding:8px 0 12px">Brak zmian tej pozycji.</div>' : '';
@@ -665,14 +667,16 @@
         <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fweditclose">Zamknij</button><button class="primary" style="height:48px;font-size:14px" data-a="fwgosettle">Przejdź do Rozliczeń</button></div>
         <button class="btn-del" style="height:44px;font-size:14px" data-a="fwremove">Usuń pozycję</button></div></div>`;
     } else if (ed) {
-      const one = dbts[0], nv = parseVal(W.edit.val), can = canEdit(ed, one, nv);
+      const one = dbts[0], nv = parseVal(W.edit.val), can = canEdit(ed, one, nv, W.edit.name);
       const pv = editPreview(its, ed, one, nv, W.edit.val);
       modal = `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="Zaktualizuj: ${esc(ed.name)}">
         <div style="font-family:var(--display);font-size:18px;font-weight:600">Zaktualizuj: ${esc(ed.name)}</div>
         <div style="font-size:13px;color:var(--muted)">Obecna wartość: ${F.money(ed.val)}</div>
+        <label class="ffield"><span style="font-size:13px;color:var(--muted)">Nazwa</span><input class="finput" type="text" maxlength="40" value="${esc(W.edit.name)}" data-in="fin-wrename" autocomplete="off"${one || /^dbt_/.test(ed.id) ? ' disabled' : ''}>${one || /^dbt_/.test(ed.id) ? '<span style="font-size:12px;color:var(--muted)">Nazwa pochodzi z Rozliczeń. Imię zmienisz we wpisie.</span>' : ''}</label>
         ${one ? `<div class="fnote">${esc('Pozycja z Rozliczeń (jeden wpis: „' + (one.what || 'Bez opisu') + '”). Zmiana kwoty zmieni też ten wpis' + (one.due ? ' i jego zadanie w planie dnia' : '') + '.')}</div>` : ''}
         ${F.inCush(ed.id) ? '<div class="fnote">Ta pozycja jest składnikiem poduszki bezpieczeństwa – zmiana kwoty zaktualizuje też poduszkę.</div>' : ''}
         ${F.goalOf(ed.id) ? `<div class="fnote">${esc('Ta pozycja jest powiązana z celem „' + F.goalOf(ed.id).name + '” – zmiana kwoty zaktualizuje też cel.')}</div>` : ''}
+        <div style="font-size:13px;color:var(--muted);margin-bottom:-8px">Wartość</div>
         <div style="display:flex;align-items:center;gap:8px"><input class="finput amt gold${fmtCls('fin-wedit', W.edit.val)}" type="text" inputmode="decimal" maxlength="12" aria-label="Nowa wartość w złotych" value="${esc(W.edit.val)}" data-in="fin-wedit" autocomplete="off"><span style="color:var(--muted)">zł</span></div>${fmtMsg('fin-wedit', W.edit.val)}
         <div data-pv style="font-size:12px;line-height:1.4;color:var(--muted)">${esc(pv)}</div>
         <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fweditclose">Anuluj</button><button class="primary" style="height:48px;font-size:14px" data-a="fweditsave"${can ? '' : ' disabled'}>Zapisz aktualizację</button></div>
@@ -689,6 +693,7 @@
     }
     return `<main class="screen" style="position:relative">${topbar('Majątek')}
       <div class="dscroll" data-scroll="fin-worth">
+        <span id="fw-help" hidden>Przeciągnij albo użyj strzałek w górę i w dół, aby zmienić kolejność pozycji.</span>
         <div class="dcard gold">
           <div class="eyebrow">Majątek netto</div>
           <div class="fbig" style="font-size:32px;${net < 0 ? 'color:var(--danger)' : ''}">${F.money(net)}</div>
@@ -802,7 +807,12 @@
 
   // v65 (RZ2): pozycje „dbt_…” pochodzą z Rozliczeń – wpisy, z których się składają.
   const owed = (itemId) => (window.Settle && /^dbt_/.test(itemId) ? window.Settle.owedBy(itemId) : []);
-  const canEdit = (ed, one, nv) => nv !== null && (one ? nv > 0 && (nv !== ed.val || nv !== one.amt) : nv !== ed.val);
+  // v78 (Finanse 2): zapis także po samej zmianie nazwy; pustej nazwy nie da się zapisać
+  const renamed = (ed, name) => !/^dbt_/.test(ed.id) && String(name).trim() !== ed.name;
+  const canEdit = (ed, one, nv, name) => {
+    if (nv === null || (renamed(ed, name) && !String(name).trim())) return false;
+    return one ? nv > 0 && (nv !== ed.val || nv !== one.amt) : nv !== ed.val || renamed(ed, name);
+  };
   function editPreview(its, ed, one, nv, raw) {
     if (nv === null) return fmtBad('fin-wedit', raw) ? '' : 'Wpisz poprawną kwotę.';   // v68 (N8): przy złym zapisie komunikat jest pod polem
     if (one && !nv) return 'Kwota musi być większa od zera. Aby usunąć zobowiązanie, użyj „Usuń pozycję”.';
@@ -1021,14 +1031,18 @@
     // Majątek
     fwsec: (el) => { const o = U.worth.open; o[el.dataset.v] = !o[el.dataset.v]; R_(); },
     fwtip: (el) => { U.worth.sel = +el.dataset.i; R_(); },
-    fwedit: (el) => { const it = F.items().find((i) => i.id === el.dataset.id); U.worth.edit = { id: it.id, val: String(it.val).replace('.', ',') }; R_(); },
+    fwedit: (el) => { const it = F.items().find((i) => i.id === el.dataset.id); U.worth.edit = { id: it.id, val: String(it.val).replace('.', ','), name: it.name }; R_(); },
     fweditclose: () => { U.worth.edit = null; R_(); },
     fweditsave: () => {
       const W = U.worth, v = parseVal(W.edit.val); if (v === null) return;
       const mine = owed(W.edit.id);
       if (mine.length > 1 || (mine.length === 1 && !v)) return;
       if (mine.length) window.Settle.updateDebt(mine[0].id, { amt: v });   // v65 (RZ2): zmiana idzie przez wpis w Rozliczeniach
-      else F.updateItem(W.edit.id, v);
+      else {
+        const it = F.items().find((i) => i.id === W.edit.id);
+        if (it && !canEdit(it, null, v, W.edit.name)) return;
+        F.renameItem(W.edit.id, W.edit.name); F.updateItem(W.edit.id, v);   // v78: najpierw nazwa, wpis o wartości ma już nową
+      }
       W.edit = null; W.sel = null; R_();
     },
     fwremove: () => {
@@ -1208,6 +1222,7 @@
     else if (k === 'fin-cname') U.cush.dlg.name = v;
     else if (k === 'fin-wedit') { el.value = amtClean(v, 12); U.worth.edit.val = el.value; }
     else if (k === 'fin-wname') U.worth.add.name = v;
+    else if (k === 'fin-wrename') U.worth.edit.name = v;
     else if (k === 'fin-wval') { el.value = amtClean(v, 12); U.worth.add.val = el.value; }
     else if (k === 'fin-gname') U.goals.dlg.name = v.slice(0, 40);
     else if (k === 'fin-gtarget') { el.value = amtClean(v, 12); U.goals.dlg.target = el.value; }
@@ -1249,7 +1264,7 @@
     if (W.edit) {
       const its = F.items(), ed = its.find((i) => i.id === W.edit.id); if (!ed) return;
       const nv = parseVal(W.edit.val), b = q('[data-a=fweditsave]'), pv = q('[data-pv]'), one = owed(ed.id)[0];
-      if (b) b.disabled = !canEdit(ed, one, nv);
+      if (b) b.disabled = !canEdit(ed, one, nv, W.edit.name);
       if (pv) pv.textContent = editPreview(its, ed, one, nv, W.edit.val);
     }
   }
@@ -1307,7 +1322,7 @@
 
   window.FinUI = {
     init(app) { A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions); if (window.PayFrom) window.PayFrom.reg('fadd', { st: () => U.add && U.add.draft, amt: () => (U.add ? F.parseAmt(U.add.draft.amt) : 0), after: () => { if (U.add) addBtns(); } }); },
-    view, navKey, onInput, onChange, onKey, onEscape, onRoute, planMove, openAdd,
+    view, navKey, onInput, onChange, onKey, onEscape, onRoute, planMove, worthMove, openAdd,
     catsOpen: () => !!U.cats, catsHtml: () => (U.cats ? catsOverlay() : ''),   // v65 (N1): okno kategorii także w oknach wydatku Rozliczeń
     resMonth(m) { U.res.period = 'month'; U.res.mk = m; },   // v47: kafelek „Wynik finansowy” w Podsumowaniu miesiąca
   };

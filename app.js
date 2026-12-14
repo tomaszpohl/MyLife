@@ -4,7 +4,8 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v77 · 12.12.2026';
+  const APP_VERSION = 'v78 · 14.12.2026';
+  const TITLE_MAX = 30;   // v78 (Planer 3): tytuł zadania w jednej linijce
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
   const svg = (w, sw, body, extra) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ''}>${body}</svg>`;
@@ -258,7 +259,7 @@
   // Lista podzadań w widoku Dzień: odhaczanie, od v32 kolejność (↑/↓) i edycja nazwy w karcie (tam też usuwanie z „Cofnij”).
   function subPanel(t, k) {
     const list = C.subsFor(t, k), n = list.length, E = S.subEdit;
-    return `<div class="subpanel" role="group" aria-label="Podzadania: ${esc(t.title)}">${list.map((u, i) => {
+    return `<div class="subpanel${modCls(t)}" role="group" aria-label="Podzadania: ${esc(t.title)}">${list.map((u, i) => {
       if (E && E.id === t.id && E.sid === u.id) {
         const off = !E.text.trim();
         return `<div class="subedit" role="group" aria-label="Edycja podzadania">
@@ -512,7 +513,7 @@
         <div class="row-move" aria-hidden="true"><span class="lbl">Przełóż</span>${I.moveCal}</div>
         <div class="row${x.done ? ' done' : ''}" data-swipe>
           <button class="grip" data-grip="${t.id}" aria-label="Zmień kolejność: ${esc(t.title)}" aria-describedby="grip-help">${I.grip}</button>
-          <button class="body" data-a="edit" data-id="${t.id}" data-k="${x.k}" aria-label="Edytuj zadanie: ${esc(t.title)}${t.time ? ', ' + t.time : ''}"><span class="tirow">${calMark(t)}<span class="title">${esc(t.title)}</span></span>${srcOf(t) ? `<span class="srcrow">${srcPill(t)}</span>` : ''}${tLine(t)}${repLine(t)}</button>
+          <button class="body" data-a="edit" data-id="${t.id}" data-k="${x.k}" aria-label="Edytuj zadanie: ${esc(t.title)}${t.time ? ', ' + t.time : ''}"><span class="tirow">${calMark(t)}<span class="title one">${esc(t.title)}</span></span>${srcOf(t) ? `<span class="srcrow">${srcPill(t)}</span>` : ''}${tLine(t)}${repLine(t)}</button>
           ${subToggle(t, x.k, 'd')}
           <button class="check${lockCls(x.k)}" data-a="done" data-id="${t.id}" data-k="${x.k}" aria-pressed="${x.done}"${lockAttr(x.k)} aria-label="${x.done ? 'Oznacz jako niewykonane' : 'Oznacz jako wykonane'}: ${esc(t.title)}${lockTxt(x.k)}"><span class="box">${x.done ? I.check : ''}</span></button>
         </div>${subOpenFor(t, x.k, 'd') ? subPanel(t, x.k) : ''}</div>`;
@@ -537,7 +538,7 @@
       <span id="grip-help" class="sr-only">Przeciągnij albo użyj strzałek w górę i w dół, aby przenieść zadanie.</span>
       <div class="footbar">
         <label class="sr-only" for="quick">Szybko dodaj zadanie</label>
-        <input id="quick" class="quick" type="text" maxlength="120" enterkeyhint="done" autocomplete="off" placeholder="${k === today ? 'Szybko dodaj zadanie na dziś' : 'Szybko dodaj zadanie na ten dzień'}">
+        <input id="quick" class="quick" type="text" maxlength="${TITLE_MAX}" enterkeyhint="done" autocomplete="off" placeholder="${k === today ? 'Szybko dodaj zadanie na dziś' : 'Szybko dodaj zadanie na ten dzień'}">
         <button class="plus" data-a="new" aria-label="Dodaj zadanie ze szczegółami">${I.plus}</button>
       </div>
       ${S.sheet ? viewSheet() : ''}
@@ -813,8 +814,11 @@
   // W zadaniu pobranym z Kalendarza Google godziny nie da się usunąć.
   function timeCard(d, fromCalD) {
     const hint = fromCalD ? 'Wydarzenie z Kalendarza Google – zmiany wrócą do Google przy synchronizacji.' : 'Bez godziny zadanie trwa cały dzień. Zadanie z godziną trafia do Kalendarza Google, gdy synchronizacja jest włączona.';
+    // v78 (Planer 1): pole pokazuje się dopiero, gdy zegar zwróci godzinę – anulowanie i wyczyszczenie zostawiają przycisk.
+    // Po dotknięciu przycisku w karcie jest niewidoczne pole, na którym otwiera się zegar.
     if (!d.time && !S.ui.time) return `<div class="panel tmcard">
           <button type="button" class="select tmadd" data-a="ftimeadd">${I.plus}<span>Dodaj godzinę</span></button>
+          ${S.ui.pick ? '<input id="godzina" class="tmghost" type="time" value="" data-in="time" tabindex="-1" aria-hidden="true">' : ''}
           <div class="para tmhint">${hint}</div>
         </div>`;
     return `<div class="panel tmcard">
@@ -822,6 +826,12 @@
           <input id="godzina" class="finput tminput" type="time" value="${esc(d.time || '')}" data-in="time" aria-label="Godzina zadania">
           <div class="para tmhint">${hint}</div>
         </div>`;
+  }
+  // v78 (Planer 1): pusta wartość z zegara (wyczyszczenie) nie usuwa godziny – zostaje poprzednia;
+  // godzinę usuwa tylko „Usuń godzinę”.
+  function setTime(d, el) {
+    if (/^([01]\d|2[0-3]):[0-5]\d$/.test(el.value)) d.time = el.value;
+    else if (d.time) el.value = d.time;
   }
   function viewForm(arg) {
     if (!ensureDraft(arg)) return `<main class="screen"><div class="topbar">${navBtns()}<h1>Nie ma takiego zadania</h1></div></main>`;
@@ -834,7 +844,7 @@
       <div class="topbar">${navBtns('Zamknij bez zapisywania', 'cancel', I.close)}<h1>${editing ? 'Edytuj zadanie' : 'Nowe zadanie'}</h1>${gearLink('margin-left:auto')}</div>
       <div class="form" data-scroll="form">
         <div class="field"><label class="eyebrow" for="tytul">Tytuł</label>
-          <input id="tytul" class="title-input" type="text" maxlength="120" autocomplete="off" placeholder="Co masz do zrobienia?" value="${esc(d.title)}" data-in="title"></div>
+          <input id="tytul" class="title-input" type="text" maxlength="${TITLE_MAX}" autocomplete="off" placeholder="Co masz do zrobienia?" value="${esc(d.title)}" data-in="title"></div>
         <div class="group">
           <button type="button" class="datecard dcbtn" data-a="fdate" aria-haspopup="dialog" aria-label="${esc('Data zadania: ' + calFmt(d.date) + '. Zmień dzień')}"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;text-align:left"><div class="eyebrow">${C.isRecurring(d) ? 'Data (początek)' : 'Data'}</div><div class="v">${esc(relDate(d.date))}</div></div>
             <span class="dcchg">Zmień dzień${svg(16, 2, '<rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M8 3v4M16 3v4M3.5 10h17"></path>')}</span></button>
@@ -879,7 +889,7 @@
     const n = list.length, dn = list.filter((x) => x.done).length;
     const head = !n ? '' : editing ? 'wykonane ' + dn + ' z ' + n + (C.isRecurring(d) ? ' · ' + relDate(fk) : '') : n + ' ' + C.plural(n, 'podzadanie', 'podzadania', 'podzadań');
     const draft = S.ui.subDraft || '';
-    return `<div class="panel subcard">
+    return `<div class="panel subcard${editing ? modCls(d) : ''}">
         <div class="subhead"><div class="eyebrow">Podzadania</div><div class="cnt">${esc(head)}</div></div>
         ${n ? '' : '<div class="empty-s">Brak podzadań. Dodaj pierwsze poniżej.</div>'}
         <div class="subflist">${list.map((u, i) => `<div class="subsw" data-subsw="${u.id}" data-id="${fid}"><div class="subrow${u.done ? ' done' : ''}" data-sid="${u.id}">
@@ -1022,12 +1032,13 @@
     dptoday: () => { const P = S.dp; S.dp = null; if (P && P.cb) P.cb(C.todayKey()); render(); },
     dpclose: () => { S.dp = null; render(); },
     // Nowe / Edytuj zadanie: data z kalendarza („Zmień dzień”, od dziś wzwyż); Własne powtarzanie: koniec „Do dnia” od daty początku.
-    ftimeclr: () => { if (S.draft) { S.draft.time = ''; S.ui.time = false; render(); const b = app.querySelector('[data-a=ftimeadd]'); if (b) b.focus(); } },
-    // v77: pole godziny i od razu zegar telefonu (showPicker wymaga, aby wywołanie było wprost z dotknięcia)
+    ftimeclr: () => { if (S.draft) { S.draft.time = ''; S.ui.time = false; S.ui.pick = false; render(); const b = app.querySelector('[data-a=ftimeadd]'); if (b) b.focus(); } },
+    // v77: od razu zegar telefonu (showPicker wymaga, aby wywołanie było wprost z dotknięcia)
+    // v78 (Planer 1): pole widoczne dopiero po wyborze godziny; bez showPicker – pole od razu, jak dotąd
     ftimeadd: () => {
-      if (!S.draft) return; S.ui.time = true; render();
+      if (!S.draft) return; S.ui.pick = true; render();
       const i = document.getElementById('godzina'); if (!i) return;
-      i.focus(); try { if (i.showPicker) i.showPicker(); } catch (e) {}
+      try { i.showPicker(); } catch (e) { S.ui.time = true; render(); const f = document.getElementById('godzina'); if (f) f.focus(); }
     },
     fdate: () => { const d = S.draft, T = C.todayKey(); datePick({ value: d.date, min: d.date < T ? d.date : T, onPick: (k) => { d.date = k; } }); },
     renddate: () => { const r = S.rdraft; datePick({ value: r.repeat.endDate || r.date, min: r.date, onPick: (k) => { r.repeat.endDate = k; } }); },
@@ -1253,9 +1264,9 @@
     const d = S.draft;
     d.title = d.title.trim();
     if (!d.title) { toast('Wpisz tytuł zadania'); const t = document.getElementById('tytul'); if (t) t.focus(); return; }
-    // v76 (D4): tytuł do 120 znaków; zadanie zapisane wcześniej z dłuższym tytułem zapisuje się bez zmiany tytułu
+    // v78 (Planer 3): tytuł do TITLE_MAX znaków; zadanie zapisane wcześniej z dłuższym tytułem zapisuje się bez zmiany tytułu
     const old = d.id ? C.get(d.id) : null;
-    if (d.title.length > 120 && !(old && String(old.title || '').trim() === d.title)) { toast('Tytuł: najwyżej 120 znaków.'); const t = document.getElementById('tytul'); if (t) t.focus(); return; }
+    if (d.title.length > TITLE_MAX && !(old && String(old.title || '').trim() === d.title)) { toast('Tytuł: najwyżej ' + TITLE_MAX + ' znaków.'); const t = document.getElementById('tytul'); if (t) t.focus(); return; }
     if (!d.date) d.date = S.sel;
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time || '')) d.time = '';
     // v77: zadanie z Kalendarza Google, które miało godzinę, nie może zostać bez niej
@@ -1295,7 +1306,7 @@
     switch (k) {
       case 'title': d.title = el.value; break;
       case 'note': d.note = el.value; break;
-      case 'time': d.time = /^([01]\d|2[0-3]):[0-5]\d$/.test(el.value) ? el.value : ''; break;
+      case 'time': setTime(d, el); break;
       case 'subdraft': { S.ui.subDraft = el.value.slice(0, 60); const b = document.getElementById('subaddbtn'); if (b) b.classList.toggle('on', !!S.ui.subDraft.trim()); break; }
       case 'count': el.value = digits(el.value, 3); break;
       default:
@@ -1315,7 +1326,7 @@
     const d = S.draft, r = S.rdraft;
     switch (k) {
       case 'date': if (el.value) { d.date = el.value; render(); } break;
-      case 'time': d.time = /^([01]\d|2[0-3]):[0-5]\d$/.test(el.value) ? el.value : ''; render(); break;
+      case 'time': setTime(d, el); render(); break;
       case 'enddate': r.repeat.endDate = el.value || null; render(); break;
       case 'count': {   // v73: bez przerysowania – inaczej „Gotowe” dotknięte zaraz po wpisaniu przepadało
         r.repeat.count = Math.max(1, parseInt(el.value, 10) || 1); r.repeat.endMode = 'count'; el.value = r.repeat.count;
@@ -1391,7 +1402,7 @@
     if (e.target.id === 'h-qty' && e.key === 'Enter') { e.preventDefault(); actions.hqadd(); return; }
     if (e.target.id === 'subnew' && e.key === 'Enter') { e.preventDefault(); S.ui.subDraft = e.target.value.slice(0, 60); actions.fsubadd(); return; }
     if (e.target.id === 'quick' && e.key === 'Enter') {
-      const v = e.target.value.trim().slice(0, 120); if (!v) return;   // v76 (D4)
+      const v = e.target.value.trim().slice(0, TITLE_MAX); if (!v) return;   // v78 (Planer 3)
       const t = C.blankTask(S.sel); t.title = v; C.upsert(t);
       e.target.value = '';
       render();
@@ -1401,12 +1412,15 @@
 
   // ---------- v28: Planer wydatków – kolejność kategorii za uchwyt (wspólna dla miesięcy i roku) ----------
   let pd = null;
-  const pRows = () => [...app.querySelectorAll('.fplist .fprow:not([data-locked])')];
+  // v78 (Finanse 1): ten sam mechanizm dla pozycji Majątku – w obrębie swojej sekcji (Aktywa albo Zobowiązania)
+  const PG = '[data-pgrip], [data-wgrip]';
+  const pRows = (g) => (g.hasAttribute('data-wgrip') ? [...g.closest('.wrow').parentElement.querySelectorAll('.wrow')] : [...app.querySelectorAll('.fplist .fprow:not([data-locked])')]);
+  const pMove = (row, to) => !!window.FinUI && (row.classList.contains('wrow') ? window.FinUI.worthMove(row.dataset.wid, to) : window.FinUI.planMove(row.dataset.pid, to));
   app.addEventListener('pointerdown', (e) => {
-    const g = e.target.closest('[data-pgrip]');
+    const g = e.target.closest(PG);
     if (!g || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault(); e.stopPropagation();
-    const row = g.closest('.fprow'), rows = pRows(), from = rows.indexOf(row);
+    const row = g.closest('.fprow, .wrow'), rows = pRows(g), from = rows.indexOf(row);
     if (from < 0) return;
     const pitch = rows.length > 1 ? rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top : row.offsetHeight + 12;
     pd = { row, rows, from, to: from, y0: e.clientY, pitch };
@@ -1432,19 +1446,19 @@
     if (!pd) return;
     const r = pd; pd = null;
     suppressClick = true; setTimeout(() => { suppressClick = false; }, 50);
-    if (!cancel && r.to !== r.from && window.FinUI) window.FinUI.planMove(r.row.dataset.pid, r.to);
+    if (!cancel && r.to !== r.from) pMove(r.row, r.to);
     render();
   }
   app.addEventListener('pointerup', (e) => { if (pd) { e.stopPropagation(); endPlanDrag(false); } }, true);
   app.addEventListener('pointercancel', (e) => { if (pd) { e.stopPropagation(); endPlanDrag(true); } }, true);
   app.addEventListener('keydown', (e) => {
-    const g = e.target.closest && e.target.closest('[data-pgrip]');
+    const g = e.target.closest && e.target.closest(PG);
     if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
     e.preventDefault();
-    const row = g.closest('.fprow'), from = pRows().indexOf(row), id = row.dataset.pid;
-    if (window.FinUI && window.FinUI.planMove(id, from + (e.key === 'ArrowUp' ? -1 : 1))) {
+    const row = g.closest('.fprow, .wrow'), from = pRows(g).indexOf(row), att = g.hasAttribute('data-wgrip') ? 'data-wgrip' : 'data-pgrip', id = g.getAttribute(att);
+    if (pMove(row, from + (e.key === 'ArrowUp' ? -1 : 1))) {
       render();
-      const ng = app.querySelector('[data-pgrip="' + id + '"]'); if (ng) ng.focus();
+      const ng = app.querySelector('[' + att + '="' + id + '"]'); if (ng) ng.focus();
     }
   });
 

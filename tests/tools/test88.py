@@ -1,6 +1,6 @@
 # v76 (Nawyki D2, Dieta i Planer D4; claude/spec/nawyki.md, dieta.md, planer.md). „Cofnij” po usunięciu nawyku własnego
 #   odmawia, gdy istnieje już nawyk o tej samej nazwie (bez względu na wielkość liter). Limity: odstępstwo (tekst) i rodzaj
-#   aktywności 60 znaków, tytuł zadania 120 znaków; wpis zapisany wcześniej z dłuższym tekstem zapisuje się bez zmiany pola,
+#   aktywności 60 znaków, tytuł zadania 30 znaków (od v78); wpis zapisany wcześniej z dłuższym tekstem zapisuje się bez zmiany pola,
 #   po zmianie pola obowiązuje limit (komunikat, zapis zablokowany). Bez migracji. Dane zmyślone; test nie zależy od dnia
 #   tygodnia ani od daty (dzień danych = dzień uruchomienia, bez reguł zależnych od dnia).
 from paths import ROOT
@@ -83,17 +83,17 @@ async def main():
 
         # ---------- D4: Planer ----------
         await pg.goto(U+'#/plan'); await w(300)
-        chk('pole szybkiego dodawania ma limit 120', await ev("document.getElementById('quick').maxLength")==120)
+        chk('pole szybkiego dodawania ma limit 30', await ev("document.getElementById('quick').maxLength")==30)
         await pg.click('#quick'); await pg.keyboard.type('z'*130); await pg.keyboard.press('Enter'); await w(250)
-        chk('szybkie dodawanie: tytuł przycięty do 120', await ev("Core.all().some(t=>t.title==='z'.repeat(120))"))
+        chk('szybkie dodawanie: tytuł przycięty do 30', await ev("Core.all().some(t=>t.title==='z'.repeat(30))"))
         tid = await ev("(L)=>{ const t=Core.blankTask(Core.todayKey()); t.title=L; Core.upsert(t); return Core.all().find(x=>x.title===L).id; }", L150)
         await pg.goto(U+'#/task/'+tid); await w(300)
-        chk('formularz: pole tytułu ma limit 120', await ev("document.getElementById('tytul').maxLength")==120)
+        chk('formularz: pole tytułu ma limit 30', await ev("document.getElementById('tytul').maxLength")==30)
         # zmiana długiego tytułu bez dopisywania (skrócenie o jeden znak – pole na to pozwala), nadal ponad 120
         await pg.click('#tytul'); await pg.keyboard.press('End'); await pg.keyboard.press('Backspace')
         await w(100); await pg.click('[data-a=save]'); await w(250)
-        chk('formularz: zmieniony tytuł ponad 120 → komunikat', 'Tytuł: najwyżej 120 znaków.' in await pg.inner_text('body'))
-        chk('formularz: zmieniony tytuł ponad 120 → zapis zablokowany', await ev("(id)=>Core.get(id).title", tid)==L150)
+        chk('formularz: zmieniony tytuł ponad 30 → komunikat', 'Tytuł: najwyżej 30 znaków.' in await pg.inner_text('body'))
+        chk('formularz: zmieniony tytuł ponad 30 → zapis zablokowany', await ev("(id)=>Core.get(id).title", tid)==L150)
         await pg.goto(U+'#/task/'+tid); await pg.reload(); await w(400)   # świeży formularz (bez szkicu z poprzedniej próby)
         await ev("(id)=>{ const d=JSON.parse(localStorage.getItem('mylive.v1')); d.tasks.find(t=>t.id===id).updated=1; localStorage.setItem('mylive.v1', JSON.stringify(d)); }", tid)   # znacznik do sprawdzenia, czy zapis nastąpił
         await pg.reload(); await w(400)

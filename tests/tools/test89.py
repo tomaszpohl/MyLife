@@ -112,6 +112,7 @@ async def main():
         await pg.screenshot(path=SH+'godzina-przed.png')
         await pg.fill('#tytul','Dentysta'); await pg.click('[data-a=ftimeadd]'); await w()
         chk('po dotknięciu: pole i od razu zegar telefonu', await pg.locator('#godzina').count()==1 and await ev("window.__pick")==1 and await pg.input_value('#tytul')=='Dentysta')
+        await pg.fill('#godzina','17:30'); await w()   # v78: pole widać dopiero po wyborze godziny
         chk('nagłówek „Godzina” bez „opcjonalnie”', 'opcjonalnie' not in (await pg.inner_text('.tmhead')).lower())
         await pg.screenshot(path=SH+'godzina-po.png')
         await pg.fill('#godzina','17:30'); await pg.click('[data-a=ftimeclr]'); await w()
@@ -126,7 +127,7 @@ async def main():
         gid=await ev("()=>{ const t=Core.blankTask(Core.todayKey()); t.title='Z Google'; t.time='10:00'; t.g={id:'e1',src:'g',up:'x',dur:60}; return Core.upsert(t).id; }")
         await go('#/task/'+gid)
         chk('zadanie z Google: pole bez „Usuń godzinę”', await pg.locator('#godzina').count()==1 and await pg.locator('[data-a=ftimeclr]').count()==0)
-        await pg.fill('#godzina',''); await pg.click('[data-a=save]'); await w(300)
+        await ev("App.S.draft.time=''"); await pg.click('[data-a=save]'); await w(300)
         chk('zadanie z Google: pustej godziny nie da się zapisać', await ev("(i)=>Core.get(i).time", gid)=='10:00' and 'musi mieć godzinę' in await pg.inner_text('body') and '#/task/' in pg.url)
 
         # ---------- Planer 3 ----------

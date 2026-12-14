@@ -216,6 +216,26 @@
     pushHist('Usunięto pozycję: ' + it.name, hx('del', it, it.val, 0));
     save();
   }
+  // v78 (Finanse 1): nowe miejsce pozycji wśród pozycji tego samego rodzaju; miejsca drugiego rodzaju zostają.
+  // Zmienia tylko kolejność tablicy (bez nowych pól i bez wpisu historii).
+  function moveItem(wid, to) {
+    const it = db.worth.items.find((i) => i.id === wid); if (!it) return false;
+    const list = db.worth.items.filter((i) => i.type === it.type), from = list.indexOf(it);
+    if (to < 0 || to >= list.length || to === from) return false;
+    list.splice(from, 1); list.splice(to, 0, it);
+    let n = 0;
+    db.worth.items = db.worth.items.map((i) => (i.type === it.type ? list[n++] : i));
+    save(); return true;
+  }
+  // v78 (Finanse 2): zmiana nazwy (nie dla pozycji z Rozliczeń – ich nazwę ustawia liabSync).
+  // Wpis `ren` jest w historii zmian, ale nie na wykresie (histDays).
+  function renameItem(wid, name) {
+    const it = db.worth.items.find((i) => i.id === wid); if (!it || /^dbt_/.test(it.id)) return;
+    const n = String(name).trim().slice(0, 40), old = it.name; if (!n || n === old) return;
+    it.name = n;
+    pushHist('Zmiana nazwy: ' + old + ' → ' + n, { kind: 'ren', iid: it.id, iname: n, ity: it.type });
+    save();
+  }
   // v21: zobowiązanie z modułu Rozliczenia – jedna pozycja na osobę (id `dbt_…`), kwota = suma zobowiązań wobec tej osoby.
   // Brak pozycji → „Dodano zobowiązanie: Imię”; zmiana kwoty → „Aktualizacja: …”; suma 0 → usunięcie pozycji (jak w makiecie).
   function liabSync(iid, who, total) {
@@ -233,11 +253,11 @@
   // Wykres: jeden punkt na dzień (ostatnia wartość dnia).
   function histDays() {
     const out = [];
-    db.worth.hist.forEach((h) => { if (out.length && out[out.length - 1].d === h.d) out[out.length - 1] = h; else out.push(h); });
+    db.worth.hist.forEach((h) => { if (h.kind === 'ren') return; if (out.length && out[out.length - 1].d === h.d) out[out.length - 1] = h; else out.push(h); });
     return out;
   }
   // Wpisy dotyczące danej pozycji (starsze wpisy bez pozycji – po nazwie w opisie); tylko z wartościami przed/po.
-  const itemHist = (it) => db.worth.hist.filter((h) => (h.iid ? h.iid === it.id : h.note.indexOf(': ' + it.name) >= 0) && h.to !== undefined);
+  const itemHist = (it) => db.worth.hist.filter((h) => (h.iid ? h.iid === it.id : h.note.indexOf(': ' + it.name) >= 0) && (h.to !== undefined || h.kind === 'ren'));
 
   // ---------- Poduszka bezpieczeństwa (v10) ----------
   // Cel = kwota miesięczna × liczba miesięcy. Składniki to aktywa z Majątku (kwota zapisana tylko w Majątku) z udziałem w %.
@@ -394,7 +414,7 @@
     catMode, customCats, activeCats, catOf, icatOf, setCatMode, addCustomCat, removeCustomCat,
     expenses, addExpenses, removeExpense, restoreExpense, expIn, assetById, assets, adjAsset, payState, spendFrom, setSpendFrom,
     incomes, addIncome, removeIncome, restoreIncome, incIn, result,
-    items, hist, histDays, liabSync, itemHist, net, netOf, sumType, addItem, updateItem, removeItem,
+    items, hist, histDays, liabSync, itemHist, net, netOf, sumType, addItem, updateItem, removeItem, moveItem, renameItem,
     PAL, freeColors, nextColor,
     cush, cushTarget, cushComps, cushSum, cushPctSum, inCush, setCushGoal, cushAddNew, cushLink, cushUpdate, cushRemove,
     goals, goalSave, goalRemove, goalsTotal, goalOf, goalFreeAssets, INV_DEF, gkey, invs, invIn, invSave, invRemove, invGoals, invGoalAdd, invGoalRemove, invGoalOpts, invColors,
