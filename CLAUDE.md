@@ -8,7 +8,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 2. Uruchom `py tests/run.py` (Linux: `python3 tests/run.py`), żeby znać stan przed zmianą.
 3. Przeczytaj dokumenty projektu dotyczące zmienianego modułu:
    - Moduł ze specyfikacją w `claude/spec/` (Nawyki, `claude/spec/nawyki.md`; Planer dnia, `claude/spec/planer.md`; Rozliczenia, `claude/spec/rozliczenia.md`; Cele, `claude/spec/cele.md`; Finanse, `claude/spec/finanse.md`; Trening, `claude/spec/trening.md`; Dieta, `claude/spec/dieta.md`; Platforma – ekran główny, „Dziś”, Podsumowanie, wyszukiwarka, skróty, nawigacja, powiadomienia, Ustawienia i kopia danych, `claude/spec/platforma.md`): przeczytaj specyfikację. Pierwszeństwo: decyzja właściciela > specyfikacja > kod.
-   - Zakres bieżącej pracy: `claude/backlog.md` („Poprawki zdecydowane”) i punkt 9 specyfikacji modułu. Numeracja pozycji jest osobna dla każdego modułu i zaczyna się od 1.
+   - Zakres bieżącej pracy i pełny opis decyzji: `claude/backlog.md` („Poprawki zdecydowane”); punkt 9 specyfikacji modułu ma tylko jednoliniowe odsyłacze. Numeracja pozycji jest osobna dla każdego modułu i zaczyna się od 1.
    - Dawne `design.md` i `dev.md` są archiwum poza projektem i repozytorium; nie są potrzebne do pracy. Historia techniczna od v61: `claude/dev-od-v61.md`.
 
 ## Jak pracować
@@ -52,12 +52,12 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 ## Nowa wersja
 1. Podbij `VERSION` w `sw.js` (`mylife-vN`) i `APP_VERSION` w `app.js`.
 2. Nowy plik aplikacji dodaj do `index.html` i do listy plików offline w `sw.js`.
-3. Dopisz krótki wpis (ok. 10 linii: zakres, decyzje, testy, niesprawdzone; format w `claude/wydawanie.md`) na górze `claude/dev-od-v61.md`. Szczegóły techniczne daj do commita, nie do wpisu. Nie dopisuj „Historii zmian” w `README.md`. Zaktualizuj specyfikację w `claude/spec/`, jeśli zmieniło się opisane w niej zachowanie (także przez zmianę w innym module): nagłówek „Stan: vNN”, punkt 9 („Brak otwartych decyzji.”).
+3. Dopisz krótki wpis (do 15 linii plus lista testów: zakres, decyzje, testy, niesprawdzone; format w `claude/wydawanie.md`) na górze `claude/dev-od-v61.md`. Szczegóły techniczne daj do commita, nie do wpisu. Nie dopisuj „Historii zmian” w `README.md`. Zaktualizuj specyfikację w `claude/spec/`, jeśli zmieniło się opisane w niej zachowanie (także przez zmianę w innym module): nagłówek „Stan: vNN”; wdrożone decyzje przenieś z backlogu do opisu stanu i usuń odsyłacz z punktu 9 („Brak otwartych decyzji.”).
 4. Uruchom wszystkie testy.
 5. Dostarcz tylko pełną paczkę `mylife-pwa-vN.zip`: aplikacja razem z `tests/` (bez `tests/out/`) i `.gitignore`. Paczki nie wgrywa się przez stronę GitHub.
 6. Wypisz pliki usunięte w tej wersji (kopiowanie paczki ich nie usuwa) albo napisz, że nic nie usunięto.
 7. Napisz, czy zmienił się `worker.js` (wymaga osobnego wdrożenia w Cloudflare).
-8. Na końcu odpowiedzi z paczką przypomnij właścicielowi o testach przed publikacją i podaj komendy PowerShell z `claude/wydawanie.md` z wpisanym numerem wersji (komend nie kopiuj do `CLAUDE.md`).
+8. Na końcu odpowiedzi z paczką przypomnij właścicielowi o testach przed publikacją i podaj komendy PowerShell z `claude/wydawanie.md` z wpisanym numerem wersji (komend nie kopiuj do `CLAUDE.md`). Gdy wersja zmienia natywne kontrolki (zegar, kalendarz, klawiatura, przeciąganie palcem, przewijanie), dodaj listę „sprawdź na telefonie” (krok 1a w `claude/wydawanie.md`; platforma testowa: Android).
 
 ## Nie rób
 - Nie dodawaj do repozytorium zrzutów ekranu, PDF-ów, kopii danych ani prawdziwych danych. Repozytorium jest publiczne. W testach tylko dane zmyślone.
