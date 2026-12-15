@@ -98,7 +98,7 @@
   function musRow(x, i) {
     if (!x || x.kind !== 'str' || !String(x.name || '').trim()) return '';
     const p = MU.part(x.name);
-    if (!p.m) return `<div class="tmusneed"><span>To ćwiczenie nie ma jeszcze partii. Wybierz je.</span><button data-a="trmpopen" data-i="${i}" aria-haspopup="dialog">Wybierz partie</button></div>`;
+    if (!p.m) return `<div class="tmusneed"><span>To ćwiczenie nie ma jeszcze partii mięśniowych.</span><button data-a="trmpopen" data-i="${i}" aria-haspopup="dialog">Wybierz partie</button></div>`;
     return `<button class="tmusrow" data-a="trmpopen" data-i="${i}" aria-haspopup="dialog" aria-label="${esc('Partie ćwiczenia: ' + MU.desc(p) + '. Dotknij, aby zmienić.')}"><span class="l">Partie</span>${MU.chipsOf(p)}</button>`;
   }
   function liveMus(i) {
@@ -266,7 +266,7 @@
           ${reg.length ? rows : '<div style="font-size:13px;color:var(--muted);line-height:1.4">Brak kategorii. Wpisz nazwę poniżej i dodaj pierwszą.</div>'}
           <div class="eyebrow" style="padding-top:6px">Kolor nowej kategorii</div>
           <div class="tcpal" role="radiogroup" aria-label="Kolor nowej kategorii">${PAL.map((x, i) => `<button role="radio" aria-checked="${x === cur}" aria-label="Kolor ${i + 1}" data-a="trcatcol" data-c="${x}"><span style="background:${x};box-shadow:0 0 0 2px ${x === cur ? 'var(--text)' : 'transparent'}"></span></button>`).join('')}</div>
-          <div style="display:flex;gap:8px;padding-top:4px"><input id="tc-catname" class="tin txt" style="flex:1;min-width:0" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="Nazwa kategorii" aria-label="Nazwa nowej kategorii" value="${esc(c.name)}" data-in="train-catname"><button class="tcadd" data-a="trcatadd">Dodaj</button></div>
+          <div style="display:flex;gap:8px;padding-top:4px"><input id="tc-catname" class="tin txt" style="flex:1;min-width:0" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="Nazwa kategorii" aria-label="Nazwa nowej kategorii" value="${esc(c.name)}" data-in="train-catname"><button class="tcadd" data-a="trcatadd">Dodaj kategorię</button></div>
           ${c.err ? `<div role="alert" style="font-size:13px;color:var(--danger)">${esc(c.err)}</div>` : ''}
           <div style="font-size:12px;color:var(--dim);line-height:1.4">Po usunięciu kategorii znika ona ze wszystkich treningów i planów. Kolory kategorii z palety nie obejmują różu synchronizacji z Polar.</div>
         </div>
@@ -798,7 +798,7 @@
         ${err(T.tried && !D.ex.length, 'Dodaj co najmniej jedno ćwiczenie.', 'noex')}
         ${(P2 ? D.pid : D.id) ? (T.confirm
           ? `<div class="dcard" role="alert" style="border-color:#6A2F36;gap:10px"><div style="font-size:14px">${P2 ? 'Usunąć ten plan? Zapisane treningi nie zmienią się. Tej operacji nie można cofnąć.' : 'Usunąć ten trening wraz z ćwiczeniami?'}</div>
-              <div style="display:flex;gap:8px"><button class="btn2" style="flex:1" data-a="trdelno">Anuluj</button><button class="tdelyes" data-a="${P2 ? 'trpdelyes' : 'trdelyes'}">Tak, usuń</button></div></div>`
+              <div style="display:flex;gap:8px"><button class="btn2" style="flex:1" data-a="trdelno">Anuluj</button><button class="tdelyes" data-a="${P2 ? 'trpdelyes' : 'trdelyes'}">${P2 ? 'Usuń plan' : 'Usuń trening'}</button></div></div>`
           : `<button class="tdel" data-a="trdelask">${K.trash}<span>${P2 ? 'Usuń plan' : 'Usuń trening'}</span></button>`) : ''}
       </div>
       ${P2 ? `<div class="footbar" style="gap:8px"><button class="btn2" style="height:52px;padding:0 14px" data-a="navback">Anuluj</button>

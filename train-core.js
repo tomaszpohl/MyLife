@@ -69,7 +69,7 @@
   }
   const listeners = [];   // v67: Cele odświeżają mierniki po zapisie
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { alert('Nie udało się zapisać treningów na telefonie: ' + e.message); }
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { C.saveError('treningu', e); }
     listeners.forEach((f) => { try { f(); } catch (e) {} });
   }
   // Najnowsze najpierw (ta sama data – później dodany wyżej).

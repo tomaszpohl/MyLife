@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v80 · 15.12.2026';
+  const APP_VERSION = 'v81 · 15.12.2026';
   const TITLE_MAX = 30;   // v78 (Planer 3): tytuł zadania w jednej linijce
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
@@ -778,7 +778,7 @@
     const taskItem = (x) => `<div class="subwrap"><div class="subline"><button class="mitem${x.done ? ' done' : ''}" data-a="edit" data-id="${x.task.id}" data-k="${x.k}" aria-label="${esc(x.task.title)}${x.done ? ', wykonane' : ''}"><span class="mchk" aria-hidden="true">${x.done ? I.check : ''}</span><div class="c"><div class="tirow"><div class="ti">${esc(x.task.title)}</div>${srcPill(x.task)}${calMark(x.task)}</div>${tLine(x.task)}${repLine(x.task)}</div></button>${subToggle(x.task, x.k, 'm')}</div>${subOpenFor(x.task, x.k, 'm') ? `<div style="padding-left:32px">${subPreview(x.task, x.k)}</div>` : ''}</div>`;
     const list = nAll
       ? dayOrdered(S.sel, items, macts).map((e) => (e.act ? actItem(e.x) : taskItem(e.x))).join('')
-      : '<div style="font-size:14px;color:var(--muted)">Brak zadań tego dnia.</div>';
+      : '<div style="font-size:14px;color:var(--muted)">Brak zadań tego dnia. Dodaj je przyciskiem „Dodaj zadanie”.</div>';
     return `<main class="screen">${planTop()}
       <div class="mscroll" data-scroll="mcal"><div class="head-pad tight">${seg('month')}
         <div class="navrow">
@@ -813,7 +813,7 @@
   // v77: bez godziny – przycisk „Dodaj godzinę”; pole pokazuje się po dotknięciu albo gdy zadanie ma już godzinę.
   // W zadaniu pobranym z Kalendarza Google godziny nie da się usunąć.
   function timeCard(d, fromCalD) {
-    const hint = fromCalD ? 'Wydarzenie z Kalendarza Google – zmiany wrócą do Google przy synchronizacji.' : 'Bez godziny zadanie trwa cały dzień. Zadanie z godziną trafia do Kalendarza Google, gdy synchronizacja jest włączona.';
+    const hint = fromCalD ? 'Wydarzenie z Kalendarza Google. Zmiany wyślemy do Google przy następnej synchronizacji.' : 'Bez godziny zadanie trwa cały dzień. Zadanie z godziną trafia do Kalendarza Google, gdy synchronizacja jest włączona.';
     // v78 (Planer 1): pole pokazuje się dopiero, gdy zegar zwróci godzinę – anulowanie i wyczyszczenie zostawiają przycisk.
     // Po dotknięciu przycisku w karcie jest niewidoczne pole, na którym otwiera się zegar.
     if (!d.time && !S.ui.time) return `<div class="panel tmcard">
@@ -1270,7 +1270,7 @@
     if (!d.date) d.date = S.sel;
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time || '')) d.time = '';
     // v77: zadanie z Kalendarza Google, które miało godzinę, nie może zostać bez niej
-    if (!d.time && old && old.time && window.GCal && window.GCal.fromCal(old)) { toast('Zadanie z Kalendarza Google musi mieć godzinę.'); const t = document.getElementById('godzina'); if (t) t.focus(); return; }
+    if (!d.time && old && old.time && window.GCal && window.GCal.fromCal(old)) { toast('Zadanie z Kalendarza Google musi mieć godzinę. Ustaw godzinę albo usuń zadanie.'); const t = document.getElementById('godzina'); if (t) t.focus(); return; }
     if (d.g && d.g.src === 'g') d.repeat = C.blankTask().repeat;   // v35: wydarzenie z Google – bez powtarzania w MyLife
     const prev = d.id ? C.get(d.id) : null;
     if (prev && !C.isRecurring(prev) && !C.isRecurring(d)) {

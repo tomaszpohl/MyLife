@@ -87,7 +87,9 @@
   const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   function unb64u(s) { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   async function call(path, body) {
-    const r = await fetch(workerUrl() + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+    let r;
+    try { r = await fetch(workerUrl() + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}); }
+    catch (e) { throw new Error('Nie udało się połączyć z usługą powiadomień. Sprawdź internet i spróbuj ponownie.'); }
     let j = {}; try { j = await r.json(); } catch (e) {}
     if (!r.ok) throw new Error(j.error === 'no_kv' ? 'W workerze brakuje powiązania KV „PUSH” (zob. instrukcję w README).' : 'Pośrednik odpowiedział błędem ' + r.status + (j.error ? ' (' + j.error + ')' : '') + '.');
     return j;
@@ -108,7 +110,7 @@
     await writePlan(p);
     const sig = tm.join(',');
     if (!force && sig === ps.sig) return;
-    if (navigator.onLine === false) { ps.err = 'Brak internetu – godziny powiadomień zostaną wysłane po połączeniu.'; saveP(); return; }
+    if (navigator.onLine === false) { ps.err = 'Brak połączenia z internetem. Godziny powiadomień zostaną wysłane po połączeniu.'; saveP(); return; }
     busy = true;
     try {
       const sub = await subscription(false);

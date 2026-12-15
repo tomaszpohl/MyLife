@@ -166,7 +166,7 @@
     });
     return out;
   }
-  function saveDict(d) { dictCache = d; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { alert('Nie udało się zapisać partii na telefonie: ' + e.message); } }
+  function saveDict(d) { dictCache = d; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { window.Core.saveError('partii mięśniowych', e); } }
 
   // v77: partie pochodzą tylko z własnego słownika.
   function part(name) {

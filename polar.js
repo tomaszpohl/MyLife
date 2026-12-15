@@ -45,7 +45,7 @@
   // Logowanie: przejście do workera (a przez niego do Polar) w tym samym oknie; dokończenie zapisane w PEND.
   const ret = () => location.origin + location.pathname;
   function login(after) {
-    if (navigator.onLine === false) return Promise.reject(new Error('Brak połączenia z internetem – logowanie do Polar Flow nie jest możliwe.'));
+    if (navigator.onLine === false) return Promise.reject(new Error('Brak połączenia z internetem. Logowanie do Polar Flow nie jest możliwe.'));
     const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
     try { localStorage.setItem(PEND, JSON.stringify(Object.assign({ nonce, back: location.hash || '#/settings', at: Date.now() }, after))); } catch (e) {}
     location.assign(String(after.url || base()).replace(/\/+$/, '') + '/auth/start?return=' + encodeURIComponent(ret()) + '&nonce=' + nonce + '&scope=' + encodeURIComponent(SCOPE));
@@ -76,7 +76,7 @@
     if (!t || !t.r) return null;
     let r;
     try { r = await fetch(base() + '/auth/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: t.r }) }); }
-    catch (e) { throw new Error('Nie udało się połączyć z pośrednikiem Polar (' + base() + '). Sprawdź internet i adres pośrednika.'); }
+    catch (e) { throw new Error('Nie udało się połączyć z Polar Flow. Sprawdź internet i adres pośrednika (' + base() + ').'); }
     let j = {}; try { j = await r.json(); } catch (e) {}
     if (!r.ok || !j.access_token) { if (r.status === 400 || r.status === 401) clearTok(); return null; }
     setTok(j.access_token, j.refresh_token, j.expires_in);
@@ -88,7 +88,7 @@
     if (!a) throw new NeedLogin('Logowanie do Polar Flow wygasło.');
     const call = (x) => fetch(base() + '/data' + path, { headers: { Authorization: 'Bearer ' + x, Accept: 'application/json' } });
     let r;
-    try { r = await call(a); } catch (e) { throw new Error('Nie udało się połączyć z pośrednikiem Polar (' + base() + '). Sprawdź internet i adres pośrednika.'); }
+    try { r = await call(a); } catch (e) { throw new Error('Nie udało się połączyć z Polar Flow. Sprawdź internet i adres pośrednika (' + base() + ').'); }
     if (r.status === 401 || r.status === 403) { a = await access(true); if (!a) throw new NeedLogin('Logowanie do Polar Flow wygasło.'); r = await call(a); }
     if (r.status === 401 || r.status === 403) throw new NeedLogin('Polar Flow odrzucił logowanie.');
     let j = null; try { j = await r.json(); } catch (e) {}

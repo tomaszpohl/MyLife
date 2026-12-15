@@ -64,7 +64,7 @@
   const listeners = [];   // v67: Cele odświeżają mierniki po zapisie
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(db)); }
-    catch (e) { alert('Nie udało się zapisać danych finansów na telefonie: ' + e.message); }
+    catch (e) { C.saveError('finansów', e); }
     listeners.forEach((f) => { try { f(); } catch (e) {} });
   }
 

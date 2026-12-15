@@ -180,13 +180,21 @@
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
     return db;
   }
+  // Błąd zapisu na telefonie (v81): jedno brzmienie dla wszystkich modułów, okno najwyżej raz na 5 s.
+  let errAt = -Infinity;
+  function saveError(what, e) {
+    if (Date.now() - errAt < 5000) return;
+    errAt = Date.now();
+    alert('Nie udało się zapisać danych ' + what + '. Ostatnia zmiana mogła zostać utracona. Zrób kopię danych w Ustawieniach i zwolnij miejsce w telefonie. (' + ((e && e.message) || e) + ')');
+    errAt = Date.now();   // okno wstrzymuje skrypt – odstęp liczy się od jego zamknięcia
+  }
   let dry = false;
   function save() {
     if (dry) return;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
-    catch (e) { alert('Nie udało się zapisać danych na telefonie: ' + e.message); }
+    catch (e) { saveError('planera', e); }
     countCache.clear();
-    listeners.forEach((fn) => { try { fn(); } catch (e) {} });
+    listeners.forEach((fn) => { try { fn(); } catch (e) { console.warn('Błąd odświeżania widoku', e); } });
   }
   const onChange = (fn) => listeners.push(fn);
   // v65 (RZ4): próbne wykonanie operacji – zwraca zadania, jakie byłyby po niej, i przywraca stan sprzed (nic nie zapisuje).
@@ -503,7 +511,7 @@
 
   function exportJSON() {
     const out = JSON.stringify({ app: 'MyLife', exported: new Date().toISOString(), ...db }, null, 2);
-    try { localStorage.setItem('mylive.lastBackup', todayKey()); } catch (e) {}
+    try { localStorage.setItem('mylive.lastBackup', todayKey()); } catch (e) { console.warn('Nie zapisano daty ostatniej kopii', e); }
     return out;
   }
   function lastBackup() { try { return localStorage.getItem('mylive.lastBackup'); } catch (e) { return null; } }
@@ -533,7 +541,7 @@
   window.Core = {
     DAY_SHORT, DAY_NAME, DAY_ABBR, MONTH_GEN, MONTH_NOM, MONTH_SHORT, dmy,
     pad, key, parse, todayKey, addDays, diffDays, dow, mondayOf, daysInMonth, isoWeek, plural, tasksWord, longDate,
-    blankTask, occursOn, isRecurring, repeatLabel, repeatSummary, customShort,
+    saveError, blankTask, occursOn, isRecurring, repeatLabel, repeatSummary, customShort,
     setCalHidden, visible, trial,
     load, save, onChange, all, get, upsert, remove, snapshot, toggleDone, skipOccurrence, moveOccurrence, moveUndoable, carrySubDone, endCycle, fromDay, forDay, setDayOrder, dayOrder,
     newSubId, subsFor, subCount, applySubToggle, stripSub, toggleSub, addSub, removeSub, renameSub, moveSub, hideSub, reorderSubs,

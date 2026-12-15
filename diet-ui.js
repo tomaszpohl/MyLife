@@ -477,14 +477,14 @@
             <button class="jbtn skip${st === 'skipped' ? ' on' : ''}" data-a="djmark" data-slot="${esc(x.slot)}" data-v="skipped" aria-pressed="${st === 'skipped'}" aria-label="${esc(x.slot)}: pominięte">${J.x}</button></div>`; }).join('')
           : '<div class="para" style="padding:8px 0">Brak jadłospisu na ten dzień.</div>'}</div>
         <div class="dcard"><div class="eyebrow">Odstępstwa od diety</div>
-          ${j.devs.length ? j.devs.map((e) => `<div class="jentry${Jn.devEdit === e.id ? ' editing' : ''}"><div style="flex:1">${esc(e.text)}</div>${penBtn('djdeved', e.id, e.text, Jn.devEdit === e.id)}<button class="iconbtn soft" data-a="djdevdel" data-id="${e.id}" aria-label="Usuń wpis: ${esc(e.text)}">${J.trash}</button></div>`).join('') : (j.prods.length ? '' : '<div class="para">Brak odstępstw tego dnia.</div>')}
+          ${j.devs.length ? j.devs.map((e) => `<div class="jentry${Jn.devEdit === e.id ? ' editing' : ''}"><div style="flex:1">${esc(e.text)}</div>${penBtn('djdeved', e.id, e.text, Jn.devEdit === e.id)}<button class="iconbtn soft" data-a="djdevdel" data-id="${e.id}" aria-label="Usuń wpis: ${esc(e.text)}">${J.trash}</button></div>`).join('') : (j.prods.length ? '' : '<div class="para">Brak odstępstw tego dnia. Dodaj je w polu poniżej.</div>')}
           ${window.ProdUI ? window.ProdUI.journalRows(k) : ''}
           ${Jn.devEdit ? `<div class="jedbar"><span>Edytujesz odstępstwo</span><button data-a="djdevedno">Anuluj edycję</button></div>` : ''}
           <div class="jadd"><input class="quick${devBad(Jn) ? ' fmtbad' : ''}" type="text" maxlength="${TXT_MAX}" aria-label="Opis odstępstwa" placeholder="Np. pizza zamiast kolacji" value="${esc(Jn.dev)}" data-in="diet-dev" data-key="diet-dev"><button class="plus" data-a="djdevadd" aria-label="${Jn.devEdit ? 'Zapisz zmiany odstępstwa' : 'Dodaj odstępstwo'}">${Jn.devEdit ? J.check : J.plus}</button></div>
           <div class="fmtmsg" id="devmsg" role="alert"${devBad(Jn) ? '' : ' hidden'}>${esc(AMSG.dev)}</div>
           ${window.ProdUI ? window.ProdUI.journalBtn() : ''}</div>
         <div class="dcard"><div class="dhead"><div class="eyebrow">Aktywność fizyczna</div>${actTotal ? `<div style="font-size:12px;color:var(--muted)">${actTotal}</div>` : ''}</div>
-          ${allActs.length ? allActs.map((e) => { const t = D.actText(e, ' · '); if (e.auto) return `<div class="jentry"><div style="flex:1;display:flex;flex-direction:column;gap:2px;padding:4px 0"><div>${esc(t)}</div><div class="jauto">${J.rep}<span>${e.str ? 'Z treningu siłowego (dane z Polar Flow dołączone do treningu)' : e.polar ? 'Z treningu Polar (synchronizacja)' : 'Z aktywności cyklicznych (zmienisz w Treningu lub w planie dnia)'}</span></div></div></div>`; return `<div class="jentry${Jn.actEdit === e.id ? ' editing' : ''}"><div style="flex:1">${esc(t)}</div>${penBtn('djacted', e.id, t, Jn.actEdit === e.id)}<button class="iconbtn soft" data-a="djactdel" data-id="${e.id}" aria-label="Usuń wpis: ${esc(t)}">${J.trash}</button></div>`; }).join('') : '<div class="para">Brak aktywności tego dnia.</div>'}
+          ${allActs.length ? allActs.map((e) => { const t = D.actText(e, ' · '); if (e.auto) return `<div class="jentry"><div style="flex:1;display:flex;flex-direction:column;gap:2px;padding:4px 0"><div>${esc(t)}</div><div class="jauto">${J.rep}<span>${e.str ? 'Z treningu siłowego (dane z Polar Flow dołączone do treningu)' : e.polar ? 'Z treningu Polar (synchronizacja)' : 'Z aktywności cyklicznych (zmienisz w Treningu lub w planie dnia)'}</span></div></div></div>`; return `<div class="jentry${Jn.actEdit === e.id ? ' editing' : ''}"><div style="flex:1">${esc(t)}</div>${penBtn('djacted', e.id, t, Jn.actEdit === e.id)}<button class="iconbtn soft" data-a="djactdel" data-id="${e.id}" aria-label="Usuń wpis: ${esc(t)}">${J.trash}</button></div>`; }).join('') : '<div class="para">Brak aktywności tego dnia. Dodaj ją w polach poniżej.</div>'}
           ${Jn.actEdit ? `<div class="jedbar"><span>Edytujesz aktywność</span><button data-a="djactedno">Anuluj edycję</button></div>` : ''}
           <input class="quick${aC.nameBad ? ' fmtbad' : ''}" style="flex:none" type="text" maxlength="${TXT_MAX}" aria-label="Rodzaj aktywności (wymagane)" placeholder="Rodzaj, np. spacer" value="${esc(Jn.actName)}" data-in="diet-actname">
           <div class="jadd"><input class="quick${aC.minBad ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="5" aria-label="Czas w minutach (opcjonalnie)" placeholder="Czas (min)" value="${esc(Jn.actMin)}" data-in="diet-actmin">
@@ -595,7 +595,7 @@
     if (W.kg === '') W.kg = wDefault();
     const wi = weightInfo(W.kg), cur = wi.cur;
     // Wykres
-    let chart = '<div class="para">Brak wpisów.</div>';
+    let chart = '<div class="para">Brak wpisów. Wpisz wagę powyżej i zapisz.</div>';
     if (list.length) {
       const min = Math.min(...list.map((x) => x.kg)), max = Math.max(...list.map((x) => x.kg));
       const lo = Math.floor(min - 0.5), hi = Math.ceil(max + 0.5), H = 176, pad = 14, step = 56, Y0 = 40, Y1 = 146;

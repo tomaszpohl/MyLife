@@ -24,7 +24,7 @@
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(db)); }
-    catch (e) { alert('Nie udało się zapisać danych diety na telefonie: ' + e.message); }
+    catch (e) { C.saveError('diety', e); }
     listeners.forEach((fn) => { try { fn(); } catch (e) {} });
   }
   const id = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

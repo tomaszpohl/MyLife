@@ -31,7 +31,7 @@
   }
   function load() { try { return norm(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return empty(); } }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { C.saveError('celów', e); }
     listeners.forEach((f) => { try { f(); } catch (e) {} });
     if (window.Notif && window.Notif.changed) window.Notif.changed();
   }

@@ -25,7 +25,7 @@
     return d;
   }
   function load() { try { const r = localStorage.getItem(KEY); if (r) db = norm(JSON.parse(r)); } catch (e) { console.warn('Rozliczenia: nie udało się wczytać danych', e); } }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { alert('Nie udało się zapisać rozliczeń na telefonie: ' + e.message); } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { C.saveError('rozliczeń', e); } }
 
   // ---------- Należności i zobowiązania ----------
   const debts = (kind) => db.debts.list.filter((e) => !kind || e.kind === kind);

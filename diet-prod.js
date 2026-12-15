@@ -40,10 +40,10 @@
   const offCache = { p: {}, s: {} };
   let lastSearch = 0;
   async function offGet(path) {
-    if (navigator.onLine === false) throw new Error('Brak internetu – spróbuj później albo dodaj produkt ręcznie.');
+    if (navigator.onLine === false) throw new Error('Brak połączenia z internetem. Dodaj produkt ręcznie albo spróbuj później.');
     let r;
     try { r = await fetch(workerUrl() + path, { headers: { Accept: 'application/json' } }); }
-    catch (e) { throw new Error('Pośrednik nie odpowiada (sprawdź internet i adres pośrednika w Ustawieniach → Polar Flow).'); }
+    catch (e) { throw new Error('Nie udało się połączyć z Open Food Facts. Sprawdź internet i adres pośrednika w Ustawieniach → Polar Flow.'); }
     let j = {}; try { j = await r.json(); } catch (e) {}
     if (r.status === 429) throw new Error('Open Food Facts ogranicza liczbę wyszukiwań – spróbuj za minutę.');
     if (r.status === 404 && !j.error) throw new Error('Pośrednik nie zna tras Open Food Facts – wgraj nowy worker.js (instrukcja w README).');

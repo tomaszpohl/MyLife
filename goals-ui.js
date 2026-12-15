@@ -162,7 +162,7 @@
           ${fld('gm-unit', 'Jednostka', sh.unit, 'goal-msunit', 'maxlength="8" placeholder="kg"')}</div>` : ''}
         ${sh.mt === 'manual' ? `<div class="gfld"><div class="eyebrow">Kroki (opcjonalne)</div>
           ${sh.steps.map((s) => `<div class="gfstep"><span style="flex:1;min-width:0">${esc(s.name)}</span><button class="iconbtn" style="color:var(--danger)" data-a="gstepdel" data-id="${s.id}" aria-label="${esc('Usuń krok: ' + s.name)}">${ic(18, 2, P.x)}</button></div>`).join('')}
-          <div style="display:flex;gap:8px"><input id="gm-step" class="finput" type="text" maxlength="60" placeholder="Nowy krok" aria-label="Nowy krok" value="${esc(sh.ns)}" data-in="goal-msstep" data-key="goal-msstep"><button class="btn2" style="color:var(--teal);flex:none" data-a="gstepadd">Dodaj</button></div>
+          <div style="display:flex;gap:8px"><input id="gm-step" class="finput" type="text" maxlength="60" placeholder="Nowy krok" aria-label="Nowy krok" value="${esc(sh.ns)}" data-in="goal-msstep" data-key="goal-msstep"><button class="btn2" style="color:var(--teal);flex:none" data-a="gstepadd">Dodaj krok</button></div>
           <div class="gnote">Kroki pojawiają się jako podzadania wiersza „Cele” w Planie dnia (gdy synchronizacja jest włączona).</div></div>` : ''}
         ${sh.err ? `<div role="alert" style="font-size:13px;color:var(--danger)">${esc(sh.err)}</div>` : ''}
         <div style="display:flex;gap:10px">${sh.id ? `<button class="gdelms" data-a="gmsdel" aria-label="Usuń kamień milowy">${ic(20, 2, P.trash)}</button>` : ''}<button class="primary gteal" data-a="gmssave">${sh.id ? 'Zapisz kamień' : 'Dodaj kamień'}</button></div>

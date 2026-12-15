@@ -134,7 +134,7 @@
       </div>` : ''}
       <div data-tchint style="font-size:13px;line-height:1.4;color:${c.ok ? 'var(--muted)' : '#F2D9A0'}">${esc(c.ok ? HINT : c.err)}</div>
       ${d.confirm ? `<div class="fconfirm" role="alert"><div>Usunąć aktywność wraz z historią wykonania? Zniknie też z planera dnia.</div><div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="tcdelno">Anuluj</button><button class="btn-del" style="height:48px;font-size:15px" data-a="tcdelyes">Usuń</button></div></div>`
-        : `<div style="display:flex;gap:10px">${d.id ? `<button class="tcdelbtn" data-a="tcdelask" aria-label="Usuń aktywność">${K.trash}</button>` : ''}<button class="btn-cancel small" data-a="tcclose">Anuluj</button><button class="tprimary${c.ok ? '' : ' off'}" style="flex:1;height:48px" data-a="tcsave">Zapisz</button></div>`}
+        : `<div style="display:flex;gap:10px">${d.id ? `<button class="tcdelbtn" data-a="tcdelask" aria-label="Usuń aktywność">${K.trash}</button>` : ''}<button class="btn-cancel small" data-a="tcclose">Anuluj</button><button class="tprimary${c.ok ? '' : ' off'}" style="flex:1;height:48px" data-a="tcsave">${d.id ? 'Zapisz aktywność' : 'Dodaj aktywność'}</button></div>`}
     </div></div>`;
   }
   function view() {

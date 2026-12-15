@@ -17,7 +17,7 @@ CASES=[(401,'Sesja Google wygasła','zaloguj się ponownie'),
        (429,'Kalendarz Google chwilowo nie odpowiada','za kilka minut'),
        (500,'Kalendarz Google chwilowo nie odpowiada','za kilka minut'),
        (503,'Kalendarz Google chwilowo nie odpowiada','za kilka minut'),
-       (0,'Brak połączenia z siecią','')]
+       (0,'Nie udało się połączyć z Kalendarzem Google.','')]
 
 async def main():
     async with async_playwright() as p:

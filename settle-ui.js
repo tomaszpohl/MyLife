@@ -38,7 +38,7 @@
   const okDue = (D) => !D.due || D.due >= C.todayKey() || D.due === D.due0;
   const topbar = (title) => `<div class="topbar">${A.navBtns()}<h1>${esc(title)}</h1>${A.gearLink('margin-left:auto')}</div>`;
   const fn = (href, p, t) => `<a class="dfn ftile sfn" href="${href}"><div class="dico sico">${K.big(p)}</div><div class="t">${t}</div></a>`;   // v48: kafelki 2×n bez opisu
-  const confirmBox = (text, no, yes, yesLabel, data) => `<div class="fconfirm" role="alert"><div>${esc(text)}</div><div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="${no}">${yesLabel === 'Usuń' ? 'Anuluj' : 'Nie'}</button><button class="btn-del" style="height:44px;font-size:14px" data-a="${yes}"${data || ''}>${yesLabel}</button></div></div>`;
+  const confirmBox = (text, no, yes, noLabel, yesLabel, data) => `<div class="fconfirm" role="alert"><div>${esc(text)}</div><div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="${no}">${noLabel}</button><button class="btn-del" style="height:44px;font-size:14px" data-a="${yes}"${data || ''}>${yesLabel}</button></div></div>`;
 
   // ---------- Rozliczenia (start) ----------
   function viewHome() {
@@ -81,9 +81,9 @@
           return `<div class="sitem"><div class="sirow${grip ? ' sdrow' : ''}">${grip}<div style="flex:1;min-width:0"><div style="font-size:15px;word-break:break-word">${esc(e.what || 'Bez opisu')}</div><div style="font-size:12px;color:var(--muted)">Powstało: ${dmy(e.d)}${e.due ? ' · <span style="color:#C9D3DF">Zwrot do: ' + dmy(e.due) + '</span>' : ''}</div></div>
             <b style="font-size:15px">${money(e.amt)}</b>
             ${on ? '' : `<button class="iconbtn sdpen" data-a="sdedit" data-id="${e.id}" aria-label="${esc('Edytuj wpis: ' + (e.what || 'Bez opisu') + ', ' + g.who)}">${K.pen}</button><button class="iconbtn scheck" data-a="sdask" data-id="${e.id}" aria-label="${esc('Oznacz jako uregulowane: ' + (e.what || 'Bez opisu') + ', ' + g.who)}">${K.check}</button>`}</div>
-            ${on ? confirmBox(owe ? 'Zobowiązanie uregulowane? Wpis zostanie usunięty.' : 'Należność oddana? Wpis zostanie usunięty.', 'sdno', 'sdyes', 'Tak', ` data-id="${e.id}"`) : ''}</div>`;
+            ${on ? confirmBox(owe ? 'Zobowiązanie uregulowane? Wpis zostanie usunięty.' : 'Należność oddana? Wpis zostanie usunięty.', 'sdno', 'sdyes', 'Zostaw', 'Usuń wpis', ` data-id="${e.id}"`) : ''}</div>`;
         }).join('')}
-        ${items.length > 1 ? (allOn ? confirmBox(owe ? 'Usunąć wszystkie zobowiązania wobec: ' + g.who + '?' : 'Usunąć wszystkie należności od: ' + g.who + '?', 'sdno', 'sdallyes', 'Tak', ` data-k="${esc(g.k)}"`)
+        ${items.length > 1 ? (allOn ? confirmBox(owe ? 'Usunąć wszystkie zobowiązania wobec: ' + g.who + '?' : 'Usunąć wszystkie należności od: ' + g.who + '?', 'sdno', 'sdallyes', 'Anuluj', 'Usuń wszystkie', ` data-k="${esc(g.k)}"`)
           : `<button class="btn-cancel small sall" data-a="sdall" data-k="${esc(g.k)}">${esc(owe ? 'Uregulowano wszystko dla: ' + g.who : 'Wszystko oddane przez: ' + g.who)}</button>`) : ''}
       </div>`;
     }).join('');
@@ -103,7 +103,7 @@
           ${D.due ? `<button class="iconbtn soft" data-a="sddueclr" aria-label="Usuń termin zwrotu">${K.xl}</button>` : ''}</div>
           ${D.due && !D.id ? `<div style="font-size:12px;line-height:1.4;color:var(--muted)">${esc('W planie dnia ' + dmy(D.due) + ' pojawi się zadanie o zwrocie.')}</div>` : ''}</div>
         <div data-shint style="font-size:13px;line-height:1.4;color:${c.ok ? 'var(--muted)' : '#F2D9A0'}">${esc(c.msg)}</div>
-        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="sdclose">Anuluj</button><button class="sprimary ${owe ? 'owe' : ''}${c.ok ? '' : ' off'}" style="flex:1;height:48px" data-a="sdsave">${D.id ? 'Zapisz zmiany' : 'Zapisz'}</button></div>
+        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="sdclose">Anuluj</button><button class="sprimary ${owe ? 'owe' : ''}${c.ok ? '' : ' off'}" style="flex:1;height:48px" data-a="sdsave">${D.id ? 'Zapisz zmiany' : owe ? 'Dodaj zobowiązanie' : 'Dodaj należność'}</button></div>
       </div></div>`;
     }
     return `<main class="screen" style="position:relative">${topbar('Należności i zobowiązania')}
@@ -115,7 +115,7 @@
           <div style="font-size:12px;line-height:1.4;color:var(--muted)">${owe ? 'Pozycje trafiają do Finanse · Majątek jako zobowiązania (kwoty tej samej osoby sumują się).' : 'Należności nie są księgowane w Majątku. Po oddaniu wpis znika.'}</div></div>
         ${owe && window.Fin ? syncCard() : ''}
         ${U.msg ? `<div class="okbox" role="status">${esc(U.msg)}</div>` : ''}
-        ${people || `<div class="dcard"><div class="para" style="text-align:center;font-size:14px">${owe ? 'Brak zobowiązań.' : 'Brak należności.'}</div></div>`}
+        ${people || `<div class="dcard"><div class="para" style="text-align:center;font-size:14px">${owe ? 'Brak zobowiązań. Dodaj pierwsze przyciskiem „Dodaj zobowiązanie”.' : 'Brak należności. Dodaj pierwszą przyciskiem „Dodaj należność”.'}</div></div>`}
         ${mine.length > 1 ? '<span id="sdgrip-help" class="sr-only">Przeciągnij albo użyj strzałek w górę i w dół, aby przenieść wpis.</span>' : ''}
       </div>${modal}${U.xp ? xpDialog() : ''}${catsHtml()}</main>`;
   }
@@ -180,7 +180,7 @@
           <div style="display:flex;gap:8px"><input class="finput" type="text" maxlength="30" placeholder="Imię uczestnika" value="${esc(D.person)}" data-in="settle-gperson" data-key="settle-gperson" enterkeyhint="done" autocomplete="off" aria-label="Imię uczestnika"><button class="sadd" data-a="sgperson" aria-label="Dodaj uczestnika">${K.plus}</button></div>
           ${D.people.length ? `<div class="schips">${D.people.map((p, i) => `<span class="schip">${esc(p)}<button data-a="sgpdel" data-i="${i}" aria-label="${esc('Usuń uczestnika ' + p)}">${K.x}</button></span>`).join('')}</div>` : ''}</div>
         <div data-shint style="font-size:13px;line-height:1.4;color:${err ? '#F2D9A0' : 'var(--muted)'}">${esc(err || 'Płatności dodasz po utworzeniu rozliczenia.')}</div>
-        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="sgclose">Anuluj</button><button class="sprimary${err ? ' off' : ''}" style="flex:1;height:48px" data-a="sgsave">Utwórz</button></div></div></div>`;
+        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="sgclose">Anuluj</button><button class="sprimary${err ? ' off' : ''}" style="flex:1;height:48px" data-a="sgsave">Utwórz rozliczenie</button></div></div></div>`;
     }
     return `<main class="screen" style="position:relative">${topbar('Rozliczenia grupowe')}
       <div class="dscroll" data-scroll="settle-groups">
@@ -230,7 +230,7 @@
           <div data-sfor style="font-size:12px;color:var(--muted)">${esc(k.note)}</div></div>
         <div class="ffield"><span class="eyebrow">Kiedy</span>${A.dateBtn(D.date, 'spdate', '', 'Data płatności')}</div>
         <div data-shint style="font-size:13px;line-height:1.4;color:${k.ok ? 'var(--muted)' : '#F2D9A0'}">${esc(k.msg)}</div>
-        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="spclose">Anuluj</button><button class="sprimary${k.ok ? '' : ' off'}" style="flex:1;height:48px" data-a="spsave">${D.id ? 'Zapisz zmiany' : 'Zapisz'}</button></div></div></div>`;
+        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="spclose">Anuluj</button><button class="sprimary${k.ok ? '' : ' off'}" style="flex:1;height:48px" data-a="spsave">${D.id ? 'Zapisz zmiany' : 'Dodaj płatność'}</button></div></div></div>`;
     }
     return `<main class="screen" style="position:relative">${topbar('Rozliczenie grupowe')}
       <div class="dscroll" data-scroll="settle-group">
@@ -245,7 +245,7 @@
         <div class="eyebrow" style="margin-top:4px">Płatności</div>
         <button class="fsecbtn sfsec spadd" data-a="spnew">${K.plus}<span>Dodaj płatność</span></button>
         ${pays ? pays : '<div class="dcard"><div class="para" style="text-align:center;font-size:14px">Brak płatności. Dodaj, kto, ile, kiedy i za co zapłacił.</div></div>'}
-        ${U.dc ? confirmBox('Usunąć rozliczenie wraz z wszystkimi płatnościami?', 'sgdno', 'sgdyes', 'Usuń') : '<button class="btn-del" style="height:48px;font-size:15px;flex:none" data-a="sgdask">Usuń całe rozliczenie</button>'}
+        ${U.dc ? confirmBox('Usunąć rozliczenie wraz z wszystkimi płatnościami?', 'sgdno', 'sgdyes', 'Anuluj', 'Usuń') : '<button class="btn-del" style="height:48px;font-size:15px;flex:none" data-a="sgdask">Usuń całe rozliczenie</button>'}
       </div>${modal}</main>`;
   }
 

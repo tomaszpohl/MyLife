@@ -42,7 +42,7 @@
   const redirectUri = () => location.origin + location.pathname;
   function login(prompt, after) {
     if (!st.cid) return Promise.reject(new Error('Wpisz identyfikator klienta Google.'));
-    if (navigator.onLine === false) return Promise.reject(new Error('Brak połączenia z internetem – logowanie Google nie jest możliwe.'));
+    if (navigator.onLine === false) return Promise.reject(new Error('Brak połączenia z internetem. Logowanie Google nie jest możliwe.'));
     const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
     try { localStorage.setItem(PEND, JSON.stringify(Object.assign({ state, back: location.hash || '#/settings', at: Date.now() }, after || { kind: 'sync' }))); } catch (e) {}
     const q = { client_id: st.cid, redirect_uri: redirectUri(), response_type: 'token', scope: SCOPE, include_granted_scopes: 'true', state };
@@ -73,7 +73,7 @@
     const h = { Authorization: 'Bearer ' + token };
     if (body) h['Content-Type'] = 'application/json';
     return fetch(API + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined })
-      .catch(() => { throw ApiErr(0, 'Brak połączenia z siecią'); })
+      .catch(() => { throw ApiErr(0, 'Nie udało się połączyć z Kalendarzem Google.'); })
       .then((r) => {
         if (r.status === 204) return null;
         if (r.status === 401) clearTok();   // token odrzucony – następne „Synchronizuj teraz” zaloguje ponownie
@@ -82,7 +82,7 @@
   }
   function why(e, op) {
     const s = e.status;
-    if (s === 0) return ['Brak połączenia z siecią', op === 'send' ? 'Zadanie zostanie wysłane przy następnej synchronizacji.' : 'Spróbuj ponownie po połączeniu z internetem.'];
+    if (s === 0) return ['Nie udało się połączyć z Kalendarzem Google.', op === 'send' ? 'Sprawdź internet. Zadanie zostanie wysłane przy następnej synchronizacji.' : 'Sprawdź internet i spróbuj ponownie.'];
     if (s === 401) return ['Sesja Google wygasła', 'Dotknij „Ponów” i zaloguj się ponownie.'];
     if (s === 403) return ['Brak dostępu do Kalendarza Google', 'Rozłącz i połącz kalendarz ponownie, zezwalając na dostęp do wydarzeń.'];
     if (s === 429 || s >= 500) return ['Kalendarz Google chwilowo nie odpowiada', 'Spróbuj ponownie za kilka minut.'];

@@ -49,7 +49,7 @@
   }
   function load() { try { return norm(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return empty(); } }
   const listeners = [];   // v67: Cele odświeżają mierniki po zapisie
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} listeners.forEach((f) => { try { f(); } catch (e) {} }); if (window.Notif) window.Notif.changed(); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { C.saveError('nawyków', e); } listeners.forEach((f) => { try { f(); } catch (e) {} }); if (window.Notif) window.Notif.changed(); }
 
   const dow = (k) => { const g = C.parse(k).getDay(); return g === 0 ? 7 : g; };
   const own = () => db.list;
