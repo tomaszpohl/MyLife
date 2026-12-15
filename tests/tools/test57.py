@@ -1,8 +1,8 @@
 # v57: R17 „Płatność z”, R18 pasek skrótów, palety, przegląd designu (makieta 289)
-from paths import PDF, ROOT
+from paths import PDF, ROOT, wait_port
 import asyncio, subprocess, time, sys, json
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8964','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8964','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8964)
 U='http://localhost:8964/'
 import glob
 ok=[0,0]

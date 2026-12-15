@@ -1,8 +1,8 @@
 # v56: moduł Cele (R16) i odświeżony design (v2)
-from paths import ROOT
+from paths import ROOT, wait_port
 import asyncio, subprocess, time, sys, json
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8962','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8962','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8962)
 U='http://localhost:8962/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')

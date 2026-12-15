@@ -3,10 +3,10 @@
 #   N9  – „Usuń pozycję” w Majątku: potwierdzenie ze skutkami (Poduszka, ROI, cel, wydatki), „Anuluj” nic nie usuwa
 #   N10 – notka w Planerze po zmianie trybu kategorii
 #   N11 – granice dat: od 01.01.2000 do dziś
-from paths import ROOT, shots
+from paths import ROOT, shots, wait_port
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8968','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8968','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8968)
 U='http://localhost:8968/'
 SH=shots('68')
 ok=[0,0]

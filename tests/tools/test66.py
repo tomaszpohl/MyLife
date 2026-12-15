@@ -1,8 +1,8 @@
 # v66: N3 (podzadania z innych terminów po wyłączeniu powtarzania i zmianie daty) i N4 (data powstania a termin zwrotu). Dane zmyślone.
-from paths import ROOT, shots
+from paths import ROOT, shots, wait_port
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8966','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8966','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8966)
 U='http://localhost:8966/'
 SH=shots('66')
 ok=[0,0]

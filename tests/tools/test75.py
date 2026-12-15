@@ -1,9 +1,9 @@
 # v71: N22 (eksport Rozliczeń, Nawyków, Celów) i N23 (arkusze Inwestycje i Planer wydatków w eksporcie Finansów). Dane zmyślone.
 # Test nie zależy od dnia tygodnia ani od daty: wszystkie daty liczone od „dziś” czytanego z aplikacji.
-from paths import ROOT, shots
+from paths import ROOT, shots, wait_port
 import asyncio, subprocess, time, sys, openpyxl
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8989','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8989','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8989)
 U='http://localhost:8989/'; SH=shots('75')
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')

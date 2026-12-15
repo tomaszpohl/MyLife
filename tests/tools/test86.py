@@ -1,11 +1,11 @@
 # v75 (Finanse · Planer wydatków, Z1; claude/spec/finanse.md, punkt 9). Komunikat o złej kwocie to dymek poza układem:
 #   nic się nie przesuwa (pole, przełącznik, strzałki, lista), dotknięcie zaraz po błędzie działa, dymek znika (pisanie, dotyk, 5 s).
 #   Krótka lista, filtr i długa przewijana lista. Dane zmyślone; test nie zależy od dnia tygodnia ani od daty.
-from paths import ROOT
+from paths import ROOT, wait_port
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8986','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8986/'
+srv = subprocess.Popen([sys.executable,'-m','http.server','9015','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 9015)
+U='http://localhost:9015/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')
 

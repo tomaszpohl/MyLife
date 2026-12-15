@@ -1,9 +1,9 @@
 # Audyt układu: górny pasek i dolny pasek widoczne, przewija się tylko środek; brak poziomego przewijania.
-from paths import PDF, ROOT as APP, shots
+from paths import PDF, ROOT as APP, shots, wait_port
 import asyncio, subprocess, time, sys, os, json
 from playwright.async_api import async_playwright
 PORT=int(os.environ.get('PORT','8960')); ROOT=os.environ.get('ROOT', APP)
-srv = subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, PORT)
 U=f'http://localhost:{PORT}/'
 SH=os.environ.get('SH',shots('54')); os.makedirs(SH, exist_ok=True)
 SIZES=[('pixel9pro',412,915),('p9chrome',412,803),('p9zoom130',317,617),('s360',360,780),('s320',320,640),('s390',390,844)]

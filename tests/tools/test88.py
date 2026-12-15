@@ -3,10 +3,10 @@
 #   aktywności 60 znaków, tytuł zadania 30 znaków (od v78); wpis zapisany wcześniej z dłuższym tekstem zapisuje się bez zmiany pola,
 #   po zmianie pola obowiązuje limit (komunikat, zapis zablokowany). Bez migracji. Dane zmyślone; test nie zależy od dnia
 #   tygodnia ani od daty (dzień danych = dzień uruchomienia, bez reguł zależnych od dnia).
-from paths import ROOT
+from paths import ROOT, wait_port
 import asyncio, subprocess, time, sys, json
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8991','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8991','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8991)
 U='http://localhost:8991/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if (x!='' and not c) else '')

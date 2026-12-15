@@ -1,9 +1,9 @@
 # v64, druga część: podzadania w cyklu (okno dodawania), „Cały cykl” od bieżącego terminu, wykonanie po odhaczeniu wszystkich. Dane zmyślone.
-from paths import ROOT, shots
+from paths import ROOT, shots, wait_port
 import asyncio, subprocess, time, sys, json
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8965','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8965/'
+srv = subprocess.Popen([sys.executable,'-m','http.server','9005','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 9005)
+U='http://localhost:9005/'
 SH=shots('64_2')
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')

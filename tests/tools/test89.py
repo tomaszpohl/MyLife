@@ -2,10 +2,10 @@
 #   Trening 1 – skala mapy ciepła bez obcinania; Finanse 1 – „Wybierz kategorię” bez wcięcia; Nawyki 1 i Cele 1 – miejsce przycisku
 #   dodawania; Rozliczenia 1–2 – podpowiedzi osób i kolejność wpisów; Planer 2–3 – „Dodaj godzinę” i kolory uchwytów.
 #   Dane zmyślone; test nie zależy od dnia tygodnia ani od daty.
-from paths import ROOT, PDF, shots
+from paths import ROOT, PDF, shots, wait_port
 import asyncio, subprocess, time, sys, json
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8992','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8992','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8992)
 U='http://localhost:8992/'; SH=shots('89')
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if (x!='' and not c) else '')

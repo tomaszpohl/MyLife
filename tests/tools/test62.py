@@ -1,9 +1,9 @@
 # v62: NW7 – w „Edytuj zadanie” przy terminie w przyszłości nie da się odhaczyć ani odznaczyć podzadań (makieta zaakceptowana 05.12.2026, decyzja 2A). Dane zmyślone.
-from paths import ROOT, shots
+from paths import ROOT, shots, wait_port
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8962','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8962/'
+srv = subprocess.Popen([sys.executable,'-m','http.server','9002','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 9002)
+U='http://localhost:9002/'
 SH=shots('62')
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')

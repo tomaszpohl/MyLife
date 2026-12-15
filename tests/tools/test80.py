@@ -3,10 +3,10 @@
 #   Z3 – podglądy okien składnika Poduszki odświeżają się po poprawieniu wartości
 #   Z4 – przychód z datą przed 01.01.2000 nie zapisuje się (nowy i edytowany ze zmienioną datą); stary wpis z niezmienioną datą tak
 #   Z6 – komunikat o udziale zgodny z regułą „większy od 0, najwyżej 100”, osobny od „Uzupełnij nazwę i kwotę.”
-from paths import ROOT, shots
+from paths import ROOT, shots, wait_port
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8980','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8980','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8980)
 U='http://localhost:8980/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')

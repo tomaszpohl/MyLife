@@ -1,7 +1,7 @@
-from paths import CAM_Y4M, ROOT, shots
+from paths import CAM_Y4M, ROOT, shots, wait_port
 import asyncio, subprocess, time, sys, os
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8942','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8942','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8942)
 U='http://localhost:8942/'; SH=shots('42'); os.makedirs(SH, exist_ok=True)
 Y4M=CAM_Y4M
 ok=[0,0]

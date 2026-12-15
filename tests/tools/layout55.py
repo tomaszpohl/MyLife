@@ -1,8 +1,8 @@
 # v55: nowe ekrany w małych rozmiarach – bez przewijania dokumentu i poziomego, stopki w oknie
-from paths import ROOT
+from paths import ROOT, wait_port
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8958','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8958','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8958)
 U='http://localhost:8958/'; bad=[]
 CHK="""()=>{ const W=innerWidth,H=innerHeight, r=[]; if(document.documentElement.scrollHeight>H+1||document.documentElement.scrollWidth>W+1) r.push('doc scroll');
   document.querySelectorAll('.footbar button, .topbar, .navbar').forEach(e=>{const b=e.getBoundingClientRect(); if(b.width&&(b.bottom>H+1||b.right>W+1||b.left<-1)) r.push('out:'+e.className);});

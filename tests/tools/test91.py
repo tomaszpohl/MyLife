@@ -2,10 +2,10 @@
 #   partie ćwiczeń użytych w treningach i planach przepisują się raz z dawnej tabeli do słownika; istniejących wpisów (także
 #   usuniętych z Katalogu) przepisanie nie rusza. Nowe ćwiczenie zostaje bez partii. Podpowiedzi nazw tylko z zapisanych treningów.
 #   Dane zmyślone; test nie zależy od dnia tygodnia ani od daty.
-from paths import ROOT
+from paths import ROOT, wait_port
 import asyncio, subprocess, time, sys, json
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8994','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8994','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8994)
 U='http://localhost:8994/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if (x!='' and not c) else '')

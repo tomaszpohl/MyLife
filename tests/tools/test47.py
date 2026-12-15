@@ -1,7 +1,7 @@
-from paths import PDF, ROOT, shots
+from paths import PDF, ROOT, shots, wait_port
 import asyncio, subprocess, time, sys, os, datetime
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8949','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8949','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8949)
 U='http://localhost:8949/'
 SH=shots('47'); os.makedirs(SH, exist_ok=True)
 ok=[0,0]

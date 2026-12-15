@@ -4,10 +4,10 @@
 #   Z15 – karta eksportu w Ustawieniach mówi „trzema arkuszami”, a plik ma trzy arkusze
 #   Z17 – przycisk „+” aktywności wygląda na wyłączony przy błędnym czasie lub dystansie także po wpisaniu rodzaju
 import asyncio, subprocess, time, sys, base64, io, os
-from paths import ROOT, OUT
+from paths import ROOT, OUT, wait_port
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8983','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8983/'
+srv = subprocess.Popen([sys.executable,'-m','http.server','9012','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 9012)
+U='http://localhost:9012/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')
 

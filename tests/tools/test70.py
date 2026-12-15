@@ -3,11 +3,11 @@
 #   komunikat pod polem z nazwą pola, bursztynowa ramka, zapis zablokowany; błędy zakresu zostają w dotychczasowym komunikacie zbiorczym;
 #   zapisany wcześniej czas z ułamkiem (np. z Polar), niezmieniony w polu, nie blokuje zapisu.
 # Test nie zależy od dnia tygodnia ani od dzisiejszej daty (treningi zapisują się z domyślną datą „dziś”, bez porównań dat).
-from paths import ROOT, shots
+from paths import ROOT, shots, wait_port
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8970','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8970/'
+srv = subprocess.Popen([sys.executable,'-m','http.server','9007','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 9007)
+U='http://localhost:9007/'
 SH=shots('70')
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')

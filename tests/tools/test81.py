@@ -2,11 +2,11 @@
 #   Z7 – osoby objętej płatnością „na wszystkich” (for: []) nie da się usunąć
 #   Z8 – po usunięciu wszystkich płatności wyliczenie nadal pokazuje „przeniesiono ✓”, „Cofnij” i bilans
 #   Z9 – zadanie o zwrocie z dopisaną godziną nie trafia do Kalendarza Google; wydarzenie utworzone wcześniej znika przy synchronizacji
-from paths import ROOT, shots
+from paths import ROOT, shots, wait_port
 import asyncio, subprocess, time, sys, json
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8981','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8981/'
+srv = subprocess.Popen([sys.executable,'-m','http.server','9010','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 9010)
+U='http://localhost:9010/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')
 

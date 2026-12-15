@@ -1,10 +1,10 @@
 # v71: N20 (tekst „Przechowywanie danych”) i N21 (zmiana pierwszego dnia jadłospisu). Dane zmyślone.
 #   N21: minione dni się nie przesuwają (aktualny: od wybranej daty; pozostałe: od następnej aktywacji), ręczne zmiany posiłków zostają.
 # Test nie zależy od dnia tygodnia ani od daty: wszystkie daty liczone od „dziś” czytanego z aplikacji.
-from paths import ROOT, shots
+from paths import ROOT, shots, wait_port
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8988','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8988','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8988)
 U='http://localhost:8988/'; SH=shots('74')
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')

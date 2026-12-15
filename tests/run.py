@@ -75,6 +75,28 @@ def run(path):
     return name, status, ok, len(fails), int(time.time() - start), note
 
 
+def coverage():
+    """Raport informacyjny: ile akcji data-a z kodu aplikacji występuje w kodzie testów (nie: zostało wykonanych)."""
+    def read(path):
+        with open(path, encoding='utf-8') as f:
+            return f.read()
+    tests = ''.join(read(p) for p in glob.glob(os.path.join(TOOLS, '*.py')))
+    used = set(re.findall(r'data-a\\?=\\?["\']?([A-Za-z0-9_-]+)', tests))
+    total, rows = set(), []
+    for path in glob.glob(os.path.join(ROOT, '*.js')):
+        # nazwy składane w kodzie (data-a="x${…}") są pomijane
+        acts = set(re.findall(r'data-a=\\?["\']?([A-Za-z0-9_-]+)(?![A-Za-z0-9_$-])', read(path)))
+        if acts:
+            total |= acts
+            rows.append((len(acts & used) / len(acts), os.path.basename(path), len(acts & used), len(acts)))
+    pct = lambda a, b: f'{int(100 * a / b + 0.5)}%' if b else '—'
+    print('\nPokrycie akcji data-a w testach (informacyjnie)')
+    print(f'{"Plik":<24}{"W testach":>10}{"Akcji":>7}{"%":>6}')
+    for _, name, hit, n in sorted(rows):
+        print(f'{name:<24}{hit:>10}{n:>7}{pct(hit, n):>6}')
+    print(f'{"Razem (bez powtórzeń)":<24}{len(total & used):>10}{len(total):>7}{pct(len(total & used), len(total)):>6}')
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding='utf-8', errors='replace')
@@ -89,6 +111,7 @@ def main():
         print(f'{name:<16}{status:<11}{ok:>5}{fail:>6}{sec:>5}  {note[:90]}')
     count = lambda s: sum(1 for r in results if r[1] == s)
     print(f'\nPliki: {count("OK")} OK, {count("BŁĄD")} z błędem, {count("POMINIĘTY")} pominięte. Logi: {OUT}')
+    coverage()
     sys.exit(1 if count('BŁĄD') else 0)
 
 

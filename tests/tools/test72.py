@@ -3,10 +3,10 @@
 #        stary wpis z niezmienionym polem jest przyjmowany.
 #   N19: okno „Taki jadłospis już jest” po odczycie PDF, przed „Pierwszym dniem diety”; duplikat po treści dni; usunięte jadłospisy się nie liczą.
 # Test nie zależy od dnia tygodnia ani od daty: wpisy trafiają na „dziś” czytane z aplikacji, a sprawdzenia nie porównują dat.
-from paths import PDF, ROOT, shots
+from paths import PDF, ROOT, shots, wait_port
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8986','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8986','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8986)
 U='http://localhost:8986/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')

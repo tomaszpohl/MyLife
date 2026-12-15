@@ -2,10 +2,10 @@
 #   Już pobrane znikają przy synchronizacji (w każdym trybie), wydarzenia w Google zostają (żadnego DELETE); zadanie utworzone
 #   w MyLife i zmienione w Google na całodniowe zostaje bez godziny i bez powiązania. Atrapa API Google; dane zmyślone,
 #   daty liczone od dnia uruchomienia, bez reguł zależnych od dnia tygodnia.
-from paths import ROOT
+from paths import ROOT, wait_port
 import asyncio, subprocess, time, sys, json
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8993','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8993','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8993)
 U='http://localhost:8993/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if (x!='' and not c) else '')

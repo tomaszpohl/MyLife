@@ -1,10 +1,10 @@
 # v70: test P6 – Cele: N6 (próg na dokładnej wartości, zaokrąglenie w stronę „jeszcze nie”, procent 100% tylko po spełnieniu) i N7 (autoprzewijanie przy przeciąganiu kamienia).
 # Zakres: claude/spec/cele.md, punkt 1 i 4. Dane zmyślone. Test nie zależy od dnia tygodnia ani od daty: kamienie bez terminów, żadnych porównań z „dziś”.
 # Przeciąganie jest emulowane myszą (nie palcem na telefonie).
-from paths import ROOT, shots
+from paths import ROOT, shots, wait_port
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8987','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8987','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8987)
 U='http://localhost:8987/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')

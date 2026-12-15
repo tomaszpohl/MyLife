@@ -3,10 +3,10 @@
 #   Plany: kopiowanie treningu do planu z ostrzeżeniem o duplikacie, „Zaplanuj trening” (jedno zadanie na plan na dzień), usunięcie planu z zadaniami (bez „Cofnij”)
 #   Polar: łączenie automatyczne (tylko gdy jednoznaczne), ręczne, odłączanie, „Pomiń”
 # Test nie zależy od dnia tygodnia ani od dzisiejszej daty: wszystkie daty są stałe (przeszłe), dni nie są wybierane względem „dziś”.
-from paths import ROOT, shots
+from paths import ROOT, shots, wait_port
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8969','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8969','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8969)
 U='http://localhost:8969/'
 SH=shots('69')
 ok=[0,0]

@@ -1,11 +1,11 @@
 # v74 (Planer dnia Z10; claude/spec/planer.md, punkt 9): „Cofnij” znika po wejściu w inny dzień każdą drogą
 #   (dotknięcie dnia w Tygodniu = „openday”, dzień w Miesiącu = „mpick”, „Otwórz ten dzień”, strzałki tygodnia „shift”).
 #   Dni wybierane względem dzisiejszej daty z tego, co widać na ekranie – test nie zależy od dnia tygodnia ani od daty.
-from paths import ROOT, shots
+from paths import ROOT, shots, wait_port
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8982','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8982/'
+srv = subprocess.Popen([sys.executable,'-m','http.server','9011','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 9011)
+U='http://localhost:9011/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')
 

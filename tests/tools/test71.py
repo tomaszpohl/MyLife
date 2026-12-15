@@ -1,10 +1,10 @@
 # v70: test N16 + N17 – Dieta: ścisły zapis liczb (Waga, kwota z Listy zakupów, Produkty, ilość, Skład ciała) i komunikat zakresu wagi (zakres: claude/spec/dieta.md, punkt 9).
 #   Pod polem komunikat z nazwą pola, bursztynowa ramka, zapis zablokowany. Dane zmyślone. Test nie zależy od dnia tygodnia ani od daty
 #   (waga zapisuje się na „dziś”, ale sprawdzamy ją przez Diet.weights(), bez wyboru dnia).
-from paths import PDF, ROOT, shots
+from paths import PDF, ROOT, shots, wait_port
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8985','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8985','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8985)
 U='http://localhost:8985/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')

@@ -1,8 +1,8 @@
 # v67: Cele (CE1–CE9a) i N5 (odhaczenie zachowanego podzadania a pole całego zadania). Dane zmyślone.
-from paths import ROOT, shots
+from paths import ROOT, shots, wait_port
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8967','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+srv = subprocess.Popen([sys.executable,'-m','http.server','8967','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8967)
 U='http://localhost:8967/'
 SH=shots('67')
 ok=[0,0]

@@ -1,11 +1,11 @@
 # v75 (Planer dnia, Z26 część `g`; claude/spec/planer.md, punkt 9). Dane zmyślone; test nie zależy od dnia tygodnia ani od daty.
 #   Zadanie cykliczne z godziną zostaje w MyLife, gdy aplikacja nie znała powiązania (po wczytaniu kopii: pusty albo ten sam kalendarz);
 #   seria usunięta w Google po znanej synchronizacji nadal usuwa zadanie. Atrapa API Google.
-from paths import ROOT
+from paths import ROOT, wait_port
 import asyncio, subprocess, time, sys, json
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8985','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8985/'
+srv = subprocess.Popen([sys.executable,'-m','http.server','9014','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 9014)
+U='http://localhost:9014/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')
 

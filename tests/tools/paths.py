@@ -1,5 +1,7 @@
 """Wspólne ścieżki testów. Wszystko liczone względem repozytorium."""
 import os
+import socket
+import time
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(TOOLS))        # folder aplikacji
@@ -13,3 +15,19 @@ def shots(name):
     d = os.path.join(OUT, 'shots' + name) + os.sep
     os.makedirs(d, exist_ok=True)
     return d
+
+
+def wait_port(srv, port, timeout=10):
+    """Czeka, aż lokalny serwer testu (proces srv) przyjmie połączenie."""
+    end = time.monotonic() + timeout
+    while True:
+        if srv.poll() is not None:
+            raise RuntimeError(f'Serwer na porcie {port} zakończył pracę (port zajęty?)')
+        try:
+            socket.create_connection(('localhost', int(port)), timeout=1).close()
+            return
+        except OSError:
+            if time.monotonic() > end:
+                srv.kill()
+                raise RuntimeError(f'Serwer na porcie {port} nie wystartował w {timeout} s')
+            time.sleep(0.05)

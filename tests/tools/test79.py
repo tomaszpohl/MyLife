@@ -2,11 +2,11 @@
 #   Waga (zapis, ±, ✕ w historii), Planer wydatków (następne pole), Planer dnia (liczba powtórzeń → „Gotowe”).
 #   Sprawdzane myszą i emulowanym dotykiem. Celowo NIE ma tu blur() przed kliknięciem. Dane zmyślone, daty historii stałe
 #   (przeszłe), więc test nie zależy od dnia tygodnia ani od daty.
-from paths import ROOT
+from paths import ROOT, wait_port
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
-srv = subprocess.Popen([sys.executable,'-m','http.server','8979','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-U='http://localhost:8979/'
+srv = subprocess.Popen([sys.executable,'-m','http.server','9009','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 9009)
+U='http://localhost:9009/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')
 
