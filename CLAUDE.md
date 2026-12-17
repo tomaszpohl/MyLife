@@ -27,7 +27,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 ## Mapa plików
 | Obszar | Pliki |
 | --- | --- |
-| Powłoka, planer, router, Ustawienia, kopia | `index.html`, `styles.css`, `app.js`, `core.js`, `sw.js`, `manifest.webmanifest` |
+| Powłoka, planer, router, Ustawienia, kopia | `index.html`, `styles.css`, `app.js`, `settings-ui.js` (Ustawienia i kopia), `core.js`, `sw.js`, `manifest.webmanifest` |
 | Ekrany wspólne | `today-ui.js`, `summary-ui.js`, `search-ui.js`, `shortcuts.js`, `xlsx-export.js` |
 | Dieta | `diet-pdf.js`, `diet-core.js`, `diet-ui.js`, `diet-prod.js`, `diet-scan.js` |
 | Skład ciała | `body-ui.js`, `body-cam.js`, `body-ocr.js`, `ocr-worker.js` |

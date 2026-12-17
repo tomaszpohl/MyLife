@@ -20,7 +20,7 @@
   const NAMES = { daily: 'Codziennie', weekly: 'Co tydzień', monthly: 'Co miesiąc', custom: 'Własne…' };
   // v31: podpowiedź z informacją o Dzienniku diety (makieta 08.11.2026)
   const HINT = 'Aktywność pojawi się w planerze dnia w dni zgodne z powtarzaniem. Niewykonana w swoim dniu zostaje oznaczona jako porzucona (nie wraca na kolejny dzień); wykonana tego dnia – jako zrealizowana. Wykonana trafia do Dziennika diety (Aktywność fizyczna) razem z czasem trwania. Przy włączonej synchronizacji z Polar do dziennika trafiają wpisy z treningów Polar, a nie wpis tej aktywności.';   // v53 (makieta v266)
-  const pl = (n, a, b, c) => n + ' ' + C.plural(n, a, b, c);
+  const pl = C.plN;
   // v36 (makieta v181): sporty Polar Flow powiązane z aktywnością.
   const PS = () => window.PolarSports;
   const polTxt = (a) => (RC.syncOf(a) ? ' · Polar: ' + (a.polar.length === 1 ? PS().name(a.polar[0]) : pl(a.polar.length, 'sport', 'sporty', 'sportów')) : '');

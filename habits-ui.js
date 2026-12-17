@@ -48,7 +48,7 @@
         <button class="hqbtn" data-a="hqclose">Zamknij</button>
       </div></div>`;
   }
-  const pl = (n, a, b, c) => n + ' ' + C.plural(n, a, b, c);
+  const pl = C.plN;
   const editHref = (h) => (h.act ? '#/train/recur/' + h.act : '#/habits/edit/' + h.id);
 
   const navItems = [['home', '#/habits', 'Nawyki', P.cal], ['progress', '#/habits/progress', 'Postępy', P.trend]];

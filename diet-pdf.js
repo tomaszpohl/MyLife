@@ -76,7 +76,7 @@
   // Nazwa jadłospisu: „2150 kcal · 19.03.2026” (data z nazwy pliku, a bez niej – data importu).
   function menuName(kcal, fileName, now) {
     const m = String(fileName || '').match(/(\d{1,2})[._-](\d{1,2})[._-](\d{4})/);
-    const pad = (n) => String(n).padStart(2, '0');
+    const pad = root.Core.pad;
     const d = now || new Date();
     const date = m ? pad(m[1]) + '.' + pad(m[2]) + '.' + m[3] : pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear();
     return (kcal ? kcal + ' kcal · ' : '') + date;

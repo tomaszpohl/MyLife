@@ -14,7 +14,7 @@
     hab: '<path d="M17 2l3 3-3 3"></path><path d="M4 11V9a4 4 0 0 1 4-4h12"></path><path d="M7 22l-3-3 3-3"></path><path d="M20 13v2a4 4 0 0 1-4 4H4"></path><path d="m9.5 12 2 2 3.5-3.5"></path>',
     minus: '<path d="M5 12h14"></path>', plus: '<path d="M12 5v14M5 12h14"></path>'
   };
-  const pad = (n) => String(n).padStart(2, '0');
+  const pad = window.Core.pad;
 
   function sw(key, on, title, sub, lime) {
     return `<button class="ntsw${on ? ' on' : ''}${lime ? ' ' + (lime === true ? 'lime' : lime) : ''}" role="switch" aria-checked="${on}" data-a="ntsw" data-k="${key}">

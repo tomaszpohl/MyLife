@@ -26,7 +26,7 @@
   const U = { tab: 'recv', xp: null, conf: null, dlg: null, gdlg: null, gdel: null, person: '', pc: null, dc: false, pdlg: null, undo: null, msg: '' };
   const money = (n) => window.Fin ? window.Fin.money(n) : String(n);
   const dmy = (k) => { const a = String(k).split('-'); return a[2] + '.' + a[1] + '.' + a[0]; };
-  const pl = (n, a, b, c) => n + ' ' + C.plural(n, a, b, c);
+  const pl = C.plN;
   // v65 (RZ1): ścisły zapis kwoty (Settle.parseAmt); pusto albo 0 → „większą od zera”, inny zapis → przyjęty format.
   const num = (t) => SE.parseAmt(t) || 0;
   const BADFMT = 'Nieprawidłowa kwota. Wpisz np. 1234, 1234,5 albo 1234,56 (przecinek lub kropka, najwyżej dwie cyfry po niej).';

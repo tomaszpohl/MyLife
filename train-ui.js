@@ -39,7 +39,7 @@
   const dl = (iso) => DS[C.parse(iso).getDay()] + ', ' + C.dmy(iso);
   const fmt = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
   const num = (t) => { const v = parseFloat(String(t).replace(/\s/g, '').replace(',', '.')); return isFinite(v) ? v : null; };
-  const pl = (n, a, b, c) => n + ' ' + C.plural(n, a, b, c);
+  const pl = C.plN;
   const kgTxt = (kg, bw) => (bw || kg === 0 ? 'ciężar własny' : fmt(kg) + ' kg');   // v29: „ciężar własny” zamiast „masa ciała”
   const norm = (t) => String(t).toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const grp = (n) => { const p = fmt(n).split(','); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (p[1] ? ',' + p[1] : ''); };
@@ -192,7 +192,7 @@
     const all = TR.list(), reg = TR.tags(), byDay = {};
     all.forEach((w) => { (byDay[w.d] = byDay[w.d] || []).push(w); });
     const lead = (new Date(Y, M - 1, 1).getDay() + 6) % 7, dim = new Date(Y, M, 0).getDate(), total = Math.ceil((lead + dim) / 7) * 7;
-    const pad = (n) => String(n).padStart(2, '0');
+    const pad = C.pad;
     let cells = '';
     for (let i = 0; i < total; i++) {
       const d = i - lead + 1;

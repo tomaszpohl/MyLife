@@ -36,6 +36,7 @@
     if (m10 >= 2 && m10 <= 4 && !(m100 >= 12 && m100 <= 14)) return few;
     return many;
   }
+  const plN = (n, one, few, many) => n + ' ' + plural(n, one, few, many);
   const tasksWord = (n) => n + ' ' + plural(n, 'zadanie', 'zadania', 'zadań');
 
   // ---------- Model zadania ----------
@@ -540,7 +541,7 @@
 
   window.Core = {
     DAY_SHORT, DAY_NAME, DAY_ABBR, MONTH_GEN, MONTH_NOM, MONTH_SHORT, dmy,
-    pad, key, parse, todayKey, addDays, diffDays, dow, mondayOf, daysInMonth, isoWeek, plural, tasksWord, longDate,
+    pad, key, parse, todayKey, addDays, diffDays, dow, mondayOf, daysInMonth, isoWeek, plural, plN, tasksWord, longDate,
     saveError, blankTask, occursOn, isRecurring, repeatLabel, repeatSummary, customShort,
     setCalHidden, visible, trial,
     load, save, onChange, all, get, upsert, remove, snapshot, toggleDone, skipOccurrence, moveOccurrence, moveUndoable, carrySubDone, endCycle, fromDay, forDay, setDayOrder, dayOrder,

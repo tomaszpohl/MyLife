@@ -38,7 +38,7 @@
   const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol !== 'file:';
   const perm = () => ('Notification' in window ? Notification.permission : 'denied');
   const workerUrl = () => String((window.Polar && window.Polar.state().url) || (window.Polar && window.Polar.DEF_URL) || '').trim().replace(/\/+$/, '');
-  const pad = (n) => String(n).padStart(2, '0');
+  const pad = C.pad;
   const at = (k, h, m) => { const d = C.parse(k); d.setHours(h, m, 0, 0); return d.getTime(); };
   const names = (arr) => { const s = arr.slice(0, 6).join(', '); return arr.length > 6 ? s + ' i ' + (arr.length - 6) + ' więcej' : s; };
 
