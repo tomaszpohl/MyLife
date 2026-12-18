@@ -2225,3 +2225,12 @@ a.dcard { color: var(--text); }
 .u-break:not(#_) { word-break:break-word; }
 .u-z20:not(#_) { z-index:20; }
 .u-z30:not(#_) { z-index:30; }
+
+/* v85 (Platforma 7): pola dotykowe co najmniej 44×44 px bez zmiany wyglądu i układu.
+   Obszar trafienia powiększa niewidoczny ::after (ramka i kontur fokusu zostają); `:not(#_)` jak wyżej, bez !important. */
+.slink:not(#_) { min-height:44px; min-width:44px; }
+.fpclear:not(#_), .frcatlink:not(#_), .tplmsg button:not(#_) { position:relative; }
+.fpclear:not(#_)::after, .frcatlink:not(#_)::after, .tplmsg button:not(#_)::after { content:""; position:absolute; }
+.fpclear:not(#_)::after { inset:-4px; }
+.frcatlink:not(#_)::after { top:-4px; bottom:-4px; left:0; right:0; }
+.tplmsg button:not(#_)::after { top:-6px; bottom:-6px; left:0; right:0; }

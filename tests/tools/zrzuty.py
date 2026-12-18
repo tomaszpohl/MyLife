@@ -205,6 +205,8 @@ def screens(ids, mid):
             r('dzien_podzadania', '#/plan/day', f".row-wrap[data-id='{ids['u']}'] " + act('subtog')),
             r('trening_ostatnie', f"#/train/edit/{ids['w']}"),
             r('trening_zaplanuj', '#/train/plan', act('trsched')),
+            r('fin_plan_fraza', '#/fin/plan', ('fill', '[data-in="fin-planq"]', 'a')),   # v85: widoczny przycisk czyszczenia frazy (.fpclear)
+            r('rozliczenia_przeniesione', f"#/settle/calc/{ids['g']}", act('scmove')),   # v85: „Cofnij” i „Zobacz w Należnościach” (.slink)
             r('katalog', '#/train/catalog'),
             r('trening_blad', f"#/train/edit/{ids['w']}", ('fill', 'input.tin.n', ''), act('trsave'))]
     return out

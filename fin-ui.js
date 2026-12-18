@@ -1321,7 +1321,7 @@
   const navKey = (r) => (['worth', 'exp', 'plan', 'result', 'cush', 'goals', 'inv'].indexOf(r.arg) >= 0 ? r.arg : 'home');
 
   window.FinUI = {
-    init(app) { A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions); if (window.PayFrom) window.PayFrom.reg('fadd', { st: () => U.add && U.add.draft, amt: () => (U.add ? F.parseAmt(U.add.draft.amt) : 0), after: () => { if (U.add) addBtns(); } }); },
+    init(app) { A = app; I = app.I; esc = app.esc; /* v85 (Finanse 1): przy przeładowaniu hashchange nie przychodzi, więc zakładkę z adresu ustawia się tu */ { const r0 = app.route(); if (r0.name === 'fin' && r0.arg === 'exp' && r0.arg2 === 'cat') U.exp.tab = 'cat'; } Object.assign(app.actions, actions); if (window.PayFrom) window.PayFrom.reg('fadd', { st: () => U.add && U.add.draft, amt: () => (U.add ? F.parseAmt(U.add.draft.amt) : 0), after: () => { if (U.add) addBtns(); } }); },
     view, navKey, onInput, onChange, onKey, onEscape, onRoute, planMove, worthMove, openAdd,
     catsOpen: () => !!U.cats, catsHtml: () => (U.cats ? catsOverlay() : ''),   // v65 (N1): okno kategorii także w oknach wydatku Rozliczeń
     resMonth(m) { U.res.period = 'month'; U.res.mk = m; },   // v47: kafelek „Wynik finansowy” w Podsumowaniu miesiąca
