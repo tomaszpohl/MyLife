@@ -43,6 +43,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 - Wszystkie: `py tests/run.py`. Wybrane: `py tests/run.py 55 60`. Logi: `tests/out/`.
 - Wymagane: `playwright`, `pillow`, `reportlab`, `openpyxl`, Chromium, Node.js.
 - Testy interfejsu: Playwright, widok 390×844. Układ sprawdzają pliki `layout*.py`.
+- Zmiana w CSS lub stylach, która nie ma zmieniać wyglądu: porównaj zrzuty i wyliczone style przed i po skryptem `tests/tools/zrzuty.py` (opis w `claude/spec/platforma.md`, punkt 8). Wyniki zapisuj poza repozytorium; `run.py` tego skryptu nie uruchamia.
 - Nowa funkcja ma nowy test w `tests/tools/` (`testNN.py`). Ścieżki tylko z `tests/tools/paths.py`.
 - `test42.py` jest ręczny i pomijany, gdy brak nagrania z kamery.
 - Test nie może zależeć od dnia tygodnia ani od dzisiejszej daty (np. „wczoraj” bywa poza paskiem tygodnia w poniedziałek): dzień ustaw jawnie (np. przez `App.S.sel`), a dane buduj względem ustalonej daty.
