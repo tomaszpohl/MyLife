@@ -49,7 +49,7 @@
   const wd = (n) => n + ' ' + C.plural(n, 'wydatek', 'wydatki', 'wydatków');
   const dot = (c) => `<span class="fdot" style="background:${c}"></span>`;
   const seg = (items, cur, act) => `<div class="seg" role="tablist">${items.map(([v, l]) => `<button role="tab" class="${cur === v ? 'on' : ''}" aria-selected="${cur === v}" data-a="${act}" data-v="${v}">${l}</button>`).join('')}</div>`;
-  const okbox = (msg, undoAct) => msg ? `<div class="okbox" role="status"><span style="flex:1;min-width:0">${esc(msg)}</span>${undoAct ? `<button class="undo-pill" data-a="${undoAct}">Cofnij</button>` : ''}</div>` : '';
+  const okbox = (msg, undoAct) => msg ? `<div class="okbox" role="status"><span class="u-f-1 u-minw0">${esc(msg)}</span>${undoAct ? `<button class="undo-pill" data-a="${undoAct}">Cofnij</button>` : ''}</div>` : '';
   const monthTitle = (k) => C.MONTH_NOM[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4);
   const addMonths = (mk, d) => { const [y, m] = mk.split('-').map(Number); const x = new Date(y, m - 1 + d, 1); return x.getFullYear() + '-' + C.pad(x.getMonth() + 1); };
   const monthRange = (mk) => { const [y, m] = mk.split('-').map(Number); return [mk + '-01', mk + '-' + C.pad(C.daysInMonth(y, m - 1))]; };
@@ -73,7 +73,7 @@
     return `<div class="dcal" role="dialog" aria-label="Wybierz datę">
       <div class="navrow">
         <button class="iconbtn soft" data-a="fcalnav" data-d="-1" aria-label="Poprzedni miesiąc"${prevOff ? ' disabled' : ''}>${I.prev}</button>
-        <div style="font-family:var(--display);font-size:16px;font-weight:600">${C.MONTH_NOM[m - 1]} ${y}</div>
+        <div class="u-ff-display u-fs16 u-fw600">${C.MONTH_NOM[m - 1]} ${y}</div>
         <button class="iconbtn soft" data-a="fcalnav" data-d="1" aria-label="Następny miesiąc"${nextOff ? ' disabled' : ''}>${I.next}</button>
       </div>
       <div class="dow-row" aria-hidden="true"><div>PN</div><div>WT</div><div>ŚR</div><div>CZ</div><div>PT</div><div>SB</div><div>ND</div></div>
@@ -90,7 +90,7 @@
     vfrom: (k) => { U.inv.from = k; },
     vdate: (k) => { if (U.inv.dlg) U.inv.dlg.d = k; }
   };
-  const rangeBtns = (fromK, toK, fromId, toId) => `<div style="display:flex;gap:8px">
+  const rangeBtns = (fromK, toK, fromId, toId) => `<div class="u-flex u-gap8">
       <button class="frange" data-a="fcalopen" data-c="${fromId}" data-k="${fromK}" aria-haspopup="dialog" aria-label="Okres od: ${esc(F.dlabelY(fromK))}"><span>OD</span><b>${esc(F.dlabelY(fromK))}</b></button>
       <button class="frange" data-a="fcalopen" data-c="${toId}" data-k="${toK}" aria-haspopup="dialog" aria-label="Okres do: ${esc(F.dlabelY(toK))}"><span>DO</span><b>${esc(F.dlabelY(toK))}</b></button></div>
     ${calOpen(fromId) ? calendar(fromId, fromK, { range: [fromK, toK] }) : ''}${calOpen(toId) ? calendar(toId, toK, { range: [fromK, toK] }) : ''}`;
@@ -104,27 +104,27 @@
     // v57 (przegląd designu, pkt 5): lista wierszy z ikoną, nazwą i jedną liczbą (zamiast kafelków 2×n z v48)
     const fn = (href, icon, t, v) => `<a class="dfn frowfn" href="${href}"><div class="dico gold">${icon}</div><span class="txt"><span class="t">${t}</span><span class="s">${esc(v)}</span></span><span class="chev" aria-hidden="true">${J.chev}</span></a>`;
     const pv = F.planView(ym(T)), ct = F.cushTarget(), gl = F.goals(), gt = F.goalsTotal();
-    return `<main class="screen" style="position:relative">${topbar('Finanse')}
+    return `<main class="screen u-rel">${topbar('Finanse')}
       <div class="dscroll" data-scroll="fin-home">
-        <a class="dcard gold" href="#/fin/worth" style="gap:6px">
-          <div class="dhead" style="min-height:0"><div class="eyebrow">Majątek netto</div><div style="font-size:12px;color:var(--muted)">${last ? 'stan na ' + esc(F.dlabelY(last.d)) : 'brak wpisów'}</div></div>
+        <a class="dcard gold u-gap6" href="#/fin/worth">
+          <div class="dhead u-minh0"><div class="eyebrow">Majątek netto</div><div class="u-fs12 u-muted">${last ? 'stan na ' + esc(F.dlabelY(last.d)) : 'brak wpisów'}</div></div>
           <div class="fbig">${F.money(F.net())}</div>
-          <div style="font-size:13px;color:${dl > 0 ? 'var(--ok)' : dl < 0 ? 'var(--danger)' : 'var(--muted)'}">${!last ? 'Dodaj pierwsze aktywo lub zobowiązanie' : prev ? esc(F.signed(dl)) + ' od poprzedniej aktualizacji' : 'pierwszy wpis'}</div>
+          <div class="u-fs13" style="color:${dl > 0 ? 'var(--ok)' : dl < 0 ? 'var(--danger)' : 'var(--muted)'}">${!last ? 'Dodaj pierwsze aktywo lub zobowiązanie' : prev ? esc(F.signed(dl)) + ' od poprzedniej aktualizacji' : 'pierwszy wpis'}</div>
         </a>
         <a class="dcard" href="#/fin/result">
-          <div class="dhead" style="min-height:0"><div class="eyebrow">${esc(monthTitle(T))}</div><div style="font-size:12px;color:var(--muted)">wynik miesiąca</div></div>
+          <div class="dhead u-minh0"><div class="eyebrow">${esc(monthTitle(T))}</div><div class="u-fs12 u-muted">wynik miesiąca</div></div>
           <div class="f3">
-            <div><span>Przychody</span><b style="color:var(--ok)">${F.money(r.inc)}</b></div>
-            <div><span>Wydatki</span><b style="color:var(--danger)">${F.money(r.exp)}</b></div>
-            <div><span>Wynik</span><b style="color:${r.res >= 0 ? 'var(--ok)' : 'var(--danger)'};font-weight:700">${esc(F.signed(r.res))}</b></div>
+            <div><span>Przychody</span><b class="u-c-ok">${F.money(r.inc)}</b></div>
+            <div><span>Wydatki</span><b class="u-c-danger">${F.money(r.exp)}</b></div>
+            <div><span>Wynik</span><b class="u-fw700" style="color:${r.res >= 0 ? 'var(--ok)' : 'var(--danger)'}">${esc(F.signed(r.res))}</b></div>
           </div>
         </a>
-        <div class="dcard" style="flex-direction:row;align-items:center;gap:12px">
+        <div class="dcard u-row u-ai-center u-gap12">
           <button class="ftoday" data-a="fhometoday" aria-label="${esc('Dzisiejsze wydatki: ' + F.money(todaySum) + '. Otwórz listę wydatków')}">
-            <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left">
+            <span class="u-f-1 u-minw0 u-flex u-col u-gap3 u-ta-left">
             <span class="eyebrow">Dziś · ${esc(F.dlabel(T))}</span>
-            <span style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Wydatki: <b style="font-family:var(--display)">${F.money(todaySum)}</b></span></span>
-            <span style="color:var(--dim);display:flex">${J.chev}</span></button>
+            <span class="u-fs15 u-nowrap u-clip u-ellipsis">Wydatki: <b class="u-ff-display">${F.money(todaySum)}</b></span></span>
+            <span class="u-c-dim u-flex">${J.chev}</span></button>
           <button class="fadd" data-a="faddopen" data-from="home">${J.plus}Dodaj wydatek</button>
         </div>
         ${okbox(U.home.msg)}
@@ -231,27 +231,27 @@
           <div class="fpc"><span class="fplab">Wydano</span><div class="fpval">${F.money(r.spent)}</div></div>${field}</div>
         <div class="fprog small" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, pc))}" aria-label="${esc('Wykorzystanie planu: ' + r.name)}"><span style="width:${Math.min(100, Math.round(pc * 10) / 10)}%;background:${c}"></span></div></div>`;
     }).join('');
-    return `<main class="screen" style="position:relative">${topbar('Planer wydatków')}
+    return `<main class="screen u-rel">${topbar('Planer wydatków')}
       <div class="dscroll" data-scroll="fin-plan">
         ${seg([['month', 'Miesiąc'], ['year', 'Rok']], P.scope, 'fpscope').replace('class="seg"', 'class="seg tall"')}
         <div class="navrow"><button class="iconbtn soft boxed" data-a="fpprev" aria-label="Poprzedni okres">${I.prev}</button>
           <div class="big l">${esc(title)}</div>
           <button class="iconbtn soft boxed" data-a="fpnext" aria-label="Następny okres"${nextOff ? ' disabled' : ''}>${I.next}</button></div>
-        <div class="dcard fpsum" style="gap:8px;border-color:${over ? '#6A2F36' : '#2B5A3C'}">
+        <div class="dcard fpsum u-gap8" style="border-color:${over ? '#6A2F36' : '#2B5A3C'}">
           <div class="eyebrow">${esc(isY ? 'Rok ' + P.y : title)}</div>
-          <div style="font-family:var(--display);font-size:28px;font-weight:700;color:${col}">${over ? 'Ponad plan o ' + F.money(F.r2(v.spent - v.plan)) : 'Zostało ' + F.money(v.left)}</div>
+          <div class="u-ff-display u-fs28 u-fw700" style="color:${col}">${over ? 'Ponad plan o ' + F.money(F.r2(v.spent - v.plan)) : 'Zostało ' + F.money(v.left)}</div>
           <div class="fprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, tp))}" aria-label="Wykorzystanie planu"><span style="width:${Math.min(100, Math.round(tp * 10) / 10)}%;background:${col}"></span></div>
-          <div style="font-size:13px;color:var(--muted)">Wydano ${F.money(v.spent)} z ${F.money(v.plan)}${v.plan > 0 ? ' · ' + pf(tp) : ' · brak planu'}</div>
+          <div class="u-fs13 u-muted">Wydano ${F.money(v.spent)} z ${F.money(v.plan)}${v.plan > 0 ? ' · ' + pf(tp) : ' · brak planu'}</div>
 </div>
         ${isY ? '' : P.confirm ? `<div class="fpconfirm" role="alertdialog" aria-label="Zastąpienie planu">
-            <div style="font-size:14px;line-height:1.45">Plan miesiąca ${esc(curLbl)} zostanie zastąpiony planem z miesiąca: ${esc(prevLbl)}. Zastąpić?</div>
-            <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fpcopyno">Anuluj</button><button class="fpreplace" data-a="fpcopyok">Zastąp plan</button></div></div>`
-          : prevHas ? `<button class="btn2" style="min-height:44px" data-a="fpcopy">${esc('Skopiuj z poprzedniego miesiąca (' + prevLbl + ')')}</button>`
-          : `<button class="btn2 off" style="min-height:44px" disabled>${esc('Brak planu w poprzednim miesiącu (' + prevLbl + ')')}</button>`}
+            <div class="u-fs14 u-lh1_45">Plan miesiąca ${esc(curLbl)} zostanie zastąpiony planem z miesiąca: ${esc(prevLbl)}. Zastąpić?</div>
+            <div class="u-flex u-gap10"><button class="btn-cancel small" data-a="fpcopyno">Anuluj</button><button class="fpreplace" data-a="fpcopyok">Zastąp plan</button></div></div>`
+          : prevHas ? `<button class="btn2 u-minh44" data-a="fpcopy">${esc('Skopiuj z poprzedniego miesiąca (' + prevLbl + ')')}</button>`
+          : `<button class="btn2 off u-minh44" disabled>${esc('Brak planu w poprzednim miesiącu (' + prevLbl + ')')}</button>`}
         <div class="fsearch fpsearch">${J.search}<input type="text" maxlength="24" aria-label="Szukaj kategorii" placeholder="Szukaj kategorii…" value="${esc(P.q || '')}" data-in="fin-planq" autocomplete="off"><button class="fpclear" data-a="fpqclear" aria-label="Wyczyść wyszukiwanie"${P.q ? '' : ' hidden'}>${I.close}</button></div>
-        <div class="eyebrow" style="padding:4px 2px 0">Kategorie wydatków</div>
-        <div id="fp-help" class="fphint" style="font-size:12px;line-height:1.4;color:var(--dim)">${nq ? esc('Pokazano ' + nVis + ' z ' + cnt + ' kategorii. Podsumowanie dotyczy wszystkich kategorii.') : 'Przeciągnij uchwyt, aby zmienić kolejność – dotyczy wszystkich miesięcy i roku.'}</div>
-        <div class="para fpnone"${nq && !nVis ? '' : ' hidden'} style="padding:6px 2px">Brak pasujących kategorii.</div>
+        <div class="eyebrow u-p4-2-0">Kategorie wydatków</div>
+        <div id="fp-help" class="fphint u-fs12 u-lh1_4 u-c-dim">${nq ? esc('Pokazano ' + nVis + ' z ' + cnt + ' kategorii. Podsumowanie dotyczy wszystkich kategorii.') : 'Przeciągnij uchwyt, aby zmienić kolejność – dotyczy wszystkich miesięcy i roku.'}</div>
+        <div class="para fpnone u-p6-2"${nq && !nVis ? '' : ' hidden'}>Brak pasujących kategorii.</div>
         <div class="fplist">${rows}</div>
         ${v.otherMode ? `<div class="fnote fpnote" role="note"${nq && vis({ name: 'Pozostałe (bez kategorii z listy)' }) === false ? ' hidden' : ''}>${esc('Wydatki z trybu „' + (v.otherMode === 'custom' ? 'Własne' : 'Domyślne') + '” są w „Pozostałe”. Ich plany wrócą, gdy przełączysz kategorie z powrotem na „' + (v.otherMode === 'custom' ? 'Własne' : 'Domyślne') + '”.')}</div>` : ''}
       </div></main>`;
@@ -272,43 +272,43 @@
     const cards = list.map((g) => {
       const p = g.target > 0 ? g.saved / g.target * 100 : 0, done = g.saved >= g.target, col = done ? okC : goldC;
       const note = done ? (g.saved > g.target ? 'Cel osiągnięty – nadwyżka ' + F.money(F.r2(g.saved - g.target)) : 'Cel osiągnięty') : 'Brakuje ' + F.money(F.r2(g.target - g.saved));
-      return `<div class="dcard" style="gap:8px">
-        <div style="display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0;font-family:var(--display);font-size:17px;font-weight:600;word-break:break-word">${esc(g.name)}</div>
+      return `<div class="dcard u-gap8">
+        <div class="u-flex u-ai-center u-gap10"><div class="u-f-1 u-minw0 u-ff-display u-fs17 u-fw600 u-break">${esc(g.name)}</div>
           <button class="iconbtn soft boxed" data-a="fgedit" data-id="${g.id}" aria-label="${esc('Edytuj cel ' + g.name)}">${J.pen}</button></div>
-        <div style="display:flex;align-items:baseline;gap:10px"><div style="flex:1;min-width:0;font-size:14px;color:#C9D3DF">${F.money(g.saved)} <span style="color:var(--muted)">z ${F.money(g.target)}</span></div><b style="font-family:var(--display);font-size:18px;color:${col}">${pf(p)}</b></div>
+        <div class="u-flex u-ai-baseline u-gap10"><div class="u-f-1 u-minw0 u-fs14 u-c-c9d3df">${F.money(g.saved)} <span class="u-muted">z ${F.money(g.target)}</span></div><b class="u-ff-display u-fs18" style="color:${col}">${pf(p)}</b></div>
         <div class="fprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, p))}" aria-label="${esc('Realizacja celu ' + g.name)}"><span style="width:${Math.min(100, Math.round(p * 10) / 10)}%;background:${col}"></span></div>
-        <div style="font-size:13px;color:${done ? okC : 'var(--muted)'}">${note}</div>
-        ${g.asset ? `<div style="display:flex;align-items:center;gap:8px"><span class="fbadge goal">Cel</span><span style="font-size:12px;color:var(--muted);min-width:0;word-break:break-word">${esc('Powiązany z Majątkiem: ' + g.asset.name + '. Kwotę zmienisz tu albo w Majątku.')}</span></div>` : ''}</div>`;
+        <div class="u-fs13" style="color:${done ? okC : 'var(--muted)'}">${note}</div>
+        ${g.asset ? `<div class="u-flex u-ai-center u-gap8"><span class="fbadge goal">Cel</span><span class="u-fs12 u-muted u-minw0 u-break">${esc('Powiązany z Majątkiem: ' + g.asset.name + '. Kwotę zmienisz tu albo w Majątku.')}</span></div>` : ''}</div>`;
     }).join('');
     const D = U.goals.dlg;
     let modal = '';
     if (D) {
       const c = goalCheck(D), freeA = F.goalFreeAssets(D.id), selA = D.aid ? freeA.find((i) => i.id === D.aid) || null : null;
-      const fld = (lab, key, val, mode, ph, max) => `<label class="ffield"><span style="font-size:13px;color:var(--muted)">${lab}</span><input class="finput${mode ? ' amt' : ''}${fmtCls('fin-g' + key, val)}" type="text"${mode ? ` inputmode="${mode}"` : ''} maxlength="${max}" value="${esc(val)}" placeholder="${ph}" data-in="fin-g${key}" autocomplete="off">${fmtMsg('fin-g' + key, val)}</label>`;
+      const fld = (lab, key, val, mode, ph, max) => `<label class="ffield"><span class="u-fs13 u-muted">${lab}</span><input class="finput${mode ? ' amt' : ''}${fmtCls('fin-g' + key, val)}" type="text"${mode ? ` inputmode="${mode}"` : ''} maxlength="${max}" value="${esc(val)}" placeholder="${ph}" data-in="fin-g${key}" autocomplete="off">${fmtMsg('fin-g' + key, val)}</label>`;
       modal = `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="${D.id ? 'Edytuj cel' : 'Nowy cel'}">
-        <div style="font-family:var(--display);font-size:18px;font-weight:600">${D.id ? 'Edytuj cel' : 'Nowy cel'}</div>
+        <div class="u-ff-display u-fs18 u-fw600">${D.id ? 'Edytuj cel' : 'Nowy cel'}</div>
         ${fld('Nazwa celu *', 'name', D.name, '', 'np. Wakacje', 40)}
         ${fld('Kwota docelowa (zł) *', 'target', D.target, 'decimal', '0,00', 12)}
         ${fld(selA ? esc('Kwota na aktywie „' + selA.name + '” (zł)') : 'Odłożono dotychczas (zł)', 'saved', D.saved, 'decimal', '0,00', 12)}
-        <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:var(--muted)">Powiązanie z Majątkiem (opcjonalnie)</span>
+        <div class="u-flex u-col u-gap6"><span class="u-fs13 u-muted">Powiązanie z Majątkiem (opcjonalnie)</span>
           <div class="fglink" role="radiogroup" aria-label="Aktywo powiązane z celem">
             <button role="radio" aria-checked="${!selA}" class="fgopt${selA ? '' : ' on'}" data-a="fglink" data-aid="">Bez powiązania (kwota wpisywana ręcznie)</button>
-            ${freeA.map((i) => `<button role="radio" aria-checked="${!!selA && selA.id === i.id}" class="fgopt${selA && selA.id === i.id ? ' on' : ''}" data-a="fglink" data-aid="${i.id}"><span style="flex:1;min-width:0;word-break:break-word">${esc(i.name)}</span><b style="font-family:var(--display);flex:none">${F.money(i.val)}</b></button>`).join('')}</div>
-          <div style="font-size:12px;line-height:1.4;color:var(--muted)">${selA ? 'Aktywo dostanie plakietkę „Cel” w Majątku. Zmiana kwoty tutaj zapisze się też w Majątku (wpis w historii), a zmiana w Majątku od razu zmieni cel.' : freeA.length ? 'Wybierz aktywo, którego kwota ma być kwotą odłożoną na ten cel.' : 'Brak wolnych aktywów (aktywa poduszki i innych celów są pominięte).'}</div></div>
-        <div data-gpv role="status" style="font-size:13px;line-height:1.4;color:${c.ok ? 'var(--text-2)' : '#F2D9A0'}">${esc(c.msg)}</div>
-        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fgclose">Anuluj</button><button class="primary gold${c.ok ? '' : ' dim'}" style="height:48px;font-size:14px" data-a="fgsave">${D.id ? 'Zapisz zmiany' : 'Dodaj cel'}</button></div>
-        ${D.id ? (D.confirm ? `<div class="fconfirm" role="alert"><div>Usunąć cel „${esc(D.name)}”? Tej operacji nie można cofnąć.</div><div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fgdelno">Zostaw</button><button class="btn-del" style="height:44px;font-size:14px" data-a="fgdelyes">Usuń cel</button></div></div>`
-          : `<button class="btn-del" style="height:44px;font-size:14px" data-a="fgdelask">${J.trash}Usuń cel</button>`) : ''}
+            ${freeA.map((i) => `<button role="radio" aria-checked="${!!selA && selA.id === i.id}" class="fgopt${selA && selA.id === i.id ? ' on' : ''}" data-a="fglink" data-aid="${i.id}"><span class="u-f-1 u-minw0 u-break">${esc(i.name)}</span><b class="u-ff-display u-f-none">${F.money(i.val)}</b></button>`).join('')}</div>
+          <div class="u-fs12 u-lh1_4 u-muted">${selA ? 'Aktywo dostanie plakietkę „Cel” w Majątku. Zmiana kwoty tutaj zapisze się też w Majątku (wpis w historii), a zmiana w Majątku od razu zmieni cel.' : freeA.length ? 'Wybierz aktywo, którego kwota ma być kwotą odłożoną na ten cel.' : 'Brak wolnych aktywów (aktywa poduszki i innych celów są pominięte).'}</div></div>
+        <div data-gpv role="status" class="u-fs13 u-lh1_4" style="color:${c.ok ? 'var(--text-2)' : '#F2D9A0'}">${esc(c.msg)}</div>
+        <div class="u-flex u-gap10"><button class="btn-cancel small" data-a="fgclose">Anuluj</button><button class="primary gold${c.ok ? '' : ' dim'} u-h48 u-fs14" data-a="fgsave">${D.id ? 'Zapisz zmiany' : 'Dodaj cel'}</button></div>
+        ${D.id ? (D.confirm ? `<div class="fconfirm" role="alert"><div>Usunąć cel „${esc(D.name)}”? Tej operacji nie można cofnąć.</div><div class="u-flex u-gap10"><button class="btn-cancel small" data-a="fgdelno">Zostaw</button><button class="btn-del u-h44 u-fs14" data-a="fgdelyes">Usuń cel</button></div></div>`
+          : `<button class="btn-del u-h44 u-fs14" data-a="fgdelask">${J.trash}Usuń cel</button>`) : ''}
       </div></div>`;
     }
-    return `<main class="screen" style="position:relative">${topbar('Cele')}
+    return `<main class="screen u-rel">${topbar('Cele')}
       <div class="dscroll" data-scroll="fin-goals">
-        <button class="primary gold" style="flex:none" data-a="fgnew">${J.plusL}<span>Dodaj cel</span></button>
-        ${list.length ? `<div class="dcard gold" style="gap:8px">
-            <div class="dhead" style="min-height:0;align-items:baseline"><div class="eyebrow">Wszystkie cele</div><div style="font-family:var(--display);font-size:24px;font-weight:700;color:${T.pct >= 100 ? okC : goldC}">${pf(T.pct)}</div></div>
+        <button class="primary gold u-f-none" data-a="fgnew">${J.plusL}<span>Dodaj cel</span></button>
+        ${list.length ? `<div class="dcard gold u-gap8">
+            <div class="dhead u-minh0 u-ai-baseline"><div class="eyebrow">Wszystkie cele</div><div class="u-ff-display u-fs24 u-fw700" style="color:${T.pct >= 100 ? okC : goldC}">${pf(T.pct)}</div></div>
             <div class="fprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, T.pct))}" aria-label="Łączna realizacja celów"><span style="width:${Math.min(100, Math.round(T.pct * 10) / 10)}%;background:${T.pct >= 100 ? okC : goldC}"></span></div>
-            <div style="font-size:13px;color:var(--muted)">${F.money(T.saved)} z ${F.money(T.target)} · ${list.length} ${C.plural(list.length, 'cel', 'cele', 'celów')}</div></div>`
-          : '<div class="dcard"><div class="para" style="font-size:14px">Brak celów. Dodaj pierwszy cel i ustaw kwotę docelową.</div></div>'}
+            <div class="u-fs13 u-muted">${F.money(T.saved)} z ${F.money(T.target)} · ${list.length} ${C.plural(list.length, 'cel', 'cele', 'celów')}</div></div>`
+          : '<div class="dcard"><div class="para u-fs14">Brak celów. Dodaj pierwszy cel i ustaw kwotę docelową.</div></div>'}
         ${cards}
       </div>${modal}</main>`;
   }
@@ -346,29 +346,29 @@
       const c = invCheck(D), opts = F.invGoalOpts(), gsel = String(D.goal).trim();
       const cOk = String(D.custom || '').trim() !== '';
       modal = `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="${D.id ? 'Edytuj inwestycję' : 'Nowa inwestycja'}">
-        <div style="font-family:var(--display);font-size:18px;font-weight:600">${D.id ? 'Edytuj inwestycję' : 'Nowa inwestycja'}</div>
-        <label class="ffield"><span style="font-size:13px;color:var(--muted)">Kwota inwestycji (zł) *</span><input class="finput amt${fmtCls('fin-vamt', D.amt)}" type="text" inputmode="decimal" maxlength="12" placeholder="0,00" value="${esc(D.amt)}" data-in="fin-vamt" autocomplete="off">${fmtMsg('fin-vamt', D.amt)}</label>
-        <div class="ffield"><span style="font-size:13px;color:var(--muted)">Cel inwestycji *</span>
-          <button class="select fdd${D.dd ? ' open' : ''}" data-a="fvdd" aria-haspopup="listbox" aria-expanded="${!!D.dd}" aria-label="${esc('Cel inwestycji: ' + (gsel || 'Wybierz cel inwestycji'))}"><span style="color:${gsel ? 'var(--text)' : 'var(--muted)'};min-width:0">${esc(gsel || 'Wybierz cel inwestycji')}</span><span class="frot${D.dd ? ' up' : ''}">${J.down}</span></button>
-          ${D.dd ? `<div class="fddbox"><div class="fddlist" role="listbox" aria-label="Cele inwestycji">${opts.map((o) => { const on = F.gkey(D.goal) === o.k; return `<div style="display:flex;align-items:center;gap:4px"><button role="option" aria-selected="${on}" class="fddopt${on ? ' on' : ''}" data-a="fvpick" data-v="${esc(o.name)}"><span style="flex:1;min-width:0">${esc(o.name)}</span><span style="font-size:11px;color:var(--dim)">${o.tag}</span></button>${o.tag === 'własny' ? `<button class="iconbtn soft" data-a="fvgdel" data-v="${esc(o.name)}" aria-label="${esc('Usuń własny cel ' + o.name)}">${J.x}</button>` : ''}</div>`; }).join('')}</div>
-            <label for="fvcustom" style="font-size:12px;color:var(--muted);padding:4px 2px 0">Własny cel – wpisz nazwę i dodaj do listy</label>
-            <div style="display:flex;gap:8px"><input id="fvcustom" class="finput" type="text" maxlength="30" placeholder="np. Fundusz emerytalny" value="${esc(D.custom || '')}" data-in="fin-vcustom" autocomplete="off"><button class="fadd gold${cOk ? "" : " off"}" style="flex:none" data-a="fvgadd">Dodaj cel</button></div></div>` : ''}</div>
-        <div class="ffield"><span style="font-size:13px;color:var(--muted)">Data *</span>
+        <div class="u-ff-display u-fs18 u-fw600">${D.id ? 'Edytuj inwestycję' : 'Nowa inwestycja'}</div>
+        <label class="ffield"><span class="u-fs13 u-muted">Kwota inwestycji (zł) *</span><input class="finput amt${fmtCls('fin-vamt', D.amt)}" type="text" inputmode="decimal" maxlength="12" placeholder="0,00" value="${esc(D.amt)}" data-in="fin-vamt" autocomplete="off">${fmtMsg('fin-vamt', D.amt)}</label>
+        <div class="ffield"><span class="u-fs13 u-muted">Cel inwestycji *</span>
+          <button class="select fdd${D.dd ? ' open' : ''}" data-a="fvdd" aria-haspopup="listbox" aria-expanded="${!!D.dd}" aria-label="${esc('Cel inwestycji: ' + (gsel || 'Wybierz cel inwestycji'))}"><span class="u-minw0" style="color:${gsel ? 'var(--text)' : 'var(--muted)'}">${esc(gsel || 'Wybierz cel inwestycji')}</span><span class="frot${D.dd ? ' up' : ''}">${J.down}</span></button>
+          ${D.dd ? `<div class="fddbox"><div class="fddlist" role="listbox" aria-label="Cele inwestycji">${opts.map((o) => { const on = F.gkey(D.goal) === o.k; return `<div class="u-flex u-ai-center u-gap4"><button role="option" aria-selected="${on}" class="fddopt${on ? ' on' : ''}" data-a="fvpick" data-v="${esc(o.name)}"><span class="u-f-1 u-minw0">${esc(o.name)}</span><span class="u-fs11 u-c-dim">${o.tag}</span></button>${o.tag === 'własny' ? `<button class="iconbtn soft" data-a="fvgdel" data-v="${esc(o.name)}" aria-label="${esc('Usuń własny cel ' + o.name)}">${J.x}</button>` : ''}</div>`; }).join('')}</div>
+            <label for="fvcustom" class="u-fs12 u-muted u-p4-2-0">Własny cel – wpisz nazwę i dodaj do listy</label>
+            <div class="u-flex u-gap8"><input id="fvcustom" class="finput" type="text" maxlength="30" placeholder="np. Fundusz emerytalny" value="${esc(D.custom || '')}" data-in="fin-vcustom" autocomplete="off"><button class="fadd gold${cOk ? "" : " off"} u-f-none" data-a="fvgadd">Dodaj cel</button></div></div>` : ''}</div>
+        <div class="ffield"><span class="u-fs13 u-muted">Data *</span>
           ${A.dateBtn(D.d, 'fvdate', '', 'Data inwestycji')}</div>
-        <div data-vpv role="status" style="font-size:13px;line-height:1.4;color:#F2D9A0">${esc(c.msg)}</div>
-        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fvclose">Anuluj</button><button class="primary gold${c.ok ? '' : ' dim'}" style="height:48px;font-size:14px" data-a="fvsave">${D.id ? 'Zapisz zmiany' : 'Dodaj inwestycję'}</button></div>
-        ${D.id ? (D.confirm ? `<div class="fconfirm" role="alert"><div>Usunąć ten wpis? Tej operacji nie można cofnąć.</div><div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fvdelno">Zostaw</button><button class="btn-del" style="height:44px;font-size:14px" data-a="fvdelyes">Usuń wpis</button></div></div>`
-          : `<button class="btn-del" style="height:44px;font-size:14px" data-a="fvdelask">${J.trash}Usuń inwestycję</button>`) : ''}
+        <div data-vpv role="status" class="u-fs13 u-lh1_4 u-c-f2d9a0">${esc(c.msg)}</div>
+        <div class="u-flex u-gap10"><button class="btn-cancel small" data-a="fvclose">Anuluj</button><button class="primary gold${c.ok ? '' : ' dim'} u-h48 u-fs14" data-a="fvsave">${D.id ? 'Zapisz zmiany' : 'Dodaj inwestycję'}</button></div>
+        ${D.id ? (D.confirm ? `<div class="fconfirm" role="alert"><div>Usunąć ten wpis? Tej operacji nie można cofnąć.</div><div class="u-flex u-gap10"><button class="btn-cancel small" data-a="fvdelno">Zostaw</button><button class="btn-del u-h44 u-fs14" data-a="fvdelyes">Usuń wpis</button></div></div>`
+          : `<button class="btn-del u-h44 u-fs14" data-a="fvdelask">${J.trash}Usuń inwestycję</button>`) : ''}
       </div></div>`;
     }
     if (!V.tab) V.tab = 'stat';
     const tabs = `<div class="seg small gold tint big" role="radiogroup" aria-label="Widok inwestycji">${[['stat', 'Statystyki'], ['roi', 'ROI'], ['hist', 'Historia wpłat']].map(([v, l]) => `<button role="radio" aria-checked="${V.tab === v}" class="${V.tab === v ? 'on' : ''}" data-a="fvtab" data-v="${v}">${l}</button>`).join('')}</div>`;
-    if (V.tab !== 'stat') return `<main class="screen" style="position:relative">${topbar('Inwestycje')}
+    if (V.tab !== 'stat') return `<main class="screen u-rel">${topbar('Inwestycje')}
       <div class="dscroll" data-scroll="fin-inv">${tabs}${V.tab === 'roi' ? invRoi() : invHist(CO)}</div>${modal}${V.rd ? invRoiDlg() : ''}</main>`;
-    return `<main class="screen" style="position:relative">${topbar('Inwestycje')}
+    return `<main class="screen u-rel">${topbar('Inwestycje')}
       <div class="dscroll" data-scroll="fin-inv">${tabs}
-        <button class="primary gold" style="flex:none" data-a="fvnew">${J.plusL}<span>Dodaj inwestycję</span></button>
-        <div class="dcard" style="gap:10px">
+        <button class="primary gold u-f-none" data-a="fvnew">${J.plusL}<span>Dodaj inwestycję</span></button>
+        <div class="dcard u-gap10">
           <div class="eyebrow">Statystyki</div>
           ${seg([['y', 'Rok'], ['f', 'Od daty']], V.mode, 'fvmode').replace('class="seg"', 'class="seg small gold tint"')}
           ${V.mode !== 'f' ? `<div class="navrow">
@@ -376,15 +376,15 @@
               <div class="big">${esc(String(V.yr))}</div>
               <button class="iconbtn soft boxed" data-a="fvnav" data-d="1" aria-label="Następny okres"${nextOff ? ' disabled' : ''}>${I.next}</button></div>`
             : `<div class="ffield"><span class="eyebrow">Od dnia</span>${A.dateBtn(V.from, 'fvfrom', '', 'Od dnia')}</div>`}
-          <div style="text-align:left;display:flex;flex-direction:column;gap:2px"><div style="font-size:13px;color:var(--muted)">${esc(label)}</div><div class="fbig" style="color:var(--gold)">${F.money(total)}</div>
-            <div style="font-size:12px;color:var(--muted)">${per.length} ${C.plural(per.length, 'wpis', 'wpisy', 'wpisów')}${gk.length ? ' · ' + gk.length + ' ' + C.plural(gk.length, 'cel', 'cele', 'celów') : ''}</div></div>
-          ${per.length ? `<div style="display:flex;justify-content:center;padding:6px 0"><div class="fpie" role="img" aria-label="${esc('Wykres kołowy: ' + legend.map((l) => l.name + ' ' + l.pct).join(', '))}" style="background:conic-gradient(${stops.join(', ')})"><div><span>Razem</span><b>${F.money(total)}</b></div></div></div>
-            <div class="flegend">${legend.map((l) => `<div>${dot(l.color)}<span style="flex:1;min-width:0">${esc(l.name)}</span><span style="text-align:right"><b>${l.amt}</b><small>${l.pct}</small></span></div>`).join('')}</div>`
-            : '<div class="para" style="text-align:center;font-size:14px;padding:8px 0">Brak inwestycji w wybranym okresie.</div>'}
+          <div class="u-ta-left u-flex u-col u-gap2"><div class="u-fs13 u-muted">${esc(label)}</div><div class="fbig u-c-gold">${F.money(total)}</div>
+            <div class="u-fs12 u-muted">${per.length} ${C.plural(per.length, 'wpis', 'wpisy', 'wpisów')}${gk.length ? ' · ' + gk.length + ' ' + C.plural(gk.length, 'cel', 'cele', 'celów') : ''}</div></div>
+          ${per.length ? `<div class="u-flex u-jc-center u-p6-0"><div class="fpie" role="img" aria-label="${esc('Wykres kołowy: ' + legend.map((l) => l.name + ' ' + l.pct).join(', '))}" style="background:conic-gradient(${stops.join(', ')})"><div><span>Razem</span><b>${F.money(total)}</b></div></div></div>
+            <div class="flegend">${legend.map((l) => `<div>${dot(l.color)}<span class="u-f-1 u-minw0">${esc(l.name)}</span><span class="u-ta-right"><b>${l.amt}</b><small>${l.pct}</small></span></div>`).join('')}</div>`
+            : '<div class="para u-ta-center u-fs14 u-p8-0">Brak inwestycji w wybranym okresie.</div>'}
         </div>
       </div>${modal}</main>`;
   }
-  const invRow = (e, CO) => `<button class="frow fvrow" data-a="fvedit" data-id="${e.id}" aria-label="${esc('Edytuj inwestycję: ' + e.goal + ', ' + F.money(e.amt) + ', ' + F.dlabelY(e.d))}">${dot(CO.color(F.gkey(e.goal)))}<span class="ft"><span>${esc(e.goal)}</span><span>${esc(F.dlabelY(e.d))}</span></span><b style="font-size:15px">${F.money(e.amt)}</b></button>`;
+  const invRow = (e, CO) => `<button class="frow fvrow" data-a="fvedit" data-id="${e.id}" aria-label="${esc('Edytuj inwestycję: ' + e.goal + ', ' + F.money(e.amt) + ', ' + F.dlabelY(e.d))}">${dot(CO.color(F.gkey(e.goal)))}<span class="ft"><span>${esc(e.goal)}</span><span>${esc(F.dlabelY(e.d))}</span></span><b class="u-fs15">${F.money(e.amt)}</b></button>`;
   // v37: Historia wpłat – własny okres Miesiąc / Rok / Od daty (niezależny od statystyk), suma, liczba i lista wpisów (dotknięcie = edycja)
   function invHist(CO) {
     const V = U.inv, T = today(), m = V.hmode;
@@ -394,14 +394,14 @@
     else { a = V.hfrom; b = T; lab = 'Wpłacono od wskazanej daty (' + F.dlabelY(V.hfrom) + ')'; }
     const list = F.invIn(a, b), tot = F.r2(list.reduce((t, e) => t + e.amt, 0));
     const rows = list.slice().reverse().sort((x, y) => (x.d < y.d ? 1 : x.d > y.d ? -1 : 0));
-    return `<div class="dcard" style="gap:12px"><div class="eyebrow">Historia wpłat</div>
+    return `<div class="dcard u-gap12"><div class="eyebrow">Historia wpłat</div>
         ${seg([['m', 'Miesiąc'], ['y', 'Rok'], ['f', 'Od daty']], m, 'fvhmode').replace('class="seg"', 'class="seg small gold tint"')}
         ${m !== 'f' ? `<div class="navrow"><button class="iconbtn soft boxed" data-a="fvhnav" data-d="-1" aria-label="Poprzedni okres">${I.prev}</button><div class="big">${esc(per)}</div>
             <button class="iconbtn soft boxed" data-a="fvhnav" data-d="1" aria-label="Następny okres"${nextOff ? ' disabled' : ''}>${I.next}</button></div>`
           : `<div class="ffield"><span class="eyebrow">Od dnia</span>${A.dateBtn(V.hfrom, 'fvhfrom', '', 'Od dnia')}</div>`}
-        <div style="display:flex;flex-direction:column;gap:2px"><div style="font-size:12px;color:var(--muted)">${esc(lab)}</div><div class="fbig" style="color:var(--gold);font-size:26px">${F.money(tot)}</div><div style="font-size:12px;color:var(--muted)">${list.length} ${C.plural(list.length, 'wpis', 'wpisy', 'wpisów')}</div></div></div>
-      ${list.length ? `<div class="dcard tight" style="padding-bottom:6px"><div class="dhead"><div class="eyebrow">Wpisy w okresie</div></div>${rows.map((e) => invRow(e, CO)).join('')}</div>`
-        : '<div class="dcard" style="text-align:center;font-size:13px;color:var(--muted);padding:20px 16px">Brak wpłat w wybranym okresie.</div>'}`;
+        <div class="u-flex u-col u-gap2"><div class="u-fs12 u-muted">${esc(lab)}</div><div class="fbig u-c-gold u-fs26">${F.money(tot)}</div><div class="u-fs12 u-muted">${list.length} ${C.plural(list.length, 'wpis', 'wpisy', 'wpisów')}</div></div></div>
+      ${list.length ? `<div class="dcard tight u-pb6"><div class="dhead"><div class="eyebrow">Wpisy w okresie</div></div>${rows.map((e) => invRow(e, CO)).join('')}</div>`
+        : '<div class="dcard u-ta-center u-fs13 u-muted u-p20-16">Brak wpłat w wybranym okresie.</div>'}`;
   }
   // v37: ROI – zwrot z inwestycji (aktywa z Majątku powiązane z celami)
   const rsgn = (v) => (v > 0 ? '+' : '') + F.money(v);
@@ -411,17 +411,17 @@
     const comps = F.retComps(), CO = F.invColors(), gname = (k) => CO.names[k] || k;
     const tIn = F.r2(comps.reduce((t, x) => t + x.inv, 0)), tVal = F.r2(comps.reduce((t, x) => t + x.a.val, 0)), tG = F.r2(tVal - tIn);
     const mx = Math.max(1, ...comps.map((x) => Math.abs(x.gain)));
-    return `<div class="dcard" style="gap:12px"><div class="eyebrow">Zwrot z inwestycji</div>
-        ${comps.length ? `<div style="display:flex;flex-direction:column;gap:2px"><div style="font-size:12px;color:var(--muted)">${tG >= 0 ? 'Zysk z inwestycji' : 'Strata z inwestycji'}</div><div class="fbig" style="font-size:30px;color:${rcol(tG)}">${rsgn(tG)}</div><div style="font-size:13px;font-weight:600;color:${rcol(tG)}">${rpct(tG, tIn) + (tIn > 0 ? ' od wpłat' : '')}</div></div>
-          <div class="tstats in"><div><div class="l">Wpłacono</div><div class="v" style="font-size:15px">${F.money(tIn)}</div></div><div><div class="l">Wartość teraz</div><div class="v" style="font-size:15px">${F.money(tVal)}</div></div></div>
-          <div style="display:flex;flex-direction:column">${comps.map((x) => `<button class="froi" data-a="fvrdedit" data-id="${x.l.id}" aria-label="${esc('Edytuj powiązanie: ' + x.a.name + ', ' + rsgn(x.gain))}">
-              <span class="r1"><span style="font-size:15px;font-weight:600">${esc(x.a.name)}</span><b style="color:${rcol(x.gain)}">${rsgn(x.gain)}</b></span>
-              <span style="font-size:12px;color:var(--muted)">Cele: ${esc(x.l.goals.map(gname).join(', '))}</span>
-              <span class="r1" style="font-size:12px;color:var(--text-2)"><span>Wpłacono ${F.money(x.inv)} → wartość ${F.money(x.a.val)}</span><span style="font-weight:600;color:${rcol(x.gain)}">${rpct(x.gain, x.inv)}</span></span>
+    return `<div class="dcard u-gap12"><div class="eyebrow">Zwrot z inwestycji</div>
+        ${comps.length ? `<div class="u-flex u-col u-gap2"><div class="u-fs12 u-muted">${tG >= 0 ? 'Zysk z inwestycji' : 'Strata z inwestycji'}</div><div class="fbig u-fs30" style="color:${rcol(tG)}">${rsgn(tG)}</div><div class="u-fs13 u-fw600" style="color:${rcol(tG)}">${rpct(tG, tIn) + (tIn > 0 ? ' od wpłat' : '')}</div></div>
+          <div class="tstats in"><div><div class="l">Wpłacono</div><div class="v u-fs15">${F.money(tIn)}</div></div><div><div class="l">Wartość teraz</div><div class="v u-fs15">${F.money(tVal)}</div></div></div>
+          <div class="u-flex u-col">${comps.map((x) => `<button class="froi" data-a="fvrdedit" data-id="${x.l.id}" aria-label="${esc('Edytuj powiązanie: ' + x.a.name + ', ' + rsgn(x.gain))}">
+              <span class="r1"><span class="u-fs15 u-fw600">${esc(x.a.name)}</span><b style="color:${rcol(x.gain)}">${rsgn(x.gain)}</b></span>
+              <span class="u-fs12 u-muted">Cele: ${esc(x.l.goals.map(gname).join(', '))}</span>
+              <span class="r1 u-fs12 u-c-text-2"><span>Wpłacono ${F.money(x.inv)} → wartość ${F.money(x.a.val)}</span><span class="u-fw600" style="color:${rcol(x.gain)}">${rpct(x.gain, x.inv)}</span></span>
               <span class="bar"><span style="width:${Math.max(4, Math.round(100 * Math.abs(x.gain) / mx))}%;background:${rcol(x.gain)}"></span></span></button>`).join('')}</div>`
-          : '<div style="font-size:13px;line-height:1.45;color:var(--muted)">Powiąż aktywo z Majątku z celami inwestycji, a zobaczysz zysk lub stratę: aktualna wartość aktywa minus suma wpłat na wybrane cele.</div>'}
+          : '<div class="u-fs13 u-lh1_45 u-muted">Powiąż aktywo z Majątku z celami inwestycji, a zobaczysz zysk lub stratę: aktualna wartość aktywa minus suma wpłat na wybrane cele.</div>'}
         <button class="flinkbtn" data-a="fvrdnew" aria-haspopup="dialog">Powiąż aktywo z Majątku</button>
-        <div style="font-size:12px;line-height:1.4;color:var(--dim)">Wpłaty = wszystkie wpisy wybranych celów (bez względu na okres statystyk). Wartość aktywa pochodzi z Majątku – zmiana tutaj zapisze się też w Majątku.</div></div>`;
+        <div class="u-fs12 u-lh1_4 u-c-dim">Wpłaty = wszystkie wpisy wybranych celów (bez względu na okres statystyk). Wartość aktywa pochodzi z Majątku – zmiana tutaj zapisze się też w Majątku.</div></div>`;
   }
   function rdCalc() {
     const rd = U.inv.rd, isNew = rd.t === 'new', asset = F.items().find((i) => i.id === rd.aid && i.type === 'a');
@@ -438,17 +438,17 @@
     const asset = assets.find((i) => i.id === rd.aid), { ok, hint } = rdCalc();
     const ttl = isNew ? 'Powiąż aktywo z celami' : (asset ? asset.name : 'Powiązanie');
     return `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="${esc(ttl)}">
-        <div style="font-family:var(--display);font-size:18px;font-weight:600">${esc(ttl)}</div>
-        ${isNew ? `<div class="ffield" role="radiogroup" aria-label="Aktywo z Majątku"><span style="font-size:13px;color:var(--muted)">Aktywo z Majątku *</span>
-          ${freeA.map((i) => `<button role="radio" aria-checked="${rd.aid === i.id}" class="frdopt${rd.aid === i.id ? ' on' : ''}" data-a="fvrdasset" data-id="${i.id}"><span>${esc(i.name)}</span><span style="color:var(--muted)">${F.money(i.val)}</span></button>`).join('')}
-          ${freeA.length ? '' : '<div style="font-size:13px;color:var(--muted)">Wszystkie aktywa są już powiązane. Dodaj aktywo w Majątku.</div>'}</div>` : ''}
-        <div class="ffield"><span style="font-size:13px;color:var(--muted)">Cele inwestycji tego aktywa *</span>
+        <div class="u-ff-display u-fs18 u-fw600">${esc(ttl)}</div>
+        ${isNew ? `<div class="ffield" role="radiogroup" aria-label="Aktywo z Majątku"><span class="u-fs13 u-muted">Aktywo z Majątku *</span>
+          ${freeA.map((i) => `<button role="radio" aria-checked="${rd.aid === i.id}" class="frdopt${rd.aid === i.id ? ' on' : ''}" data-a="fvrdasset" data-id="${i.id}"><span>${esc(i.name)}</span><span class="u-muted">${F.money(i.val)}</span></button>`).join('')}
+          ${freeA.length ? '' : '<div class="u-fs13 u-muted">Wszystkie aktywa są już powiązane. Dodaj aktywo w Majątku.</div>'}</div>` : ''}
+        <div class="ffield"><span class="u-fs13 u-muted">Cele inwestycji tego aktywa *</span>
           <div class="ttagrow">${freeG.map((k) => { const on = rd.goals.indexOf(k) >= 0; return `<button role="checkbox" aria-checked="${on}" class="frdgoal${on ? ' on' : ''}" style="--gc:${CO.color(k)}" data-a="fvrdgoal" data-k="${esc(k)}">${on ? '✓ ' : ''}${esc(gname(k))}</button>`; }).join('')}</div>
-          ${freeG.length ? '' : '<div style="font-size:13px;color:var(--muted)">Brak wolnych celów – pozostałe są powiązane z innymi aktywami.</div>'}</div>
-        ${isNew ? '' : `<label class="ffield"><span style="font-size:13px;color:var(--muted)">Aktualna wartość aktywa (zł)</span><input class="finput amt${fmtCls('fin-rdval', rd.val)}" type="text" inputmode="decimal" maxlength="12" value="${esc(rd.val)}" data-in="fin-rdval" aria-label="Aktualna wartość aktywa w złotych" autocomplete="off">${fmtMsg('fin-rdval', rd.val)}</label>`}
-        <div data-rdhint role="status" style="font-size:13px;line-height:1.4;color:#F2D9A0">${esc(hint)}</div>
-        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fvrdclose">Anuluj</button><button class="primary gold${ok ? '' : ' dim'}" style="height:48px;font-size:14px" data-a="fvrdsave">${isNew ? 'Dodaj powiązanie' : 'Zapisz powiązanie'}</button></div>
-        ${isNew ? '' : '<button class="btn-del" style="height:44px;font-size:14px" data-a="fvrddel">Usuń powiązanie (aktywo zostaje w Majątku)</button>'}
+          ${freeG.length ? '' : '<div class="u-fs13 u-muted">Brak wolnych celów – pozostałe są powiązane z innymi aktywami.</div>'}</div>
+        ${isNew ? '' : `<label class="ffield"><span class="u-fs13 u-muted">Aktualna wartość aktywa (zł)</span><input class="finput amt${fmtCls('fin-rdval', rd.val)}" type="text" inputmode="decimal" maxlength="12" value="${esc(rd.val)}" data-in="fin-rdval" aria-label="Aktualna wartość aktywa w złotych" autocomplete="off">${fmtMsg('fin-rdval', rd.val)}</label>`}
+        <div data-rdhint role="status" class="u-fs13 u-lh1_4 u-c-f2d9a0">${esc(hint)}</div>
+        <div class="u-flex u-gap10"><button class="btn-cancel small" data-a="fvrdclose">Anuluj</button><button class="primary gold${ok ? '' : ' dim'} u-h48 u-fs14" data-a="fvrdsave">${isNew ? 'Dodaj powiązanie' : 'Zapisz powiązanie'}</button></div>
+        ${isNew ? '' : '<button class="btn-del u-h44 u-fs14" data-a="fvrddel">Usuń powiązanie (aktywo zostaje w Majątku)</button>'}
       </div></div>`;
   }
 
@@ -472,29 +472,29 @@
     const tot = F.sum(Ad.drafts), n = Ad.drafts.length, ov = n ? draftsOver() : [];
     const ed = !!Ad.edit, de = !ed && Ad.de != null && Ad.drafts[Ad.de] != null;   // v28: edycja wydatku; v37: edycja pozycji „Do zapisania”
     const ttl = ed ? 'Edytuj wydatek' : de ? 'Edytuj pozycję listy' : 'Nowe wydatki';
-    return `<div class="overlay" style="z-index:20" role="dialog" aria-modal="true" aria-label="${ttl}">
+    return `<div class="overlay u-z20" role="dialog" aria-modal="true" aria-label="${ttl}">
       <div class="topbar"><button class="iconbtn" data-a="faddclose" aria-label="Zamknij bez zapisywania">${I.close}</button><h1>${ttl}</h1></div>
       <div class="dscroll" data-scroll="fin-add">
-        <div class="dcard" style="gap:12px">
+        <div class="dcard u-gap12">
           <div class="ffield"><div class="eyebrow">Data</div>
-            <button class="select" data-a="fcalopen" data-c="add" data-k="${d.date}" aria-haspopup="dialog" aria-label="Data wydatku: ${esc(F.dlabelY(d.date))}"><span>${esc(F.dlabelY(d.date))}</span><span style="color:var(--muted);display:flex">${J.cal}</span></button></div>
+            <button class="select" data-a="fcalopen" data-c="add" data-k="${d.date}" aria-haspopup="dialog" aria-label="Data wydatku: ${esc(F.dlabelY(d.date))}"><span>${esc(F.dlabelY(d.date))}</span><span class="u-muted u-flex">${J.cal}</span></button></div>
           ${calOpen('add') ? calendar('add', d.date, { min: MIN_DATE }) : ''}
           <div class="ffield"><label class="eyebrow" for="fdesc">Opis</label>
             <input id="fdesc" class="finput" type="text" maxlength="60" placeholder="np. Zakupy spożywcze" value="${esc(d.desc)}" data-in="fin-desc" autocomplete="off"></div>
           <div class="ffield"><label class="eyebrow" for="famt">Kwota (PLN)</label>
-            <div style="display:flex;align-items:center;gap:8px"><input id="famt" class="finput amt${fmtCls('fin-amt', d.amt)}" type="text" inputmode="decimal" maxlength="9" placeholder="0,00" value="${esc(d.amt)}" data-in="fin-amt" autocomplete="off"><span style="color:var(--muted)">zł</span></div>${fmtMsg('fin-amt', d.amt)}</div>
-          <div class="ffield" style="gap:8px">
-            <div class="dhead" style="min-height:0"><div class="eyebrow">Kategoria</div><button class="flink" data-a="fcatsopen" aria-haspopup="dialog">Kategorie: ${F.catMode() === 'custom' ? 'Własne' : 'Domyślne'} · zmień</button></div>
-            ${!cats.length ? '<div style="font-size:13px;color:#F2D9A0;line-height:1.4">Nie masz jeszcze własnych kategorii. Dotknij „zmień” i dodaj pierwszą.</div>' : ''}
+            <div class="u-flex u-ai-center u-gap8"><input id="famt" class="finput amt${fmtCls('fin-amt', d.amt)}" type="text" inputmode="decimal" maxlength="9" placeholder="0,00" value="${esc(d.amt)}" data-in="fin-amt" autocomplete="off"><span class="u-muted">zł</span></div>${fmtMsg('fin-amt', d.amt)}</div>
+          <div class="ffield u-gap8">
+            <div class="dhead u-minh0"><div class="eyebrow">Kategoria</div><button class="flink" data-a="fcatsopen" aria-haspopup="dialog">Kategorie: ${F.catMode() === 'custom' ? 'Własne' : 'Domyślne'} · zmień</button></div>
+            ${!cats.length ? '<div class="u-fs13 u-c-f2d9a0 u-lh1_4">Nie masz jeszcze własnych kategorii. Dotknij „zmień” i dodaj pierwszą.</div>' : ''}
             ${catDropdown(cats, d.cat)}
           </div>
           ${window.PayFrom ? window.PayFrom.html('fadd', d, F.parseAmt(d.amt)) : ''}
-          ${ed ? `<button class="primary${canAdd ? '' : ' dim'}" style="flex:none" data-a="feditsave">Zapisz zmiany</button>` : de ? `<div style="display:flex;gap:10px"><button class="btn2" style="flex:1;font-weight:600" data-a="fdecancel">Anuluj edycję</button><button class="fnow${canAdd ? '' : ' off'}" data-a="fdesave">Zapisz zmiany</button></div>`
-            : `<div style="display:flex;gap:10px"><button class="btn2 ${canAdd ? 'accent' : 'off'}" style="flex:1;font-weight:600" data-a="fadddraft">Dodaj do listy</button><button class="fnow${canAdd ? '' : ' off'}" data-a="faddnow">Dodaj wydatek</button></div>`}
-          <div style="font-size:12px;color:${Ad.err ? 'var(--danger)' : 'var(--dim)'}"${Ad.err ? ' role="alert"' : ''}>${Ad.err ? (fmtBad('fin-amt', d.amt) ? esc(fmtText('fin-amt')) : 'Wpisz kwotę i wybierz kategorię.') : de ? 'Edytujesz pozycję z listy „Do zapisania”. Wymagane są kwota i kategoria.' : ed ? 'Wymagane są kwota i kategoria. Zmiana daty przeniesie wydatek do innego dnia.' : 'Wymagane są kwota i kategoria. „Dodaj wydatek” zapisuje ten jeden od razu, a „Dodaj do listy” zbiera kilka wydatków do zapisania razem.'}</div>
+          ${ed ? `<button class="primary${canAdd ? '' : ' dim'} u-f-none" data-a="feditsave">Zapisz zmiany</button>` : de ? `<div class="u-flex u-gap10"><button class="btn2 u-f-1 u-fw600" data-a="fdecancel">Anuluj edycję</button><button class="fnow${canAdd ? '' : ' off'}" data-a="fdesave">Zapisz zmiany</button></div>`
+            : `<div class="u-flex u-gap10"><button class="btn2 ${canAdd ? 'accent' : 'off'} u-f-1 u-fw600" data-a="fadddraft">Dodaj do listy</button><button class="fnow${canAdd ? '' : ' off'}" data-a="faddnow">Dodaj wydatek</button></div>`}
+          <div class="u-fs12" style="color:${Ad.err ? 'var(--danger)' : 'var(--dim)'}"${Ad.err ? ' role="alert"' : ''}>${Ad.err ? (fmtBad('fin-amt', d.amt) ? esc(fmtText('fin-amt')) : 'Wpisz kwotę i wybierz kategorię.') : de ? 'Edytujesz pozycję z listy „Do zapisania”. Wymagane są kwota i kategoria.' : ed ? 'Wymagane są kwota i kategoria. Zmiana daty przeniesie wydatek do innego dnia.' : 'Wymagane są kwota i kategoria. „Dodaj wydatek” zapisuje ten jeden od razu, a „Dodaj do listy” zbiera kilka wydatków do zapisania razem.'}</div>
           ${Ad.msg ? okbox(Ad.msg) : ''}
         </div>
-        ${n && !ed ? `<div class="dcard tight"><div class="dhead"><div class="eyebrow">Do zapisania</div><div style="font-size:13px;font-weight:600">Razem: ${F.money(tot)}</div></div>
+        ${n && !ed ? `<div class="dcard tight"><div class="dhead"><div class="eyebrow">Do zapisania</div><div class="u-fs13 u-fw600">Razem: ${F.money(tot)}</div></div>
           ${Ad.drafts.map((e, i) => { const c = F.catOf(e.cat), on = de && Ad.de === i; return `<div class="frow fdrow${on ? ' on' : ''}">${dot(c.color)}<button class="fdedit" data-a="fdeedit" data-i="${i}" aria-label="${esc('Edytuj pozycję z listy: ' + (e.desc || c.name) + ', ' + F.money(e.amt))}"><span class="ft"><span>${esc(e.desc || c.name)}</span><span>${esc(F.dlabel(e.date) + ' · ' + c.name + (e.from && F.assetById(e.from) ? ' · z: ' + F.assetById(e.from).name : ''))}</span></span><b>${F.money(e.amt)}</b><span class="pen" aria-hidden="true">${J.pen || '✎'}</span></button><button class="iconbtn soft" data-a="fdraftdel" data-i="${i}" aria-label="Usuń z listy: ${esc(e.desc || c.name)}">${J.x}</button></div>`; }).join('')}
           ${ov.length ? `<div class="pfnote warn" role="status">${esc(ov.map((o) => 'Pozycje z „' + o.name + '” (' + F.money(o.sum) + ') przekraczają jego wartość – zostanie odjęte ' + F.money(o.val) + '.').join(' '))}</div><button class="pfconf" role="checkbox" aria-checked="${!!Ad.allConf}" data-a="fallconf"><span class="pfbox${Ad.allConf ? ' on' : ''}" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2A2415" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span><span>Rozumiem – aktywo spadnie najwyżej do zera, wydatki zostają w pełnej kwocie</span></button>` : ''}</div>` : ''}
       </div>
@@ -508,31 +508,31 @@
     const q = window.FinImport ? window.FinImport.norm(Ad.q || '') : String(Ad.q || '').toLowerCase();
     const list = cats.filter((c) => !q || (window.FinImport ? window.FinImport.norm(c.name) : c.name.toLowerCase()).indexOf(q) >= 0);
     return `<button class="select fdd${open ? ' open' : ''}" data-a="fcatdd" aria-haspopup="listbox" aria-expanded="${open}" aria-label="Kategoria wydatku: ${esc(sel ? sel.name : 'Wybierz kategorię')}">
-        <span style="display:flex;align-items:center;gap:10px;min-width:0">${sel ? dot(sel.color) : ''}<span style="color:${sel ? 'var(--text)' : 'var(--muted)'};min-width:0">${esc(sel ? sel.name : 'Wybierz kategorię')}</span></span><span class="frot${open ? ' up' : ''}">${J.down}</span></button>
+        <span class="u-flex u-ai-center u-gap10 u-minw0">${sel ? dot(sel.color) : ''}<span class="u-minw0" style="color:${sel ? 'var(--text)' : 'var(--muted)'}">${esc(sel ? sel.name : 'Wybierz kategorię')}</span></span><span class="frot${open ? ' up' : ''}">${J.down}</span></button>
       ${open ? `<div class="fddbox">
         <div class="fsearch">${J.search}<input type="text" maxlength="24" aria-label="Szukaj kategorii" placeholder="Szukaj kategorii…" value="${esc(Ad.q || '')}" data-in="fin-catq" autocomplete="off"></div>
-        <div class="fddlist" role="listbox" aria-label="Kategorie">${list.map((c) => `<button role="option" aria-selected="${c.id === selId}" class="fddopt${c.id === selId ? ' on' : ''}" data-a="faddcat" data-v="${c.id}">${dot(c.color)}<span style="flex:1;min-width:0">${esc(c.name)}</span>${c.id === selId ? `<span style="color:var(--accent);display:flex">${J.check}</span>` : ''}</button>`).join('')}
-          ${list.length ? '' : '<div class="para" style="padding:12px 10px">Brak pasujących kategorii.</div>'}</div></div>` : ''}`;
+        <div class="fddlist" role="listbox" aria-label="Kategorie">${list.map((c) => `<button role="option" aria-selected="${c.id === selId}" class="fddopt${c.id === selId ? ' on' : ''}" data-a="faddcat" data-v="${c.id}">${dot(c.color)}<span class="u-f-1 u-minw0">${esc(c.name)}</span>${c.id === selId ? `<span class="u-c-accent u-flex">${J.check}</span>` : ''}</button>`).join('')}
+          ${list.length ? '' : '<div class="para u-p12-10">Brak pasujących kategorii.</div>'}</div></div>` : ''}`;
   }
 
   // ---------- Okno „Kategorie wydatków” ----------
   function catsOverlay() {
     const mode = F.catMode(), cu = F.customCats(), Cs = U.cats;
     const opt = (m, t, s, body) => `<div class="fopt${mode === m ? ' on' : ''}">
-        <button role="radio" aria-checked="${mode === m}" data-a="fcatmode" data-v="${m}"><span class="fradio">${mode === m ? '<i></i>' : ''}</span><span class="ft"><span style="font-size:16px;font-weight:600">${t}</span><span>${s}</span></span></button>
+        <button role="radio" aria-checked="${mode === m}" data-a="fcatmode" data-v="${m}"><span class="fradio">${mode === m ? '<i></i>' : ''}</span><span class="ft"><span class="u-fs16 u-fw600">${t}</span><span>${s}</span></span></button>
         ${mode === m ? body : ''}</div>`;
-    return `<div class="overlay" style="z-index:30" role="dialog" aria-modal="true" aria-label="Kategorie wydatków">
+    return `<div class="overlay u-z30" role="dialog" aria-modal="true" aria-label="Kategorie wydatków">
       <div class="topbar"><button class="iconbtn" data-a="fcatsclose" aria-label="Zamknij">${I.close}</button><h1>Kategorie wydatków</h1></div>
       <div class="dscroll" role="radiogroup" aria-label="Źródło kategorii" data-scroll="fin-cats">
-        ${opt('default', 'Domyślne kategorie', 'Gotowy zestaw, bez konfigurowania', `<div class="fchips" style="padding:0 14px 14px 14px">${F.CATS.map((c) => `<span class="fchip static">${dot(c.color)}${esc(c.name)}</span>`).join('')}</div>`)}
-        ${opt('custom', 'Własne kategorie', 'Sam dodajesz i usuwasz kategorie', `<div style="display:flex;flex-direction:column;gap:8px;padding:0 14px 14px 14px">
+        ${opt('default', 'Domyślne kategorie', 'Gotowy zestaw, bez konfigurowania', `<div class="fchips u-p0-14-14-14">${F.CATS.map((c) => `<span class="fchip static">${dot(c.color)}${esc(c.name)}</span>`).join('')}</div>`)}
+        ${opt('custom', 'Własne kategorie', 'Sam dodajesz i usuwasz kategorie', `<div class="u-flex u-col u-gap8 u-p0-14-14-14">
             ${!cu.length ? '<div class="para">Brak własnych kategorii. Wpisz nazwę poniżej i dodaj pierwszą.</div>' : ''}
-            ${cu.map((c) => `<div class="frow">${dot(c.color)}<span class="ft"><span style="font-size:15px">${esc(c.name)}</span></span><button class="iconbtn soft" data-a="fcatdel" data-v="${c.id}" aria-label="Usuń kategorię: ${esc(c.name)}">${J.x}</button></div>`).join('')}
-            <div class="eyebrow" style="padding-top:6px">Kolor nowej kategorii</div>
+            ${cu.map((c) => `<div class="frow">${dot(c.color)}<span class="ft"><span class="u-fs15">${esc(c.name)}</span></span><button class="iconbtn soft" data-a="fcatdel" data-v="${c.id}" aria-label="Usuń kategorię: ${esc(c.name)}">${J.x}</button></div>`).join('')}
+            <div class="eyebrow u-pt6">Kolor nowej kategorii</div>
             ${(() => { const free = F.freeColors(), pal = free.length ? free : F.PAL, cur = Cs.color && pal.indexOf(Cs.color) >= 0 ? Cs.color : pal[0]; return `<div class="fpal" role="radiogroup" aria-label="Kolor nowej kategorii">${pal.map((c) => `<button role="radio" aria-checked="${c === cur}" aria-label="Kolor ${c}" class="${c === cur ? 'on' : ''}" data-a="fcatcolor" data-v="${c}"><span style="background:${c}"></span></button>`).join('')}</div>`; })()}
-            <div style="display:flex;gap:8px;padding-top:4px"><input class="finput" type="text" maxlength="24" aria-label="Nazwa nowej kategorii" placeholder="Nazwa kategorii" value="${esc(Cs.name)}" data-in="fin-cat" data-key="fin-cat" autocomplete="off"><button class="fadd" style="height:48px" data-a="fcatadd">Dodaj kategorię</button></div>
-            ${Cs.err ? `<div role="alert" style="font-size:13px;color:var(--danger)">${esc(Cs.err)}</div>` : ''}
-            <div style="font-size:12px;color:var(--dim);line-height:1.4">Po usunięciu kategorii jej wydatki zostają i trafiają do „Bez kategorii”.</div></div>`)}
+            <div class="u-flex u-gap8 u-pt4"><input class="finput" type="text" maxlength="24" aria-label="Nazwa nowej kategorii" placeholder="Nazwa kategorii" value="${esc(Cs.name)}" data-in="fin-cat" data-key="fin-cat" autocomplete="off"><button class="fadd u-h48" data-a="fcatadd">Dodaj kategorię</button></div>
+            ${Cs.err ? `<div role="alert" class="u-fs13 u-c-danger">${esc(Cs.err)}</div>` : ''}
+            <div class="u-fs12 u-c-dim u-lh1_4">Po usunięciu kategorii jej wydatki zostają i trafiają do „Bez kategorii”.</div></div>`)}
       </div>
       <div class="footbar"><button class="primary" data-a="fcatsclose">Gotowe</button></div>
     </div>`;
@@ -549,19 +549,19 @@
       const [a, b] = monthRange(E.lm), inM = F.expIn(a, b);
       const by = {}; inM.forEach((e) => { (by[e.date] = by[e.date] || []).push(e); });
       const days = Object.keys(by).sort().reverse();
-      body = `<div class="dcard" style="padding:10px 6px 12px 6px;gap:2px">
+      body = `<div class="dcard u-p10-6-12-6 u-gap2">
           <div class="navrow"><button class="iconbtn soft" data-a="felm" data-d="-1" aria-label="Poprzedni miesiąc">${I.prev}</button>
             <div class="big">${esc(monthTitle(E.lm))}</div>
             <button class="iconbtn soft" data-a="felm" data-d="1" aria-label="Następny miesiąc"${E.lm >= ym(T) ? ' disabled' : ''}>${I.next}</button></div>
-          <div style="text-align:center;display:flex;flex-direction:column;gap:2px"><div class="fbig red">${F.money(F.sum(inM))}</div>
-            <div style="font-size:12px;color:var(--muted)">${wd(inM.length)} · ${days.length} ${C.plural(days.length, 'dzień', 'dni', 'dni')}</div></div></div>
+          <div class="u-ta-center u-flex u-col u-gap2"><div class="fbig red">${F.money(F.sum(inM))}</div>
+            <div class="u-fs12 u-muted">${wd(inM.length)} · ${days.length} ${C.plural(days.length, 'dzień', 'dni', 'dni')}</div></div></div>
         ${okbox(E.msg, E.undo ? 'feundo' : '')}
-        ${!days.length ? '<div class="para" style="padding:8px 2px;font-size:14px">Brak wydatków w tym miesiącu. Dodaj pierwszy przyciskiem „Dodaj wydatki”.</div>' : ''}
+        ${!days.length ? '<div class="para u-p8-2 u-fs14">Brak wydatków w tym miesiącu. Dodaj pierwszy przyciskiem „Dodaj wydatki”.</div>' : ''}
         ${days.map((k) => {
           const es = by[k], open = E.open[k] != null ? E.open[k] : k === T, s = F.sum(es);
           return `<div class="dcard fday">
             <button class="fdayhead" data-a="feday" data-k="${k}" aria-expanded="${open}" aria-label="${esc(F.dlabel(k) + ': ' + F.money(s) + ', ' + wd(es.length) + (open ? '. Zwiń szczegóły' : '. Pokaż szczegóły'))}">
-              <span class="ft"><span style="font-size:15px;font-weight:500">${esc(F.dlabel(k))}${k === T ? ' · dziś' : ''}</span><span>${wd(es.length)}</span></span>
+              <span class="ft"><span class="u-fs15 u-fw500">${esc(F.dlabel(k))}${k === T ? ' · dziś' : ''}</span><span>${wd(es.length)}</span></span>
               <b class="fsum">${F.money(s)}</b><span class="frot${open ? ' up' : ''}">${J.down}</span></button>
             ${open ? es.slice().reverse().map((e) => { const c = F.catOf(e.cat); return `<div class="frow"><button class="fedit" data-a="fexedit" data-id="${e.id}" aria-label="${esc('Edytuj wydatek: ' + (e.desc || c.name) + ', ' + F.money(e.amt))}">${dot(c.color)}<span class="ft"><span>${esc(e.desc || c.name)}</span><span>${esc(c.name + payTxt(e))}</span></span><b>${F.money(e.amt)}</b></button><button class="iconbtn soft" data-a="fedel" data-id="${e.id}" aria-label="${esc('Usuń wydatek: ' + (e.desc || c.name) + ', ' + F.money(e.amt))}">${J.x}</button></div>`; }).join('') : ''}
           </div>`;
@@ -580,28 +580,28 @@
       const end = b > T ? T : b, nDays = Math.max(1, C.diffDays(a, end) + 1);
       body = `${seg([['day', 'Dzień'], ['week', 'Tydzień'], ['month', 'Miesiąc'], ['range', 'Zakres']], E.period, 'feperiod')}
         ${okbox(E.msg)}
-        <button class="fcatbtn" data-a="fcatsopen" aria-haspopup="dialog"><span>Kategorie: <b>${F.catMode() === 'custom' ? 'Własne' : 'Domyślne'}</b></span><span style="color:var(--accent);font-weight:600">Zmień</span></button>
-        ${E.period !== 'range' ? `<div class="dcard" style="padding:4px 6px"><div class="navrow">
+        <button class="fcatbtn" data-a="fcatsopen" aria-haspopup="dialog"><span>Kategorie: <b>${F.catMode() === 'custom' ? 'Własne' : 'Domyślne'}</b></span><span class="u-c-accent u-fw600">Zmień</span></button>
+        ${E.period !== 'range' ? `<div class="dcard u-p4-6"><div class="navrow">
             <button class="iconbtn soft" data-a="fenav" data-d="-1" aria-label="Poprzedni okres">${I.prev}</button>
-            <div style="font-family:var(--display);font-size:16px;font-weight:600;text-align:center">${esc(label)}</div>
+            <div class="u-ff-display u-fs16 u-fw600 u-ta-center">${esc(label)}</div>
             <button class="iconbtn soft" data-a="fenav" data-d="1" aria-label="Następny okres"${nextOff ? ' disabled' : ''}>${I.next}</button></div></div>`
           : rangeBtns(E.from, E.to, 'efrom', 'eto')}
-        <div class="dcard"><div class="dhead" style="min-height:0"><div class="eyebrow">Wydatki w okresie</div><div style="font-size:12px;color:var(--muted)">${E.period === 'day' ? '' : 'średnio ' + F.money(total / nDays) + ' dziennie'}</div></div>
-          <div class="fbig red" style="font-size:28px">${F.money(total)}</div>
+        <div class="dcard"><div class="dhead u-minh0"><div class="eyebrow">Wydatki w okresie</div><div class="u-fs12 u-muted">${E.period === 'day' ? '' : 'średnio ' + F.money(total / nDays) + ' dziennie'}</div></div>
+          <div class="fbig red u-fs28">${F.money(total)}</div>
           <div class="fstack" role="img" aria-label="Podział wydatków na kategorie">${rows.map((r) => `<div style="width:${(100 * r.s / total).toFixed(2)}%;background:${r.c.color}"></div>`).join('')}</div></div>
-        ${!rows.length ? '<div class="para" style="padding:8px 2px;font-size:14px">Brak wydatków w tym okresie.</div>'
-          : `<div class="dcard" style="padding:4px 14px;gap:0">${rows.map((r) => {
+        ${!rows.length ? '<div class="para u-p8-2 u-fs14">Brak wydatków w tym okresie.</div>'
+          : `<div class="dcard u-p4-14 u-gap0">${rows.map((r) => {
             const open = !!E.catOpen[r.c.id];
             return `<div class="fcatrow"><button data-a="fecat" data-v="${r.c.id}" aria-expanded="${open}" aria-label="${esc(r.c.name + ': ' + F.money(r.s) + (open ? '. Zwiń składniki' : '. Pokaż składniki'))}">
-                <span class="l1">${dot(r.c.color)}<span style="flex:1;min-width:0;font-size:15px">${esc(r.c.name)}</span><span style="font-size:12px;color:var(--muted)">${Math.round(100 * r.s / total)}%</span><b>${F.money(r.s)}</b><span class="frot${open ? ' up' : ''}">${J.down}</span></span>
+                <span class="l1">${dot(r.c.color)}<span class="u-f-1 u-minw0 u-fs15">${esc(r.c.name)}</span><span class="u-fs12 u-muted">${Math.round(100 * r.s / total)}%</span><b>${F.money(r.s)}</b><span class="frot${open ? ' up' : ''}">${J.down}</span></span>
                 <span class="fbar"><span style="width:${(100 * r.s / rows[0].s).toFixed(1)}%;background:${r.c.color}"></span></span>
-                <span style="font-size:12px;color:var(--dim)">${wd(r.es.length)}</span></button>
-              ${open ? `<div style="padding:0 0 6px 20px">${r.es.slice().sort((p, q) => (q.date > p.date ? 1 : q.date < p.date ? -1 : 0)).map((e) => `<div class="frow"><button class="fedit" data-a="fexedit" data-id="${e.id}" aria-label="${esc('Edytuj wydatek: ' + (e.desc || r.c.name) + ', ' + F.money(e.amt))}"><span class="ft"><span>${esc(e.desc || r.c.name)}</span><span>${esc(F.dlabelY(e.date) + payTxt(e))}</span></span><b>${F.money(e.amt)}</b></button></div>`).join('')}</div>` : ''}</div>`;
+                <span class="u-fs12 u-c-dim">${wd(r.es.length)}</span></button>
+              ${open ? `<div class="u-p0-0-6-20">${r.es.slice().sort((p, q) => (q.date > p.date ? 1 : q.date < p.date ? -1 : 0)).map((e) => `<div class="frow"><button class="fedit" data-a="fexedit" data-id="${e.id}" aria-label="${esc('Edytuj wydatek: ' + (e.desc || r.c.name) + ', ' + F.money(e.amt))}"><span class="ft"><span>${esc(e.desc || r.c.name)}</span><span>${esc(F.dlabelY(e.date) + payTxt(e))}</span></span><b>${F.money(e.amt)}</b></button></div>`).join('')}</div>` : ''}</div>`;
           }).join('')}</div>`}`;
     }
-    return `<main class="screen" style="position:relative">${topbar('Wydatki')}
-      <div style="padding:8px 16px 8px 16px">${seg([['list', 'Lista'], ['cat', 'Kategorie']], E.tab, 'fetab')}</div>
-      <div class="dscroll" style="padding-top:0" data-scroll="fin-exp-${E.tab}">${body}</div>
+    return `<main class="screen u-rel">${topbar('Wydatki')}
+      <div class="u-p8-16-8-16">${seg([['list', 'Lista'], ['cat', 'Kategorie']], E.tab, 'fetab')}</div>
+      <div class="dscroll u-pt0" data-scroll="fin-exp-${E.tab}">${body}</div>
       <div class="footbar"><button class="primary" data-a="faddopen" data-from="exp">${J.plusL}<span>Dodaj wydatki</span></button></div>
       ${U.add ? addOverlay() : ''}${U.cats ? catsOverlay() : ''}</main>`;
   }
@@ -626,30 +626,30 @@
       chart = `<div class="wchart fchart">
         <div class="wy" aria-hidden="true">${grid.map((g) => `<div style="top:${y(g) - 8}px">${k(g)}</div>`).join('')}</div>
         <div class="wscroll" tabindex="0" aria-label="Wykres majątku, przewijany w poziomie" data-scroll="fin-wchart" data-autoend="1">
-          <div style="position:relative;width:${Wd}px;height:${Ht}px">
+          <div class="u-rel" style="width:${Wd}px;height:${Ht}px">
             ${grid.map((g) => `<div class="wgrid" style="top:${y(g)}px"></div>`).join('')}
-            <svg width="${Wd}" height="${Ht}" viewBox="0 0 ${Wd} ${Ht}" aria-hidden="true" style="position:absolute;inset:0"><polyline points="${H.map((h, i) => x(i).toFixed(1) + ',' + y(h.net).toFixed(1)).join(' ')}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>
+            <svg width="${Wd}" height="${Ht}" viewBox="0 0 ${Wd} ${Ht}" aria-hidden="true" class="u-abs u-inset0"><polyline points="${H.map((h, i) => x(i).toFixed(1) + ',' + y(h.net).toFixed(1)).join(' ')}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>
             ${tip ? A.chartTip(x(si), y(tip.net), Wd, esc(F.dlabelY(tip.d)), F.money(tip.net), 'var(--gold)') : ''}
             ${H.map((h, i) => `<button class="wdot${si === i ? ' on' : ''}${i === n - 1 ? ' last' : ''}" style="left:${x(i) - 14}px;top:${y(h.net) - 14}px" data-a="fwtip" data-i="${i}" aria-label="${esc(F.dlabelY(h.d) + ': ' + F.money(h.net))}"><span></span></button>`).join('')}
           </div></div>
-        <div style="font-size:11px;color:var(--muted)">${esc(F.dlabel(H[0].d))}</div></div>`;
+        <div class="u-fs11 u-muted">${esc(F.dlabel(H[0].d))}</div></div>`;
     }
-    const sec = (key, label, extra, inner) => `<div class="dcard tight" style="padding-bottom:4px">
-        <button class="fsec" data-a="fwsec" data-v="${key}" aria-expanded="${!!W.open[key]}"><span class="eyebrow" style="flex:1">${label}</span>${extra}<span class="frot${W.open[key] ? ' up' : ''}">${J.down}</span></button>
+    const sec = (key, label, extra, inner) => `<div class="dcard tight u-pb4">
+        <button class="fsec" data-a="fwsec" data-v="${key}" aria-expanded="${!!W.open[key]}"><span class="eyebrow u-f-1">${label}</span>${extra}<span class="frot${W.open[key] ? ' up' : ''}">${J.down}</span></button>
         ${W.open[key] ? inner : ''}</div>`;
-    const rowsOf = (t) => its.filter((i) => i.type === t).map((i) => `<div class="wrow" data-wid="${i.id}"><button class="fpgrip" data-wgrip="${i.id}" aria-label="${esc('Zmień kolejność: ' + i.name)}" aria-describedby="fw-help">${I.grip}</button><button class="fitem" data-a="fwedit" data-id="${i.id}" aria-label="${esc('Zaktualizuj: ' + i.name + ', ' + F.money(i.val))}"><span style="flex:1;min-width:0;font-size:15px;word-break:break-word">${esc(i.name)}</span>${F.inCush(i.id) ? '<span class="fbadge">Poduszka</span>' : ''}${F.goalOf(i.id) ? '<span class="fbadge goal">Cel</span>' : ''}<b>${F.money(i.val)}</b><span style="color:var(--dim);display:flex">${J.chevS}</span></button></div>`).join('') || '<div class="para" style="padding:8px 0 10px">Brak pozycji. Dodaj pierwszą przyciskiem „Dodaj aktywo lub zobowiązanie”.</div>';
+    const rowsOf = (t) => its.filter((i) => i.type === t).map((i) => `<div class="wrow" data-wid="${i.id}"><button class="fpgrip" data-wgrip="${i.id}" aria-label="${esc('Zmień kolejność: ' + i.name)}" aria-describedby="fw-help">${I.grip}</button><button class="fitem" data-a="fwedit" data-id="${i.id}" aria-label="${esc('Zaktualizuj: ' + i.name + ', ' + F.money(i.val))}"><span class="u-f-1 u-minw0 u-fs15 u-break">${esc(i.name)}</span>${F.inCush(i.id) ? '<span class="fbadge">Poduszka</span>' : ''}${F.goalOf(i.id) ? '<span class="fbadge goal">Cel</span>' : ''}<b>${F.money(i.val)}</b><span class="u-c-dim u-flex">${J.chevS}</span></button></div>`).join('') || '<div class="para u-p8-0-10">Brak pozycji. Dodaj pierwszą przyciskiem „Dodaj aktywo lub zobowiązanie”.</div>';
     // Historia zmian z filtrem: „Wszystkie” albo jedna pozycja (wartość przed → po; dla zobowiązań spadek jest zielony).
     const fItem = W.hf !== 'all' ? its.find((i) => i.id === W.hf) : null;
     if (W.hf !== 'all' && !fItem) W.hf = 'all';
     const KIND = { upd: 'Aktualizacja', add: 'Dodano', del: 'Usunięto' };
-    const hfChips = `<div class="fhf" role="radiogroup" aria-label="Filtr historii wg pozycji">${[{ id: 'all', name: 'Wszystkie' }].concat(its).map((c) => `<button role="radio" aria-checked="${W.hf === c.id}" class="fhfc${W.hf === c.id ? ' on' : ''}" data-a="fwhf" data-v="${c.id}">${c.type ? `<span class="fdot" style="width:8px;height:8px;background:${c.type === 'a' ? 'var(--ok)' : 'var(--danger)'}"></span>` : ''}${esc(c.name)}</button>`).join('')}</div>`;
+    const hfChips = `<div class="fhf" role="radiogroup" aria-label="Filtr historii wg pozycji">${[{ id: 'all', name: 'Wszystkie' }].concat(its).map((c) => `<button role="radio" aria-checked="${W.hf === c.id}" class="fhfc${W.hf === c.id ? ' on' : ''}" data-a="fwhf" data-v="${c.id}">${c.type ? `<span class="fdot u-w8 u-h8" style="background:${c.type === 'a' ? 'var(--ok)' : 'var(--danger)'}"></span>` : ''}${esc(c.name)}</button>`).join('')}</div>`;
     const histFiltered = fItem ? F.itemHist(fItem).slice().reverse().map((h) => {
-      if (h.kind === 'ren') return `<div class="frow" style="min-height:56px"><span class="ft"><span>${esc(h.note)}</span><span>${esc(F.dlabelY(h.d))}</span></span></div>`;
+      if (h.kind === 'ren') return `<div class="frow u-minh56"><span class="ft"><span>${esc(h.note)}</span><span>${esc(F.dlabelY(h.d))}</span></span></div>`;
       const d = F.r2(h.to - h.from), good = fItem.type === 'a' ? d > 0 : d < 0;
-      return `<div class="frow" style="min-height:56px"><span class="ft"><span>${esc((KIND[h.kind] || 'Zmiana') + ': ' + F.money(h.from) + ' → ' + F.money(h.to))}</span><span>${esc(F.dlabelY(h.d))}</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><b style="font-family:var(--display);font-size:14px">${F.money(h.to)}</b><span style="font-size:12px;font-weight:600;color:${d === 0 ? 'var(--muted)' : good ? 'var(--ok)' : 'var(--danger)'}">${d === 0 ? 'bez zmian' : sign(d)}</span></span></div>`;
-    }).join('') || '<div class="para" style="padding:8px 0 12px">Brak zmian tej pozycji.</div>' : '';
-    const histRows = `<div style="font-size:12px;color:var(--muted);padding-bottom:6px">Filtr: ${fItem ? 'Zmiany pozycji: ' + esc(fItem.name) : 'Wszystkie zmiany majątku'}</div>${hfChips}` + (fItem ? histFiltered : (HA.map((h, i) => { const d = i === 0 ? null : F.r2(h.net - HA[i - 1].net); return { h, d }; }).reverse().map(({ h, d }) =>
-      `<div class="frow" style="min-height:56px"><span class="ft"><span>${esc(h.note)}</span><span>${esc(F.dlabelY(h.d))}</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><b style="font-family:var(--display);font-size:14px">${F.money(h.net)}</b><span style="font-size:12px;font-weight:600;color:${d === null || d === 0 ? 'var(--muted)' : d > 0 ? 'var(--ok)' : 'var(--danger)'}">${d === null ? 'start' : d === 0 ? 'bez zmian' : sign(d)}</span></span></div>`).join('') || '<div class="para" style="padding:8px 0 10px">Brak wpisów.</div>'));
+      return `<div class="frow u-minh56"><span class="ft"><span>${esc((KIND[h.kind] || 'Zmiana') + ': ' + F.money(h.from) + ' → ' + F.money(h.to))}</span><span>${esc(F.dlabelY(h.d))}</span></span><span class="u-flex u-col u-ai-flex-end u-gap2"><b class="u-ff-display u-fs14">${F.money(h.to)}</b><span class="u-fs12 u-fw600" style="color:${d === 0 ? 'var(--muted)' : good ? 'var(--ok)' : 'var(--danger)'}">${d === 0 ? 'bez zmian' : sign(d)}</span></span></div>`;
+    }).join('') || '<div class="para u-p8-0-12">Brak zmian tej pozycji.</div>' : '';
+    const histRows = `<div class="u-fs12 u-muted u-pb6">Filtr: ${fItem ? 'Zmiany pozycji: ' + esc(fItem.name) : 'Wszystkie zmiany majątku'}</div>${hfChips}` + (fItem ? histFiltered : (HA.map((h, i) => { const d = i === 0 ? null : F.r2(h.net - HA[i - 1].net); return { h, d }; }).reverse().map(({ h, d }) =>
+      `<div class="frow u-minh56"><span class="ft"><span>${esc(h.note)}</span><span>${esc(F.dlabelY(h.d))}</span></span><span class="u-flex u-col u-ai-flex-end u-gap2"><b class="u-ff-display u-fs14">${F.money(h.net)}</b><span class="u-fs12 u-fw600" style="color:${d === null || d === 0 ? 'var(--muted)' : d > 0 ? 'var(--ok)' : 'var(--danger)'}">${d === null ? 'start' : d === 0 ? 'bez zmian' : sign(d)}</span></span></div>`).join('') || '<div class="para u-p8-0-10">Brak wpisów.</div>'));
     // Okna: aktualizacja pozycji i nowa pozycja
     let modal = '';
     const ed = W.edit && its.find((i) => i.id === W.edit.id);
@@ -661,49 +661,49 @@
     } else if (ed && dbts.length > 1) {
       // v65 (RZ2): kilka wpisów na jedną osobę – kwotę zmienia się w Rozliczeniach
       modal = `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="Zaktualizuj: ${esc(ed.name)}">
-        <div style="font-family:var(--display);font-size:18px;font-weight:600">Zaktualizuj: ${esc(ed.name)}</div>
-        <div style="font-size:13px;color:var(--muted)">Obecna wartość: ${F.money(ed.val)}</div>
+        <div class="u-ff-display u-fs18 u-fw600">Zaktualizuj: ${esc(ed.name)}</div>
+        <div class="u-fs13 u-muted">Obecna wartość: ${F.money(ed.val)}</div>
         <div class="fnote">${esc('Na tę pozycję ' + C.plural(dbts.length, 'składa się', 'składają się', 'składa się') + ' ' + dbts.length + ' ' + C.plural(dbts.length, 'wpis', 'wpisy', 'wpisów') + ' w Rozliczeniach, dlatego kwotę zmienisz tam, osobno dla każdego wpisu.')}</div>
-        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fweditclose">Zamknij</button><button class="primary" style="height:48px;font-size:14px" data-a="fwgosettle">Przejdź do Rozliczeń</button></div>
-        <button class="btn-del" style="height:44px;font-size:14px" data-a="fwremove">Usuń pozycję</button></div></div>`;
+        <div class="u-flex u-gap10"><button class="btn-cancel small" data-a="fweditclose">Zamknij</button><button class="primary u-h48 u-fs14" data-a="fwgosettle">Przejdź do Rozliczeń</button></div>
+        <button class="btn-del u-h44 u-fs14" data-a="fwremove">Usuń pozycję</button></div></div>`;
     } else if (ed) {
       const one = dbts[0], nv = parseVal(W.edit.val), can = canEdit(ed, one, nv, W.edit.name);
       const pv = editPreview(its, ed, one, nv, W.edit.val);
       modal = `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="Zaktualizuj: ${esc(ed.name)}">
-        <div style="font-family:var(--display);font-size:18px;font-weight:600">Zaktualizuj: ${esc(ed.name)}</div>
-        <div style="font-size:13px;color:var(--muted)">Obecna wartość: ${F.money(ed.val)}</div>
-        <label class="ffield"><span style="font-size:13px;color:var(--muted)">Nazwa</span><input class="finput" type="text" maxlength="40" value="${esc(W.edit.name)}" data-in="fin-wrename" autocomplete="off"${one || /^dbt_/.test(ed.id) ? ' disabled' : ''}>${one || /^dbt_/.test(ed.id) ? '<span style="font-size:12px;color:var(--muted)">Nazwa pochodzi z Rozliczeń. Imię zmienisz we wpisie.</span>' : ''}</label>
+        <div class="u-ff-display u-fs18 u-fw600">Zaktualizuj: ${esc(ed.name)}</div>
+        <div class="u-fs13 u-muted">Obecna wartość: ${F.money(ed.val)}</div>
+        <label class="ffield"><span class="u-fs13 u-muted">Nazwa</span><input class="finput" type="text" maxlength="40" value="${esc(W.edit.name)}" data-in="fin-wrename" autocomplete="off"${one || /^dbt_/.test(ed.id) ? ' disabled' : ''}>${one || /^dbt_/.test(ed.id) ? '<span class="u-fs12 u-muted">Nazwa pochodzi z Rozliczeń. Imię zmienisz we wpisie.</span>' : ''}</label>
         ${one ? `<div class="fnote">${esc('Pozycja z Rozliczeń (jeden wpis: „' + (one.what || 'Bez opisu') + '”). Zmiana kwoty zmieni też ten wpis' + (one.due ? ' i jego zadanie w planie dnia' : '') + '.')}</div>` : ''}
         ${F.inCush(ed.id) ? '<div class="fnote">Ta pozycja jest składnikiem poduszki bezpieczeństwa – zmiana kwoty zaktualizuje też poduszkę.</div>' : ''}
         ${F.goalOf(ed.id) ? `<div class="fnote">${esc('Ta pozycja jest powiązana z celem „' + F.goalOf(ed.id).name + '” – zmiana kwoty zaktualizuje też cel.')}</div>` : ''}
-        <div style="font-size:13px;color:var(--muted);margin-bottom:-8px">Wartość</div>
-        <div style="display:flex;align-items:center;gap:8px"><input class="finput amt gold${fmtCls('fin-wedit', W.edit.val)}" type="text" inputmode="decimal" maxlength="12" aria-label="Nowa wartość w złotych" value="${esc(W.edit.val)}" data-in="fin-wedit" autocomplete="off"><span style="color:var(--muted)">zł</span></div>${fmtMsg('fin-wedit', W.edit.val)}
-        <div data-pv style="font-size:12px;line-height:1.4;color:var(--muted)">${esc(pv)}</div>
-        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fweditclose">Anuluj</button><button class="primary" style="height:48px;font-size:14px" data-a="fweditsave"${can ? '' : ' disabled'}>Zapisz aktualizację</button></div>
-        <button class="btn-del" style="height:44px;font-size:14px" data-a="fwremove">Usuń pozycję</button></div></div>`;
+        <div class="u-fs13 u-muted u-mb-n8">Wartość</div>
+        <div class="u-flex u-ai-center u-gap8"><input class="finput amt gold${fmtCls('fin-wedit', W.edit.val)}" type="text" inputmode="decimal" maxlength="12" aria-label="Nowa wartość w złotych" value="${esc(W.edit.val)}" data-in="fin-wedit" autocomplete="off"><span class="u-muted">zł</span></div>${fmtMsg('fin-wedit', W.edit.val)}
+        <div data-pv class="u-fs12 u-lh1_4 u-muted">${esc(pv)}</div>
+        <div class="u-flex u-gap10"><button class="btn-cancel small" data-a="fweditclose">Anuluj</button><button class="primary u-h48 u-fs14" data-a="fweditsave"${can ? '' : ' disabled'}>Zapisz aktualizację</button></div>
+        <button class="btn-del u-h44 u-fs14" data-a="fwremove">Usuń pozycję</button></div></div>`;
     } else if (W.add) {
       const ad = W.add, av = parseVal(ad.val), can = String(ad.name).trim() && av !== null;
       modal = `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="Nowa pozycja">
-        <div style="font-family:var(--display);font-size:18px;font-weight:600">Nowa pozycja</div>
+        <div class="u-ff-display u-fs18 u-fw600">Nowa pozycja</div>
         <div class="seg small gold" role="radiogroup" aria-label="Rodzaj pozycji">${[['a', 'Aktywo'], ['l', 'Zobowiązanie']].map(([t, l]) => `<button role="radio" class="${ad.type === t ? 'on' : ''}" aria-checked="${ad.type === t}" data-a="fwaddtype" data-v="${t}">${l}</button>`).join('')}</div>
         <input class="finput" type="text" maxlength="40" aria-label="Nazwa pozycji" placeholder="Nazwa, np. Lokata" value="${esc(ad.name)}" data-in="fin-wname" autocomplete="off">
-        <div style="display:flex;align-items:center;gap:8px"><input class="finput amt${fmtCls('fin-wval', ad.val)}" type="text" inputmode="decimal" maxlength="12" aria-label="Wartość w złotych" placeholder="Wartość" value="${esc(ad.val)}" data-in="fin-wval" autocomplete="off"><span style="color:var(--muted)">zł</span></div>${fmtMsg('fin-wval', ad.val)}
-        <div style="font-size:12px;line-height:1.4;color:var(--muted)">Dodanie pozycji zapisze nowy punkt w historii majątku.</div>
-        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fwaddclose">Anuluj</button><button class="primary" style="height:48px;font-size:14px" data-a="fwaddsave"${can ? '' : ' disabled'}>Dodaj pozycję</button></div></div></div>`;
+        <div class="u-flex u-ai-center u-gap8"><input class="finput amt${fmtCls('fin-wval', ad.val)}" type="text" inputmode="decimal" maxlength="12" aria-label="Wartość w złotych" placeholder="Wartość" value="${esc(ad.val)}" data-in="fin-wval" autocomplete="off"><span class="u-muted">zł</span></div>${fmtMsg('fin-wval', ad.val)}
+        <div class="u-fs12 u-lh1_4 u-muted">Dodanie pozycji zapisze nowy punkt w historii majątku.</div>
+        <div class="u-flex u-gap10"><button class="btn-cancel small" data-a="fwaddclose">Anuluj</button><button class="primary u-h48 u-fs14" data-a="fwaddsave"${can ? '' : ' disabled'}>Dodaj pozycję</button></div></div></div>`;
     }
-    return `<main class="screen" style="position:relative">${topbar('Majątek')}
+    return `<main class="screen u-rel">${topbar('Majątek')}
       <div class="dscroll" data-scroll="fin-worth">
         <span id="fw-help" hidden>Przeciągnij albo użyj strzałek w górę i w dół, aby zmienić kolejność pozycji.</span>
         <div class="dcard gold">
           <div class="eyebrow">Majątek netto</div>
-          <div class="fbig" style="font-size:32px;${net < 0 ? 'color:var(--danger)' : ''}">${F.money(net)}</div>
-          <div style="font-size:13px;color:${dl > 0 ? 'var(--ok)' : dl < 0 ? 'var(--danger)' : 'var(--muted)'}">${prev ? esc(sign(dl) + ' od poprzedniej aktualizacji (' + F.dlabelY(prev.d) + ')') : last ? 'pierwszy wpis w historii' : 'brak wpisów'}</div>
-          <div class="f2"><div><span>Aktywa</span><b style="color:var(--ok)">${F.money(F.sumType('a'))}</b></div><div><span>Zobowiązania</span><b style="color:var(--danger)">${F.money(F.sumType('l'))}</b></div></div>
+          <div class="fbig u-fs32" style="${net < 0 ? 'color:var(--danger)' : ''}">${F.money(net)}</div>
+          <div class="u-fs13" style="color:${dl > 0 ? 'var(--ok)' : dl < 0 ? 'var(--danger)' : 'var(--muted)'}">${prev ? esc(sign(dl) + ' od poprzedniej aktualizacji (' + F.dlabelY(prev.d) + ')') : last ? 'pierwszy wpis w historii' : 'brak wpisów'}</div>
+          <div class="f2"><div><span>Aktywa</span><b class="u-c-ok">${F.money(F.sumType('a'))}</b></div><div><span>Zobowiązania</span><b class="u-c-danger">${F.money(F.sumType('l'))}</b></div></div>
         </div>
-        <div class="dcard" style="gap:4px"><div class="dhead" style="min-height:0"><div class="eyebrow">Historia majątku</div><div style="font-size:12px;color:var(--muted)">${H.length > 1 ? 'od ' + esc(F.dlabelY(H[0].d)) + ' · ' + esc(sign(F.r2(last.net - H[0].net))) : H.length ? 'jeden punkt' : ''}</div></div>${chart}</div>
-        <button class="primary" style="flex:none" data-a="fwaddopen">${J.plusL}<span>Dodaj aktywo lub zobowiązanie</span></button>
-        ${sec('a', 'Aktywa', `<b style="font-size:13px;color:var(--ok)">${F.money(F.sumType('a'))}</b>`, rowsOf('a'))}
-        ${sec('l', 'Zobowiązania', `<b style="font-size:13px;color:var(--danger)">${F.money(F.sumType('l'))}</b>`, rowsOf('l'))}
+        <div class="dcard u-gap4"><div class="dhead u-minh0"><div class="eyebrow">Historia majątku</div><div class="u-fs12 u-muted">${H.length > 1 ? 'od ' + esc(F.dlabelY(H[0].d)) + ' · ' + esc(sign(F.r2(last.net - H[0].net))) : H.length ? 'jeden punkt' : ''}</div></div>${chart}</div>
+        <button class="primary u-f-none" data-a="fwaddopen">${J.plusL}<span>Dodaj aktywo lub zobowiązanie</span></button>
+        ${sec('a', 'Aktywa', `<b class="u-fs13 u-c-ok">${F.money(F.sumType('a'))}</b>`, rowsOf('a'))}
+        ${sec('l', 'Zobowiązania', `<b class="u-fs13 u-c-danger">${F.money(F.sumType('l'))}</b>`, rowsOf('l'))}
         ${sec('h', 'Historia zmian', '', histRows)}
       </div>${modal}</main>`;
   }
@@ -732,37 +732,37 @@
     const rows = comps.map((x) => {
       const part = tg * x.k.pct / 100, self = part > 0 ? x.a.val / part * 100 : 0, tot = tg > 0 ? x.a.val / tg * 100 : 0, bc = self >= 100 ? 'var(--ok)' : 'var(--accent)';
       return `<button class="fcomp" data-a="fcedit" data-id="${x.k.id}" aria-label="${esc(x.a.name + ': ' + F.money(x.a.val) + ', udział ' + pf(x.k.pct))}">
-        <span style="display:flex;align-items:baseline;gap:10px"><span style="flex:1;min-width:0;font-size:15px;font-weight:500;word-break:break-word">${esc(x.a.name)}</span><b style="font-family:var(--display);font-size:16px">${F.money(x.a.val)}</b></span>
+        <span class="u-flex u-ai-baseline u-gap10"><span class="u-f-1 u-minw0 u-fs15 u-fw500 u-break">${esc(x.a.name)}</span><b class="u-ff-display u-fs16">${F.money(x.a.val)}</b></span>
         <span class="fprog small"><span style="width:${Math.min(100, Math.round(self))}%;background:${bc}"></span></span>
-        <span style="font-size:12px;color:var(--muted)">Składnik: <b style="color:${bc}">${pf(self)}</b> z ${F.money(part)} (${pf(x.k.pct)} poduszki)</span>
-        <span style="font-size:12px;color:var(--muted)">W całej poduszce: <b style="color:var(--text)">${pf(tot)}</b> celu</span></button>`;
+        <span class="u-fs12 u-muted">Składnik: <b style="color:${bc}">${pf(self)}</b> z ${F.money(part)} (${pf(x.k.pct)} poduszki)</span>
+        <span class="u-fs12 u-muted">W całej poduszce: <b class="u-c-text">${pf(tot)}</b> celu</span></button>`;
     }).join('');
     const D = U.cush.dlg;
     let modal = '';
     if (D) {
       const num = (t) => F.parseStrict(t);
-      const btns = (ok, label, act) => `<div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fcclose">Anuluj</button><button class="primary${ok ? '' : ' dim'}" style="height:48px;font-size:14px" data-a="${act}">${label}</button></div>`;
-      const field = (lab, key, val, mode, ph) => `<label class="ffield"><span style="font-size:13px;color:var(--muted)">${lab}</span><input class="finput amt${fmtCls('fin-c' + key, val)}" type="text" inputmode="${mode}" maxlength="${key === 'n' ? 3 : key === 'pct' ? 5 : 12}" value="${esc(val)}" placeholder="${ph || ''}" data-in="fin-c${key}" autocomplete="off">${fmtMsg('fin-c' + key, val)}</label>`;
+      const btns = (ok, label, act) => `<div class="u-flex u-gap10"><button class="btn-cancel small" data-a="fcclose">Anuluj</button><button class="primary${ok ? '' : ' dim'} u-h48 u-fs14" data-a="${act}">${label}</button></div>`;
+      const field = (lab, key, val, mode, ph) => `<label class="ffield"><span class="u-fs13 u-muted">${lab}</span><input class="finput amt${fmtCls('fin-c' + key, val)}" type="text" inputmode="${mode}" maxlength="${key === 'n' ? 3 : key === 'pct' ? 5 : 12}" value="${esc(val)}" placeholder="${ph || ''}" data-in="fin-c${key}" autocomplete="off">${fmtMsg('fin-c' + key, val)}</label>`;
       if (D.t === 'goal') {
         const m = num(D.m), n = parseInt(D.n, 10), ok = m > 0 && n >= 1 && n <= 120;
-        modal = `<div class="modal-wrap"><div class="modal" style="border-color:var(--line-2)" role="dialog" aria-modal="true" aria-label="Cel poduszki">
-          <div style="font-family:var(--display);font-size:18px;font-weight:600">Cel poduszki</div>
+        modal = `<div class="modal-wrap"><div class="modal u-bc-line-2" role="dialog" aria-modal="true" aria-label="Cel poduszki">
+          <div class="u-ff-display u-fs18 u-fw600">Cel poduszki</div>
           ${field('Kwota miesięczna (zł)', 'm', D.m, 'decimal', 'np. 7000')}
           ${field('Na ile miesięcy ma wystarczyć', 'n', D.n, 'numeric', '6')}
-          <div data-cpv style="font-size:14px;line-height:1.4">${ok ? 'Kwota docelowa: ' + F.money(F.r2(m * n)) : (fmtBad('fin-cm', D.m) ? '' : 'Podaj kwotę miesięczną i liczbę miesięcy (1–120).')}</div>
+          <div data-cpv class="u-fs14 u-lh1_4">${ok ? 'Kwota docelowa: ' + F.money(F.r2(m * n)) : (fmtBad('fin-cm', D.m) ? '' : 'Podaj kwotę miesięczną i liczbę miesięcy (1–120).')}</div>
           ${btns(ok, 'Zapisz cel', 'fcgoalsave')}</div></div>`;
       } else if (D.t === 'new' || D.t === 'link') {
         const pv = cushPrev(D), ok = pv.ok, free = F.items().filter((i) => i.type === 'a' && !F.inCush(i.id) && !F.goalOf(i.id));
         modal = `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="${D.t === 'new' ? 'Nowy składnik' : 'Składnik z Aktywów'}">
-          <div style="font-family:var(--display);font-size:18px;font-weight:600">${D.t === 'new' ? 'Nowy składnik' : 'Składnik z Aktywów'}</div>
+          <div class="u-ff-display u-fs18 u-fw600">${D.t === 'new' ? 'Nowy składnik' : 'Składnik z Aktywów'}</div>
           ${D.t === 'new' ? `<input class="finput" type="text" maxlength="40" aria-label="Nazwa składnika" placeholder="Nazwa, np. Lokata awaryjna" value="${esc(D.name || '')}" data-in="fin-cname" autocomplete="off">
-            <div style="display:flex;align-items:center;gap:8px"><input class="finput amt${fmtCls('fin-camt', D.amt)}" type="text" inputmode="decimal" maxlength="12" aria-label="Kwota w złotych" placeholder="Kwota" value="${esc(D.amt || '')}" data-in="fin-camt" autocomplete="off"><span style="color:var(--muted)">zł</span></div>${fmtMsg('fin-camt', D.amt)}
-            <div style="font-size:12px;line-height:1.4;color:var(--muted)">Składnik zostanie też dodany do Aktywów w Majątku.</div>`
-          : `<div style="font-size:13px;color:var(--muted)">Wybierz aktywo z Majątku:</div>
-            ${free.length ? `<div class="flinkl" role="radiogroup" aria-label="Aktywa">${free.map((a) => `<button role="radio" aria-checked="${D.aid === a.id}" class="fchip${D.aid === a.id ? ' on' : ''}" style="width:100%;justify-content:space-between;border-radius:12px" data-a="fcpick" data-v="${a.id}"><span>${esc(a.name)}</span><b>${F.money(a.val)}</b></button>`).join('')}</div>`
-              : '<div style="font-size:14px;color:var(--danger)">Wszystkie aktywa są już składnikami poduszki.</div>'}`}
+            <div class="u-flex u-ai-center u-gap8"><input class="finput amt${fmtCls('fin-camt', D.amt)}" type="text" inputmode="decimal" maxlength="12" aria-label="Kwota w złotych" placeholder="Kwota" value="${esc(D.amt || '')}" data-in="fin-camt" autocomplete="off"><span class="u-muted">zł</span></div>${fmtMsg('fin-camt', D.amt)}
+            <div class="u-fs12 u-lh1_4 u-muted">Składnik zostanie też dodany do Aktywów w Majątku.</div>`
+          : `<div class="u-fs13 u-muted">Wybierz aktywo z Majątku:</div>
+            ${free.length ? `<div class="flinkl" role="radiogroup" aria-label="Aktywa">${free.map((a) => `<button role="radio" aria-checked="${D.aid === a.id}" class="fchip${D.aid === a.id ? ' on' : ''} u-w-full u-jc-space-between u-br12" data-a="fcpick" data-v="${a.id}"><span>${esc(a.name)}</span><b>${F.money(a.val)}</b></button>`).join('')}</div>`
+              : '<div class="u-fs14 u-c-danger">Wszystkie aktywa są już składnikami poduszki.</div>'}`}
           ${field('Udział w poduszce (%)', 'pct', D.pct, 'decimal')}
-          <div data-cpv style="font-size:12px;line-height:1.4;color:var(--muted)">${esc(pv.text)}</div>
+          <div data-cpv class="u-fs12 u-lh1_4 u-muted">${esc(pv.text)}</div>
           ${btns(ok, 'Dodaj składnik', 'fcaddsave')}</div></div>`;
       } else if (D.t === 'edit') {
         const x = comps.find((y) => y.k.id === D.kid);
@@ -770,37 +770,37 @@
         else {
           const pv = cushPrev(D), ok = pv.ok;
           modal = `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(x.a.name)}">
-            <div style="font-family:var(--display);font-size:18px;font-weight:600">${esc(x.a.name)}</div>
-            <div style="font-size:13px;color:var(--muted)">Obecna kwota: ${F.money(x.a.val)}</div>
-            <div style="display:flex;align-items:center;gap:8px"><input class="finput amt${fmtCls('fin-camt', D.amt)}" type="text" inputmode="decimal" maxlength="12" aria-label="Nowa kwota w złotych" value="${esc(D.amt)}" data-in="fin-camt" autocomplete="off"><span style="color:var(--muted)">zł</span></div>${fmtMsg('fin-camt', D.amt)}
+            <div class="u-ff-display u-fs18 u-fw600">${esc(x.a.name)}</div>
+            <div class="u-fs13 u-muted">Obecna kwota: ${F.money(x.a.val)}</div>
+            <div class="u-flex u-ai-center u-gap8"><input class="finput amt${fmtCls('fin-camt', D.amt)}" type="text" inputmode="decimal" maxlength="12" aria-label="Nowa kwota w złotych" value="${esc(D.amt)}" data-in="fin-camt" autocomplete="off"><span class="u-muted">zł</span></div>${fmtMsg('fin-camt', D.amt)}
             ${field('Udział w poduszce (%)', 'pct', D.pct, 'decimal')}
-            <div data-cpv style="font-size:12px;line-height:1.4;color:var(--muted)">${esc(pv.text)}</div>
+            <div data-cpv class="u-fs12 u-lh1_4 u-muted">${esc(pv.text)}</div>
             ${btns(ok, 'Zapisz składnik', 'fceditsave')}
-            <button class="btn-del" style="height:44px;font-size:14px" data-a="fcremove">Usuń z poduszki</button>
-            <div style="font-size:12px;line-height:1.4;color:var(--muted)">Aktywo zostaje w Majątku – znika tylko z poduszki.</div></div></div>`;
+            <button class="btn-del u-h44 u-fs14" data-a="fcremove">Usuń z poduszki</button>
+            <div class="u-fs12 u-lh1_4 u-muted">Aktywo zostaje w Majątku – znika tylko z poduszki.</div></div></div>`;
         }
       }
     }
-    return `<main class="screen" style="position:relative">${topbar('Poduszka bezpieczeństwa')}
+    return `<main class="screen u-rel">${topbar('Poduszka bezpieczeństwa')}
       <div class="dscroll" data-scroll="fin-cush">
-        <div class="dcard" style="border-color:#1F4A57;gap:6px">
-          <div class="dhead" style="min-height:0"><div class="eyebrow">Cel poduszki</div><button class="btn-cancel small" style="height:44px;font-size:13px;padding:0 14px" data-a="fcgoal">Zmień cel</button></div>
-          <div class="fbig" style="color:var(--accent)">${F.money(tg)}</div>
-          <div style="font-size:13px;color:var(--muted)">${c.monthly > 0 ? F.money(c.monthly) + ' miesięcznie × ' + c.months + ' ' + C.plural(c.months, 'miesiąc', 'miesiące', 'miesięcy') : 'Ustaw kwotę miesięcznych wydatków i liczbę miesięcy.'}</div>
+        <div class="dcard u-bc-1f4a57 u-gap6">
+          <div class="dhead u-minh0"><div class="eyebrow">Cel poduszki</div><button class="btn-cancel small u-h44 u-fs13 u-p0-14" data-a="fcgoal">Zmień cel</button></div>
+          <div class="fbig u-c-accent">${F.money(tg)}</div>
+          <div class="u-fs13 u-muted">${c.monthly > 0 ? F.money(c.monthly) + ' miesięcznie × ' + c.months + ' ' + C.plural(c.months, 'miesiąc', 'miesiące', 'miesięcy') : 'Ustaw kwotę miesięcznych wydatków i liczbę miesięcy.'}</div>
         </div>
         <div class="dcard">
-          <div class="dhead" style="min-height:0;align-items:baseline"><div class="eyebrow">Realizacja</div><div style="font-family:var(--display);font-size:26px;font-weight:700;color:${col}">${pf(done)}</div></div>
+          <div class="dhead u-minh0 u-ai-baseline"><div class="eyebrow">Realizacja</div><div class="u-ff-display u-fs26 u-fw700" style="color:${col}">${pf(done)}</div></div>
           <div class="fprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(done)}" aria-label="Realizacja poduszki bezpieczeństwa"><span style="width:${Math.min(100, Math.round(done))}%;background:${col}"></span></div>
-          <div style="font-size:14px">${F.money(sm)} z ${F.money(tg)}</div>
-          <div style="font-size:13px;color:${full ? 'var(--ok)' : '#F2D9A0'}">${tg <= 0 ? 'Ustaw cel, aby policzyć realizację.' : full ? (gap < 0 ? 'Cel osiągnięty – nadwyżka ' + F.money(-gap) : 'Cel osiągnięty') : 'Brakuje ' + F.money(gap)}</div>
-          <div style="font-size:13px;color:var(--muted)">Obecnie wystarczy na ${String(Math.round(cover * 10) / 10).replace('.', ',')} mies. wydatków</div>
+          <div class="u-fs14">${F.money(sm)} z ${F.money(tg)}</div>
+          <div class="u-fs13" style="color:${full ? 'var(--ok)' : '#F2D9A0'}">${tg <= 0 ? 'Ustaw cel, aby policzyć realizację.' : full ? (gap < 0 ? 'Cel osiągnięty – nadwyżka ' + F.money(-gap) : 'Cel osiągnięty') : 'Brakuje ' + F.money(gap)}</div>
+          <div class="u-fs13 u-muted">Obecnie wystarczy na ${String(Math.round(cover * 10) / 10).replace('.', ',')} mies. wydatków</div>
         </div>
-        <div class="dcard tight" style="padding-bottom:6px">
-          <div class="dhead"><div class="eyebrow">Składniki</div><div style="font-size:12px;font-weight:600;color:${sp === 100 ? 'var(--ok)' : 'var(--gold)'}">${comps.length ? 'Udziały: ' + pf(sp) + (sp === 100 ? '' : sp < 100 ? ' (brakuje ' + pf(100 - sp) + ')' : ' (za dużo o ' + pf(sp - 100) + ')') : ''}</div></div>
-          <div style="font-size:12px;line-height:1.4;color:var(--muted);padding-bottom:6px">Każdy składnik to pozycja z Aktywów w Majątku – kwoty zmieniają się w obu miejscach.</div>
-          ${rows || '<div class="para" style="padding:8px 0 14px;font-size:14px">Brak składników. Dodaj pierwszy poniżej.</div>'}
+        <div class="dcard tight u-pb6">
+          <div class="dhead"><div class="eyebrow">Składniki</div><div class="u-fs12 u-fw600" style="color:${sp === 100 ? 'var(--ok)' : 'var(--gold)'}">${comps.length ? 'Udziały: ' + pf(sp) + (sp === 100 ? '' : sp < 100 ? ' (brakuje ' + pf(100 - sp) + ')' : ' (za dużo o ' + pf(sp - 100) + ')') : ''}</div></div>
+          <div class="u-fs12 u-lh1_4 u-muted u-pb6">Każdy składnik to pozycja z Aktywów w Majątku – kwoty zmieniają się w obu miejscach.</div>
+          ${rows || '<div class="para u-p8-0-14 u-fs14">Brak składników. Dodaj pierwszy poniżej.</div>'}
         </div>
-        <button class="primary" style="flex:none" data-a="fcnew">${J.plusL}<span>Dodaj składnik</span></button>
+        <button class="primary u-f-none" data-a="fcnew">${J.plusL}<span>Dodaj składnik</span></button>
         <button class="fsecbtn" data-a="fclink">${J.trend}<span>Dodaj składnik z Aktywów</span></button>
       </div>${modal}</main>`;
   }
@@ -830,25 +830,25 @@
       notes.push(paid + ' ' + f[0] + ' z tego aktywa ' + f[1] + ' z dopiskiem „aktywo usunięte”, bez zwrotu kwoty.');
     }
     const tail = 'W historii majątku pojawi się wpis „Usunięto pozycję”. Tej operacji nie da się cofnąć.';
-    const txt = (t) => `<div style="font-size:13px;line-height:1.45;color:var(--text-2)">${esc(t)}</div>`;
+    const txt = (t) => `<div class="u-fs13 u-lh1_45 u-c-text-2">${esc(t)}</div>`;
     const body = notes.length
       ? txt('Skutki usunięcia:') + notes.map((n) => `<div class="fnote">${esc(n)}</div>`).join('') + txt(tail)
       : txt((ed.type === 'a' ? 'Pozycja nie jest składnikiem poduszki, nie ma powiązań ROI ani celu i nie zapłacono z niej żadnych wydatków. ' : '') + tail);
     return `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="Usunąć pozycję?">
-        <div style="font-family:var(--display);font-size:18px;font-weight:600">${esc('Usunąć pozycję „' + ed.name + '”?')}</div>
-        <div style="font-size:13px;color:var(--muted)">Wartość: ${F.money(ed.val)}</div>
+        <div class="u-ff-display u-fs18 u-fw600">${esc('Usunąć pozycję „' + ed.name + '”?')}</div>
+        <div class="u-fs13 u-muted">Wartość: ${F.money(ed.val)}</div>
         ${body}
-        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fweditclose">Anuluj</button><button class="btn-del" style="flex:1;height:48px;font-size:15px" data-a="fwremoveitem">Usuń pozycję</button></div></div></div>`;
+        <div class="u-flex u-gap10"><button class="btn-cancel small" data-a="fweditclose">Anuluj</button><button class="btn-del u-f-1 u-h48 u-fs15" data-a="fwremoveitem">Usuń pozycję</button></div></div></div>`;
   }
   function removeOwedDialog(ed, list) {
     const who = list[0].who, tasks = window.Core ? window.Core.all().filter((t) => list.some((e) => e.id === t.debt)).length : 0;
     const total = F.r2(list.reduce((a, e) => a + e.amt, 0));
-    const line = (k, v, st) => `<div><span>${k}</span><span style="text-align:right${st || ''}">${v}</span></div>`;
+    const line = (k, v, cls) => `<div><span>${k}</span><span class="u-ta-right${cls || ''}">${v}</span></div>`;
     return `<div class="modal-wrap"><div class="modal gold" role="dialog" aria-modal="true" aria-label="Usunąć zobowiązania?">
-        <div style="font-family:var(--display);font-size:18px;font-weight:600">${esc('Usunąć zobowiązania wobec: ' + who + '?')}</div>
-        <div class="sxpbox">${list.map((e) => line(esc(e.what || 'Bez opisu'), F.money(e.amt))).join('')}${line('Razem', '<b>' + F.money(total) + '</b>', ';color:#FF9C8A')}</div>
-        <div style="font-size:13px;line-height:1.45;color:var(--text-2)">${esc('Z Rozliczeń znikną wszystkie wpisy wobec tej osoby' + (tasks ? ', z planu dnia – ich zadania (' + tasks + ')' : '') + ', a z Majątku – ta pozycja. Wydatek nie powstanie. Tej operacji nie da się cofnąć.')}</div>
-        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fweditclose">Anuluj</button><button class="btn-del" style="flex:1;height:48px;font-size:15px" data-a="fwremoveyes">Usuń wszystko</button></div></div></div>`;
+        <div class="u-ff-display u-fs18 u-fw600">${esc('Usunąć zobowiązania wobec: ' + who + '?')}</div>
+        <div class="sxpbox">${list.map((e) => line(esc(e.what || 'Bez opisu'), F.money(e.amt))).join('')}${line('Razem', '<b>' + F.money(total) + '</b>', ' u-c-ff9c8a')}</div>
+        <div class="u-fs13 u-lh1_45 u-c-text-2">${esc('Z Rozliczeń znikną wszystkie wpisy wobec tej osoby' + (tasks ? ', z planu dnia – ich zadania (' + tasks + ')' : '') + ', a z Majątku – ta pozycja. Wydatek nie powstanie. Tej operacji nie da się cofnąć.')}</div>
+        <div class="u-flex u-gap10"><button class="btn-cancel small" data-a="fweditclose">Anuluj</button><button class="btn-del u-f-1 u-h48 u-fs15" data-a="fwremoveyes">Usuń wszystko</button></div></div></div>`;
   }
   const parseVal = (t) => F.parseStrict(t);   // v68 (N8): ścisły zapis kwot (Majątek, ROI)
 
@@ -871,39 +871,39 @@
       const ad = R.add, can = F.parseAmt(ad.amt) > 0 && !!ad.cat, ed = !!ad.id;
       if (!ad.date) ad.date = addDate;   // v28: data z kalendarza (domyślnie dziś / ostatni dzień oglądanego okresu)
       modal = `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true" aria-label="${ed ? 'Edytuj przychód' : 'Nowy przychód'}">
-        <div style="font-family:var(--display);font-size:18px;font-weight:600">${ed ? 'Edytuj przychód' : 'Nowy przychód'}</div>
-        <div class="ffield" style="gap:6px"><span class="eyebrow">Data</span>${A.dateBtn(ad.date, 'frdate', '', 'Data przychodu')}</div>
+        <div class="u-ff-display u-fs18 u-fw600">${ed ? 'Edytuj przychód' : 'Nowy przychód'}</div>
+        <div class="ffield u-gap6"><span class="eyebrow">Data</span>${A.dateBtn(ad.date, 'frdate', '', 'Data przychodu')}</div>
         <div class="fchips" role="radiogroup" aria-label="Kategoria przychodu">${F.ICATS.map((c) => `<button role="radio" class="fchip${ad.cat === c.id ? ' on' : ''}" aria-checked="${ad.cat === c.id}" data-a="fraddcat" data-v="${c.id}">${dot(c.color)}${esc(c.name)}</button>`).join('')}</div>
         <input class="finput" type="text" maxlength="60" aria-label="Opis przychodu" placeholder="Opis (opcjonalnie)" value="${esc(ad.desc)}" data-in="fin-idesc" autocomplete="off">
-        <div style="display:flex;align-items:center;gap:8px"><input class="finput amt${fmtCls('fin-iamt', ad.amt)}" type="text" inputmode="decimal" maxlength="10" aria-label="Kwota przychodu" placeholder="Kwota" value="${esc(ad.amt)}" data-in="fin-iamt" autocomplete="off"><span style="color:var(--muted)">zł</span></div>${fmtMsg('fin-iamt', ad.amt)}
-        <div style="font-size:12px;line-height:1.4;color:${ad.err ? 'var(--danger)' : 'var(--muted)'}">${ad.err ? (ad.dateErr ? 'Podaj poprawną datę (od 01.01.2000 do dziś).' : fmtBad('fin-iamt', ad.amt) ? esc(fmtText('fin-iamt')) : 'Wybierz kategorię i wpisz kwotę.') : ed ? 'Zmiana daty może przenieść przychód do innego okresu.' : 'Wynik za wybrany okres przeliczy się od razu.'}</div>
-        <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="fraddclose">Anuluj</button><button class="primary${can ? '' : ' dim'}" style="height:48px;font-size:14px" data-a="fraddsave">${ed ? 'Zapisz zmiany' : 'Dodaj przychód'}</button></div></div></div>`;
+        <div class="u-flex u-ai-center u-gap8"><input class="finput amt${fmtCls('fin-iamt', ad.amt)}" type="text" inputmode="decimal" maxlength="10" aria-label="Kwota przychodu" placeholder="Kwota" value="${esc(ad.amt)}" data-in="fin-iamt" autocomplete="off"><span class="u-muted">zł</span></div>${fmtMsg('fin-iamt', ad.amt)}
+        <div class="u-fs12 u-lh1_4" style="color:${ad.err ? 'var(--danger)' : 'var(--muted)'}">${ad.err ? (ad.dateErr ? 'Podaj poprawną datę (od 01.01.2000 do dziś).' : fmtBad('fin-iamt', ad.amt) ? esc(fmtText('fin-iamt')) : 'Wybierz kategorię i wpisz kwotę.') : ed ? 'Zmiana daty może przenieść przychód do innego okresu.' : 'Wynik za wybrany okres przeliczy się od razu.'}</div>
+        <div class="u-flex u-gap10"><button class="btn-cancel small" data-a="fraddclose">Anuluj</button><button class="primary${can ? '' : ' dim'} u-h48 u-fs14" data-a="fraddsave">${ed ? 'Zapisz zmiany' : 'Dodaj przychód'}</button></div></div></div>`;
     }
-    return `<main class="screen" style="position:relative">${topbar('Wynik finansowy')}
+    return `<main class="screen u-rel">${topbar('Wynik finansowy')}
       <div class="dscroll" data-scroll="fin-result">
         ${seg([['month', 'Miesiąc'], ['year', 'Rok'], ['range', 'Zakres']], R.period, 'frperiod')}
-        ${R.period !== 'range' ? `<div class="dcard" style="padding:4px 6px"><div class="navrow">
+        ${R.period !== 'range' ? `<div class="dcard u-p4-6"><div class="navrow">
             <button class="iconbtn soft" data-a="frnav" data-d="-1" aria-label="Poprzedni okres">${I.prev}</button>
             <div class="big">${esc(title)}</div>
             <button class="iconbtn soft" data-a="frnav" data-d="1" aria-label="Następny okres"${nextOff ? ' disabled' : ''}>${I.next}</button></div></div>`
           : rangeBtns(R.from, R.to, 'rfrom', 'rto')}
-        <div class="dcard gold" style="gap:8px">
+        <div class="dcard gold u-gap8">
           <div class="eyebrow">${cardLabel}</div>
-          <div class="fline"><span>Przychody</span><b style="color:var(--ok)">${F.money(r.inc)}</b></div>
-          <div class="fline"><span>− Wydatki</span><b style="color:var(--danger)">${F.money(r.exp)}</b></div>
-          <div style="height:1px;background:var(--line-2)"></div>
-          <div class="fline"><span style="font-weight:600;color:var(--text)">= Wynik</span><b style="font-size:28px;font-weight:700;color:${r.res >= 0 ? 'var(--ok)' : 'var(--danger)'}">${esc(F.signed(r.res))}</b></div>
-          <div style="font-size:12px;color:var(--muted)">${r.inc > 0 ? (r.res >= 0 ? 'Odkładasz ' + Math.round(100 * r.res / r.inc) + '% przychodów.' : 'Wydatki przekraczają przychody o ' + F.money(-r.res) + '.') : 'Brak przychodów w tym okresie.'}</div>
+          <div class="fline"><span>Przychody</span><b class="u-c-ok">${F.money(r.inc)}</b></div>
+          <div class="fline"><span>− Wydatki</span><b class="u-c-danger">${F.money(r.exp)}</b></div>
+          <div class="u-h1 u-bg-line-2"></div>
+          <div class="fline"><span class="u-fw600 u-c-text">= Wynik</span><b class="u-fs28 u-fw700" style="color:${r.res >= 0 ? 'var(--ok)' : 'var(--danger)'}">${esc(F.signed(r.res))}</b></div>
+          <div class="u-fs12 u-muted">${r.inc > 0 ? (r.res >= 0 ? 'Odkładasz ' + Math.round(100 * r.res / r.inc) + '% przychodów.' : 'Wydatki przekraczają przychody o ' + F.money(-r.res) + '.') : 'Brak przychodów w tym okresie.'}</div>
           <button class="frcatlink" data-a="frcat">Zobacz podział wydatków →</button>
         </div>
         ${okbox(R.msg, R.undo ? 'frundo' : '')}
-        <div class="dcard" style="padding:12px 14px 8px 14px;gap:4px">
-          <button class="fsec" data-a="frinc" aria-expanded="${R.incOpen}"><span class="eyebrow" style="flex:1">Przychody</span><b style="font-size:13px;color:var(--ok)">${F.money(r.inc)}</b><span class="frot${R.incOpen ? ' up' : ''}">${J.down}</span></button>
+        <div class="dcard u-p12-14-8-14 u-gap4">
+          <button class="fsec" data-a="frinc" aria-expanded="${R.incOpen}"><span class="eyebrow u-f-1">Przychody</span><b class="u-fs13 u-c-ok">${F.money(r.inc)}</b><span class="frot${R.incOpen ? ' up' : ''}">${J.down}</span></button>
           ${R.incOpen ? (groups.length ? groups.map((g) => `<div class="fgroup">
-              <div class="fghead">${dot(g.c.color)}<span style="flex:1;min-width:0">${esc(g.c.name)}</span><b>${F.money(F.sum(g.es))}</b></div>
-              ${g.es.map((e) => `<div class="frow" style="border-top:none;padding-left:20px"><button class="fedit" data-a="fredit" data-id="${e.id}" aria-label="${esc('Edytuj przychód: ' + (e.desc || g.c.name) + ', ' + F.money(e.amt))}"><span class="ft"><span>${esc(e.desc || g.c.name)}</span><span>${esc(dl(e.date))}</span></span><span style="font-size:14px">${F.money(e.amt)}</span></button><button class="iconbtn soft" data-a="frdel" data-id="${e.id}" aria-label="${esc('Usuń przychód: ' + (e.desc || g.c.name) + ', ' + F.money(e.amt))}">${J.x}</button></div>`).join('')}</div>`).join('')
-            : '<div class="para" style="padding:8px 0">Brak przychodów w tym okresie.</div>') : ''}
-          <button class="primary" style="flex:none;height:48px;font-size:15px;margin-top:6px" data-a="fraddopen">${J.plus}<span>Dodaj przychód</span></button>
+              <div class="fghead">${dot(g.c.color)}<span class="u-f-1 u-minw0">${esc(g.c.name)}</span><b>${F.money(F.sum(g.es))}</b></div>
+              ${g.es.map((e) => `<div class="frow u-bt-none u-pl20"><button class="fedit" data-a="fredit" data-id="${e.id}" aria-label="${esc('Edytuj przychód: ' + (e.desc || g.c.name) + ', ' + F.money(e.amt))}"><span class="ft"><span>${esc(e.desc || g.c.name)}</span><span>${esc(dl(e.date))}</span></span><span class="u-fs14">${F.money(e.amt)}</span></button><button class="iconbtn soft" data-a="frdel" data-id="${e.id}" aria-label="${esc('Usuń przychód: ' + (e.desc || g.c.name) + ', ' + F.money(e.amt))}">${J.x}</button></div>`).join('')}</div>`).join('')
+            : '<div class="para u-p8-0">Brak przychodów w tym okresie.</div>') : ''}
+          <button class="primary u-f-none u-h48 u-fs15 u-mt6" data-a="fraddopen">${J.plus}<span>Dodaj przychód</span></button>
         </div>
       </div>${modal}</main>`;
   }
@@ -1244,7 +1244,7 @@
     let n = 0;
     document.querySelectorAll('.fddopt').forEach((b) => { const ok = !q || window.FinImport.norm(b.textContent).indexOf(q) >= 0; b.hidden = !ok; if (ok) n++; });
     let e = document.querySelector('.fddlist .fnone');
-    if (!n && !e) { e = document.createElement('div'); e.className = 'para fnone'; e.style.padding = '12px 10px'; e.textContent = 'Brak pasujących kategorii.'; const l = document.querySelector('.fddlist'); if (l) l.appendChild(e); }
+    if (!n && !e) { e = document.createElement('div'); e.className = 'para fnone u-p12-10'; e.textContent = 'Brak pasujących kategorii.'; const l = document.querySelector('.fddlist'); if (l) l.appendChild(e); }
     if (n && e) e.remove();
   }
   function live() {

@@ -68,7 +68,7 @@
   const pairTxt = (q) => 'Polar ' + dl(q.d) + (q.start ? ', ' + q.start : '');
   const chipsOf = (s) => [pl(s.ex, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')].concat(s.sets ? [pl(s.sets, 'seria', 'serie', 'serii')] : []).concat(s.mins ? [fmt(s.mins) + ' min kondycji'] : []);
   const topbar = (title, back) => `<div class="topbar">${A.navBtns(back)}<h1>${esc(title)}</h1>${A.gearLink('margin-left:auto')}</div>`;
-  const flashBar = () => (T.flash ? `<div class="bmsg tmsg" role="status"><span style="flex:1;min-width:0">${esc(T.flash.text)}</span>${T.flash.undo ? '<button data-a="trundo">Cofnij</button>' : ''}</div>` : '');
+  const flashBar = () => (T.flash ? `<div class="bmsg tmsg" role="status"><span class="u-f-1 u-minw0">${esc(T.flash.text)}</span>${T.flash.undo ? '<button data-a="trundo">Cofnij</button>' : ''}</div>` : '');
 
   // ---------- Trening (hub) ----------
   function viewHome() {
@@ -76,13 +76,13 @@
     // v48 (makieta v223–v225): funkcje jako kafelki 2 w rzędzie (ikona i nazwa wyśrodkowane, bez opisu)
     const fn = (href, p, t) => `<a class="dfn ftile tfn" href="${href}"><div class="dico tico">${K.big(p)}</div><div class="t">${t}</div></a>`;
     return `<main class="screen">${topbar('Trening')}
-      <div class="dscroll" data-scroll="train-home" style="padding-top:12px">
+      <div class="dscroll u-pt12" data-scroll="train-home">
         ${flashBar()}
         <div class="tstats"><a class="dcard" href="#/train/history" aria-label="Liczba treningów: ${n}. Zobacz historię treningów"><div class="eyebrow">Liczba treningów</div><div class="v">${n}</div></a>
           ${last ? `<a class="dcard" href="#/train/day/${last.id}" aria-label="Ostatni trening: ${esc(dl(last.d))}. Zobacz ćwiczenia"><div class="eyebrow">Ostatni trening</div><div class="v">${esc(dl(last.d).replace(/^[^,]+, /, ''))}</div></a>`
             : '<div class="dcard"><div class="eyebrow">Ostatni trening</div><div class="v">—</div></div>'}</div>
         <button class="tprimary" data-a="trnew">${K.plus}<span>Dodaj trening</span></button>
-        <div class="eyebrow" style="margin-top:4px">Funkcje</div>
+        <div class="eyebrow u-mt4">Funkcje</div>
         <div class="ftiles">${fn('#/train/plan', P.plan, 'Plan treningu')}
         ${fn('#/train/cal', P.cal, 'Aktywność fizyczna')}
         ${fn('#/train/history', P.clock, 'Historia treningów')}
@@ -150,15 +150,15 @@
           <button role="checkbox" class="abt${isA ? ' on' : ''}" style="--mc:${g.c}${isA ? ';background:' + g.c + '33' : ''}" aria-checked="${isA}" aria-label="${esc(g.n + ': partia pomocnicza')}" data-a="trmpaux" data-m="${g.id}"${dis && !isA ? ' aria-disabled="true" disabled' : ''}>Pomocnicza</button></div>`;
     }).join('');
     return `<div class="tcover tmpover" role="dialog" aria-modal="true" aria-label="Partie ćwiczenia">
-        <div class="topbar" style="padding:16px 8px 0 8px"><button class="iconbtn" data-a="trmpclose" aria-label="Zamknij bez zapisu">${K.x}</button><h2 class="tmpt">${esc('Partie: ' + nm)}</h2></div>
-        <div class="tcbody" style="gap:4px">
-          <div style="font-size:13px;color:var(--muted);line-height:1.4">${esc('Wybierz jedną partię główną i dowolnie wiele pomocniczych. Zmiana dotyczy wszystkich treningów i planów z ćwiczeniem „' + nm + '”, także dawnych.')}</div>
-          <div class="tmphead" aria-hidden="true"><span style="flex:1">Partia</span><span class="c1">Główna</span><span class="c2">Pomocnicza</span></div>
-          <div role="radiogroup" aria-label="Partia główna" style="display:contents">${rows}</div>
+        <div class="topbar u-p16-8-0-8"><button class="iconbtn" data-a="trmpclose" aria-label="Zamknij bez zapisu">${K.x}</button><h2 class="tmpt">${esc('Partie: ' + nm)}</h2></div>
+        <div class="tcbody u-gap4">
+          <div class="u-fs13 u-muted u-lh1_4">${esc('Wybierz jedną partię główną i dowolnie wiele pomocniczych. Zmiana dotyczy wszystkich treningów i planów z ćwiczeniem „' + nm + '”, także dawnych.')}</div>
+          <div class="tmphead" aria-hidden="true"><span class="u-f-1">Partia</span><span class="c1">Główna</span><span class="c2">Pomocnicza</span></div>
+          <div role="radiogroup" aria-label="Partia główna" class="u-contents">${rows}</div>
           <div role="status" class="tmpsum">${(mp.a.length ? 'Pomocnicze: ' + mp.a.length : 'Bez pomocniczych') + (mp.m === 'full' ? ' · „Całe ciało” działa jak partia główna bez pomocniczych' : '')}</div>
         </div>
-        <div class="tcfoot" style="display:flex;gap:10px"><button class="btn2" style="height:52px;padding:0 20px" data-a="trmpclose">Anuluj</button>
-          ${mp.m ? '<button class="tprimary" style="flex:1" data-a="trmpsave">Zapisz partie</button>' : '<button class="tprimary off" style="flex:1" data-a="trmpsave" aria-disabled="true" aria-label="Zapisz partie – najpierw wybierz partię główną">Wybierz partię główną</button>'}</div></div>`;
+        <div class="tcfoot u-flex u-gap10"><button class="btn2 u-h52 u-p0-20" data-a="trmpclose">Anuluj</button>
+          ${mp.m ? '<button class="tprimary u-f-1" data-a="trmpsave">Zapisz partie</button>' : '<button class="tprimary off u-f-1" data-a="trmpsave" aria-disabled="true" aria-label="Zapisz partie – najpierw wybierz partię główną">Wybierz partię główną</button>'}</div></div>`;
   }
   // Odświeżenie miejsc z partiami w formularzu po zmianie słownika (bez przerysowania pól nazw).
   function liveMusAll() { const D = T.draft; if (!D) return; D.ex.forEach((x, i) => liveMus(i)); }
@@ -176,7 +176,7 @@
   function tCard(w, reg, lines) {
     const s = TR.stats(w), chips = chipsOf(s), sm = lines && !isPol(w) ? MU.sum(w.ex) : null;
     return `<a class="dcard tcard" href="#/train/day/${w.id}" aria-label="Pokaż ćwiczenia z dnia ${esc(dl(w.d))}">
-          <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div class="tdate">${esc(dl(w.d))}</div><div class="tname">${esc(w.name || 'Trening')}</div>${s.vol > 0 ? `<div class="tvol">Suma ciężaru: ${grp(s.vol)} kg</div>` : ''}</div><div style="color:var(--dim);display:flex">${K.chev}</div></div>
+          <div class="u-flex u-ai-center u-gap8"><div class="u-f-1 u-minw0 u-flex u-col u-gap2"><div class="tdate">${esc(dl(w.d))}</div><div class="tname">${esc(w.name || 'Trening')}</div>${s.vol > 0 ? `<div class="tvol">Suma ciężaru: ${grp(s.vol)} kg</div>` : ''}</div><div class="u-c-dim u-flex">${K.chev}</div></div>
           ${metaRow(w, reg)}
           <div class="tchips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>
           ${sm && sm.has ? `<div class="thmus"><div class="mchips">${MU.chipsSum(sm, 'sm')}</div><div class="thsil">${MU.sil(MU.levels(sm.parts), { max: 112 })}</div></div>` : ''}
@@ -209,7 +209,7 @@
           <div class="tcalgrid tcalwd">${['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb', 'Nd'].map((x) => `<span>${x}</span>`).join('')}</div>
           <div class="tcalgrid">${cells}</div>
           <div class="tcalleg"><span><i></i>trening</span><span><i class="p"></i>z Polar</span><span><i class="t"></i>dziś</span></div></div>
-        <div class="tcallist"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div class="eyebrow">${sel ? 'Wybrany dzień' : 'Wpisy w miesiącu'}</div><div class="tcalt">${esc(sel ? dl(sel) + ' · ' + cnt : MN[M - 1] + ' · ' + cnt)}</div></div>
+        <div class="tcallist"><div class="u-f-1 u-minw0 u-flex u-col u-gap2"><div class="eyebrow">${sel ? 'Wybrany dzień' : 'Wpisy w miesiącu'}</div><div class="tcalt">${esc(sel ? dl(sel) + ' · ' + cnt : MN[M - 1] + ' · ' + cnt)}</div></div>
           ${sel ? '<button class="tcalall" data-a="trcall">Cały miesiąc</button>' : ''}</div>
         ${items.length ? items.map((w) => tCard(w, reg, false)).join('')
           : `<div class="dcard tnores" role="status">${esc(sel ? 'Brak treningów w dniu ' + (+sel.slice(8)) + ' ' + MG[M - 1] + '. Wybierz inny dzień albo wróć do całego miesiąca.' : 'Brak treningów w tym miesiącu.')}</div>`}
@@ -221,18 +221,18 @@
     const dd = (a, b) => Math.abs(C.diffDays(a, b)), free = TR.polFree();
     const items = PQ.map((q) => {
       const cs = free.slice().sort((a, b) => dd(a.d, q.d) - dd(b.d, q.d) || b.id - a.id).slice(0, 3);
-      return `<div class="tqitem"><div style="font-size:14px;font-weight:600">${esc(q.name + ' · ' + dl(q.d) + (q.start ? ', start ' + q.start : ''))}</div>
-          <div style="font-size:12px;color:var(--muted)">${esc(fmt(q.min || 0) + ' min · ' + nv(q.kcal) + ' kcal · tętno śr./maks. ' + nv(q.hrAvg) + '/' + nv(q.hrMax) )}</div>
+      return `<div class="tqitem"><div class="u-fs14 u-fw600">${esc(q.name + ' · ' + dl(q.d) + (q.start ? ', start ' + q.start : ''))}</div>
+          <div class="u-fs12 u-muted">${esc(fmt(q.min || 0) + ' min · ' + nv(q.kcal) + ' kcal · tętno śr./maks. ' + nv(q.hrAvg) + '/' + nv(q.hrMax) )}</div>
           <div class="tqeb">Połącz z treningiem</div>
-          ${cs.length ? cs.map((w) => `<button class="tqcand${w.d === q.d ? ' same' : ''}" data-a="trqpick" data-p="${esc(q.pid)}" data-id="${w.id}" aria-label="${esc('Połącz z treningiem ' + (w.name || 'Trening') + ' ' + dl(w.d))}"><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14px">${esc(w.name || 'Trening')}</span><span style="font-size:12px;color:var(--muted)">${esc(dl(w.d))}</span></span>${w.d === q.d ? '<span class="tqsame">ten sam dzień</span>' : ''}</button>`).join('')
-            : '<div style="font-size:13px;color:var(--muted)">Brak ręcznych treningów bez danych z Polar.</div>'}
+          ${cs.length ? cs.map((w) => `<button class="tqcand${w.d === q.d ? ' same' : ''}" data-a="trqpick" data-p="${esc(q.pid)}" data-id="${w.id}" aria-label="${esc('Połącz z treningiem ' + (w.name || 'Trening') + ' ' + dl(w.d))}"><span class="u-f-1 u-minw0 u-flex u-col"><span class="u-fs14">${esc(w.name || 'Trening')}</span><span class="u-fs12 u-muted">${esc(dl(w.d))}</span></span>${w.d === q.d ? '<span class="tqsame">ten sam dzień</span>' : ''}</button>`).join('')
+            : '<div class="u-fs13 u-muted">Brak ręcznych treningów bez danych z Polar.</div>'}
           <button class="tqskip" data-a="trqskip" data-p="${esc(q.pid)}">Pomiń tę sesję</button></div>`;
     }).join('');
-    return `<div class="dcard tqcard"><button class="tqhead" data-a="trqtog" aria-expanded="${T.qOpen}"><span style="color:var(--polar);display:flex">${POLI}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">Z Polar do przypisania: ${PQ.length}</span><span style="font-size:12px;color:var(--muted)">Sesje z zegarka, które nie trafiły do żadnego treningu</span></span><span class="frot${T.qOpen ? ' up' : ''}" style="display:flex;color:var(--muted)">${K.down}</span></button>
+    return `<div class="dcard tqcard"><button class="tqhead" data-a="trqtog" aria-expanded="${T.qOpen}"><span class="u-c-polar u-flex">${POLI}</span><span class="u-f-1 u-minw0 u-flex u-col u-gap2"><span class="u-fs15 u-fw600">Z Polar do przypisania: ${PQ.length}</span><span class="u-fs12 u-muted">Sesje z zegarka, które nie trafiły do żadnego treningu</span></span><span class="frot${T.qOpen ? ' up' : ''} u-flex u-muted">${K.down}</span></button>
         ${T.qOpen ? `<div class="tqbody"><button class="tqauto" data-a="trqauto">Dopasuj automatycznie (po dacie)</button>
-          ${T.qMsg ? `<div role="status" style="font-size:13px;line-height:1.4;color:var(--ok)">${esc(T.qMsg)}</div>` : ''}
+          ${T.qMsg ? `<div role="status" class="u-fs13 u-lh1_4 u-c-ok">${esc(T.qMsg)}</div>` : ''}
           ${items}
-          <div style="font-size:12px;line-height:1.4;color:var(--dim)">Automat łączy tylko wtedy, gdy tego dnia jest dokładnie jeden ręczny trening bez danych z Polar (i jedna sesja z zegarka). W pozostałych przypadkach wybierasz sam.</div></div>` : ''}</div>`;
+          <div class="u-fs12 u-lh1_4 u-c-dim">Automat łączy tylko wtedy, gdy tego dnia jest dokładnie jeden ręczny trening bez danych z Polar (i jedna sesja z zegarka). W pozostałych przypadkach wybierasz sam.</div></div>` : ''}</div>`;
   }
   function viewHistory() {
     const all = TR.list(), reg = TR.tags();
@@ -240,10 +240,10 @@
       <div class="dscroll" data-scroll="train-hist">${flashBar()}${queueCard()}
         ${all.length ? `<div class="thfind"><div class="thsearch"><span aria-hidden="true">${K.search}</span><input id="th-q" type="search" autocomplete="off" maxlength="40" placeholder="Szukaj po nazwie treningu" aria-label="Szukaj treningu po nazwie" value="${esc(T.q)}" data-in="train-q"></div>
             <input id="th-tq" class="thsel" type="search" autocomplete="off" maxlength="20" placeholder="Szukaj po kategorii (wpisz frazę)" aria-label="Szukaj po kategorii" value="${esc(T.tq)}" data-in="train-tq">
-            <button class="thsw thcfg" data-a="trcatopen" data-m="hist" aria-haspopup="dialog">${CATI}<span style="flex:1">Konfiguracja kategorii</span><span style="font-size:12px;color:var(--muted)">${reg.length}</span></button>
-            <button class="thsw" role="switch" aria-checked="${T.hideP}" data-a="trhidep"><span class="sw${T.hideP ? ' on' : ''}" aria-hidden="true"><span></span></span><span style="flex:1">Ukryj treningi z synchronizacji (Polar)</span></button></div>
+            <button class="thsw thcfg" data-a="trcatopen" data-m="hist" aria-haspopup="dialog">${CATI}<span class="u-f-1">Konfiguracja kategorii</span><span class="u-fs12 u-muted">${reg.length}</span></button>
+            <button class="thsw" role="switch" aria-checked="${T.hideP}" data-a="trhidep"><span class="sw${T.hideP ? ' on' : ''}" aria-hidden="true"><span></span></span><span class="u-f-1">Ukryj treningi z synchronizacji (Polar)</span></button></div>
           <div class="thlist" data-thlist>${histCards()}</div>`
-        : `<div class="dcard tempty"><div style="color:var(--violet)">${K.big(P.dumbbell)}</div><div style="font-size:16px;font-weight:600">Brak treningów</div><div class="para" style="text-align:center">Dodaj pierwszy trening: wybierz datę i zapisz wykonane ćwiczenia.</div></div>`}
+        : `<div class="dcard tempty"><div class="u-c-violet">${K.big(P.dumbbell)}</div><div class="u-fs16 u-fw600">Brak treningów</div><div class="para u-ta-center">Dodaj pierwszy trening: wybierz datę i zapisz wykonane ćwiczenia.</div></div>`}
       </div>${catOverlay()}${musDialog()}</main>`;
   }
   // v38 (makieta v187/v190): „Konfiguracja kategorii” – wspólny ekran dla Historii (lista, usuwanie, dodawanie) i formularza
@@ -256,28 +256,28 @@
     const rows = reg.map((t) => {
       const col = tagCol(reg, t), cnt = pl(all.filter((w) => (w.tags || []).indexOf(t) >= 0).length, 'trening', 'treningi', 'treningów');
       const del = `<button class="iconbtn soft tcdel" data-a="trcatdel" data-t="${esc(t)}" aria-label="${esc('Usuń kategorię ' + t)}">${K.x || '×'}</button>`;
-      if (D) { const on = D.tags.indexOf(t) >= 0; return `<div class="tcrow"><button class="tccheck" role="checkbox" aria-checked="${on}" data-a="trcattog" data-t="${esc(t)}"><span class="box" style="border-color:${col};background:${on ? col : 'transparent'}">${on ? '✓' : ''}</span><span style="flex:1;min-width:0;font-size:15px;word-break:break-word">${esc(t)}</span></button>${del}</div>`; }
-      return `<div class="tcrow"><span style="flex:none;width:10px;height:10px;border-radius:5px;background:${col}"></span><span style="flex:1;min-width:0;font-size:15px;word-break:break-word">${esc(t)}</span><span style="flex:none;font-size:12px;color:var(--muted)">${cnt}</span>${del}</div>`;
+      if (D) { const on = D.tags.indexOf(t) >= 0; return `<div class="tcrow"><button class="tccheck" role="checkbox" aria-checked="${on}" data-a="trcattog" data-t="${esc(t)}"><span class="box" style="border-color:${col};background:${on ? col : 'transparent'}">${on ? '✓' : ''}</span><span class="u-f-1 u-minw0 u-fs15 u-break">${esc(t)}</span></button>${del}</div>`; }
+      return `<div class="tcrow"><span class="u-f-none u-w10 u-h10 u-br5" style="background:${col}"></span><span class="u-f-1 u-minw0 u-fs15 u-break">${esc(t)}</span><span class="u-f-none u-fs12 u-muted">${cnt}</span>${del}</div>`;
     }).join('');
     return `<div class="tcover" role="dialog" aria-modal="true" aria-label="Konfiguracja kategorii">
-        <div class="topbar" style="padding:16px 8px 0 8px"><button class="iconbtn" data-a="trcatclose" aria-label="Zamknij">${K.x || '×'}</button><h1 style="font-size:22px">Konfiguracja kategorii</h1></div>
+        <div class="topbar u-p16-8-0-8"><button class="iconbtn" data-a="trcatclose" aria-label="Zamknij">${K.x || '×'}</button><h1 class="u-fs22">Konfiguracja kategorii</h1></div>
         <div class="tcbody">
-          <div style="font-size:13px;color:var(--muted);line-height:1.4">${D ? 'Zaznacz kategorie tego ' + (D.plan ? 'planu' : 'treningu') + '. Własne kategorie dodajesz i usuwasz tutaj, a kolor wybierasz z palety.' : 'Własne kategorie treningów. Sam dodajesz je i usuwasz, a kolor wybierasz z palety.'}</div>
-          ${reg.length ? rows : '<div style="font-size:13px;color:var(--muted);line-height:1.4">Brak kategorii. Wpisz nazwę poniżej i dodaj pierwszą.</div>'}
-          <div class="eyebrow" style="padding-top:6px">Kolor nowej kategorii</div>
+          <div class="u-fs13 u-muted u-lh1_4">${D ? 'Zaznacz kategorie tego ' + (D.plan ? 'planu' : 'treningu') + '. Własne kategorie dodajesz i usuwasz tutaj, a kolor wybierasz z palety.' : 'Własne kategorie treningów. Sam dodajesz je i usuwasz, a kolor wybierasz z palety.'}</div>
+          ${reg.length ? rows : '<div class="u-fs13 u-muted u-lh1_4">Brak kategorii. Wpisz nazwę poniżej i dodaj pierwszą.</div>'}
+          <div class="eyebrow u-pt6">Kolor nowej kategorii</div>
           <div class="tcpal" role="radiogroup" aria-label="Kolor nowej kategorii">${PAL.map((x, i) => `<button role="radio" aria-checked="${x === cur}" aria-label="Kolor ${i + 1}" data-a="trcatcol" data-c="${x}"><span style="background:${x};box-shadow:0 0 0 2px ${x === cur ? 'var(--text)' : 'transparent'}"></span></button>`).join('')}</div>
-          <div style="display:flex;gap:8px;padding-top:4px"><input id="tc-catname" class="tin txt" style="flex:1;min-width:0" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="Nazwa kategorii" aria-label="Nazwa nowej kategorii" value="${esc(c.name)}" data-in="train-catname"><button class="tcadd" data-a="trcatadd">Dodaj kategorię</button></div>
-          ${c.err ? `<div role="alert" style="font-size:13px;color:var(--danger)">${esc(c.err)}</div>` : ''}
-          <div style="font-size:12px;color:var(--dim);line-height:1.4">Po usunięciu kategorii znika ona ze wszystkich treningów i planów. Kolory kategorii z palety nie obejmują różu synchronizacji z Polar.</div>
+          <div class="u-flex u-gap8 u-pt4"><input id="tc-catname" class="tin txt u-f-1 u-minw0" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="Nazwa kategorii" aria-label="Nazwa nowej kategorii" value="${esc(c.name)}" data-in="train-catname"><button class="tcadd" data-a="trcatadd">Dodaj kategorię</button></div>
+          ${c.err ? `<div role="alert" class="u-fs13 u-c-danger">${esc(c.err)}</div>` : ''}
+          <div class="u-fs12 u-c-dim u-lh1_4">Po usunięciu kategorii znika ona ze wszystkich treningów i planów. Kolory kategorii z palety nie obejmują różu synchronizacji z Polar.</div>
         </div>
-        <div class="tcfoot"><button class="primary" style="background:#5BD0E8;color:#06222A" data-a="trcatclose">Gotowe</button></div></div>`;
+        <div class="tcfoot"><button class="primary u-bg-5bd0e8 u-c-06222a" data-a="trcatclose">Gotowe</button></div></div>`;
   }
 
   // ---------- Trening z dnia (v18, makieta TrainDay) ----------
   function viewDay(arg) {
     const all = TR.list();
     const w = TR.get(arg) || all[0] || null;
-    if (!w) return `<main class="screen">${topbar('Trening z dnia')}<div class="dscroll">${flashBar()}<div class="dcard tempty"><div class="para" style="text-align:center">Brak zapisanych treningów.</div></div></div></main>`;
+    if (!w) return `<main class="screen">${topbar('Trening z dnia')}<div class="dscroll">${flashBar()}<div class="dcard tempty"><div class="para u-ta-center">Brak zapisanych treningów.</div></div></div></main>`;
     const s = TR.stats(w);
     const exs = w.ex.map((x) => {
       let rows, sum = '';
@@ -296,16 +296,16 @@
     }).join('');
     return `<main class="screen">${topbar('Trening z dnia')}
       <div class="dscroll" data-scroll="train-day">${flashBar()}
-        <div class="dcard trdayhead"><div class="tdate">${esc(dl(w.d))}</div><div class="tname" style="font-size:20px">${esc(w.name || 'Trening')}</div>
-          ${s.vol > 0 ? `<div class="tvol" style="font-size:14px">Suma ciężaru: ${grp(s.vol)} kg</div>` : ''}
+        <div class="dcard trdayhead"><div class="tdate">${esc(dl(w.d))}</div><div class="tname u-fs20">${esc(w.name || 'Trening')}</div>
+          ${s.vol > 0 ? `<div class="tvol u-fs14">Suma ciężaru: ${grp(s.vol)} kg</div>` : ''}
           ${metaRow(w, TR.tags())}
           <div class="tchips">${chipsOf(s).map((c) => `<span>${esc(c)}</span>`).join('')}</div></div>
         ${w.src === 'polar' && w.pol ? `<div class="dcard tpolcard"><div class="h">Dane z Polar Flow (tylko do odczytu)</div>${polRows(w.pol).map((r) => `<div class="r"><span>${esc(r[0])}</span><span class="b">${esc(r[1])}</span></div>`).join('')}</div>` : ''}
         ${dayPolar(w)}
         ${isPol(w) ? '' : trainHeatCard(w.ex, 'day')}
-        <div class="eyebrow" style="margin-top:2px">Wykonane ćwiczenia</div>
+        <div class="eyebrow u-mt2">Wykonane ćwiczenia</div>
         ${exs}
-        <a class="taddex" style="height:48px" href="#/train/edit/${w.id}">${K.pencil}<span>Edytuj trening</span></a>
+        <a class="taddex u-h48" href="#/train/edit/${w.id}">${K.pencil}<span>Edytuj trening</span></a>
         <button class="tplcopy" data-a="trplancopy" data-id="${w.id}">${ic(20, 1.8, P.plan)}<span>Skopiuj do planu treningowego</span></button>
       </div>${dupDialog()}</main>`;
   }
@@ -315,30 +315,30 @@
     const d = T.dup; if (!d) return '';
     return `<div class="modal-wrap tdupwrap"><div class="modal tdup" role="alertdialog" aria-modal="true" aria-label="Plan już istnieje">
         <div class="tduph">${ic(20, 2, '<path d="M12 3 2 20h20L12 3Z"></path><path d="M12 10v4M12 17h.01"></path>')}Taki plan już istnieje</div>
-        <div style="font-size:14px;line-height:1.45;color:var(--text-2)">${d.names.length === 1 ? 'W planach jest już plan z takimi samymi ćwiczeniami jak ten trening:' : 'W planach są już plany z takimi samymi ćwiczeniami jak ten trening:'}</div>
+        <div class="u-fs14 u-lh1_45 u-c-text-2">${d.names.length === 1 ? 'W planach jest już plan z takimi samymi ćwiczeniami jak ten trening:' : 'W planach są już plany z takimi samymi ćwiczeniami jak ten trening:'}</div>
         ${d.names.map((n) => `<div class="tdupn">${esc(n)}</div>`).join('')}
-        <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px"><button class="tdupyes" data-a="trdupyes">Skopiuj mimo to</button><button class="btn2" style="height:48px" data-a="trdupno">Anuluj</button></div></div></div>`;
+        <div class="u-flex u-col u-gap8 u-pt4"><button class="tdupyes" data-a="trdupyes">Skopiuj mimo to</button><button class="btn2 u-h48" data-a="trdupno">Anuluj</button></div></div></div>`;
   }
 
   // ---------- v48 (makieta v222): Plan treningu – lista szablonów ----------
   function viewPlan() {
     const reg = TR.tags(), ps = TR.plans();
     const line = (x) => `<div class="tplline"><span>${esc(x.name)}</span><span class="d">${esc(x.kind === 'str' ? pl(x.sets.reduce((t, q) => t + (q.n || 0), 0), 'seria', 'serie', 'serii') : fmt(x.min || 0) + ' min')}</span></div>`;
-    const card = (p) => `<div class="dcard tplcard"><div style="display:flex;align-items:flex-start;gap:8px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
-          <div class="tplname">${esc(p.name)}</div><div style="font-size:12px;color:var(--muted)">${pl(p.ex.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}</div>
+    const card = (p) => `<div class="dcard tplcard"><div class="u-flex u-ai-flex-start u-gap8"><div class="u-f-1 u-minw0 u-flex u-col u-gap6">
+          <div class="tplname">${esc(p.name)}</div><div class="u-fs12 u-muted">${pl(p.ex.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}</div>
           ${p.tags.length ? `<div class="tmeta">${p.tags.map((t) => `<span class="ttag" style="--tc:${tagCol(reg, t)}">${esc(t)}</span>`).join('')}</div>` : ''}</div>
           <a class="tplpen" href="#/train/plan/${p.id}" aria-label="${esc('Edytuj plan ' + p.name)}">${K.pencil}</a></div>
-        ${(() => { const sm = MU.sum(p.ex); return sm.has ? `<div class="thmus"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="font-size:12px;color:var(--muted)">Partie w tym planie</div><div class="mchips">${MU.chipsSum(sm, 'sm')}</div></div><div class="thsil">${MU.sil(MU.levels(sm.parts), { max: 112 })}</div></div>` : ''; })()}
-        ${p.ex.length ? `<div class="tpllines">${p.ex.slice(0, 4).map(line).join('')}${p.ex.length > 4 ? `<div style="font-size:12px;color:var(--dim)">+ ${p.ex.length - 4} więcej</div>` : ''}</div>` : ''}
+        ${(() => { const sm = MU.sum(p.ex); return sm.has ? `<div class="thmus"><div class="u-f-1 u-minw0 u-flex u-col u-gap6"><div class="u-fs12 u-muted">Partie w tym planie</div><div class="mchips">${MU.chipsSum(sm, 'sm')}</div></div><div class="thsil">${MU.sil(MU.levels(sm.parts), { max: 112 })}</div></div>` : ''; })()}
+        ${p.ex.length ? `<div class="tpllines">${p.ex.slice(0, 4).map(line).join('')}${p.ex.length > 4 ? `<div class="u-fs12 u-c-dim">+ ${p.ex.length - 4} więcej</div>` : ''}</div>` : ''}
         <button class="tpluse" data-a="trplanuse" data-id="${p.id}">${ic(20, 2, '<path d="M8 5v14l11-7z"></path>')}<span>Użyj jako trening</span></button>
         <button class="tplsched" data-a="trsched" data-id="${p.id}" aria-haspopup="dialog">${ic(20, 1.8, '<rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M8 3v4M16 3v4M3.5 10h17M12 13v4M10 15h4"></path>')}<span>Zaplanuj trening</span></button></div>`;
     return `<main class="screen">${topbar('Plan treningu')}
       <div class="dscroll" data-scroll="train-plan">${flashBar()}
-        <div style="font-size:13px;line-height:1.4;color:var(--muted)">Szablony treningów: skonfiguruj ćwiczenia raz i używaj ich jako nowego treningu. Plan nie ma daty i nie trafia do historii, dopóki nie użyjesz go jako treningu.</div>
+        <div class="u-fs13 u-lh1_4 u-muted">Szablony treningów: skonfiguruj ćwiczenia raz i używaj ich jako nowego treningu. Plan nie ma daty i nie trafia do historii, dopóki nie użyjesz go jako treningu.</div>
         <button class="tprimary" data-a="trplannew">${K.plus}<span>Nowy plan</span></button>
         ${T.smsg ? `<div class="tplmsg" role="status"><span>${esc(T.smsg.text)}</span><button data-a="trschedday" data-k="${T.smsg.k}">Zobacz w planie dnia</button></div>` : ''}
-        <div class="eyebrow" style="margin-top:4px">Zapisane plany · ${ps.length}</div>
-        ${ps.length ? ps.map(card).join('') : '<div class="dcard" style="font-size:14px;line-height:1.4;color:var(--muted)">Brak planów. Dotknij „Nowy plan”, żeby zapisać pierwszy szablon.</div>'}
+        <div class="eyebrow u-mt4">Zapisane plany · ${ps.length}</div>
+        ${ps.length ? ps.map(card).join('') : '<div class="dcard u-fs14 u-lh1_4 u-muted">Brak planów. Dotknij „Nowy plan”, żeby zapisać pierwszy szablon.</div>'}
       </div></main>`;
   }
 
@@ -346,18 +346,18 @@
   function dayPolar(w) {
     if (w.src === 'polar') return '';
     if (TR.linked(w)) {
-      return `<div class="dcard tpolcard"><div class="h" style="display:flex;align-items:center;gap:6px">${POLI}Dane z Polar Flow dołączone do treningu</div>${polRowsL(w.pol).map((r) => `<div class="r"><span>${esc(r[0])}</span><span class="b">${esc(r[1])}</span></div>`).join('')}
-          <div style="font-size:12px;line-height:1.4;color:var(--muted)">${w.pol.auto ? 'Dopasowano automatycznie po dacie treningu.' : 'Połączono ręcznie.'} Ćwiczenia, serie i ciężary zostają Twoje – dane z Polar są tylko do odczytu.</div>
+      return `<div class="dcard tpolcard"><div class="h u-flex u-ai-center u-gap6">${POLI}Dane z Polar Flow dołączone do treningu</div>${polRowsL(w.pol).map((r) => `<div class="r"><span>${esc(r[0])}</span><span class="b">${esc(r[1])}</span></div>`).join('')}
+          <div class="u-fs12 u-lh1_4 u-muted">${w.pol.auto ? 'Dopasowano automatycznie po dacie treningu.' : 'Połączono ręcznie.'} Ćwiczenia, serie i ciężary zostają Twoje – dane z Polar są tylko do odczytu.</div>
           <button class="tqunl" data-a="trqunlink" data-id="${w.id}">Odłącz od Polar</button></div>`;
     }
     const PQ = TR.polQ();
     if (!PQ.length && !(window.Polar && window.Polar.state().on)) return '';
     const pq = PQ.slice().sort((a, b) => ((b.d === w.d) - (a.d === w.d)) || (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
-    return `<div class="dcard tpolcard tpollink"><div class="h" style="display:flex;align-items:center;gap:6px">${POLI}Polar Flow</div>
-        <div style="font-size:13px;line-height:1.4;color:var(--muted)">Ten trening nie ma danych z zegarka. Połącz go z sesją z Polar Flow (kalorie, tętno), a ćwiczenia zostaną bez zmian.</div>
+    return `<div class="dcard tpolcard tpollink"><div class="h u-flex u-ai-center u-gap6">${POLI}Polar Flow</div>
+        <div class="u-fs13 u-lh1_4 u-muted">Ten trening nie ma danych z zegarka. Połącz go z sesją z Polar Flow (kalorie, tętno), a ćwiczenia zostaną bez zmian.</div>
         <button class="tqauto" data-a="trqpk" aria-expanded="${T.pk}">${T.pk ? 'Zwiń listę sesji' : 'Połącz z treningiem z Polar'}</button>
-        ${T.pk ? `<div class="tqlist">${pq.length ? pq.map((q) => `<button class="tqses${q.d === w.d ? ' same' : ''}" data-a="trqpick" data-p="${esc(q.pid)}" data-id="${w.id}" aria-label="${esc('Połącz z sesją ' + q.name + ' ' + dl(q.d))}"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">${esc(q.name + ' · ' + dl(q.d))}</span><span style="font-size:12px;color:var(--muted)">${esc(qSub(q))}</span></span>${q.d === w.d ? '<span class="tqsame">ten sam dzień</span>' : ''}</button>`).join('')
-          : '<div style="padding:12px 14px;font-size:13px;color:var(--muted);line-height:1.4">Brak sesji z Polar do przypisania. Pobierzesz je w Ustawieniach → Polar Flow („Synchronizuj teraz”).</div>'}</div>` : ''}</div>`;
+        ${T.pk ? `<div class="tqlist">${pq.length ? pq.map((q) => `<button class="tqses${q.d === w.d ? ' same' : ''}" data-a="trqpick" data-p="${esc(q.pid)}" data-id="${w.id}" aria-label="${esc('Połącz z sesją ' + q.name + ' ' + dl(q.d))}"><span class="u-f-1 u-minw0 u-flex u-col u-gap2"><span class="u-fs14 u-fw600">${esc(q.name + ' · ' + dl(q.d))}</span><span class="u-fs12 u-muted">${esc(qSub(q))}</span></span>${q.d === w.d ? '<span class="tqsame">ten sam dzień</span>' : ''}</button>`).join('')
+          : '<div class="u-p12-14 u-fs13 u-muted u-lh1_4">Brak sesji z Polar do przypisania. Pobierzesz je w Ustawieniach → Polar Flow („Synchronizuj teraz”).</div>'}</div>` : ''}</div>`;
   }
 
   // ---------- Postępy ----------
@@ -373,8 +373,8 @@
   function progTag() {
     const reg = TR.tags(), own = TR.list().filter((w) => w.src !== 'polar');
     const used = reg.filter((t) => own.some((w) => (w.tags || []).indexOf(t) >= 0));
-    const note = '<div style="font-size:12px;line-height:1.4;color:var(--dim);padding-top:6px;border-top:1px solid var(--line)">Liczone są tylko treningi wpisane w aplikacji. Treningi zsynchronizowane z Polar Flow nie są brane pod uwagę. Dla treningów z ćwiczeniami siłowymi miarą jest suma ciężaru (serie × powtórzenia × kg, bez ciężaru własnego), dla samej kondycji – czas (min).</div>';
-    if (!used.length) return `<div class="dcard" style="gap:10px"><div class="eyebrow">Postępy wg kategorii</div><div class="para" style="font-size:13px;line-height:1.45">Brak kategorii. Dodaj kategorię przy treningu (np. „siłowy”), a tu zobaczysz postępy treningów z tą kategorią.</div></div>`;
+    const note = '<div class="u-fs12 u-lh1_4 u-c-dim u-pt6 u-bt1-line">Liczone są tylko treningi wpisane w aplikacji. Treningi zsynchronizowane z Polar Flow nie są brane pod uwagę. Dla treningów z ćwiczeniami siłowymi miarą jest suma ciężaru (serie × powtórzenia × kg, bez ciężaru własnego), dla samej kondycji – czas (min).</div>';
+    if (!used.length) return `<div class="dcard u-gap10"><div class="eyebrow">Postępy wg kategorii</div><div class="para u-fs13 u-lh1_45">Brak kategorii. Dodaj kategorię przy treningu (np. „siłowy”), a tu zobaczysz postępy treningów z tą kategorią.</div></div>`;
     const sel = used.indexOf(T.ptag) >= 0 ? T.ptag : used[0], col = tagCol(reg, sel);
     const cnt = (t) => own.filter((w) => (w.tags || []).indexOf(t) >= 0).length;
     const ws0 = own.filter((w) => (w.tags || []).indexOf(sel) >= 0).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.id - b.id));
@@ -387,7 +387,7 @@
     const lbl = tm === 'kcal' ? ['Ostatni (kalorie)', 'Kalorie z Polar', 'kcal (Polar)', 'Kalorie'] : tm === 'hr' ? ['Ostatni (śr. tętno)', 'Średnie tętno z Polar', 'bpm (Polar)', 'Śr. tętno']
       : hasVol ? ['Ostatni (suma ciężaru)', 'Suma ciężaru', 'kg (suma ciężaru)', 'Suma ciężaru'] : ['Ostatni (czas)', 'Czas kondycji', 'min (czas)', 'Czas'];
     const tmSeg = `<div class="seg tv tint tmseg" role="radiogroup" aria-label="Miara">${[['main', 'Ciężar / czas'], ['kcal', 'Kalorie'], ['hr', 'Śr. tętno']].map(([v, l]) => `<button role="radio" aria-checked="${tm === v}" class="${tm === v ? 'on' : ''}" data-a="trtm" data-v="${v}">${l}</button>`).join('')}</div>`
-      + (tm !== 'main' ? `<div style="font-size:12px;line-height:1.4;color:var(--polar)">Liczone tylko treningi z danymi z Polar: ${ws.length} z ${ws0.length}. Dane z zegarka dołączasz w „Trening z dnia” albo automatycznie po synchronizacji.</div>` : '');
+      + (tm !== 'main' ? `<div class="u-fs12 u-lh1_4 u-c-polar">Liczone tylko treningi z danymi z Polar: ${ws.length} z ${ws0.length}. Dane z zegarka dołączasz w „Trening z dnia” albo automatycznie po synchronizacji.</div>` : '');
     const n = ws.length, prev = n > 1 ? val(ws[n - 2]) : 0, last = n ? val(ws[n - 1]) : 0, g = Math.round((last - prev) * 100) / 100;   // v51 (makieta v236): ZMIANA = ostatni − poprzedni
     const si = T.tday != null && ws.some((w) => w.id === T.tday) ? ws.findIndex((w) => w.id === T.tday) : n - 1;
     const gc = (v) => (v > 0 ? 'g' : v < 0 ? 'b' : 'n'), sgn = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + grp(Math.abs(v));
@@ -396,36 +396,36 @@
       const vs = ws.map(val), hi = Math.max(...vs, 1), lo = Math.min(...vs, hi), rg = Math.max(hi - lo, 1);
       const H = 176, W = Math.max(300, 56 + (n - 1) * 72), px = (i) => 28 + (W - 56) * i / (n - 1), py = (v) => 146 - 106 * (v - lo) / rg;
       const grid = [hi, (hi + lo) / 2, lo], sw = ws[si];
-      chart = `<div style="display:flex;flex-direction:column;gap:4px"><div class="dhead"><div class="eyebrow">${lbl[1]}</div><div style="font-size:12px;color:var(--muted)">${lbl[2]}</div></div>
+      chart = `<div class="u-flex u-col u-gap4"><div class="dhead"><div class="eyebrow">${lbl[1]}</div><div class="u-fs12 u-muted">${lbl[2]}</div></div>
           <div class="wchart tchart">
           <div class="wy" aria-hidden="true">${grid.map((v) => `<div style="top:${py(v) - 8}px">${grp(Math.round(v * 10) / 10)}</div>`).join('')}</div>
-          <div class="wscroll" tabindex="0" aria-label="${esc('Wykres treningów z kategorią ' + sel + ', przewijany w poziomie')}" data-scroll="train-tchart" data-autoend="1"><div style="position:relative;width:${W}px;height:${H}px">
+          <div class="wscroll" tabindex="0" aria-label="${esc('Wykres treningów z kategorią ' + sel + ', przewijany w poziomie')}" data-scroll="train-tchart" data-autoend="1"><div class="u-rel" style="width:${W}px;height:${H}px">
             ${grid.map((v) => `<div class="wgrid" style="top:${py(v)}px"></div>`).join('')}
-            <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" style="position:absolute;inset:0"><polyline points="${ws.map((w, i) => px(i).toFixed(1) + ',' + py(val(w)).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>
+            <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" class="u-abs u-inset0"><polyline points="${ws.map((w, i) => px(i).toFixed(1) + ',' + py(val(w)).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>
             ${A.chartTip(px(si), py(val(sw)), W, esc(dl(sw.d)), esc(grp(val(sw)) + unit), col)}
             ${ws.map((w, i) => `<button class="wdot tgd${i === si ? ' on' : ''}" style="left:${(px(i) - 14).toFixed(1)}px;top:${(py(val(w)) - 14).toFixed(1)}px;--tc:${col}" data-a="trtday" data-id="${w.id}" aria-label="${esc(dl(w.d) + ': ' + grp(val(w)) + unit)}"><span></span></button>`).join('')}
           </div></div>
-          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>${esc(dl(ws[0].d).replace(/^[^,]+, /, ''))}</span><span>${esc(dl(ws[n - 1].d).replace(/^[^,]+, /, ''))}</span></div></div></div>`;
+          <div class="u-flex u-jc-space-between u-fs11 u-muted"><span>${esc(dl(ws[0].d).replace(/^[^,]+, /, ''))}</span><span>${esc(dl(ws[n - 1].d).replace(/^[^,]+, /, ''))}</span></div></div></div>`;
     }
     const mx = Math.max(1, ...ws.map(val));
     const rows = ws.map((w, i) => {
       const v = val(w), d = i ? Math.round((v - val(ws[i - 1])) * 100) / 100 : null;
-      return `<a class="tgrow${i === si ? ' on' : ''}" href="#/train/day/${w.id}" aria-label="${esc('Otwórz trening z dnia ' + dl(w.d))}"><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0;font-size:13px;color:var(--text-2)">${esc(dl(w.d))}<span style="display:block;font-size:12px;color:var(--muted)">${esc(w.name || 'Trening')}</span></span><span class="v">${grp(v) + unit}</span><span class="d ${d == null ? '' : gc(d)}">${d == null ? 'pierwszy' : sgn(d)}</span></div>
+      return `<a class="tgrow${i === si ? ' on' : ''}" href="#/train/day/${w.id}" aria-label="${esc('Otwórz trening z dnia ' + dl(w.d))}"><div class="u-flex u-ai-center u-gap8"><span class="u-f-1 u-minw0 u-fs13 u-c-text-2">${esc(dl(w.d))}<span class="u-block u-fs12 u-muted">${esc(w.name || 'Trening')}</span></span><span class="v">${grp(v) + unit}</span><span class="d ${d == null ? '' : gc(d)}">${d == null ? 'pierwszy' : sgn(d)}</span></div>
           <div class="bar"><div style="width:${Math.round(100 * v / mx)}%;background:${col}"></div></div></a>`;
     }).reverse().join('');
-    return `<div class="dcard" style="gap:10px"><div class="eyebrow">Postępy wg kategorii</div>
-        <div class="ddrop"><button class="select${T.tdd ? ' open tv' : ''}" data-a="trtdd" aria-haspopup="listbox" aria-expanded="${T.tdd}" aria-label="${esc('Kategoria: ' + sel)}"><span style="min-width:0;display:flex;align-items:center;gap:8px"><span class="tgdotc" style="background:${col}"></span>${esc(sel)}</span><span class="frot${T.tdd ? ' up' : ''}" style="display:flex">${K.down}</span></button>
-          ${T.tdd ? `<div class="bdlist" role="listbox" aria-label="Kategorie">${used.map((t) => `<button role="option" class="bdopt tv${t === sel ? ' on' : ''}" aria-selected="${t === sel}" data-a="trptag" data-t="${esc(t)}"><span style="display:flex;align-items:center;gap:8px"><span class="tgdotc" style="background:${tagCol(reg, t)}"></span>${esc(t)}</span><span class="sub">${pl(cnt(t), 'trening', 'treningi', 'treningów')}</span></button>`).join('')}</div>` : ''}</div>
+    return `<div class="dcard u-gap10"><div class="eyebrow">Postępy wg kategorii</div>
+        <div class="ddrop"><button class="select${T.tdd ? ' open tv' : ''}" data-a="trtdd" aria-haspopup="listbox" aria-expanded="${T.tdd}" aria-label="${esc('Kategoria: ' + sel)}"><span class="u-minw0 u-flex u-ai-center u-gap8"><span class="tgdotc" style="background:${col}"></span>${esc(sel)}</span><span class="frot${T.tdd ? ' up' : ''} u-flex">${K.down}</span></button>
+          ${T.tdd ? `<div class="bdlist" role="listbox" aria-label="Kategorie">${used.map((t) => `<button role="option" class="bdopt tv${t === sel ? ' on' : ''}" aria-selected="${t === sel}" data-a="trptag" data-t="${esc(t)}"><span class="u-flex u-ai-center u-gap8"><span class="tgdotc" style="background:${tagCol(reg, t)}"></span>${esc(t)}</span><span class="sub">${pl(cnt(t), 'trening', 'treningi', 'treningów')}</span></button>`).join('')}</div>` : ''}</div>
         ${tmSeg}
         <div class="tstats in tg3 teq"><div><div class="l">Treningi</div><div class="v">${n}</div></div><div><div class="l">Ostatni</div><div class="v">${n ? grp(last) + unit : '—'}</div></div><div><div class="l">Zmiana</div><div class="v ${n > 1 ? gc(g) : ''}">${n > 1 ? sgn(g) + unit : '—'}</div></div></div>
         ${chart}
-        <div style="font-size:12px;color:var(--muted)">Dotknij punktu, aby zobaczyć wynik. Dotknij wiersza, aby przejść do treningu.</div>
-        <div style="display:flex;flex-direction:column"><div class="bhcols" aria-hidden="true"><span style="flex:1">Data</span><span style="width:84px;text-align:right">${lbl[3]}</span><span style="width:62px;text-align:right">Zmiana</span></div>${rows}</div>
+        <div class="u-fs12 u-muted">Dotknij punktu, aby zobaczyć wynik. Dotknij wiersza, aby przejść do treningu.</div>
+        <div class="u-flex u-col"><div class="bhcols" aria-hidden="true"><span class="u-f-1">Data</span><span class="u-w84 u-ta-right">${lbl[3]}</span><span class="u-w62 u-ta-right">Zmiana</span></div>${rows}</div>
         ${note}</div>`;
   }
   function progEx() {
     const all = TR.progress();
-    if (!all.length) return `<div class="dcard tempty"><div class="para" style="text-align:center">Brak ćwiczeń do śledzenia. Dodaj trening z ćwiczeniem siłowym albo kondycyjnym ze średnią mocą, aby śledzić postępy.</div></div>`;
+    if (!all.length) return `<div class="dcard tempty"><div class="para u-ta-center">Brak ćwiczeń do śledzenia. Dodaj trening z ćwiczeniem siłowym albo kondycyjnym ze średnią mocą, aby śledzić postępy.</div></div>`;
     // v20/v25: domyślnie ćwiczenie z najnowszym wynikiem (siłowe albo kondycyjne z mocą) – wykres na najnowszych danych.
     const newest = () => { let b = null, bk = null; all.forEach((x) => x.rows.forEach((r) => { if (!b || r.d > b.d || (r.d === b.d && r.id > b.id)) { b = r; bk = x.key; } })); return bk; };
     const cur = all.find((x) => x.key === T.sel) || all.find((x) => x.key === newest()) || all[0];
@@ -437,7 +437,7 @@
     const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v)) + ' ' + unit;
     const dc = (v) => (v > 0 ? 'g' : v < 0 ? 'b' : 'n');
     const gain = n > 1 ? Math.round((rows[n - 1].kg - rows[n - 2].kg) * 100) / 100 : null;   // v51 (makieta v236): od poprzedniego treningu
-    let chart = '<div class="para" style="padding:12px 0">Do wykresu potrzebne są co najmniej dwa treningi z tym ćwiczeniem.</div>';
+    let chart = '<div class="para u-p12-0">Do wykresu potrzebne są co najmniej dwa treningi z tym ćwiczeniem.</div>';
     if (n >= 2) {
       const lo = Math.floor((Math.min(...kgs) - step) / step) * step, hi = Math.ceil((Math.max(...kgs) + step) / step) * step;
       const H = 176, W = Math.max(300, 56 + (n - 1) * 72), X0 = 28, X1 = W - 28, Y0 = 24, Y1 = 150;
@@ -445,28 +445,28 @@
       const grid = [hi, (hi + lo) / 2, lo];
       chart = `<div class="wchart tchart">
           <div class="wy" aria-hidden="true">${grid.map((g) => `<div style="top:${py(g) - 8}px">${fmt(g)}</div>`).join('')}</div>
-          <div class="wscroll" tabindex="0" aria-label="${card ? 'Wykres średniej mocy' : 'Wykres największego ciężaru'}, przewijany w poziomie" data-scroll="train-chart" data-autoend="1"><div style="position:relative;width:${W}px;height:${H}px">
+          <div class="wscroll" tabindex="0" aria-label="${card ? 'Wykres średniej mocy' : 'Wykres największego ciężaru'}, przewijany w poziomie" data-scroll="train-chart" data-autoend="1"><div class="u-rel" style="width:${W}px;height:${H}px">
             ${grid.map((g) => `<div class="wgrid" style="top:${py(g)}px"></div>`).join('')}
-            <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" style="position:absolute;inset:0"><polyline points="${rows.map((r, i) => px(i).toFixed(1) + ',' + py(r.kg).toFixed(1)).join(' ')}" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>
+            <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" class="u-abs u-inset0"><polyline points="${rows.map((r, i) => px(i).toFixed(1) + ',' + py(r.kg).toFixed(1)).join(' ')}" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>
             ${A.chartTip(px(si), py(sel.kg), W, esc(dl(sel.d)), esc(vt(sel.kg) + (card ? ' · ' : ' × ') + rt(sel)), 'var(--violet)')}
             ${rows.map((r, i) => `<button class="wdot${i === si ? ' on' : ''}${r.kg === best ? ' best' : ''}" style="left:${(px(i) - 14).toFixed(1)}px;top:${(py(r.kg) - 14).toFixed(1)}px" data-a="trday" data-id="${r.id}" aria-label="${esc(dl(r.d) + ': ' + vt(r.kg))}"><span></span></button>`).join('')}
           </div></div>
-          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>${esc(dl(rows[0].d).replace(/^[^,]+, /, ''))}</span><span>${esc(dl(rows[n - 1].d).replace(/^[^,]+, /, ''))}</span></div></div>`;
+          <div class="u-flex u-jc-space-between u-fs11 u-muted"><span>${esc(dl(rows[0].d).replace(/^[^,]+, /, ''))}</span><span>${esc(dl(rows[n - 1].d).replace(/^[^,]+, /, ''))}</span></div></div>`;
     }
     const tab = rows.map((r, i) => {
       const d = i === 0 ? null : Math.round((r.kg - rows[i - 1].kg) * 100) / 100;
       return `<a class="bhrow trow${i === si ? ' on' : ''}" href="#/train/day/${r.id}" aria-label="Otwórz trening z dnia ${esc(dl(r.d))}"><span class="dt">${esc(dl(r.d))}</span><span class="v">${fmt(r.kg)}</span><span class="r">${esc(rt(r))}</span><span class="d ${d == null ? '' : dc(d)}">${d == null ? 'pierwszy' : d === 0 ? '0' : sg(d)}</span></a>`;   // v38: wiersz otwiera „Trening z dnia”
     }).reverse().join('');
     return `
-        <div class="dcard" style="gap:8px"><div class="eyebrow">Ćwiczenie</div>
-          <div class="ddrop"><button class="select${T.dd ? ' open tv' : ''}" data-a="trdd" aria-haspopup="listbox" aria-expanded="${T.dd}" aria-label="Ćwiczenie: ${esc(cur.name + (card ? ' · moc' : ''))}"><span style="min-width:0">${esc(cur.name + (card ? ' · moc' : ''))}</span><span class="frot${T.dd ? ' up' : ''}" style="display:flex">${K.down}</span></button>
+        <div class="dcard u-gap8"><div class="eyebrow">Ćwiczenie</div>
+          <div class="ddrop"><button class="select${T.dd ? ' open tv' : ''}" data-a="trdd" aria-haspopup="listbox" aria-expanded="${T.dd}" aria-label="Ćwiczenie: ${esc(cur.name + (card ? ' · moc' : ''))}"><span class="u-minw0">${esc(cur.name + (card ? ' · moc' : ''))}</span><span class="frot${T.dd ? ' up' : ''} u-flex">${K.down}</span></button>
             ${T.dd ? `<div class="bdlist" role="listbox" aria-label="Ćwiczenia">${all.map((x) => `<button role="option" class="bdopt tv${x.key === cur.key ? ' on' : ''}" aria-selected="${x.key === cur.key}" data-a="trpick" data-k="${esc(x.key)}"><span>${esc(x.name + (x.card ? ' · moc' : ''))}</span><span class="sub">${pl(x.rows.length, 'trening', 'treningi', 'treningów')}</span></button>`).join('')}</div>` : ''}</div>
-          <div class="tstats in"><div><div class="l">Rekord</div><div class="v" style="color:var(--violet)">${esc(vt(best))}</div></div>
+          <div class="tstats in"><div><div class="l">Rekord</div><div class="v u-c-violet">${esc(vt(best))}</div></div>
             <div><div class="l">Od poprzedniego</div><div class="v ${gain == null ? '' : dc(gain)}">${gain == null ? '—' : sg(gain)}</div></div></div></div>
-        <div class="dcard" style="gap:4px"><div class="dhead"><div class="eyebrow">${card ? 'Średnia moc' : 'Największy ciężar'}</div><div style="font-size:12px;color:var(--muted)">${unit}</div></div>${chart}</div>
-        <div class="dcard tight"><button class="bhhead" data-a="trtab" aria-expanded="${T.tabOpen}"><span class="eyebrow" style="text-align:left">Tabela wyników</span><span class="cnt">${pl(n, 'trening', 'treningi', 'treningów')}<span class="frot${T.tabOpen ? ' up' : ''}" style="display:flex">${K.down}</span></span></button>
-          ${T.tabOpen ? `<div style="font-size:12px;color:var(--muted);padding:2px 0 6px">Dotknij punktu, aby zobaczyć wynik. Dotknij wiersza, aby przejść do treningu.</div><div class="bhcols" aria-hidden="true"><span style="flex:1">Data</span><span style="width:74px;text-align:right">${card ? 'Śr. moc' : 'Maks. ciężar'}</span><span style="width:54px;text-align:right">${card ? 'Czas' : 'Powt.'}</span><span style="width:58px;text-align:right">Zmiana</span></div>${tab}
-            <div style="font-size:12px;line-height:1.4;color:var(--dim);padding:8px 0 4px;border-top:1px solid var(--line)">${card ? 'Dla każdego treningu bierzemy średnią moc podaną przy tym ćwiczeniu kondycyjnym. Ćwiczenia bez podanej mocy nie pojawiają się na liście.' : 'Dla każdego treningu bierzemy największy ciężar z serii tego ćwiczenia; „Powt.” to powtórzenia w tej serii. Ćwiczenia z zaznaczonym „Ciężarem własnym” nie pojawiają się na liście.'}</div>` : ''}</div>`;
+        <div class="dcard u-gap4"><div class="dhead"><div class="eyebrow">${card ? 'Średnia moc' : 'Największy ciężar'}</div><div class="u-fs12 u-muted">${unit}</div></div>${chart}</div>
+        <div class="dcard tight"><button class="bhhead" data-a="trtab" aria-expanded="${T.tabOpen}"><span class="eyebrow u-ta-left">Tabela wyników</span><span class="cnt">${pl(n, 'trening', 'treningi', 'treningów')}<span class="frot${T.tabOpen ? ' up' : ''} u-flex">${K.down}</span></span></button>
+          ${T.tabOpen ? `<div class="u-fs12 u-muted u-p2-0-6">Dotknij punktu, aby zobaczyć wynik. Dotknij wiersza, aby przejść do treningu.</div><div class="bhcols" aria-hidden="true"><span class="u-f-1">Data</span><span class="u-w74 u-ta-right">${card ? 'Śr. moc' : 'Maks. ciężar'}</span><span class="u-w54 u-ta-right">${card ? 'Czas' : 'Powt.'}</span><span class="u-w58 u-ta-right">Zmiana</span></div>${tab}
+            <div class="u-fs12 u-lh1_4 u-c-dim u-p8-0-4 u-bt1-line">${card ? 'Dla każdego treningu bierzemy średnią moc podaną przy tym ćwiczeniu kondycyjnym. Ćwiczenia bez podanej mocy nie pojawiają się na liście.' : 'Dla każdego treningu bierzemy największy ciężar z serii tego ćwiczenia; „Powt.” to powtórzenia w tej serii. Ćwiczenia z zaznaczonym „Ciężarem własnym” nie pojawiają się na liście.'}</div>` : ''}</div>`;
   }
 
   // v58 (R19, makieta v304): Postępy „Wg partii” – tydzień pon.–niedz., Serie / Objętość (kg), mapa cieplna, lista 12 partii,
@@ -515,11 +515,11 @@
           <div class="c" role="status" aria-live="polite"><div class="w">${dm(cur.s)} – ${dm(cur.e)}.${cur.e.slice(0, 4)}</div><div class="s">${off === 0 ? 'Bieżący tydzień (pon.–niedz.)' : off === -1 ? 'Poprzedni tydzień' : (-off) + ' tyg. temu'}</div></div>
           <button class="dparr" data-a="trmwk" data-k="${off + 1}" aria-label="Następny tydzień"${off >= 0 ? ' disabled aria-disabled="true"' : ''}>${I.next}</button></div>
         <div class="seg tv tint" role="radiogroup" aria-label="Miara">${[['sets', 'Serie'], ['vol', 'Objętość (kg)']].map(([v, l]) => `<button role="radio" aria-checked="${mm === v}" class="${mm === v ? 'on' : ''}" data-a="trmm" data-v="${v}">${l}</button>`).join('')}</div>
-        ${cur.any ? `<div style="font-size:12px;color:var(--muted)">Im cieplejszy kolor, tym więcej pracy partii w tym tygodniu. Dotknij partii, aby zobaczyć szczegóły.</div>${MU.sil(MU.heatFills(hv), { tap: 'trmpid', label: 'Mapa cieplna partii w tygodniu, przód i tył' })}<div class="mheatleg"><div class="bar" aria-hidden="true"><span>mniej</span><span class="g" style="background:${MU.HEAT_GRAD}"></span><span>więcej</span></div></div>`
+        ${cur.any ? `<div class="u-fs12 u-muted">Im cieplejszy kolor, tym więcej pracy partii w tym tygodniu. Dotknij partii, aby zobaczyć szczegóły.</div>${MU.sil(MU.heatFills(hv), { tap: 'trmpid', label: 'Mapa cieplna partii w tygodniu, przód i tył' })}<div class="mheatleg"><div class="bar" aria-hidden="true"><span>mniej</span><span class="g" style="background:${MU.HEAT_GRAD}"></span><span>więcej</span></div></div>`
           : `<div class="tmempty">W tym tygodniu nie ma jeszcze treningów siłowych z partiami.${hasOlder ? `<button data-a="trmwk" data-k="${off - 1}">Pokaż poprzedni tydzień</button>` : ''}</div>`}
         <div class="tmrows">${rows}</div>
-        ${cur.none ? `<div style="font-size:12px;line-height:1.4;color:var(--danger)">${esc('Bez partii: ' + pl(cur.none, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') + ' w tym tygodniu (nie liczą się).')}</div>` : ''}
-        <div class="tmusnote" style="padding-top:6px;border-top:1px solid var(--line)">${mm === 'sets' ? 'Seria z partii głównej liczy się za 1, z pomocniczej za 0,5. Liczone tylko treningi wpisane w aplikacji; treningi z Polar Flow i ćwiczenia kondycyjne nie są brane pod uwagę.' : 'Objętość to serie × powtórzenia × ciężar, z tymi samymi udziałami (główna 1, pomocnicza 0,5). Ćwiczenia z ciężarem własnym nie mają objętości, więc liczą się tylko w trybie Serie.'}</div></div>`;
+        ${cur.none ? `<div class="u-fs12 u-lh1_4 u-c-danger">${esc('Bez partii: ' + pl(cur.none, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') + ' w tym tygodniu (nie liczą się).')}</div>` : ''}
+        <div class="tmusnote u-pt6 u-bt1-line">${mm === 'sets' ? 'Seria z partii głównej liczy się za 1, z pomocniczej za 0,5. Liczone tylko treningi wpisane w aplikacji; treningi z Polar Flow i ćwiczenia kondycyjne nie są brane pod uwagę.' : 'Objętość to serie × powtórzenia × ciężar, z tymi samymi udziałami (główna 1, pomocnicza 0,5). Ćwiczenia z ciężarem własnym nie mają objętości, więc liczą się tylko w trybie Serie.'}</div></div>`;
     let det = '';
     if (sel) {
       const g = MU.by[sel], ks = []; for (let k = 0; k >= -9; k--) ks.push(k);
@@ -527,11 +527,11 @@
       const bars = ks.map((k, i) => { const v = bv[i], on = k === off; return `<button class="tmbar${on ? ' on' : ''}" data-a="trmwk" data-k="${k}" aria-pressed="${on}" aria-label="${esc('Tydzień od ' + dm(C.addDays(C.mondayOf(C.todayKey()), 7 * k)) + ': ' + show(v))}"><span class="v">${v ? num1(v) : ''}</span><span class="b" style="height:${v ? Math.max(6, Math.round(88 * v / bmax)) : 3}px;background:${on ? g.c : g.c + '40'};border-color:${g.c}"></span><span class="l">${dm(C.addDays(C.mondayOf(C.todayKey()), 7 * k))}</span></button>`; }).join('');
       const ex = Object.keys(cur.by[sel]).map((k) => cur.by[sel][k]).sort((a, b) => b[mm] - a[mm]);
       det = `<div class="dcard tmdet"><div class="hd"><span class="dot" style="background:${g.c}"></span><div class="t">${esc(g.n)}</div><button class="iconbtn soft" data-a="trmpidx" aria-label="Zamknij szczegóły partii">${K.x}</button></div>
-          <div style="display:flex;justify-content:space-between;gap:8px"><div class="eyebrow">Ostatnie tygodnie</div><div style="font-size:12px;color:var(--muted)">${mm === 'sets' ? 'serie' : 'kg'}</div></div>
+          <div class="u-flex u-jc-space-between u-gap8"><div class="eyebrow">Ostatnie tygodnie</div><div class="u-fs12 u-muted">${mm === 'sets' ? 'serie' : 'kg'}</div></div>
           <div class="tmbars" tabindex="0" aria-label="Wykres tygodni, przewijany w poziomie">${bars}</div>
           <div class="eyebrow">Ćwiczenia w tym tygodniu</div>
           ${ex.length ? ex.map((c) => `<a class="tmex" href="#/train/day/${c.wid}" aria-label="${esc('Otwórz trening z ćwiczeniem ' + c.name)}"><span class="n"><span>${esc(c.name)}</span><span class="r">${c.role === 'main' ? 'partia główna' : 'pomocnicza (liczona za 0,5)'}</span></span><span class="v">${esc(show(c[mm]))}</span>${K.chev}</a>`).join('')
-            : '<div style="font-size:13px;color:var(--muted)">Ta partia nie była w tym tygodniu ćwiczona.</div>'}</div>`;
+            : '<div class="u-fs13 u-muted">Ta partia nie była w tym tygodniu ćwiczona.</div>'}</div>`;
     }
     return head + noneCard() + det;
   }
@@ -557,7 +557,7 @@
     const vis = nq ? list.filter((e) => MU.norm(e.name).indexOf(nq) >= 0).length : list.length;
     const noText = all.length === 0 ? 'Katalog jest pusty. Dodaj ćwiczenie albo zapisz trening z ćwiczeniem siłowym.' : X.flt === 'none' && !list.length ? 'Wszystkie ćwiczenia mają partie.' : 'Brak ćwiczeń pasujących do „' + X.q.trim() + '”.';
     return `<main class="screen">${topbar('Katalog ćwiczeń')}
-      <div class="dscroll" data-scroll="train-cat" style="padding-top:12px">
+      <div class="dscroll u-pt12" data-scroll="train-cat">
         <div class="xcintro">Wszystkie ćwiczenia siłowe z Twoich treningów i planów oraz dodane tutaj. Dla każdego ustawiasz partię główną i pomocnicze.</div>
         <label class="xcsearch">${K.search}<input id="xc-q" type="text" maxlength="30" data-in="train-xcq" aria-label="Szukaj ćwiczenia" placeholder="Szukaj ćwiczenia" value="${esc(X.q)}" autocomplete="off"></label>
         <div class="seg tv tint" role="radiogroup" aria-label="Filtr listy">${[['all', 'Wszystkie (' + all.length + ')'], ['none', 'Bez partii (' + nNone + ')']].map(([v, l]) => `<button role="radio" aria-checked="${X.flt === v}" class="${X.flt === v ? 'on' : ''}" data-a="trxcflt" data-v="${v}">${l}</button>`).join('')}</div>
@@ -594,22 +594,22 @@
           <div class="t">${esc('Ćwiczenie zniknie z katalogu i straci partie.' + (st.used > 0 ? ' Dotychczasowe treningi i plany (' + useAll(cur) + ') zostają bez zmian.' : '') + ' „Cofnij” na liście je przywróci.')}</div>
           <div class="b"><button class="btn2" data-a="trxcdelno">Anuluj</button><button class="xcdelyes" data-a="trxcdelyes">Usuń ćwiczenie</button></div></div></div>` : '';
     return `<div class="tcover tmpover xcover" role="dialog" aria-modal="true" aria-label="${ed.isNew ? 'Nowe ćwiczenie' : 'Edytuj ćwiczenie'}">
-        <div class="topbar" style="padding:16px 8px 0 8px"><button class="iconbtn" data-a="trxcclose" aria-label="Zamknij bez zapisu">${K.x}</button><h2 class="tmpt">${ed.isNew ? 'Nowe ćwiczenie' : 'Edytuj ćwiczenie'}</h2></div>
-        <div class="tcbody" style="gap:6px">
+        <div class="topbar u-p16-8-0-8"><button class="iconbtn" data-a="trxcclose" aria-label="Zamknij bez zapisu">${K.x}</button><h2 class="tmpt">${ed.isNew ? 'Nowe ćwiczenie' : 'Edytuj ćwiczenie'}</h2></div>
+        <div class="tcbody u-gap6">
           <div class="xcfield"><label for="xc-name">Nazwa ćwiczenia *</label>
             <input id="xc-name" class="tin xcname${X.tried && !st.ok ? ' bad' : ''}" type="text" maxlength="50" data-in="train-xcname" value="${esc(ed.nameIn)}" placeholder="np. Przysiad bułgarski" autocomplete="off">
             <div class="xcerr" role="alert" data-xcerr>${X.tried && !st.ok ? esc(st.dup ? 'Ćwiczenie o takiej nazwie już jest w katalogu.' : 'Nazwa ćwiczenia jest wymagana.') : ''}</div>
             <div class="xcnamenote" data-xcnote>${st.renamed && st.used > 0 ? esc('Nowa nazwa zastąpi starą w ' + useLoc(cur) + '.') : ''}</div></div>
-          <div style="font-size:13px;color:var(--muted);line-height:1.4;padding-top:6px">Partia główna jest jedna, pomocniczych może być dowolnie wiele. ${esc(scope)}</div>
-          <div class="tmphead" aria-hidden="true"><span style="flex:1">Partia</span><span class="c1">Główna</span><span class="c2">Pomocnicza</span></div>
-          <div role="radiogroup" aria-label="Partia główna" style="display:contents">${rows}</div>
+          <div class="u-fs13 u-muted u-lh1_4 u-pt6">Partia główna jest jedna, pomocniczych może być dowolnie wiele. ${esc(scope)}</div>
+          <div class="tmphead" aria-hidden="true"><span class="u-f-1">Partia</span><span class="c1">Główna</span><span class="c2">Pomocnicza</span></div>
+          <div role="radiogroup" aria-label="Partia główna" class="u-contents">${rows}</div>
           <div role="status" class="tmpsum">${aux}</div>
           ${cur ? `<button class="xcdelbtn" data-a="trxcdelask">${K.trash}<span>Usuń ćwiczenie</span></button>` : ''}
         </div>
-        <div class="tcfoot" style="display:flex;gap:10px"><button class="btn2" style="height:52px;padding:0 20px" data-a="trxcclose">Anuluj</button>
-          <span data-xcsave style="flex:1;display:flex">${xcSaveBtn(st.ok)}</span></div>${delSheet}</div>`;
+        <div class="tcfoot u-flex u-gap10"><button class="btn2 u-h52 u-p0-20" data-a="trxcclose">Anuluj</button>
+          <span data-xcsave class="u-f-1 u-flex">${xcSaveBtn(st.ok)}</span></div>${delSheet}</div>`;
   }
-  const xcSaveBtn = (ok) => (ok ? '<button class="tprimary" style="flex:1" data-a="trxcsave">Zapisz</button>' : '<button class="tprimary off" style="flex:1" data-a="trxcsave" aria-disabled="true" aria-label="Zapisz – uzupełnij nazwę">Uzupełnij nazwę</button>');
+  const xcSaveBtn = (ok) => (ok ? '<button class="tprimary u-f-1" data-a="trxcsave">Zapisz</button>' : '<button class="tprimary off u-f-1" data-a="trxcsave" aria-disabled="true" aria-label="Zapisz – uzupełnij nazwę">Uzupełnij nazwę</button>');
   function xcLive() {
     const X = XC(); if (!X.ed) return;
     const st = xcState(xcAll()), inp = document.getElementById('xc-name');
@@ -731,30 +731,30 @@
       }).join('') : '';
       const sum = sumTxt(x);
       return `<div class="dcard tex"${D.plan && T.mf && !exMatch(x, T.mf) ? ' hidden' : ''}>
-          <div style="display:flex;align-items:flex-start;gap:6px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
-              <label for="ex-${i}-name" style="font-size:12px;color:var(--muted)">Nazwa ćwiczenia *</label>
+          <div class="u-flex u-ai-flex-start u-gap6"><div class="u-f-1 u-minw0 u-flex u-col u-gap4">
+              <label for="ex-${i}-name" class="u-fs12 u-muted">Nazwa ćwiczenia *</label>
               <input id="ex-${i}-name" class="tin txt${bad(!r.name)}" type="text" maxlength="50" autocomplete="off" value="${esc(x.name)}" placeholder="np. Przysiad ze sztangą" data-in="train-name" data-i="${i}" aria-autocomplete="list" aria-controls="sugg-${i}">
               <div class="tsugg" id="sugg-${i}" role="listbox" aria-label="Podpowiedzi ćwiczeń" data-sugg="${i}" hidden></div>
               ${err(T.tried && !r.name, 'Nazwa ćwiczenia jest wymagana.', 'n' + i)}
               ${(() => { const h = musRow(x, i); return `<div class="tmus" data-mus="${i}"${h ? '' : ' hidden'}>${h}</div>`; })()}
               ${(() => { const h = lastHtml(D, i); return `<div class="tlast" data-last="${i}"${h ? '' : ' hidden'}>${h}</div>`; })()}</div>
-            <button class="bdico del" style="margin-top:20px;flex:none" data-a="trexdel" data-i="${i}" aria-label="Usuń ćwiczenie ${esc(x.name || String(i + 1))}">${K.trash}</button></div>
+            <button class="bdico del u-mt20 u-f-none" data-a="trexdel" data-i="${i}" aria-label="Usuń ćwiczenie ${esc(x.name || String(i + 1))}">${K.trash}</button></div>
           <div class="tkind" role="radiogroup" aria-label="Rodzaj ćwiczenia"><button role="radio" class="${isStr ? 'on' : ''}" aria-checked="${isStr}" data-a="trkind" data-i="${i}" data-v="str">Siłowe</button><button role="radio" class="${isStr ? '' : 'on'}" aria-checked="${!isStr}" data-a="trkind" data-i="${i}" data-v="car">Kondycyjne</button></div>
-          ${isStr ? `<div style="display:flex;flex-direction:column;gap:6px">
-              <button class="tbw" role="checkbox" aria-checked="${!!x.bw}" data-a="trbw" data-i="${i}"><span class="bx${x.bw ? ' on' : ''}" aria-hidden="true">${x.bw ? K.check : ''}</span><span>Ciężar własny <span style="color:var(--muted);font-size:12px">(opcjonalnie)</span></span></button>
-              ${x.bw ? '<div style="font-size:12px;line-height:1.4;color:var(--muted);margin-top:-2px">Ćwiczenie z masą ciała – bez ciężaru, nie jest uwzględniane w postępie.</div>' : ''}
-              <div class="tsethead" aria-hidden="true"><span style="width:58px">Serie</span><span style="width:76px">Powt.</span><span style="flex:1">Ciężar (kg)</span><span style="width:44px"></span></div>
+          ${isStr ? `<div class="u-flex u-col u-gap6">
+              <button class="tbw" role="checkbox" aria-checked="${!!x.bw}" data-a="trbw" data-i="${i}"><span class="bx${x.bw ? ' on' : ''}" aria-hidden="true">${x.bw ? K.check : ''}</span><span>Ciężar własny <span class="u-muted u-fs12">(opcjonalnie)</span></span></button>
+              ${x.bw ? '<div class="u-fs12 u-lh1_4 u-muted u-mt-n2">Ćwiczenie z masą ciała – bez ciężaru, nie jest uwzględniane w postępie.</div>' : ''}
+              <div class="tsethead" aria-hidden="true"><span class="u-w58">Serie</span><span class="u-w76">Powt.</span><span class="u-f-1">Ciężar (kg)</span><span class="u-w44"></span></div>
               ${sets}
               <button class="taddset" data-a="trsetadd" data-i="${i}">${K.plus}<span>Dodaj serię</span></button>
               <div class="tsum" data-sum="${i}"${sum ? '' : ' hidden'}>${esc(sum)}</div></div>`
-            : `<div style="display:flex;flex-direction:column;gap:10px">
-              <div class="para" style="font-size:12px;line-height:1.4">Wpisz czas albo włącz interwał – wtedy czas ćwiczenia zsumuje się z interwałów.</div>
-              ${x.iv ? '' : `<div class="bfrow"><label for="ex-${i}-min" style="flex:1;min-width:0;font-size:14px">Czas</label><input id="ex-${i}-min" class="tin w96${bad(!r.min)}${r.minFmt ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="5" value="${esc(x.min)}" placeholder="0" data-in="train-min" data-i="${i}" aria-label="Czas w minutach"><span class="bfu">min</span></div>
+            : `<div class="u-flex u-col u-gap10">
+              <div class="para u-fs12 u-lh1_4">Wpisz czas albo włącz interwał – wtedy czas ćwiczenia zsumuje się z interwałów.</div>
+              ${x.iv ? '' : `<div class="bfrow"><label for="ex-${i}-min" class="u-f-1 u-minw0 u-fs14">Czas</label><input id="ex-${i}-min" class="tin w96${bad(!r.min)}${r.minFmt ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="5" value="${esc(x.min)}" placeholder="0" data-in="train-min" data-i="${i}" aria-label="Czas w minutach"><span class="bfu">min</span></div>
               <div class="terr tfmt" role="alert" data-fmt="min-${i}"${r.minFmt ? '' : ' hidden'}>${FMTMSG.min}</div>
               ${err(T.tried && !r.min && !r.minFmt, 'Podaj czas od 1 do 600 minut albo włącz interwał.', 'm' + i)}`}
               <button class="tswitch${x.iv ? ' on' : ''}" role="switch" aria-checked="${!!x.iv}" data-a="triv" data-i="${i}"><span>Interwał<span class="s">praca i odpoczynek na zmianę</span></span><span class="tr" aria-hidden="true"><span></span></span></button>
-              ${x.iv ? `<div style="display:flex;flex-direction:column;gap:6px">
-                  <div class="tsethead" aria-hidden="true"><span style="flex:1">Praca (s)</span><span style="flex:1">Odpocz. (s)</span><span style="width:64px">Rundy</span><span style="width:44px"></span></div>
+              ${x.iv ? `<div class="u-flex u-col u-gap6">
+                  <div class="tsethead" aria-hidden="true"><span class="u-f-1">Praca (s)</span><span class="u-f-1">Odpocz. (s)</span><span class="u-w64">Rundy</span><span class="u-w44"></span></div>
                   ${x.ivs.map((v, j) => `<div class="tset">
                     <input class="tin kg${bad(!r.ivRows[j])}" type="text" inputmode="numeric" maxlength="4" value="${esc(v.work)}" placeholder="0" data-in="train-ivwork" data-i="${i}" data-j="${j}" aria-label="Praca w sekundach, interwał ${j + 1}">
                     <input class="tin kg${bad(!r.ivRows[j])}" type="text" inputmode="numeric" maxlength="4" value="${esc(v.rest)}" placeholder="0" data-in="train-ivrest" data-i="${i}" data-j="${j}" aria-label="Odpoczynek w sekundach, interwał ${j + 1}">
@@ -763,56 +763,56 @@
                   ${err(T.tried && !r.ivOk, 'Dodaj interwał: praca 1–3600 s, odpoczynek 0–3600 s, rundy 1–999.', 'i' + i)}
                   <button class="taddset" data-a="trivadd" data-i="${i}">${K.plus}<span>Dodaj interwał</span></button>
                   <div class="ttotal" data-total="${i}"${ivTotal(x) ? '' : ' hidden'}>Czas łącznie: ${ivTotal(x)}</div></div>` : ''}
-              <div class="bfrow"><label for="ex-${i}-watts" style="flex:1;min-width:0;font-size:14px">Średnia moc <span style="color:var(--muted);font-size:12px">(opcjonalnie)</span></label><input id="ex-${i}-watts" class="tin w96${bad(!r.wattsOk)}" type="text" inputmode="numeric" maxlength="4" value="${esc(x.watts)}" placeholder="—" data-in="train-watts" data-i="${i}" aria-label="Średnia moc w watach"><span class="bfu">W</span></div>
+              <div class="bfrow"><label for="ex-${i}-watts" class="u-f-1 u-minw0 u-fs14">Średnia moc <span class="u-muted u-fs12">(opcjonalnie)</span></label><input id="ex-${i}-watts" class="tin w96${bad(!r.wattsOk)}" type="text" inputmode="numeric" maxlength="4" value="${esc(x.watts)}" placeholder="—" data-in="train-watts" data-i="${i}" aria-label="Średnia moc w watach"><span class="bfu">W</span></div>
               ${err(T.tried && !r.wattsOk, 'Moc: 1–2000 W albo zostaw puste.', 'w' + i)}
-              <div class="bfrow"><label for="ex-${i}-km" style="flex:1;min-width:0;font-size:14px">Dystans <span style="color:var(--muted);font-size:12px">(opcjonalnie)</span></label><input id="ex-${i}-km" class="tin w96${bad(!r.kmOk)}${r.kmFmt ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="6" value="${esc(x.km)}" placeholder="—" data-in="train-km" data-i="${i}" aria-label="Dystans w kilometrach"><span class="bfu">km</span></div>
+              <div class="bfrow"><label for="ex-${i}-km" class="u-f-1 u-minw0 u-fs14">Dystans <span class="u-muted u-fs12">(opcjonalnie)</span></label><input id="ex-${i}-km" class="tin w96${bad(!r.kmOk)}${r.kmFmt ? ' fmtbad' : ''}" type="text" inputmode="decimal" maxlength="6" value="${esc(x.km)}" placeholder="—" data-in="train-km" data-i="${i}" aria-label="Dystans w kilometrach"><span class="bfu">km</span></div>
               <div class="terr tfmt" role="alert" data-fmt="km-${i}"${r.kmFmt ? '' : ' hidden'}>${FMTMSG.km}</div>
               ${err(T.tried && !r.kmOk && !r.kmFmt, 'Dystans: 0,1–999,9 km albo zostaw puste.', 'k' + i)}</div>`}
         </div>`;
     }).join('');
     const P2 = D.plan;
-    const head = P2 ? `<div class="dcard" style="gap:10px"><div style="font-size:12px;line-height:1.4;color:var(--muted)">Plan to szablon treningu bez daty. Zapisz go na później albo od razu użyj jako nowego treningu – ćwiczenia, serie i ciężary przepiszą się do formularza treningu.</div>
-          <div style="display:flex;flex-direction:column;gap:4px"><label for="p-name" style="font-size:14px">Nazwa planu *</label>
+    const head = P2 ? `<div class="dcard u-gap10"><div class="u-fs12 u-lh1_4 u-muted">Plan to szablon treningu bez daty. Zapisz go na później albo od razu użyj jako nowego treningu – ćwiczenia, serie i ciężary przepiszą się do formularza treningu.</div>
+          <div class="u-flex u-col u-gap4"><label for="p-name" class="u-fs14">Nazwa planu *</label>
             <input id="p-name" class="tin txt${bad(!ck.nameOk)}" type="text" maxlength="40" autocomplete="off" value="${esc(D.name)}" placeholder="np. Trening A – klatka" data-in="train-wname">
             ${err(T.tried && !ck.nameOk, 'Nazwa planu jest wymagana.', 'pname')}</div>
           ${tagBlock(D)}</div><div data-pmus>${planMus(D)}</div>` : '';
     return `<main class="screen">${topbar(P2 ? (D.pid ? 'Edytuj plan' : 'Nowy plan') : D.id ? 'Edytuj trening' : 'Nowy trening')}
       <div class="dscroll" data-scroll="${P2 ? 'train-planedit' : 'train-edit'}">
         ${P2 ? head : `${D.fromPlan ? `<div class="dcard tplnote" role="note">${ic(18, 1.8, P.plan)}<span>${esc('Ćwiczenia z planu „' + D.fromPlan + '”. Ustaw datę i popraw ciężary lub powtórzenia – plan zostaje bez zmian.')}</span></div>` : ''}
-        <div class="dcard" style="gap:10px"><div class="bfrow"><div style="flex:1;min-width:0;font-size:14px">Data treningu</div>
+        <div class="dcard u-gap10"><div class="bfrow"><div class="u-f-1 u-minw0 u-fs14">Data treningu</div>
             ${A.dateBtn(D.d, 'trdate', '', 'Data treningu')}</div>
           ${err(T.tried && !ck.dateOk, 'Podaj poprawną datę (nie późniejszą niż dziś).', 'date')}
-          <div style="display:flex;flex-direction:column;gap:4px"><label for="t-name" style="font-size:14px">Nazwa treningu <span style="color:var(--muted);font-size:12px">(opcjonalnie)</span></label>
+          <div class="u-flex u-col u-gap4"><label for="t-name" class="u-fs14">Nazwa treningu <span class="u-muted u-fs12">(opcjonalnie)</span></label>
             <input id="t-name" class="tin txt" type="text" maxlength="40" value="${esc(D.name)}" placeholder="np. Trening A – klatka" data-in="train-wname"></div>
           ${tagBlock(D)}
           ${D.src === 'polar' ? `<div class="tpolinfo"><div class="h">${polBadge()}<span>Zsynchronizowany z Polar Flow</span></div>
             ${D.pol ? `<div class="s">Dane tylko do odczytu: ${esc((D.pol.kcal != null ? D.pol.kcal : '—') + ' kcal · tętno śr./maks. ' + (D.pol.hrAvg != null ? D.pol.hrAvg : '—') + '/' + (D.pol.hrMax != null ? D.pol.hrMax : '—'))}</div>` : ''}
             <div class="s">Możesz zmienić nazwę, ćwiczenia i kategorie – kolejna synchronizacja nie nadpisze Twoich zmian.</div></div>` : ''}
-          ${D.src !== 'polar' && D.pol && D.pol.pid ? `<div class="tpolinfo"><div class="h" style="display:flex;align-items:center;gap:6px;color:var(--polar)">${POLI}<span>Dane z Polar Flow dołączone</span></div>
+          ${D.src !== 'polar' && D.pol && D.pol.pid ? `<div class="tpolinfo"><div class="h u-flex u-ai-center u-gap6 u-c-polar">${POLI}<span>Dane z Polar Flow dołączone</span></div>
             <div class="s">${esc('Dane tylko do odczytu: ' + nv(D.pol.kcal) + ' kcal · tętno śr./maks. ' + nv(D.pol.hrAvg) + '/' + nv(D.pol.hrMax))}</div>
             <div class="s">Dane z zegarka są tylko do odczytu. Odłączysz je w „Trening z dnia”.</div></div>` : ''}</div>`}
         ${P2 ? '' : `<div data-tmus>${D.src === 'polar' ? '' : trainHeatCard(D.ex, 'edit')}</div>`}
-        <div class="eyebrow" style="margin-top:2px">Ćwiczenia</div>
+        <div class="eyebrow u-mt2">Ćwiczenia</div>
         ${exs}
         <button class="taddex" data-a="trexadd">${K.plus}<span>Dodaj ćwiczenie</span></button>
         ${err(T.tried && !D.ex.length, 'Dodaj co najmniej jedno ćwiczenie.', 'noex')}
         ${(P2 ? D.pid : D.id) ? (T.confirm
-          ? `<div class="dcard" role="alert" style="border-color:#6A2F36;gap:10px"><div style="font-size:14px">${P2 ? 'Usunąć ten plan? Zapisane treningi nie zmienią się. Tej operacji nie można cofnąć.' : 'Usunąć ten trening wraz z ćwiczeniami?'}</div>
-              <div style="display:flex;gap:8px"><button class="btn2" style="flex:1" data-a="trdelno">Anuluj</button><button class="tdelyes" data-a="${P2 ? 'trpdelyes' : 'trdelyes'}">${P2 ? 'Usuń plan' : 'Usuń trening'}</button></div></div>`
+          ? `<div class="dcard u-bc-6a2f36 u-gap10" role="alert"><div class="u-fs14">${P2 ? 'Usunąć ten plan? Zapisane treningi nie zmienią się. Tej operacji nie można cofnąć.' : 'Usunąć ten trening wraz z ćwiczeniami?'}</div>
+              <div class="u-flex u-gap8"><button class="btn2 u-f-1" data-a="trdelno">Anuluj</button><button class="tdelyes" data-a="${P2 ? 'trpdelyes' : 'trdelyes'}">${P2 ? 'Usuń plan' : 'Usuń trening'}</button></div></div>`
           : `<button class="tdel" data-a="trdelask">${K.trash}<span>${P2 ? 'Usuń plan' : 'Usuń trening'}</span></button>`) : ''}
       </div>
-      ${P2 ? `<div class="footbar" style="gap:8px"><button class="btn2" style="height:52px;padding:0 14px" data-a="navback">Anuluj</button>
+      ${P2 ? `<div class="footbar u-gap8"><button class="btn2 u-h52 u-p0-14" data-a="navback">Anuluj</button>
         <button id="trpuse" class="tpluse2${ck.ok ? '' : ' off'}" data-a="trpluse">Użyj jako trening</button>
-        <button id="trpsave" class="tprimary${ck.ok ? '' : ' off'}" style="flex:1;min-width:0;font-size:15px" data-a="trpsave">Zapisz plan</button></div>`
-      : `<div class="footbar" style="gap:10px"><button class="btn2" style="height:52px;padding:0 18px" data-a="navback">Anuluj</button>
-        <button id="trsave" class="tprimary${ck.ok ? '' : ' off'}" style="flex:1" data-a="trsave">Zapisz trening</button></div>`}
+        <button id="trpsave" class="tprimary${ck.ok ? '' : ' off'} u-f-1 u-minw0 u-fs15" data-a="trpsave">Zapisz plan</button></div>`
+      : `<div class="footbar u-gap10"><button class="btn2 u-h52 u-p0-18" data-a="navback">Anuluj</button>
+        <button id="trsave" class="tprimary${ck.ok ? '' : ' off'} u-f-1" data-a="trsave">Zapisz trening</button></div>`}
       ${catOverlay()}${musDialog()}</main>`;
   }
   // v38 (makieta v190): pole „Kategorie” – przycisk z wybranymi kategoriami otwiera „Konfigurację kategorii” z polami wyboru.
   function tagBlock(D) {
     const reg = TR.tags();
-    return `<div class="ttags"><div style="font-size:14px">Kategorie <span style="color:var(--muted);font-size:12px">(opcjonalnie)</span></div>
-        <button class="tcfield" data-a="trcatopen" data-m="edit" aria-haspopup="dialog" aria-label="${D.plan ? 'Wybierz kategorie planu' : 'Wybierz kategorie treningu'}"><span class="ttagrow" style="flex:1;min-width:0">${D.tags.length ? D.tags.map((t) => `<span class="ttag" style="--tc:${tagCol(reg, t)}">${esc(t)}</span>`).join('') : '<span style="font-size:14px;color:var(--muted)">Wybierz kategorie</span>'}</span><span style="flex:none;color:var(--muted);display:flex">${K.chev}</span></button></div>`;
+    return `<div class="ttags"><div class="u-fs14">Kategorie <span class="u-muted u-fs12">(opcjonalnie)</span></div>
+        <button class="tcfield" data-a="trcatopen" data-m="edit" aria-haspopup="dialog" aria-label="${D.plan ? 'Wybierz kategorie planu' : 'Wybierz kategorie treningu'}"><span class="ttagrow u-f-1 u-minw0">${D.tags.length ? D.tags.map((t) => `<span class="ttag" style="--tc:${tagCol(reg, t)}">${esc(t)}</span>`).join('') : '<span class="u-fs14 u-muted">Wybierz kategorie</span>'}</span><span class="u-f-none u-muted u-flex">${K.chev}</span></button></div>`;
   }
 
   // v30 (makieta 05.11.2026, v165): podpowiedzi nazwy ćwiczenia (do 5) z nazw z tego formularza i z zapisanych treningów;

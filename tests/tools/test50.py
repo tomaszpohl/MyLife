@@ -108,7 +108,7 @@ async def main():
         chk('Zmień dzień – ikona kalendarza', await pg.locator('.dcchg svg rect').count()==1)
         await pg.goto(U+'#/fin/goals'); await pg.wait_for_timeout(100)
         await pg.goto(U+'#/fin'); await pg.wait_for_timeout(150)
-        hh=await pg.evaluate("document.querySelector('.ftoday span[style*=nowrap]').getBoundingClientRect().height")
+        hh=await pg.evaluate("document.querySelector('.ftoday span.u-nowrap').getBoundingClientRect().height")
         chk('Finanse: „Wydatki: …” w jednej linii', hh<26)
         chk('bez błędów JS', not errs); print(errs)
         await b.close()
