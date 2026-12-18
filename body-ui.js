@@ -170,7 +170,7 @@
     const grid = [hi, (hi + lo) / 2, lo];
     const si = all.findIndex((e) => e.d === selD);
     const tip = B.tip && si >= 0 ? all[si] : null;
-    return `<div class="wchart bchart">
+    return `<div class="wchart bchart" style="--wyw:${A.axisW(grid.map((g) => fmt(g, sel.dec)))}px">
         <div class="wy" aria-hidden="true">${grid.map((g) => `<div style="top:${py(g) - 8}px">${esc(fmt(g, sel.dec))}</div>`).join('')}</div>
         <div class="wscroll" tabindex="0" aria-label="Wykres wskaźnika, przewijany w poziomie" data-scroll="body-chart" data-autoend="1">
           <div style="position:relative;width:${W}px;height:${H}px">

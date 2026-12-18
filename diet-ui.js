@@ -604,7 +604,7 @@
       const pts = list.map((e, i) => [28 + i * step, y(e.kg)]);
       const grid = [hi, (hi + lo) / 2, lo];
       const ti = W.tip != null && W.tip < list.length ? W.tip : list.length - 1, tip = list[ti];   // v20: domyślnie zaznaczony ostatni pomiar
-      chart = `<div class="wchart">
+      chart = `<div class="wchart" style="--wyw:${A.axisW(grid.map((g) => D.fmtNum(g, 1)))}px">
         <div class="wy" aria-hidden="true">${grid.map((g) => `<div style="top:${y(g) - 8}px">${D.fmtNum(g, 1)}</div>`).join('')}</div>
         <div class="wscroll" tabindex="0" aria-label="Wykres wagi, przewijany w poziomie" data-scroll="diet-wchart" data-autoend="1">
           <div style="position:relative;width:${w}px;height:${H}px">

@@ -397,7 +397,7 @@
       const H = 176, W = Math.max(300, 56 + (n - 1) * 72), px = (i) => 28 + (W - 56) * i / (n - 1), py = (v) => 146 - 106 * (v - lo) / rg;
       const grid = [hi, (hi + lo) / 2, lo], sw = ws[si];
       chart = `<div class="u-flex u-col u-gap4"><div class="dhead"><div class="eyebrow">${lbl[1]}</div><div class="u-fs12 u-muted">${lbl[2]}</div></div>
-          <div class="wchart tchart">
+          <div class="wchart tchart" style="--wyw:${A.axisW(grid.map((v) => grp(Math.round(v * 10) / 10)))}px">
           <div class="wy" aria-hidden="true">${grid.map((v) => `<div style="top:${py(v) - 8}px">${grp(Math.round(v * 10) / 10)}</div>`).join('')}</div>
           <div class="wscroll" tabindex="0" aria-label="${esc('Wykres treningów z kategorią ' + sel + ', przewijany w poziomie')}" data-scroll="train-tchart" data-autoend="1"><div class="u-rel" style="width:${W}px;height:${H}px">
             ${grid.map((v) => `<div class="wgrid" style="top:${py(v)}px"></div>`).join('')}
@@ -443,7 +443,7 @@
       const H = 176, W = Math.max(300, 56 + (n - 1) * 72), X0 = 28, X1 = W - 28, Y0 = 24, Y1 = 150;
       const px = (i) => X0 + (X1 - X0) * i / (n - 1), py = (v) => Y1 - (Y1 - Y0) * (v - lo) / ((hi - lo) || 1);
       const grid = [hi, (hi + lo) / 2, lo];
-      chart = `<div class="wchart tchart">
+      chart = `<div class="wchart tchart" style="--wyw:${A.axisW(grid.map((g) => fmt(g)))}px">
           <div class="wy" aria-hidden="true">${grid.map((g) => `<div style="top:${py(g) - 8}px">${fmt(g)}</div>`).join('')}</div>
           <div class="wscroll" tabindex="0" aria-label="${card ? 'Wykres średniej mocy' : 'Wykres największego ciężaru'}, przewijany w poziomie" data-scroll="train-chart" data-autoend="1"><div class="u-rel" style="width:${W}px;height:${H}px">
             ${grid.map((g) => `<div class="wgrid" style="top:${py(g)}px"></div>`).join('')}

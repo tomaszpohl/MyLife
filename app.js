@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v85 · 18.12.2026';
+  const APP_VERSION = 'v86 · 18.12.2026';
   const TITLE_MAX = 30;   // v78 (Planer 3): tytuł zadania w jednej linijce
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
@@ -1608,7 +1608,16 @@
     const tw = 150, left = Math.max(0, Math.min(w - tw, x - tw / 2)), top = y - 58 >= 0 ? y - 58 : y + 16;
     return `<div class="wtip pt" role="status" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;width:${tw}px;--tc:${col || 'var(--accent)'}"><div>${l1}</div><div class="v">${l2}</div></div>`;
   }
-  window.App = { chartTip, I, svg, esc, datePick, dateBtn, calFmt, gearLink, srchBtn, navBtns, homeBtn, back, home, go, replace: navReplace, render, toast, route, actions, S, downloadBlob, longDay, version: APP_VERSION };
+  // v86 (Platforma 8): szerokość osi pionowej wykresu z najdłuższej etykiety (12 px, czcionka aplikacji), nie mniej niż 34 px
+  let axisCtx = null;
+  function axisW(labels) {
+    try {
+      if (!axisCtx) axisCtx = document.createElement('canvas').getContext('2d');
+      axisCtx.font = '12px ' + getComputedStyle(document.body).fontFamily;
+      return Math.max(34, Math.ceil(Math.max(0, ...labels.map((t) => axisCtx.measureText(String(t)).width))) + 6);
+    } catch (e) { return 48; }
+  }
+  window.App = { chartTip, axisW, I, svg, esc, datePick, dateBtn, calFmt, gearLink, srchBtn, navBtns, homeBtn, back, home, go, replace: navReplace, render, toast, route, actions, S, downloadBlob, longDay, version: APP_VERSION };
   if (window.Diet) { window.Diet.load(); }
   if (window.DietUI) { window.DietUI.init(window.App); }
   if (window.BodyUI) { window.BodyUI.init(window.App); }
@@ -1637,12 +1646,9 @@
   if (window.GCal && window.GCal.state().on) { window.GCal.preload(); window.GCal.schedule(1500); }
   if (window.Goals) window.Goals.refresh(true);   // v67 (CE2): mierniki celów z modułów także przy starcie
   window.addEventListener('online', () => { if (window.GCal) window.GCal.schedule(1000); });
-  window.addEventListener('hashchange', () => {
-    navSync();
-    if (homeWait) { homeCheck(); if (curHash() !== '#/' && navMode === 'replace') return; }   // v50.1: wynik skoku „domek”
-    const r = route();
-    if (r.name !== 'plan') S.sheet = null;
-    S.del = null; S.bk = null; S.dp = null; S.sdel = null; S.sadd = null; S.moreOpen = null;
+  // v86 (Platforma 10): moduły ustawiają stan ekranu z adresu w `onRoute`. Wołane przy zmianie adresu i raz przy starcie
+  // (przeładowanie nie daje `hashchange`, więc ekran zależny od adresu wracał do domyślnego).
+  function notifyRoute(r) {
     if (window.DietUI) window.DietUI.onRoute(r);
     if (window.FinUI) window.FinUI.onRoute(r);
     if (window.TrainUI) window.TrainUI.onRoute(r);
@@ -1650,6 +1656,14 @@
     if (window.HabitsUI) window.HabitsUI.onRoute(r);
     if (window.GoalsUI) window.GoalsUI.onRoute(r);
     if (window.ShortcutsUI) window.ShortcutsUI.onRoute(r);
+  }
+  window.addEventListener('hashchange', () => {
+    navSync();
+    if (homeWait) { homeCheck(); if (curHash() !== '#/' && navMode === 'replace') return; }   // v50.1: wynik skoku „domek”
+    const r = route();
+    if (r.name !== 'plan') S.sheet = null;
+    S.del = null; S.bk = null; S.dp = null; S.sdel = null; S.sadd = null; S.moreOpen = null;
+    notifyRoute(r);
     if (r.name === 'home' && window.SummaryUI) window.SummaryUI.reset();   // v47: podsumowanie wraca na bieżący miesiąc
     window.scrollTo(0, 0); render();
   });
@@ -1662,6 +1676,7 @@
     if (document.visibilityState === 'visible' && window.GCal) window.GCal.schedule(800);
     if (document.visibilityState === 'visible' && window.Polar) window.Polar.auto();
   });
+  notifyRoute(route());
   render();
 
   // v12: po wgraniu nowej wersji service worker przejmuje stronę – przeładowanie, żeby od razu działał nowy kod.
