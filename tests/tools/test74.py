@@ -27,7 +27,7 @@ async def main():
 
         # ===== N20 =====
         await pg.goto(U+'#/settings'); await w(200); t=await pg.inner_text('main')
-        chk('N20: bez dodatków – dane nie są wysyłane + czcionki Google', 'nie wysyła Twoich danych na żadne serwery.' in t and 'Przy pierwszym uruchomieniu pobiera czcionki z Google Fonts.' in t)
+        chk('N20: bez dodatków – dane nie są wysyłane; od v88 bez zdania o czcionkach Google', 'nie wysyła Twoich danych na żadne serwery.' in t and 'Google Fonts' not in t and 'czcionki' not in t)
         chk('N20: bez powiadomień i wyszukiwania online nie ma ich dopisków', 'adres subskrypcji' not in t and 'szukanego produktu' not in t)
         await ev("localStorage.setItem('mylife.diet.off.v1', JSON.stringify({on:true})); window.Notif.status=()=>({kind:'on'}); App.render ? App.render() : window.dispatchEvent(new HashChangeEvent('hashchange'))"); await w(200)
         t=await pg.inner_text('main')

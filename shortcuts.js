@@ -40,7 +40,10 @@
   function setLabels(v) { db.labels = !!v; save(); }
   const exportData = () => ({ ids: ids(), bar: db.bar, labels: db.labels });
   function importData(o) { db = norm(o); db.ids = ids(); save(); }
-  function checkData(o) { norm(JSON.parse(JSON.stringify(o))); }   // v76 (D1): sprawdzenie bez zapisu
+  function checkData(o) {   // v88 (Platforma 12): minimalna struktura – obiekt z tablicą `ids`
+    if (!o || typeof o !== 'object' || !Array.isArray(o.ids)) throw new Error('Plik nie zawiera danych paska skrótów.');
+    norm(JSON.parse(JSON.stringify(o)));
+  }   // v76 (D1): sprawdzenie bez zapisu
   const summary = (o) => { const n = (o && Array.isArray(o.ids) ? norm(o) : db).ids.filter(valid).length; return n + ' ' + (n === 1 ? 'skrót' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'skróty' : 'skrótów'); };
   load();
 

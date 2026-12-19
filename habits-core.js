@@ -235,7 +235,11 @@
   // Kopia danych (szósty moduł)
   const exportData = () => JSON.parse(JSON.stringify(db));
   function importData(o) { db = norm(o); save(); }
-  function checkData(o) { norm(JSON.parse(JSON.stringify(o))); }   // v76 (D1): sprawdzenie bez zapisu
+  function checkData(o) {   // v88 (Platforma 12): minimalna struktura – obiekt z tablicą `list`; `log` i `qty` (jeśli są) to obiekty
+    const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+    if (!isObj(o) || !Array.isArray(o.list) || (o.log != null && !isObj(o.log)) || (o.qty != null && !isObj(o.qty))) throw new Error('Plik nie zawiera danych nawyków.');
+    norm(JSON.parse(JSON.stringify(o)));
+  }   // v76 (D1): sprawdzenie bez zapisu
   function summary(o) { const d = norm(o); return d.list.length + ' ' + C.plural(d.list.length, 'nawyk', 'nawyki', 'nawyków'); }
   function wipe() { db = empty(); save(); }
 

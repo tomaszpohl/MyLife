@@ -32,5 +32,18 @@ appv = re.search(r"const APP_VERSION = 'v(\d+)\b[^']*'", app)
 chk('APP_VERSION zgadza się z VERSION', vn and appv and vn.group(1) == appv.group(1),
     (vn.group(1) if vn else '?', appv.group(1) if appv else '?'))
 
+# v88 (Platforma 13): czcionki są w aplikacji – pliki z @font-face istnieją, są w SHELL, brak odwołań do Google i zewnętrznych stylów
+css = read('styles.css')
+fonts = re.findall(r"@font-face\s*\{[^}]*?url\(([^)]+)\)", css)
+fonts = [u.strip('\'"') for u in fonts]
+chk('@font-face: jest 12 plików czcionek (6 wariantów × latin i latin-ext)', len(fonts) == 12 and len(set(fonts)) == 12, len(fonts))
+chk('@font-face: pliki czcionek istnieją', fonts and all(os.path.isfile(os.path.join(ROOT, u)) for u in fonts), [u for u in fonts if not os.path.isfile(os.path.join(ROOT, u))])
+chk('@font-face: pliki czcionek są w SHELL (aplikacja działa offline od pierwszego uruchomienia)', fonts and all(u in shell for u in fonts), [u for u in fonts if u not in shell])
+chk('licencje czcionek (OFL) są w repozytorium', all(os.path.isfile(os.path.join(ROOT, 'fonts', n)) for n in ('LICENSE-IBM-Plex-Sans.txt', 'LICENSE-Space-Grotesk.txt')))
+chk('index.html i styles.css nie odwołują się do Google Fonts', not re.search(r'fonts\.(googleapis|gstatic)\.com', html + css))
+chk('sw.js nie obsługuje już Google Fonts ani pamięci „mylive-fonts” (stara pamięć jest czyszczona)', not re.search(r'fonts\.(googleapis|gstatic)\.com|mylive-fonts', sw))
+ext = [u for u in re.findall(r'<link[^>]*href="(https?:[^"]+)"', html)]
+chk('index.html nie ładuje zewnętrznych zasobów (link)', not ext, ext)
+
 print('WYNIK', ok)
 raise SystemExit(1 if ok[1] else 0)

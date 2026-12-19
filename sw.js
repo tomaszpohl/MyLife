@@ -1,5 +1,5 @@
 /* MyLife – service worker: praca offline. */
-const VERSION = 'mylife-v87';
+const VERSION = 'mylife-v88';
 // Odczyt zdjęć w osobnej pamięci – nie jest pobierany od nowa przy każdej wersji (v16: Tesseract w „mylife-ocr-1”;
 // v26: PaddleOCR PP-OCRv4 + ONNX Runtime Web, ok. 27 MB, w „mylife-ocr-2” – stara pamięć jest usuwana przy aktywacji).
 const OCR_CACHE = 'mylife-ocr-2';
@@ -10,6 +10,7 @@ const SHELL = [
   './', './index.html', './styles.css', './core.js', './gcal.js', './gcal-ui.js', './polar.js', './polar-ui.js', './polar-sports.js', './app.js', './manifest.webmanifest',
   './diet-pdf.js', './diet-core.js', './diet-ui.js', './body-ocr.js', './body-cam.js', './today-ui.js', './xlsx-export.js', './search-ui.js', './shortcuts.js', './summary-ui.js', './settings-ui.js', './body-ui.js', './diet-prod.js', './diet-scan.js', './lib/zxing/zxing.min.js', './ocr-worker.js', './settle-core.js', './settle-ui.js', './train-muscles.js', './train-core.js', './train-rec.js', './train-rec-ui.js', './train-ui.js', './fin-core.js', './pay-from.js', './fin-import.js', './fin-ui.js', './habits-core.js', './habits-ui.js', './goals-core.js', './goals-ui.js', './notif.js', './notif-ui.js',
   './lib/jszip.min.js', './lib/pdf.min.mjs', './lib/pdf.worker.min.mjs',
+  './fonts/ibm-plex-sans-latin-400-normal.woff2', './fonts/ibm-plex-sans-latin-ext-400-normal.woff2', './fonts/ibm-plex-sans-latin-500-normal.woff2', './fonts/ibm-plex-sans-latin-ext-500-normal.woff2', './fonts/ibm-plex-sans-latin-600-normal.woff2', './fonts/ibm-plex-sans-latin-ext-600-normal.woff2', './fonts/space-grotesk-latin-500-normal.woff2', './fonts/space-grotesk-latin-ext-500-normal.woff2', './fonts/space-grotesk-latin-600-normal.woff2', './fonts/space-grotesk-latin-ext-600-normal.woff2', './fonts/space-grotesk-latin-700-normal.woff2', './fonts/space-grotesk-latin-ext-700-normal.woff2',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/badge-96.png'
 ];
 
@@ -23,7 +24,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== 'mylive-fonts' && k !== OCR_CACHE && k !== NOTIF_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== OCR_CACHE && k !== NOTIF_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -32,17 +33,6 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-
-  // Fonty Google: zapisz przy pierwszym uruchomieniu, potem działają bez internetu.
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    e.respondWith(
-      caches.open('mylive-fonts').then((c) => c.match(req).then((hit) => {
-        const net = fetch(req).then((res) => { if (res.ok || res.type === 'opaque') c.put(req, res.clone()); return res; }).catch(() => hit);
-        return hit || net;
-      }))
-    );
-    return;
-  }
 
   if (url.origin !== self.location.origin) return;
 

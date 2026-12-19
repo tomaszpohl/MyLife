@@ -10,6 +10,9 @@ PORT = int(os.environ.get('ZRZUTY_PORT', 8899))   # v87: drugi port pozwala zrob
 TIME = '2026-12-16T10:00:00'          # stała data i godzina (środa)
 SHOT = (390, 844)                     # zrzuty i style
 SMALL = (360, 640)                    # tylko style: reguły @media dla małych ekranów
+# v88: ZRZUTY_FONTY=<folder fonts/ nowej wersji> – starsza aplikacja (z Google Fonts w index.html) dostaje te same pliki czcionek
+# zamiast pobierania z internetu, więc porównanie „przed” i „po” ma te same czcionki. Bez zmiennej czcionki Google są blokowane (czcionki systemowe).
+FONTY = os.environ.get('ZRZUTY_FONTY', '')
 
 RANDOM = "(()=>{let s=1;Math.random=()=>(s=(s*16807)%2147483647)/2147483647;})()"
 NOANIM = "*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}"
@@ -226,6 +229,19 @@ def screens(ids, mid):
     return out
 
 
+async def fonty(ctx):
+    """Udaje Google Fonts plikami z folderu FONTY (styles.css nowej wersji ma te same @font-face z tymi samymi zakresami znaków)."""
+    import re
+    css = open(os.path.join(ROOT, 'styles.css'), encoding='utf-8').read()
+    faces = re.findall(r"@font-face\s*\{[^}]*\}", css)
+    body = '\n'.join(re.sub(r"url\(fonts/", "url(https://fonts.gstatic.com/", f) for f in faces)
+    await ctx.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(status=200, content_type='text/css', body=body))
+    async def file(r):
+        n = r.request.url.rsplit('/', 1)[-1]
+        with open(os.path.join(FONTY, n), 'rb') as fh: await r.fulfill(status=200, content_type='font/woff2', body=fh.read())
+    await ctx.route('https://fonts.gstatic.com/**', file)
+
+
 async def make(dest, app):
     from playwright.async_api import async_playwright
     os.makedirs(dest, exist_ok=True)
@@ -239,7 +255,8 @@ async def make(dest, app):
 
         async def page(size, state=None):
             ctx = await b.new_context(viewport={'width': size[0], 'height': size[1]}, service_workers='block', locale='pl-PL', timezone_id='Europe/Warsaw')
-            await ctx.route('https://fonts.*/**', lambda route: route.abort())
+            if FONTY: await fonty(ctx)
+            else: await ctx.route('https://fonts.*/**', lambda route: route.abort())
             await ctx.clock.set_fixed_time(TIME)
             await ctx.add_init_script(RANDOM)
             q = await ctx.new_page(); q.on('pageerror', lambda e: errs.append(str(e)))

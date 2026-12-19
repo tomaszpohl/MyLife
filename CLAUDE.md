@@ -21,7 +21,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 ## Technika
 - Czysty HTML, CSS i JS, bez kompilacji i bez nowych zależności bez zgody właściciela.
 - Dane w `localStorage` na telefonie. Zmiana formatu wymaga migracji starych danych i starych kopii JSON (albo zgodności bez migracji, gdy tak zdecydował właściciel).
-- Biblioteki w `lib/` są dołączone lokalnie. Aplikacja ma działać offline.
+- Biblioteki w `lib/` są dołączone lokalnie. Aplikacja ma działać offline. Czcionki też są w repozytorium (`fonts/`); nie ładuj nic z zewnętrznych serwerów.
 - Publikacja: GitHub Pages z gałęzi `main`. Adres aplikacji się nie zmienia.
 
 ## Mapa plików
@@ -38,12 +38,13 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 | Cele | `goals-core.js`, `goals-ui.js` |
 | Usługi zewnętrzne | `gcal.js`, `gcal-ui.js`, `notif.js`, `notif-ui.js` (Polar: wiersz Trening) |
 | Pośrednik Cloudflare | `worker.js` |
+| Czcionki | `fonts/` (od v88: IBM Plex Sans i Space Grotesk, `woff2`, licencje OFL; `@font-face` na początku `styles.css`, pliki w `SHELL` w `sw.js`) |
 
 ## Testy
 - Wszystkie: `py tests/run.py`. Wybrane: `py tests/run.py 55 60`. Logi: `tests/out/`.
 - Wymagane: `playwright`, `pillow`, `reportlab`, `openpyxl`, Chromium, Node.js.
 - Testy interfejsu: Playwright, widok 390×844. Układ sprawdzają pliki `layout*.py`.
-- Zmiana w CSS lub stylach, która nie ma zmieniać wyglądu: porównaj zrzuty i wyliczone style przed i po skryptem `tests/tools/zrzuty.py` (opis w `claude/spec/platforma.md`, punkt 8). Wyniki zapisuj poza repozytorium; `run.py` tego skryptu nie uruchamia.
+- Zmiana w CSS lub stylach, która nie ma zmieniać wyglądu: porównaj zrzuty i wyliczone style przed i po skryptem `tests/tools/zrzuty.py` (opis w `claude/spec/platforma.md`, punkt 8). Wyniki zapisuj poza repozytorium; `run.py` tego skryptu nie uruchamia. Starszą wersję z Google Fonts porównuj ze zmienną `ZRZUTY_FONTY=<folder fonts/>`, żeby obie miały te same czcionki.
 - Nowa funkcja ma nowy test w `tests/tools/` (`testNN.py`). Ścieżki tylko z `tests/tools/paths.py`.
 - `test42.py` jest ręczny i pomijany, gdy brak nagrania z kamery.
 - Test nie może zależeć od dnia tygodnia ani od dzisiejszej daty (np. „wczoraj” bywa poza paskiem tygodnia w poniedziałek): dzień ustaw jawnie (np. przez `App.S.sel`), a dane buduj względem ustalonej daty.

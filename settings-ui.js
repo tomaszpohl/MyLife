@@ -4,9 +4,54 @@
   const C = window.Core;
   let A, S, I, esc, navBtns, srchBtn, back, render, longDay, downloadBlob;
 
+  // ---------- v88 (Platforma 11): przypomnienie o kopii danych ----------
+  // Klucz `mylife.bkremind.v1` = { first, snooze }: first – dzień, w którym aplikacja pierwszy raz zobaczyła dane bez żadnej kopii;
+  // snooze – dzień, do którego notka na ekranie głównym jest schowana („Później”). Poza kopią, bez migracji.
+  const BK_KEY = 'mylife.bkremind.v1', BK_DAYS = 30, BK_SNOOZE = 7;
+  const isDay = (x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
+  function bkState() {
+    try { const o = JSON.parse(localStorage.getItem(BK_KEY)); return { first: o && isDay(o.first) ? o.first : '', snooze: o && isDay(o.snooze) ? o.snooze : '' }; } catch (e) { return { first: '', snooze: '' }; }
+  }
+  function bkSave(s) { try { localStorage.setItem(BK_KEY, JSON.stringify(s)); } catch (e) { console.warn('Nie zapisano ustawienia przypomnienia o kopii', e); } }
+  // Czy w którymkolwiek z siedmiu modułów są wpisy użytkownika (Pasek skrótów i ustawienia się nie liczą).
+  function hasData() {
+    const n = (a) => Array.isArray(a) ? a.length : 0, k = (o) => (o && typeof o === 'object') ? Object.keys(o).length : 0;
+    try {
+      const t = C.exportData(); if (n(t.tasks)) return true;
+      if (window.Diet) { const d = window.Diet.exportData(); if (n(d.menus) || n(d.acts) || k(d.journal) || k(d.weights) || n(d.body) || (d.products && n(d.products.list))) return true; }
+      if (window.Fin) { const f = window.Fin.exportData(); if (n(f.exp) || n(f.inc) || (f.worth && n(f.worth.items)) || n(f.goals) || n(f.inv) || n(f.invGoals) || (f.cush && n(f.cush.items))) return true; }
+      if (window.Train) { const r = window.Train.exportData(); if (n(r.list) || (r.rec && n(r.rec.list)) || (r.plans && n(r.plans.list))) return true; }
+      if (window.Settle) { const s = window.Settle.exportData(); if ((s.debts && n(s.debts.list)) || (s.groups && n(s.groups.list))) return true; }
+      if (window.Habits && n(window.Habits.exportData().list)) return true;
+      if (window.Goals && n(window.Goals.exportData().goals)) return true;
+    } catch (e) { console.warn('Nie sprawdzono, czy są dane do kopii', e); }
+    return false;
+  }
+  // { due, kind: 'old' | 'none', days, hidden } – due: pokaż ostrzeżenie w Ustawieniach; hidden: notka na ekranie głównym odłożona.
+  function bkStatus() {
+    const T = C.todayKey(), lb = C.lastBackup(), st = bkState();
+    if (!hasData()) return { due: false };
+    let due = false, kind = 'old', days = 0;
+    if (lb && isDay(lb)) { days = C.diffDays(lb, T); due = days >= BK_DAYS; }
+    else {
+      kind = 'none';
+      if (!st.first) { st.first = T; bkSave(st); }
+      days = C.diffDays(st.first, T); due = days >= BK_DAYS;
+    }
+    return { due, kind, days, hidden: !!st.snooze && T < st.snooze };
+  }
+  const warnIco = () => I.warn;
+  function homeNote() {
+    const s = bkStatus(); if (!s.due || s.hidden) return '';
+    const txt = s.kind === 'old' ? `Ostatnia kopia: ${s.days} dni temu. Zapisz nową w Ustawieniach.` : 'Nie masz kopii danych. Zapisz ją, zanim zmienisz telefon.';
+    return `<div class="bknote" role="status"><div class="bkrow">${warnIco()}<div class="bktx"><b>Czas na kopię danych</b><span>${esc(txt)}</span></div></div>
+      <div class="bkbtns"><button class="bkgo" data-a="bkhome">Zapisz kopię</button><button class="bklater" data-a="bklater">Później</button></div></div>`;
+  }
+  function scrollToBackup() { setTimeout(() => { const e = document.getElementById('bkcard'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'start' }); }, 60); }
+
   function viewSettings() {
-    const lb = C.lastBackup();
-    const lbText = !lb ? 'brak' : lb === C.todayKey() ? 'dziś' : lb === C.addDays(C.todayKey(), -1) ? 'wczoraj' : longDay(lb);
+    const lb = C.lastBackup(), bs = bkStatus();
+    const lbText = bs.due ? (bs.kind === 'none' ? 'brak' : bs.days + ' dni temu') : !lb ? 'brak' : lb === C.todayKey() ? 'dziś' : lb === C.addDays(C.todayKey(), -1) ? 'wczoraj' : longDay(lb);
     const st = S.set;
     return `<main class="screen">
       <div class="topbar">${navBtns('Wróć', 'sback')}<h1>Ustawienia</h1>${window.SearchUI ? '<span style="margin-left:auto">' + srchBtn() + '</span>' : ''}</div>
@@ -19,17 +64,18 @@
             <div class="sico">${I.lockL}</div>
             <div style="display:flex;flex-direction:column;gap:4px">
               <div style="font-family:var(--display);font-size:17px;font-weight:600">Dane tylko na tym telefonie</div>
-              <div class="para" style="line-height:1.45">Zadania i ustawienia są zapisywane w pamięci aplikacji. Aplikacja działa bez internetu i nie wysyła Twoich danych na żadne serwery${window.GCal && window.GCal.state().on ? ' – poza zadaniami z godziną i wydarzeniami synchronizowanymi z połączonym Kalendarzem Google' : ''}${window.Polar && window.Polar.state().on ? (window.GCal && window.GCal.state().on ? '; treningi z Polar Flow są tylko pobierane (przez pośrednika)' : ' – treningi z Polar Flow są tylko pobierane (przez pośrednika)') : ''}.${window.Notif && ['on', 'err'].indexOf(window.Notif.status().kind) >= 0 ? ' Przy włączonych powiadomieniach do pośrednika trafiają godziny przypomnień i adres subskrypcji.' : ''}${window.ProdUI && window.ProdUI.offOn() ? ' Przy wyszukiwaniu produktów online do Open Food Facts trafia (przez pośrednika) kod lub nazwa szukanego produktu.' : ''} Przy pierwszym uruchomieniu pobiera czcionki z Google Fonts.</div>
+              <div class="para" style="line-height:1.45">Zadania i ustawienia są zapisywane w pamięci aplikacji. Aplikacja działa bez internetu i nie wysyła Twoich danych na żadne serwery${window.GCal && window.GCal.state().on ? ' – poza zadaniami z godziną i wydarzeniami synchronizowanymi z połączonym Kalendarzem Google' : ''}${window.Polar && window.Polar.state().on ? (window.GCal && window.GCal.state().on ? '; treningi z Polar Flow są tylko pobierane (przez pośrednika)' : ' – treningi z Polar Flow są tylko pobierane (przez pośrednika)') : ''}.${window.Notif && ['on', 'err'].indexOf(window.Notif.status().kind) >= 0 ? ' Przy włączonych powiadomieniach do pośrednika trafiają godziny przypomnień i adres subskrypcji.' : ''}${window.ProdUI && window.ProdUI.offOn() ? ' Przy wyszukiwaniu produktów online do Open Food Facts trafia (przez pośrednika) kod lub nazwa szukanego produktu.' : ''}</div>
             </div>
           </div>
           <div style="display:flex;flex-direction:column">
             <div class="kv"><span>Miejsce zapisu</span><span>Pamięć aplikacji</span></div>
-            <div class="kv"><span>Ostatnia kopia</span><span>${esc(lbText)}</span></div>
+            <div class="kv"><span>Ostatnia kopia</span><span${bs.due ? ' class="bad"' : ''}>${esc(lbText)}</span></div>
             <div class="kv" style="padding-bottom:0"><span>Wersja aplikacji</span><span>${A.version}</span></div>
           </div>
+          ${bs.due ? `<button class="bkset" data-a="bkset">${warnIco()}<span>Zapisz kopię danych</span></button>` : ''}
           <div class="warnbox">${I.warn}<span>Odinstalowanie aplikacji lub wyczyszczenie jej danych usuwa wszystkie zadania, dietę, finanse, treningi, rozliczenia, nawyki i cele. Zrób kopię przed zmianą telefonu.</span></div>
         </section>
-        <section class="scard" style="gap:12px">
+        <section class="scard" id="bkcard" style="gap:12px">
           <div class="eyebrow">Kopia danych</div>
           <button class="bigbtn" data-a="export">${I.download}<span class="two"><span>Zapisz kopię do pliku</span><span>Zapisze dane z wybranych modułów</span></span></button>
           <button class="bigbtn" data-a="askload">${I.upload}<span class="two"><span>Wczytaj kopię z pliku</span><span>Zastąpi dane na tym telefonie</span></span></button>
@@ -91,6 +137,10 @@
       }
       render();
     },
+    // v88 (Platforma 11): z notki na ekranie głównym do zapisu kopii w Ustawieniach; „Później” chowa notkę na 7 dni
+    bkhome: () => { A.go('#/settings'); setTimeout(() => { actions.export(); scrollToBackup(); }, 60); },
+    bkset: () => { actions.export(); scrollToBackup(); },
+    bklater: () => { const s = bkState(); s.snooze = C.addDays(C.todayKey(), BK_SNOOZE); bkSave(s); render(); },
     askload: () => { S.set = { loadStep: 0, msg: '' }; S.bk = { mode: 'load', tasks: true, diet: true, fin: true, train: true, settle: true, habits: true, goals: true, sc: true }; render(); },
   };
   // Wybrany plik kopii (zdarzenie „change” pola w karcie „Kopia danych”; delegacja w app.js).
@@ -132,5 +182,5 @@
     ({ S, I, esc, navBtns, srchBtn, back, render, longDay, downloadBlob } = A);
     Object.assign(A.actions, actions);
   }
-  window.SettingsUI = { init, view: viewSettings, onImport };
+  window.SettingsUI = { init, view: viewSettings, onImport, homeNote, backupStatus: bkStatus };
 })();

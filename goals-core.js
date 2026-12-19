@@ -291,7 +291,10 @@
   // ---------- Kopia danych ----------
   const exportData = () => JSON.parse(JSON.stringify(db));
   function importData(d) { db = norm(d); save(); }
-  function checkData(d) { norm(JSON.parse(JSON.stringify(d))); }   // v76 (D1): sprawdzenie bez zapisu
+  function checkData(d) {   // v88 (Platforma 12): minimalna struktura – obiekt z tablicą `goals`
+    if (!d || typeof d !== 'object' || !Array.isArray(d.goals)) throw new Error('Plik nie zawiera danych celów.');
+    norm(JSON.parse(JSON.stringify(d)));
+  }   // v76 (D1): sprawdzenie bez zapisu
   function summary(d) {
     const x = norm(d || db), a = x.goals.filter((g) => g.status === 'active').length, n = x.goals.length;
     return n + ' ' + C.plural(n, 'cel', 'cele', 'celów') + ' (aktywne: ' + a + ')';

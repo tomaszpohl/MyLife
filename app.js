@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v87 · 19.12.2026';
+  const APP_VERSION = 'v88 · 19.12.2026';
   const TITLE_MAX = 30;   // v78 (Planer 3): tytuł zadania w jednej linijce
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
@@ -460,6 +460,7 @@
         <h1>MyLife</h1>
       </div>${gearLink('margin-top:-8px')}</div>
       ${window.ShortcutsUI ? window.ShortcutsUI.homeBar() : ''}
+      ${window.SettingsUI ? window.SettingsUI.homeNote() : ''}
       ${window.TodayUI ? `<a class="module tdcard tdbig" href="#/today" aria-label="${esc('Dziś: zadania ' + st.td.tasks + ', posiłki ' + st.td.meals + ', aktywności ' + st.td.acts + ', wydano ' + st.td.spent)}">
         <span class="tdtitle"><span>Dziś</span>${svg(22, 2, '<path d="m9 6 6 6-6 6"></path>')}</span>
         <span class="tdnums">${num(st.td.tasks, 'zadania zrobione')}${num(st.td.meals, 'posiłki zjedzone')}${num(st.td.acts, 'aktywności zrobione')}${num(st.td.spent, 'wydano dziś')}</span></a>` : ''}
@@ -1620,11 +1621,15 @@
     return `<div class="wtip pt" role="status" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;width:${tw}px;--tc:${col || 'var(--accent)'}"><div>${l1}</div><div class="v">${l2}</div></div>`;
   }
   // v86 (Platforma 8): szerokość osi pionowej wykresu z najdłuższej etykiety (12 px, czcionka aplikacji), nie mniej niż 34 px
-  let axisCtx = null;
+  let axisCtx = null, axisFontWait = false;
   function axisW(labels) {
     try {
       if (!axisCtx) axisCtx = document.createElement('canvas').getContext('2d');
       axisCtx.font = '12px ' + getComputedStyle(document.body).fontFamily;
+      // v88 (Platforma 13): czcionka z aplikacji ładuje się leniwie; gdy pomiar wypadł przed jej załadowaniem, po załadowaniu rysujemy ekran jeszcze raz (raz)
+      if (!axisFontWait && document.fonts && document.fonts.check && !document.fonts.check(axisCtx.font, '0123456789')) {
+        axisFontWait = true; document.fonts.load(axisCtx.font, '0123456789,.-').then(() => { axisFontWait = false; render(); }, () => { axisFontWait = false; });
+      }
       return Math.max(34, Math.ceil(Math.max(0, ...labels.map((t) => axisCtx.measureText(String(t)).width))) + 6);
     } catch (e) { return 48; }
   }
