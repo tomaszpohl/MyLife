@@ -5,7 +5,8 @@
 import asyncio, gzip, json, os, socket, subprocess, sys
 from paths import PDF, ROOT, OUT, wait_port
 
-PORT = 8899
+ONLY = [x for x in os.environ.get('ZRZUTY_ONLY', '').split(',') if x]
+PORT = int(os.environ.get('ZRZUTY_PORT', 8899))   # v87: drugi port pozwala zrobić zrzuty dwóch wersji równolegle
 TIME = '2026-12-16T10:00:00'          # stała data i godzina (środa)
 SHOT = (390, 844)                     # zrzuty i style
 SMALL = (360, 640)                    # tylko style: reguły @media dla małych ekranów
@@ -184,6 +185,14 @@ def extra(ids, r):
     return out
 
 
+
+# v87 (Planer 3): zadania z innych modułów z podzadaniami (zwrot, plan treningu, Nawyki, Cele) i zadanie własne – kolory podzadań
+SEED_MOD = """const k=Core.todayKey(), subs=()=>[{id:'s1',title:'Pierwszy krok'},{id:'s2',title:'Drugi krok'}];
+ Settle.addDebt('recv','Ola',10,'obiad',k,k);
+ const pl=Train.planUpsert({name:'Plan siłowy',ex:[],tags:[]}); Train.schedule(pl.id,k);
+ Core.all().filter(t=>t.debt||t.tplan).forEach(t=>{ t.subs=subs(); Core.upsert(t); Core.toggleSub(t.id,k,'s1'); });
+ const g=Goals.upsert({name:'Zdrowie',status:'active'}).goal; g.ms=[{id:1,name:'Etap',steps:[{id:1,name:'Krok A',done:false},{id:2,name:'Krok B',done:true}],due:null,done:false}]; Goals.upsert(Object.assign({},g,{id:g.id})); """
+
 def screens(ids, mid):
     """(nazwa, adres, akcje do kliknięcia)"""
     r = lambda name, url, *clicks: (name, url, list(clicks))
@@ -208,6 +217,11 @@ def screens(ids, mid):
             r('fin_plan_fraza', '#/fin/plan', ('fill', '[data-in="fin-planq"]', 'a')),   # v85: widoczny przycisk czyszczenia frazy (.fpclear)
             r('rozliczenia_przeniesione', f"#/settle/calc/{ids['g']}", act('scmove')),   # v85: „Cofnij” i „Zobacz w Należnościach” (.slink)
             r('katalog', '#/train/catalog'),
+            r('dzien_podzadania_moduly', '#/plan/day', ('prep', SEED_MOD), ('all', '.subtog')),   # v87: Planer 3
+            r('formularz_zwrot_podzadania', '#/plan/day', ('prep', SEED_MOD + " location.hash='#/task/'+Core.all().find(t=>t.debt).id;")),
+            r('formularz_plan_podzadania', '#/plan/day', ('prep', SEED_MOD + " location.hash='#/task/'+Core.all().find(t=>t.tplan).id;")),
+            r('tydzien_podzadania_moduly', '#/plan/week', ('prep', SEED_MOD), act('wall'), ('all', '.subtog')),
+            r('miesiac_podzadania_moduly', '#/plan/month', ('prep', SEED_MOD), ('all', '.subtog')),
             r('trening_blad', f"#/train/edit/{ids['w']}", ('fill', 'input.tin.n', ''), act('trsave'))]
     return out
 
@@ -258,11 +272,16 @@ async def make(dest, app):
             count = 0
             for st, lst in ((state, screens(ids, mid)), (rich, extra(ids, r)), ('{}', empty)):
                 for name, url, clicks in lst:
+                    if ONLY and not any(name.startswith(o) for o in ONLY): continue   # v87: ZRZUTY_ONLY=a,b – tylko ekrany o tych początkach nazw
                     ctx, q = await page(size, st)          # każdy ekran od świeżego stanu
                     await q.goto(U + url); await q.wait_for_timeout(200)
                     for sel in clicks:
                         if isinstance(sel, tuple) and sel[0] == 'force':   # przycisk z aria-disabled (pokazuje komunikat błędu)
                             await q.locator(sel[1]).first.click(force=True); await q.wait_for_timeout(150); continue
+                        if isinstance(sel, tuple) and sel[0] == 'all':   # v87: kliknij wszystkie pasujące elementy (np. rozwiń wszystkie podzadania)
+                            for i in range(await q.locator(sel[1]).count()):
+                                await q.locator(sel[1]).nth(i).click(); await q.wait_for_timeout(100)
+                            continue
                         if isinstance(sel, tuple) and sel[0] == 'prep':
                             await q.evaluate('()=>{ ' + sel[1] + ' }'); await q.reload(); await q.wait_for_timeout(200); continue
                         if isinstance(sel, tuple):

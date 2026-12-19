@@ -2078,6 +2078,14 @@ a.dcard { color: var(--text); }
 /* v78 (Planer 2): pola wyboru podzadań w kolorze modułu, z którego pochodzi zadanie */
 .subpanel.mod .subchk .box, .subcard.mod .subchk .box { border-color: var(--mc); }
 .subpanel.mod .subrow.done .subchk .box, .subcard.mod .subrow.done .subchk .box { background: var(--mc); border-color: var(--mc); color: var(--mfg); }
+/* v87 (Planer 3): uchwyt i pole wyboru podzadań w kolorze modułu (zwrot, plan treningu, Nawyki, Cele); podgląd w Tygodniu i Miesiącu */
+.subpanel.mod .subgrip, .subcard.mod .subgrip { color: var(--mc); }
+.hab-wrap .subchk .box { border-color: var(--mc); }
+.hab-wrap .subrow.done .subchk .box { background: var(--mc); border-color: var(--mc); color: var(--mfg); }
+.subro.mod .b { border-color: var(--mc); }
+.subro.mod > div.done .b { background: var(--mc); border-color: var(--mc); color: var(--mfg); }
+/* v87 (Planer 4): kafelek godziny jak „Powtarzanie” */
+.select.tmtile .tmic { display: flex; color: var(--muted); }
 /* v78 (Planer 1): niewidoczne pole, na którym otwiera się zegar */
 .tmghost { position: absolute; left: 16px; top: 16px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 /* v78 (Finanse 1): wiersz pozycji Majątku z uchwytem kolejności */

@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v86 · 18.12.2026';
+  const APP_VERSION = 'v87 · 19.12.2026';
   const TITLE_MAX = 30;   // v78 (Planer 3): tytuł zadania w jednej linijce
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
@@ -252,7 +252,7 @@
   const subOpenFor = (t, k, p) => C.subCount(t, k).total > 0 && !!S.subOpen[subKey(p, t.id, k)];
   // Podgląd podzadań (Tydzień, Miesiąc): tylko odhaczenie wykonanych, bez zmian.
   function subPreview(t, k) {
-    return `<div class="subro" role="group" aria-label="Podzadania: ${esc(t.title)}">${C.subsFor(t, k).map((u) => `<div class="${u.done ? 'done' : ''}"><span class="b" aria-hidden="true">${u.done ? I.check : ''}</span><span class="tt">${esc(u.title)}</span>${u.done ? '<span class="sr-only">, wykonane</span>' : ''}</div>`).join('')}</div>`;
+    return `<div class="subro${modCls(t)}" role="group" aria-label="Podzadania: ${esc(t.title)}">${C.subsFor(t, k).map((u) => `<div class="${u.done ? 'done' : ''}"><span class="b" aria-hidden="true">${u.done ? I.check : ''}</span><span class="tt">${esc(u.title)}</span>${u.done ? '<span class="sr-only">, wykonane</span>' : ''}</div>`).join('')}</div>`;
   }
   // v34: tło przeciągania podzadania w prawo (kosz + napis; po progu „Puść, aby usunąć”)
   const swBg = (t) => `<div class="subswbg" aria-hidden="true">${I.trashS}<span data-t="${t}">${t}</span></div>`;
@@ -821,11 +821,25 @@
           ${S.ui.pick ? '<input id="godzina" class="tmghost" type="time" value="" data-in="time" tabindex="-1" aria-hidden="true">' : ''}
           <div class="para tmhint">${hint}</div>
         </div>`;
+    // v87 (Planer 4): z godziną – kafelek jak „Powtarzanie” (wartość i ikona zegara); dotknięcie otwiera zegar.
+    // Bez zegara z kodu (brak showPicker) pod kafelkiem jest zwykłe pole godziny.
+    if (d.time) return `<div class="panel tmcard">
+          <div class="tmhead"><div class="eyebrow">Godzina</div>${fromCalD ? '' : '<button type="button" class="tmclr" data-a="ftimeclr">Usuń godzinę</button>'}</div>
+          <button type="button" class="select tmtile" data-a="ftimepick" aria-label="Godzina: ${esc(d.time)}, zmień"><span>${esc(d.time)}</span><span class="tmic" aria-hidden="true">${I.clock}</span></button>
+          ${S.ui.time ? `<input id="godzina" class="finput tminput" type="time" value="${esc(d.time)}" data-in="time" aria-label="Godzina zadania">` : S.ui.pick ? `<input id="godzina" class="tmghost" type="time" value="${esc(d.time)}" data-in="time" tabindex="-1" aria-hidden="true">` : ''}
+          <div class="para tmhint">${hint}</div>
+        </div>`;
     return `<div class="panel tmcard">
           <div class="tmhead"><label class="eyebrow" for="godzina">Godzina</label>${fromCalD ? '' : '<button type="button" class="tmclr" data-a="ftimeclr">Usuń godzinę</button>'}</div>
           <input id="godzina" class="finput tminput" type="time" value="${esc(d.time || '')}" data-in="time" aria-label="Godzina zadania">
           <div class="para tmhint">${hint}</div>
         </div>`;
+  }
+  // v77/v78/v87: od razu zegar telefonu (showPicker wymaga wywołania wprost z dotknięcia); bez showPicker pole pokazuje się od razu.
+  function openClock() {
+    if (!S.draft) return; S.ui.pick = true; render();
+    const i = document.getElementById('godzina'); if (!i) return;
+    try { i.showPicker(); } catch (e) { S.ui.time = true; render(); const f = document.getElementById('godzina'); if (f) f.focus(); }
   }
   // v78 (Planer 1): pusta wartość z zegara (wyczyszczenie) nie usuwa godziny – zostaje poprzednia;
   // godzinę usuwa tylko „Usuń godzinę”.
@@ -977,11 +991,8 @@
     ftimeclr: () => { if (S.draft) { S.draft.time = ''; S.ui.time = false; S.ui.pick = false; render(); const b = app.querySelector('[data-a=ftimeadd]'); if (b) b.focus(); } },
     // v77: od razu zegar telefonu (showPicker wymaga, aby wywołanie było wprost z dotknięcia)
     // v78 (Planer 1): pole widoczne dopiero po wyborze godziny; bez showPicker – pole od razu, jak dotąd
-    ftimeadd: () => {
-      if (!S.draft) return; S.ui.pick = true; render();
-      const i = document.getElementById('godzina'); if (!i) return;
-      try { i.showPicker(); } catch (e) { S.ui.time = true; render(); const f = document.getElementById('godzina'); if (f) f.focus(); }
-    },
+    ftimeadd: () => openClock(),
+    ftimepick: () => openClock(),   // v87: kafelek z godziną
     fdate: () => { const d = S.draft, T = C.todayKey(); datePick({ value: d.date, min: d.date < T ? d.date : T, onPick: (k) => { d.date = k; } }); },
     renddate: () => { const r = S.rdraft; datePick({ value: r.repeat.endDate || r.date, min: r.date, onPick: (k) => { r.repeat.endDate = k; } }); },
     subtog: (el) => { const key = el.dataset.s; S.subOpen[key] = !S.subOpen[key]; render(); },

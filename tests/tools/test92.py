@@ -22,6 +22,7 @@ async def main():
             await pg.goto(U); await ev("localStorage.clear()"); await pg.reload(); await w(300)
         btn=lambda: pg.locator('[data-a=ftimeadd]').count()
         field=lambda: pg.locator('input.tminput').count()
+        tile=lambda: pg.locator('[data-a=ftimepick]').count()   # v87: z godziną jest kafelek, nie pole
         saved=lambda i: ev("(i)=>Core.get(i).time", i)
         async def save(): await pg.click('[data-a=save]'); await w(300)
 
@@ -36,24 +37,25 @@ async def main():
         await pg.fill('#godzina',''); await w()
         chk('wyczyszczenie bez godziny: zostaje przycisk, bez pola', await btn()==1 and await field()==0)
         await pg.fill('#godzina','17:30'); await w()
-        chk('wybór godziny: pole z godziną, bez przycisku', await btn()==0 and await field()==1 and await pg.input_value('#godzina')=='17:30')
+        chk('wybór godziny: kafelek z godziną, bez przycisku', await btn()==0 and await tile()==1 and await pg.input_value('#godzina')=='17:30')
         await pg.fill('#godzina',''); await w()
-        chk('wyczyszczenie wybranej godziny: zostaje poprzednia', await field()==1 and await pg.input_value('#godzina')=='17:30')
+        chk('wyczyszczenie wybranej godziny: zostaje poprzednia', await tile()==1 and await pg.input_value('#godzina')=='17:30')
         await save()
         chk('zapis: godzina 17:30', await ev("Core.all()[0].time")=='17:30')
         tid=await ev("Core.all()[0].id")
 
         # ---------- Planer 1: zadanie z godziną i zadanie z Google ----------
         await go('#/task/'+tid)
-        chk('edycja: pole od razu; anulowanie (brak zdarzeń) niczego nie zmienia', await field()==1 and await pg.input_value('#godzina')=='17:30')
+        chk('edycja: kafelek z godziną od razu; anulowanie (brak zdarzeń) niczego nie zmienia', await tile()==1 and (await pg.inner_text('[data-a=ftimepick]')).strip()=='17:30')
+        await pg.click('[data-a=ftimepick]'); await w(); chk('kafelek otwiera zegar', await ev("window.__pick")>=1 and await pg.input_value('#godzina')=='17:30')
         await pg.fill('#godzina',''); await w()
         chk('edycja: wyczyszczenie zostawia poprzednią godzinę', await pg.input_value('#godzina')=='17:30')
         await save(); chk('edycja: zapisana poprzednia godzina', await saved(tid)=='17:30')
         gid=await ev("()=>{ const t=Core.blankTask(Core.todayKey()); t.title='Z Google'; t.time='10:00'; t.g={id:'ev1', cal:'primary', src:'google'}; return Core.upsert(t).id; }")
         await ev("()=>{ window.GCal.fromCal = (t)=>!!(t && t.g); }")
         await ev("(i)=>{ location.hash='#/task/'+i; }", gid); await w(300)
-        chk('Google: pole bez „Usuń godzinę”', await field()==1 and await pg.locator('[data-a=ftimeclr]').count()==0)
-        await pg.fill('#godzina',''); await w()
+        chk('Google: kafelek bez „Usuń godzinę”', await tile()==1 and await pg.locator('[data-a=ftimeclr]').count()==0)
+        await pg.click('[data-a=ftimepick]'); await w(); await pg.fill('#godzina',''); await w()
         chk('Google: wyczyszczenie zostawia godzinę', await pg.input_value('#godzina')=='10:00')
         await save(); chk('Google: zapis z godziną 10:00', await saved(gid)=='10:00' and 'musi mieć godzinę' not in await pg.inner_text('body'))
 
