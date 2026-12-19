@@ -1,5 +1,5 @@
 /* MyLife – Skład ciała: odczyt wartości ze zdjęcia wydruku analizatora Tanita BC-418 (v16; v25 – kadr po barwie, parser;
-   v26 – silnik PaddleOCR PP-OCRv4 zamiast Tesseract, decyzja właściciela po porównaniu na 20 zdjęciach – dev.md, v25/v26).
+   v26 – silnik PaddleOCR PP-OCRv4 zamiast poprzedniego silnika, decyzja właściciela po porównaniu na 20 zdjęciach – dev.md, v25/v26).
    1) przygotowanie zdjęcia: kadr do papieru (po barwie), kolorowy kadr do 2000 px dla PaddleOCR i obraz czarno-biały do wzorców cyfr,
    2) PaddleOCR (modele w ocr-worker.js): wykrywanie ramek tekstu, rozpoznawanie każdej ramki, składanie ramek w wiersze,
    3) parse(): etykiety wydruku -> wartości, z poprawą liter mylonych z cyframi i wyborem wariantu zgodnego
@@ -404,7 +404,7 @@
 
   // v25: wzorce cyfr kroju wydruku Tanita BC-418 (16×24, jasność 0–9), uśrednione z cyfr wartości na 20 zdjęciach
   // wydruków właściciela (tools/ocr25: glyph.py, tmpl.py). Służą do odczytu tłuszczu trzewnego – jedna cyfra bez zależności
-  // do sprawdzenia, którą Tesseract najczęściej mylił (5 ↔ 9 ↔ 2).
+  // do sprawdzenia, którą poprzedni silnik najczęściej mylił (5 ↔ 9 ↔ 2).
   const GLYPHS = {
     '0': '000000374000000000000388840000000000067248200000000038301760000000005810048100000000670003930000000185000184000000018300008600000001840000650000000184000065000000018400006500000000740000670000000074000056000000007500005700000000760000570000000076000057100000006500005710000000670000671000000028200175000000002940027500000000077105820000000002832750000000000157862000000000001472000000',
     '1': '000000044000000000000038500000000000039950000000000001596000000000000008600000000000000860000000000000086000000000000008600000000000000860000000000000076000000000000007600000000000000760000000000000076000000000000007700000000000000770000000000000076000000000000007700000000000000770000000000000077000000000000007700000000000000770000000000000177100000000000289982000000000017998200000',

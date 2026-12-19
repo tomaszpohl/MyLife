@@ -1,4 +1,4 @@
-/* MyLife – odczyt tekstu ze zdjęcia, w osobnym wątku (v26: PaddleOCR PP-OCRv4 zamiast Tesseract).
+/* MyLife – odczyt tekstu ze zdjęcia, w osobnym wątku (v26: PaddleOCR PP-OCRv4 zamiast poprzedniego silnika).
    Silnik: ONNX Runtime Web 1.20 (WebAssembly z SIMD, 1 wątek) + modele PaddleOCR PP-OCRv4 z lib/paddle/:
    det.onnx (wykrywanie obszarów tekstu, mapa prawdopodobieństwa) i rec.onnx (rozpoznawanie wiersza, CTC; słownik keys.txt).
    Przygotowanie obrazów i składanie wyniku – body-ocr.js (wątek główny), tu tylko uruchamianie modeli.

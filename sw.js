@@ -1,6 +1,6 @@
 /* MyLife – service worker: praca offline. */
-const VERSION = 'mylife-v89';
-// Odczyt zdjęć w osobnej pamięci – nie jest pobierany od nowa przy każdej wersji (v16: Tesseract w „mylife-ocr-1”;
+const VERSION = 'mylife-v90';
+// Odczyt zdjęć w osobnej pamięci – nie jest pobierany od nowa przy każdej wersji (v16: pierwszy silnik odczytu w „mylife-ocr-1”;
 // v26: PaddleOCR PP-OCRv4 + ONNX Runtime Web, ok. 27 MB, w „mylife-ocr-2” – stara pamięć jest usuwana przy aktywacji).
 const OCR_CACHE = 'mylife-ocr-2';
 const OCR_FILES = ['./lib/paddle/ort.wasm.min.js', './lib/paddle/ort-wasm-simd-threaded.mjs', './lib/paddle/ort-wasm-simd-threaded.wasm', './lib/paddle/det.onnx', './lib/paddle/rec.onnx', './lib/paddle/keys.txt'];
