@@ -1,0 +1,64 @@
+# MyLife – instalacja i konfiguracja
+
+Jedna instrukcja do publikacji aplikacji, instalacji na telefonie i konfiguracji usług zewnętrznych. Opis działania aplikacji i modułów jest w specyfikacjach projektu, nie tutaj.
+
+## 1. Publikacja (GitHub Pages)
+
+1. Repozytorium zawiera aplikację w katalogu głównym (pliki `index.html`, `sw.js` i pozostałe, nie ich folder).
+2. Settings → Pages → Source: „Deploy from a branch”, Branch: `main`, folder `/ (root)` → Save.
+3. Adres aplikacji: `https://<login>.github.io/<nazwa-repozytorium>/`. Po każdym wypchnięciu na `main` strona aktualizuje się sama.
+
+Adres aplikacji się nie zmienia. Dane na telefonie są do niego przypisane.
+
+## 2. Instalacja na telefonie (Android)
+
+1. Otwórz adres aplikacji w **Chrome**.
+2. Menu ⋮ → **Zainstaluj aplikację** (albo „Dodaj do ekranu głównego”).
+3. Uruchom MyLife z ikony. Od tej chwili działa bez internetu.
+
+Przed zmianą telefonu lub czyszczeniem danych Chrome zapisz kopię do pliku: Ustawienia → karta „Kopia danych”. Kopia nie obejmuje ustawień powiadomień ani połączeń z Kalendarzem Google, Polar i Open Food Facts; po zmianie telefonu łączy się je od nowa.
+
+## 3. Aktualizacja i sprawdzenie wersji
+
+Aplikacja sama pobiera nową wersję po wypchnięciu na `main` i przeładowuje się. GitHub Pages może przez kilka minut podawać poprzednią wersję. Numer wersji telefonu: Ustawienia → karta „Przechowywanie danych” → wiersz „Wersja aplikacji”.
+
+## 4. Test na komputerze
+
+W katalogu repozytorium uruchom `python -m http.server 8000` i otwórz `http://localhost:8000` (w Chrome: narzędzia deweloperskie → widok telefonu). Testy automatyczne: `CLAUDE.md`, sekcja „Testy”.
+
+## 5. Pośrednik w Cloudflare (`worker.js`)
+
+Jeden Worker obsługuje Polar Flow, powiadomienia i Open Food Facts. Pełna lista adresów i zmiennych jest w komentarzu na początku `worker.js`. Konfiguracja (jednorazowo):
+
+1. Workers & Pages → utwórz Workera i wklej kod z `worker.js`.
+2. Settings → Variables and Secrets:
+   - `ALLOWED_ORIGIN` – adres aplikacji bez ścieżki, np. `https://<login>.github.io` (tekst),
+   - `POLAR_CLIENT_ID` i `POLAR_CLIENT_SECRET` – z `admin.polaraccesslink.com` (sekret tylko dla drugiej zmiennej); potrzebne tylko do Polar Flow.
+3. Powiadomienia: Workers & Pages → KV → *Create namespace* (np. `mylife-push`). Worker → Settings → Bindings → *Add* → KV namespace, nazwa zmiennej **`PUSH`**. Worker → Settings → Triggers → Cron Triggers → *Add* → `* * * * *` (co minutę).
+4. Sprawdzenie: adres Workera w przeglądarce pokazuje „Powiadomienia (KV „PUSH”): gotowe”. Klucze powiadomień (VAPID) Worker tworzy sam przy pierwszym użyciu.
+
+Plan bezpłatny Cloudflare wystarcza. Gdy nowa wersja aplikacji zmienia `worker.js`, wklej jego nowy kod w Cloudflare (zmienne i powiązanie KV zostają).
+
+## 6. Kalendarz Google
+
+1. W Google Cloud Console utwórz projekt, włącz Google Calendar API, skonfiguruj ekran zgody (Zewnętrzni, tryb „Testowanie”, dodaj siebie jako użytkownika testowego) i utwórz klienta OAuth „Aplikacja internetowa”:
+   - autoryzowane źródło JavaScript = początek adresu aplikacji (np. `https://<login>.github.io`, bez ścieżki i ukośnika),
+   - autoryzowany identyfikator URI przekierowania = pełny adres aplikacji (dokładny adres pokazuje Ustawienia → „Kalendarz Google” → „Adres przekierowania”).
+2. Ustawienia → „Kalendarz Google” → wpisz identyfikator klienta (kończy się na `.apps.googleusercontent.com`) → „Połącz z Kalendarzem Google”.
+3. Wybierz datę początku synchronizacji i tryb (wysyłanie zadań, pobieranie wydarzeń albo oba) → „Połącz i synchronizuj”. Po zalogowaniu aplikacja wraca do Ustawień. W trybie testowym Google pokaże ostrzeżenie „Google nie zweryfikował tej aplikacji” – „Kontynuuj”.
+
+Logowanie jest ważne ok. godziny. Po jego wygaśnięciu „Synchronizuj teraz” przechodzi na chwilę do strony logowania Google i wraca.
+
+## 7. Polar Flow
+
+1. Worker z punktu 5 ze zmiennymi `ALLOWED_ORIGIN`, `POLAR_CLIENT_ID` i `POLAR_CLIENT_SECRET`. W kliencie Polar (`admin.polaraccesslink.com`) wpisz adres przekierowania `https://<adres workera>/auth/callback`.
+2. Ustawienia → „Polar Flow” → adres Workera (musi zaczynać się od `https://`) i „Synchronizuj od daty (włącznie)” → „Połącz z Polar Flow”.
+3. Aplikacja przejdzie do logowania Polar i po zgodzie wróci do Ustawień, pobierając treningi od wybranej daty.
+
+## 8. Powiadomienia
+
+Wymagają Workera z punktu 5 (KV `PUSH` i cron) oraz aplikacji zainstalowanej z Chrome. Na telefonie: Ustawienia → „Powiadomienia” → karta „Na tym telefonie” → „Włącz powiadomienia” → zgoda Androida. Adres Workera jest ten sam co w karcie Polar Flow.
+
+## 9. Open Food Facts
+
+Używa tego samego Workera (adresy `/off/…`) i nie wymaga dodatkowej konfiguracji. Włączenie: Ustawienia → „Produkty spoza jadłospisu” → „Szukaj produktów online (Open Food Facts)”.

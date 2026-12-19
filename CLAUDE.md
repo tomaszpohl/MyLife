@@ -38,6 +38,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 | Cele | `goals-core.js`, `goals-ui.js` |
 | Usługi zewnętrzne | `gcal.js`, `gcal-ui.js`, `notif.js`, `notif-ui.js` (Polar: wiersz Trening) |
 | Pośrednik Cloudflare | `worker.js` |
+| Dokumentacja i testy w chmurze | `README.md` (jedna strona), `INSTALACJA.md` (publikacja, Cloudflare, usługi), `.github/workflows/testy.yml` |
 | Czcionki | `fonts/` (od v88: IBM Plex Sans i Space Grotesk, `woff2`, licencje OFL; `@font-face` na początku `styles.css`, pliki w `SHELL` w `sw.js`) |
 
 ## Testy
@@ -47,6 +48,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 - Zmiana w CSS lub stylach, która nie ma zmieniać wyglądu: porównaj zrzuty i wyliczone style przed i po skryptem `tests/tools/zrzuty.py` (opis w `claude/spec/platforma.md`, punkt 8). Wyniki zapisuj poza repozytorium; `run.py` tego skryptu nie uruchamia. Starszą wersję z Google Fonts porównuj ze zmienną `ZRZUTY_FONTY=<folder fonts/>`, żeby obie miały te same czcionki.
 - Nowa funkcja ma nowy test w `tests/tools/` (`testNN.py`). Ścieżki tylko z `tests/tools/paths.py`.
 - `test42.py` jest ręczny i pomijany, gdy brak nagrania z kamery.
+- GitHub Actions (`.github/workflows/testy.yml`, od v89): po wypchnięciu na `main` i ręcznie (Actions → Testy → Run workflow, także dla innej gałęzi) uruchamia `python3 tests/run.py` na Ubuntu (Python 3.12, Node.js 22, `playwright` z Chromium, `pillow`, `reportlab`, `openpyxl`) i pokazuje wynik przy commicie; przy błędzie dołącza logi z `tests/out/` na 7 dni. Nie zastępuje testów lokalnych przed publikacją. GitHub Pages publikuje z `main` po wypchnięciu, więc wynik pojawia się dopiero po publikacji. `test42.py` jest tam pomijany jak lokalnie. Czerwony wynik traktuj jak lokalny (timeout lub nakładkę aparatu uruchom jeszcze raz osobno). W workflow nie ma sekretów, a w testach tylko dane zmyślone (repozytorium jest publiczne); nowy krok wymagający dostępu do sieci albo zależności zgłoś właścicielowi.
 - Test nie może zależeć od dnia tygodnia ani od dzisiejszej daty (np. „wczoraj” bywa poza paskiem tygodnia w poniedziałek): dzień ustaw jawnie (np. przez `App.S.sel`), a dane buduj względem ustalonej daty.
 - Test, który zawiódł przez timeout albo nakładkę aparatu przy uruchomieniu równoległym (zdarzało się np. `test55.py`, `test64_2.py`), uruchom jeszcze raz osobno (`py tests/run.py NN`). Jeśli przejdzie, odnotuj to we wpisie o wersji; jeśli nie, to błąd.
 - Czerwony test oznacza błąd do wyjaśnienia. Nie usuwaj i nie osłabiaj sprawdzeń, żeby przeszedł; przy zmianie decyzji zmieniaj w teście tylko kliknięcie, nie sprawdzenia.
@@ -56,7 +58,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 2. Nowy plik aplikacji dodaj do `index.html` i do listy plików offline w `sw.js`.
 3. Dopisz krótki wpis (do 15 linii plus lista testów: zakres, decyzje, testy, niesprawdzone; format w `claude/wydawanie.md`) na górze `claude/dev-od-v61.md`. Szczegóły techniczne daj do commita, nie do wpisu. Nie dopisuj „Historii zmian” w `README.md`. Zaktualizuj specyfikację w `claude/spec/`, jeśli zmieniło się opisane w niej zachowanie (także przez zmianę w innym module): nagłówek „Stan: vNN”; wdrożone decyzje przenieś z backlogu do opisu stanu i usuń odsyłacz z punktu 9 („Brak otwartych decyzji.”).
 4. Uruchom wszystkie testy.
-5. Dostarcz tylko pełną paczkę `mylife-pwa-vN.zip`: aplikacja razem z `tests/` (bez `tests/out/`) i `.gitignore`. Paczki nie wgrywa się przez stronę GitHub.
+5. Dostarcz tylko pełną paczkę `mylife-pwa-vN.zip`: aplikacja razem z `tests/` (bez `tests/out/`), `.github/` i `.gitignore`. Paczki nie wgrywa się przez stronę GitHub.
 6. Wypisz pliki usunięte w tej wersji (kopiowanie paczki ich nie usuwa) albo napisz, że nic nie usunięto.
 7. Napisz, czy zmienił się `worker.js` (wymaga osobnego wdrożenia w Cloudflare).
 8. Na końcu odpowiedzi z paczką przypomnij właścicielowi o testach przed publikacją i podaj komendy PowerShell z `claude/wydawanie.md` z wpisanym numerem wersji (komend nie kopiuj do `CLAUDE.md`). Gdy wersja zmienia natywne kontrolki (zegar, kalendarz, klawiatura, przeciąganie palcem, przewijanie), dodaj listę „sprawdź na telefonie” (krok 1a w `claude/wydawanie.md`; platforma testowa: Android).
