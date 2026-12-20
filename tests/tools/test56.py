@@ -45,7 +45,7 @@ async def main():
         chk('miernik osiągnął cel → kamień zaliczony dziś', m['done'] and m['doneAt']==T and m['meter']['cur']==89.8, m)
         # liczbowy i kroki
         await pg.click('[data-a=gmsnew]'); await pg.fill('#gm-name','Kurs gotowania'); await pg.click('[data-a=gmtype][data-v=number]'); await pg.fill('#gm-from','0'); await pg.fill('#gm-to','0'); await pg.click('[data-a=gmssave]'); await pg.wait_for_timeout(50)
-        chk('liczbowy od = do – błąd', 'różne od siebie' in await pg.inner_text('.gsheet'))
+        chk('liczbowy od = do, puste „obecnie” – błąd (v92: od = do dozwolone, ale kierunek wymaga „obecnie”)', 'Wpisz „obecnie”' in await pg.inner_text('.gsheet') and not await pg.evaluate("Goals.all()[0].ms.some(m=>m.name==='Kurs gotowania')"))
         await pg.fill('#gm-to','10'); await pg.fill('#gm-cur','4'); await pg.fill('#gm-unit','lekcji'); await pg.click('[data-a=gmssave]'); await pg.wait_for_timeout(80)
         chk('liczbowy 4 z 10 → 40%', 'z 0 do 10 lekcji · teraz 4 lekcji' in await pg.inner_text('main'))
         await pg.click('[data-a=gmsnew]'); await pg.fill('#gm-name','Zapisać się na bieg')

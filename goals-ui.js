@@ -23,9 +23,12 @@
   const nf = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
   // v68 (N6): przy niespełnionym progu wartość „teraz” jest zaokrąglana w stronę „niespełnione” (w dół przy zakresie rosnącym,
   // w górę przy malejącym), więc np. 999,96 przy progu 1000 pokazuje się jako 999,9, a nie 1000
-  const nfm = (v, from, to) => {
-    if (v == null || !isFinite(from) || !isFinite(to) || from === to || G.meterP({ from, to, cur: v }) >= 1) return nf(v);
-    return String(to > from ? Math.floor(v * 10 + 1e-9) / 10 : Math.ceil(v * 10 - 1e-9) / 10).replace('.', ',');
+  // v92 (Cele 1): przy równych „od” i „do” kierunek bierze się z `dir` miernika (w oknie kamienia, bez zapisanego `dir`, z położenia wartości względem progu)
+  const nfm = (v, from, to, dir) => {
+    if (v == null || !isFinite(from) || !isFinite(to)) return nf(v);
+    const d = from === to ? (dir === -1 || dir === 1 ? dir : (v > to ? -1 : 1)) : (to > from ? 1 : -1);
+    if (G.meterP({ from, to, cur: v, dir: d }) >= 1) return nf(v);
+    return String(d > 0 ? Math.floor(v * 10 + 1e-9) / 10 : Math.ceil(v * 10 - 1e-9) / 10).replace('.', ',');
   };
   // v67 (CE1): ścisły zapis liczb w polach miernika
   const BADNUM = (label) => 'Pole „' + label + '”: nieprawidłowa liczba. Wpisz np. 1000, 2,5 albo 89,75 – bez minusa, przecinek lub kropka i najwyżej dwie cyfry po niej.';
@@ -68,7 +71,7 @@
   function meterText(m) {
     const t = m.meter; if (!t) return '';
     const u = t.unit ? ' ' + t.unit : '';
-    return 'z ' + nf(t.from) + ' do ' + nf(t.to) + u + ' · teraz ' + nfm(t.cur, t.from, t.to) + u + (t.type === 'link' ? ' · ' + (t.detached ? 'odpięty (ostatnia wartość)' : G.elLabel(t.link)) : '');
+    return 'z ' + nf(t.from) + ' do ' + nf(t.to) + u + ' · teraz ' + nfm(t.cur, t.from, t.to, t.dir) + u + (t.type === 'link' ? ' · ' + (t.detached ? 'odpięty (ostatnia wartość)' : G.elLabel(t.link)) : '');
   }
   function viewDetail(id) {
     G.refresh();
@@ -118,7 +121,7 @@
       const m = g.ms.find((x) => x.id === q.mid); if (!m || !m.meter) return '';
       const t = m.meter, u = t.unit ? ' ' + t.unit : '', met = G.meterP(t) >= 1;
       title = 'Cofnąć zaliczenie?';
-      text = 'Kamień „' + m.name + '”: z ' + nf(t.from) + ' do ' + nf(t.to) + u + ', teraz ' + nfm(t.cur, t.from, t.to) + u + '.' + (met ? '' : ' Wartość nie spełnia już progu – kamień wróci do niezaliczonych.');
+      text = 'Kamień „' + m.name + '”: z ' + nf(t.from) + ' do ' + nf(t.to) + u + ', teraz ' + nfm(t.cur, t.from, t.to, t.dir) + u + '.' + (met ? '' : ' Wartość nie spełnia już progu – kamień wróci do niezaliczonych.');
       if (met) note = 'Wartość nadal spełnia próg – kamień zaliczy się ponownie od razu.';
       ok = 'Cofnij zaliczenie'; cls = 'primary gteal';
     } else if (q.type === 'finish') {

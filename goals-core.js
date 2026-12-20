@@ -2,7 +2,7 @@
    localStorage['mylife.goals.v1'] = { version: 1, next, goals: [
      { id, name, why, due|null, color, area, status: 'active'|'paused'|'done', doneAt|null, from (dzień dodania), order, sync, hab|null (nawyk wspierający),
        ms: [{ id, name, due|null, done, doneAt|null, steps: [{ id, name, done }],
-              meter?: { type: 'number'|'link', from, to, cur, unit, link?: { src, ref, param }, detached? } }] }] }
+              meter?: { type: 'number'|'link', from, to, cur, unit, dir? (1|-1, tylko gdy from === to; v92), link?: { src, ref, param }, detached? } }] }] }
    Decyzje właściciela: limit 5 aktywnych celów (wstrzymane i zrealizowane poza limitem), zrealizowane do archiwum z historią,
    cele finansowe zostają w Finansach (tu tylko odczyt jako miernik), kroki kamieni jak podzadania nawyku – jeden wiersz „Cele”
    w Planie dnia: dziś kroki i kamienie z terminem do 14 dni, w przyszłe dni kamień w dniu terminu (decyzja z 27.11.2026).
@@ -111,7 +111,13 @@
   // ---------- Postęp, tempo ----------
   // v68 (N6): próg sprawdzany na dokładnej wartości; 1e-9 to tylko tolerancja na szum zmiennoprzecinkowy (np. 0,1 + 0,2), nie zaokrąglenie
   const EPS = 1e-9;
-  function meterP(t) { if (!t || t.to === t.from || t.cur == null) return 0; const p = (t.cur - t.from) / (t.to - t.from); return p >= 1 - EPS ? 1 : Math.max(0, p); }
+  // v92 (Cele 1): przy równych „od” i „do” kierunek jest zapisany w mierniku (`dir`: 1 rosnący, -1 malejący); inaczej wynika z „do − od”
+  const dirOf = (t) => (t.to === t.from ? (t.dir === -1 ? -1 : 1) : (t.to > t.from ? 1 : -1));
+  function meterP(t) {
+    if (!t || t.cur == null) return 0;
+    if (t.to === t.from) return (dirOf(t) > 0 ? t.cur >= t.to - EPS : t.cur <= t.to + EPS) ? 1 : 0;   // brak przedziału: 0% albo próg osiągnięty
+    const p = (t.cur - t.from) / (t.to - t.from); return p >= 1 - EPS ? 1 : Math.max(0, p);
+  }
   // v68 (N6): procent na ekranie – 100% tylko przy spełnionym progu, inaczej najwyżej 99%
   const pct = (p) => (p >= 1 - EPS ? 100 : Math.min(99, Math.round(p * 100)));
   function msP(m) {
@@ -182,20 +188,31 @@
     const name = String(e.name || '').trim().slice(0, 60);
     if (!name) return { err: 'Podaj nazwę kamienia milowego.' };
     let meter = null;
+    const m0 = e.id ? g.ms.find((x) => x.id === +e.id) : null, old = m0 && m0.meter;
     if (e.meter) {
       const t = e.meter, a = +t.from, b = +t.to;
-      if (!isFinite(a) || !isFinite(b) || a === b) return { err: 'Wpisz liczby „od” i „do” (różne od siebie).' };
+      if (t.from === '' || t.to === '' || t.from == null || t.to == null || !isFinite(a) || !isFinite(b)) return { err: 'Wpisz liczby „od” i „do”.' };
       meter = { type: t.type === 'link' ? 'link' : 'number', from: a, to: b, unit: String(t.unit || '').trim().slice(0, 8) };
+      // v92 (Cele 1): przy a === b kierunek ustalany z „obecnie” przy zapisie; zostaje, gdy „od”, „do” i „obecnie” (źródło) się nie zmieniły
+      const same = !!old && a === b && old.to === old.from && (old.dir === 1 || old.dir === -1) && old.type === meter.type && old.from === a && old.to === b;
+      const dirFrom = (v) => (v > b ? -1 : 1);
       if (meter.type === 'link') {
         const l = t.link || {};
         if (!SRC[l.src]) return { err: 'Wybierz źródło miernika.' };
         if (needsRef(l.src) && !l.ref) return { err: 'Wybierz element ze źródła (np. który cel finansowy, ćwiczenie albo nawyk).' };
         meter.link = { src: l.src, ref: l.ref ? String(l.ref) : '', param: l.param || '' };
-        const v = readLink(meter.link); meter.cur = v == null ? a : v;
+        const v = readLink(meter.link);
+        const keep = same && old.link && old.link.src === meter.link.src && String(old.link.ref || '') === meter.link.ref && (old.link.param || '') === meter.link.param;
+        if (v == null && a === b && !keep) return { err: 'Brak wartości z modułu – nie da się ustalić kierunku. Wybierz źródło z danymi albo wpisz różne „od” i „do”.' };
+        meter.cur = v == null ? (keep ? old.cur : a) : v;
+        if (a === b) meter.dir = keep ? old.dir : dirFrom(v);
       } else {
-        const c = t.cur === '' || t.cur == null ? a : +t.cur;
+        const blankCur = t.cur === '' || t.cur == null;
+        if (blankCur && a === b) return { err: 'Wpisz „obecnie” – od niego zależy kierunek miernika.' };
+        const c = blankCur ? a : +t.cur;
         if (!isFinite(c)) return { err: 'Wartość „obecnie” musi być liczbą.' };
         meter.cur = c;
+        if (a === b) meter.dir = same && old.cur === c ? old.dir : dirFrom(c);
       }
     }
     if (e.dry) return { ok: true };   // v67 (CE7): samo sprawdzenie pól, bez zapisu
@@ -306,7 +323,7 @@
   [window.Diet, window.Fin, window.Train, window.Habits].forEach((s) => { if (s && s.onChange) s.onChange(schedule); });
 
   window.Goals = { KEY, LIMIT, COLORS, AREAS, SRC, all, byStatus, get, nActive, limitMsg, elements, needsRef, srcUnit, readLink, elLabel, refresh,
-    meterP, pct, msP, msDone, gP, nextMs, tempo, upsert, setStatus, remove, restore, setSync, msSave, msRemove, msRestore, msToggle, stepToggle,
+    meterP, dirOf, pct, msP, msDone, gP, nextMs, tempo, upsert, setStatus, remove, restore, setSync, msSave, msRemove, msRestore, msToggle, stepToggle,
     askFinish, notYet, msUndo, msMove, parseNum, schedule,
     dayItems, setItem, periodStats, month, reminders, firstDay, exportData, importData, checkData, summary, wipe, onChange, reload() { db = load(); } };
 })();
