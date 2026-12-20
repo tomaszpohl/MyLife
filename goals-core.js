@@ -14,7 +14,7 @@
   const COLORS = [['#38D6C0', 'turkusowy'], ['#5BD0E8', 'błękitny'], ['#B9A2FF', 'fioletowy'], ['#7BE0A0', 'zielony'], ['#F2B94B', 'żółty'], ['#FF8F73', 'koralowy'], ['#FF9CC8', 'różowy'], ['#6FA8FF', 'niebieski'],
     ['#C8E26B', 'limonkowy'], ['#FFA24D', 'pomarańczowy'], ['#FF6F6F', 'czerwony'], ['#E58BE8', 'magenta'], ['#8E9BFF', 'indygo'], ['#D2B48C', 'beżowy'], ['#CFD8DC', 'srebrny'], ['#E8D44D', 'cytrynowy']];
   const AREAS = ['Zdrowie', 'Finanse', 'Sport', 'Nauka', 'Dom', 'Praca'];
-  const SRC = { weight: 'Dieta · Waga', body: 'Dieta · Skład ciała', finGoal: 'Finanse · cel finansowy', finAsset: 'Finanse · aktywo z Majątku', finCushion: 'Finanse · Poduszka bezpieczeństwa', finDebt: 'Finanse · zobowiązanie do spłaty',
+  const SRC = { weight: 'Dieta · Waga', body: 'Dieta · Skład ciała', finGoal: 'Finanse · cel finansowy', finAsset: 'Finanse · aktywo z Majątku', finCushion: 'Finanse · Poduszka bezpieczeństwa', finRetire: 'Finanse · Emerytura', finDebt: 'Finanse · zobowiązanie do spłaty',
     trainRecord: 'Trening · rekord ćwiczenia', trainCount: 'Trening · liczba treningów w miesiącu', polarDist: 'Trening · dystans z Polar', habit: 'Nawyki · seria lub % realizacji' };
   let db = load();
   const listeners = [];
@@ -57,7 +57,7 @@
     return [];
   }
   const needsRef = (src) => ['body', 'finGoal', 'finAsset', 'finDebt', 'trainRecord', 'habit'].indexOf(src) >= 0;
-  const srcUnit = (src) => ({ weight: 'kg', finCushion: 'mies.', trainCount: 'tr.', polarDist: 'km' })[src] || '';
+  const srcUnit = (src) => ({ weight: 'kg', finCushion: 'mies.', finRetire: 'zł', trainCount: 'tr.', polarDist: 'km' })[src] || '';
   // Wartość bieżąca źródła albo null (źródło nie istnieje → miernik odpięty)
   function readLink(l) {
     const F = window.Fin, D = window.Diet, T = window.Train, H = window.Habits;
@@ -68,6 +68,7 @@
         case 'finGoal': { const g = F && F.goals().find((x) => String(x.id) === String(l.ref)); return g ? g.saved : null; }
         case 'finAsset': case 'finDebt': { const it = F && F.items().find((x) => String(x.id) === String(l.ref) && x.type === (l.src === 'finAsset' ? 'a' : 'l')); return it ? it.val : null; }
         case 'finCushion': { const c = F && F.cush(); return c && c.monthly > 0 ? F.cushSum() / c.monthly : null; }
+        case 'finRetire': { return F && F.emerComps().length ? F.emerSum() : null; }   // v93 (Finanse 1): suma emerytury; bez składników brak wartości (jak Poduszka bez celu)
         case 'trainRecord': { const p = T && T.progress().find((x) => x.key === l.ref); return p && p.rows.length ? Math.max.apply(null, p.rows.map((r) => r.kg)) : null; }
         case 'trainCount': { if (!T) return null; const m = C.todayKey().slice(0, 7); return T.list().filter((w) => w.d.slice(0, 7) === m).length; }
         case 'polarDist': { if (!T) return null; let mx = 0; T.list().forEach((w) => { if (w.src !== 'polar') return; w.ex.forEach((x) => { if (x.km > mx) mx = x.km; }); }); return mx; }

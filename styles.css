@@ -1291,6 +1291,7 @@ a.dcard { color: var(--text); }
 .thsw.bdaddw { min-height: 64px; padding: 10px 14px; border-radius: 20px; background: var(--surface); border-color: var(--line); }
 /* v44 – cel ↔ majątek (makieta v205 – FinGoals, FinWorth) */
 .fbadge.goal { color: var(--gold); background: var(--gold-bg); }
+.fbadge.ret { color: #FF9CC8; background: #33202B; }   /* v93: plakietka „Emerytura” (makieta v93) */
 .fglink { display: flex; flex-direction: column; gap: 6px; max-height: 170px; overflow-y: auto; }
 .fgopt { min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text); font-size: 14px; font-family: inherit; text-align: left; flex: none; }
 .fgopt.on { border-color: var(--gold); background: var(--gold-bg); }

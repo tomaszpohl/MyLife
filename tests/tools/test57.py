@@ -248,10 +248,10 @@ async def main():
         chk('Podsumowanie cienkie: „Wynik … · N treningów”', 'Wynik' in await pg.locator('.smslim').text_content() and 'treningów' in await pg.locator('.smslim').text_content())   # v91: opis ukryty w CSS
         chk('etykieta sekcji zwykłymi literami 13 px', await pg.evaluate("getComputedStyle(document.querySelector('.eyebrow')||document.querySelector('.homelbl')).textTransform")=='none' and await pg.evaluate("getComputedStyle(document.querySelector('.homelbl')).fontSize")=='13px')
         await pg.goto(U+'#/fin'); await pg.wait_for_timeout(100)
-        chk('Finanse: 8 wierszy funkcji z liczbą', await pg.locator('.flistfn .frowfn').count()==8 and 'Dziś ' in await pg.inner_text('.flistfn'))
+        chk('Finanse: 9 wierszy funkcji z liczbą', await pg.locator('.flistfn .frowfn').count()==9 and 'Dziś ' in await pg.inner_text('.flistfn'))
         chk('pasek Finansów: 5 pozycji + Więcej', await pg.locator('.navbar .nb').count()==6 and await pg.locator('.navbar .nbmore').count()==1)
         await pg.click('[data-a=nbmore]'); await pg.wait_for_timeout(60)
-        chk('arkusz Więcej: Poduszka, Cele finansowe, Inwestycje', [x.strip() for x in await pg.locator('.nbsheet .nbsi').all_inner_texts()]==['Poduszka','Cele finansowe','Inwestycje'])
+        chk('arkusz Więcej: Poduszka, Cele finansowe, Inwestycje, Emerytura', [x.strip() for x in await pg.locator('.nbsheet .nbsi').all_inner_texts()]==['Poduszka','Cele finansowe','Inwestycje','Emerytura'])
         await pg.locator('.nbsi[href="#/fin/inv"]').click(); await pg.wait_for_timeout(100)
         chk('przejście do Inwestycji, „Więcej” zaznaczone, arkusz zamknięty', pg.url.endswith('#/fin/inv') and 'on' in await pg.get_attribute('.nbmore','class') and await pg.locator('.nbsheet').count()==0)
         await pg.click('[data-a=nbmore]'); await pg.wait_for_timeout(50)

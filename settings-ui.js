@@ -20,7 +20,7 @@
     try {
       const t = C.exportData(); if (n(t.tasks)) return true;
       if (window.Diet) { const d = window.Diet.exportData(); if (n(d.menus) || n(d.acts) || k(d.journal) || k(d.weights) || n(d.body) || (d.products && n(d.products.list))) return true; }
-      if (window.Fin) { const f = window.Fin.exportData(); if (n(f.exp) || n(f.inc) || (f.worth && n(f.worth.items)) || n(f.goals) || n(f.inv) || n(f.invGoals) || (f.cush && n(f.cush.items))) return true; }
+      if (window.Fin) { const f = window.Fin.exportData(); if (n(f.exp) || n(f.inc) || (f.worth && n(f.worth.items)) || n(f.goals) || n(f.inv) || n(f.invGoals) || (f.cush && n(f.cush.items)) || (f.emer && n(f.emer.items))) return true; }
       if (window.Train) { const r = window.Train.exportData(); if (n(r.list) || (r.rec && n(r.rec.list)) || (r.plans && n(r.plans.list))) return true; }
       if (window.Settle) { const s = window.Settle.exportData(); if ((s.debts && n(s.debts.list)) || (s.groups && n(s.groups.list))) return true; }
       if (window.Habits && n(window.Habits.exportData().list)) return true;

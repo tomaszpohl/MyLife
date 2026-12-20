@@ -22,7 +22,7 @@
     if (st && st.pfGone && !a) return { warn: false, text: 'Aktywo, z którego zapłacono, zostało usunięte – majątek nie zostanie zmieniony.' };
     if (!a) return { warn: false, text: 'Majątek nie zostanie zmieniony.' };
     const g = Fi.goalOf ? Fi.goalOf(a.id) : null;
-    const extra = (Fi.inCush(a.id) ? ' Aktywo należy do Poduszki bezpieczeństwa – zmiana dotknie też Poduszki.' : '') + (g ? ' Aktywo jest powiązane z celem „' + g.name + '” – zmiana dotknie też celu.' : '');
+    const extra = (Fi.inCush(a.id) ? ' Aktywo należy do Poduszki bezpieczeństwa – zmiana dotknie też Poduszki.' : '') + (Fi.inEmer && Fi.inEmer(a.id) ? ' Aktywo należy do Emerytury – zmiana dotknie też Emerytury.' : '') + (g ? ' Aktywo jest powiązane z celem „' + g.name + '” – zmiana dotknie też celu.' : '');
     const avail = Fi.r2(a.val + (st && st.pfOwn && st.pfOwn.aid === a.id ? st.pfOwn.cut : 0));   // edycja: własna odjęta kwota wraca
     if (!(amt > 0)) return { warn: false, text: a.name + ': ' + Fi.money(avail) + '. Wpisz kwotę, aby zobaczyć, ile zostanie.' + extra };
     if (amt > avail) return { warn: true, avail, text: 'Kwota przekracza wartość aktywa: zostanie odjęte ' + Fi.money(avail) + ', a wydatek zostanie w pełnej kwocie ' + Fi.money(amt) + '.' + extra };

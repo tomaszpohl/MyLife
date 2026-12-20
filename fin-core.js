@@ -28,7 +28,7 @@
   const freeColors = () => { const used = db.cats.custom.map((c) => c.color); return PAL.filter((p) => used.indexOf(p) < 0); };
   const nextColor = () => freeColors()[0] || PAL[db.cats.custom.length % PAL.length];
 
-  const empty = () => ({ version: 1, exp: [], inc: [], worth: { items: [], hist: [] }, cats: { mode: 'default', custom: [] }, cush: { monthly: 0, months: 6, items: [] }, goals: [], inv: [], invGoals: [], plan: { m: {}, y: {}, order: [] }, invRet: { links: [] } });
+  const empty = () => ({ version: 1, exp: [], inc: [], worth: { items: [], hist: [] }, cats: { mode: 'default', custom: [] }, cush: { monthly: 0, months: 6, items: [] }, emer: { items: [] }, goals: [], inv: [], invGoals: [], plan: { m: {}, y: {}, order: [] }, invRet: { links: [] } });
   let db = empty();
   const id = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const r2 = (n) => Math.round(n * 100) / 100;
@@ -44,6 +44,7 @@
     d.worth = Object.assign({ items: [], hist: [] }, d.worth || {});
     d.cats = Object.assign({ mode: 'default', custom: [] }, d.cats || {});
     d.cush = Object.assign({ monthly: 0, months: 6, items: [] }, d.cush || {});
+    d.emer = { items: (d.emer && Array.isArray(d.emer.items)) ? d.emer.items : [] };   // v93 (Finanse 1): Emerytura; starsze dane i kopie bez pola dostają pustą listę (bez migracji)
     ['goals', 'inv', 'invGoals'].forEach((k) => { if (!Array.isArray(d[k])) d[k] = []; });   // v19: cele i inwestycje
     d.invRet = { links: (d.invRet && Array.isArray(d.invRet.links)) ? d.invRet.links : [] };   // v37: zwrot z inwestycji (aktywo ↔ cele)
     const hadY = !!(d.plan && d.plan.y && typeof d.plan.y === 'object');
@@ -211,6 +212,7 @@
     const it = db.worth.items.find((i) => i.id === wid); if (!it) return;
     db.worth.items = db.worth.items.filter((i) => i.id !== wid);
     db.cush.items = db.cush.items.filter((k) => k.aid !== wid);   // usunięte aktywo znika też z poduszki
+    db.emer.items = db.emer.items.filter((k) => k.aid !== wid);   // v93: i z emerytury
     db.invRet.links = db.invRet.links.filter((l) => l.aid !== wid);   // v37: i z powiązań zwrotu z inwestycji
     db.goals.forEach((g) => { if (g.aid === wid) { g.saved = r2(it.val); delete g.aid; } });   // v44: cel zostaje z ostatnią wartością, bez powiązania
     pushHist('Usunięto pozycję: ' + it.name, hx('del', it, it.val, 0));
@@ -273,7 +275,7 @@
     db.cush.items.push({ id: id('k'), aid: it.id, pct });
     save(); return it;
   }
-  function cushLink(aid, pct) { if (!inCush(aid)) { db.cush.items.push({ id: id('k'), aid, pct }); save(); } }
+  function cushLink(aid, pct) { if (!inCush(aid) && !inEmer(aid)) { db.cush.items.push({ id: id('k'), aid, pct }); save(); } }
   function cushUpdate(kid, amt, pct) {
     const k = db.cush.items.find((x) => x.id === kid); if (!k) return;
     k.pct = pct;
@@ -283,15 +285,39 @@
   }
   function cushRemove(kid) { db.cush.items = db.cush.items.filter((x) => x.id !== kid); save(); }
 
+  // ---------- Emerytura (v93, Finanse 1) ----------
+  // Składnik to aktywo z Majątku w całości (bez udziału %); suma = suma kwot składników. Bez celu i paska. Kwota jest zapisana tylko w Majątku.
+  // „Jedno aktywo = jedno przeznaczenie”: aktywo emerytury nie może być w Poduszce ani przy celu finansowym, i odwrotnie.
+  const emerComps = () => db.emer.items.map((k) => ({ k, a: db.worth.items.find((i) => i.id === k.aid && i.type === 'a') })).filter((x) => x.a);
+  const emerSum = () => r2(emerComps().reduce((t, x) => t + x.a.val, 0));
+  const inEmer = (aid) => db.emer.items.some((k) => k.aid === aid);
+  const emerFreeAssets = () => db.worth.items.filter((i) => i.type === 'a' && !inCush(i.id) && !inEmer(i.id) && !db.goals.some((g) => g.aid === i.id));
+  function emerAddNew(name, amt) {
+    const it = addItem('a', name, amt, true);
+    db.emer.items.push({ id: id('e'), aid: it.id });
+    save(); return it;
+  }
+  function emerLink(aid) {
+    if (!emerFreeAssets().some((i) => i.id === aid)) return false;
+    db.emer.items.push({ id: id('e'), aid }); save(); return true;
+  }
+  function emerUpdate(eid, amt) {
+    const k = db.emer.items.find((x) => x.id === eid); if (!k) return;
+    const a = db.worth.items.find((i) => i.id === k.aid);
+    if (a && r2(amt) !== a.val) updateItem(a.id, amt);   // zapis kwoty w Majątku (wpis historii i punkt wykresu)
+    save();
+  }
+  function emerRemove(eid) { db.emer.items = db.emer.items.filter((x) => x.id !== eid); save(); }
+
   // ---------- Cele (v19, makieta FinGoals) – kwota „odłożono” wpisywana ręcznie ----------
   // v44 (makieta v205): cel może być powiązany z jednym aktywem z Majątku (`aid`) – „odłożono” = wartość aktywa, zmiana w obie strony.
   const assetOf = (aid) => (aid ? db.worth.items.find((i) => i.id === aid && i.type === 'a') || null : null);
   const goals = () => db.goals.map((g) => { const a = assetOf(g.aid); return a ? Object.assign({}, g, { saved: a.val, asset: a }) : g; });
   const goalOf = (aid) => db.goals.find((g) => g.aid === aid && assetOf(g.aid)) || null;
   // Aktywa wolne do powiązania: nie w Poduszce i nie przy innym celu (jedno aktywo = jeden cel).
-  const goalFreeAssets = (gid) => db.worth.items.filter((i) => i.type === 'a' && !inCush(i.id) && !db.goals.some((g) => g.aid === i.id && g.id !== gid));
+  const goalFreeAssets = (gid) => db.worth.items.filter((i) => i.type === 'a' && !inCush(i.id) && !inEmer(i.id) && !db.goals.some((g) => g.aid === i.id && g.id !== gid));
   function goalSave(g) {
-    const a = assetOf(g.aid);
+    const a = inEmer(g.aid) ? null : assetOf(g.aid);   // v93: aktywo emerytury nie może być przy celu
     const e = { id: g.id || id('g'), name: String(g.name).trim().slice(0, 40), target: r2(g.target), saved: r2(g.saved || 0) };
     if (a) e.aid = a.id;
     if (g.id && db.goals.some((x) => x.id === g.id)) db.goals = db.goals.map((x) => (x.id === g.id ? e : x)); else db.goals.push(e);
@@ -417,6 +443,7 @@
     items, hist, histDays, liabSync, itemHist, net, netOf, sumType, addItem, updateItem, removeItem, moveItem, renameItem,
     PAL, freeColors, nextColor,
     cush, cushTarget, cushComps, cushSum, cushPctSum, inCush, setCushGoal, cushAddNew, cushLink, cushUpdate, cushRemove,
+    emerComps, emerSum, inEmer, emerFreeAssets, emerAddNew, emerLink, emerUpdate, emerRemove,
     goals, goalSave, goalRemove, goalsTotal, goalOf, goalFreeAssets, INV_DEF, gkey, invs, invIn, invSave, invRemove, invGoals, invGoalAdd, invGoalRemove, invGoalOpts, invColors,
     retLinks, retInvested, retComps, retSave, retRemove,
     planKeys, planMonth, planYear, planSet, planCopy, planView, planOrder, planSetOrder, updateExpense, updateIncome,

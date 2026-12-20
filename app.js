@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v92 · 20.12.2026';
+  const APP_VERSION = 'v93 · 20.12.2026';
   const TITLE_MAX = 30;   // v78 (Planer 3): tytuł zadania w jednej linijce
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
@@ -77,12 +77,13 @@
       ['cush', '#/fin/cush', 'Poduszka', '<path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"></path><path d="m8.8 12.2 2.3 2.3 4.2-4.7"></path>'],
       ['goals', '#/fin/goals', 'Cele', '<circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="4"></circle><circle cx="12" cy="12" r="0.8"></circle>'],
       ['inv', '#/fin/inv', 'Inwestycje', '<path d="M3.5 20h17"></path><path d="M6 20v-6M12 20V8M18 20v-9"></path><path d="m5 9 5-4 4 2 5-4"></path>'],
+      ['ret', '#/fin/ret', 'Emerytura', '<path d="M3 12a9 9 0 0 1 18 0H3Z"></path><path d="M12 12v6a2 2 0 0 0 4 0"></path>'],
       ['result', '#/fin/result', 'Wynik', '<rect x="3.5" y="6" width="17" height="12" rx="3"></rect><circle cx="12" cy="12" r="2.5"></circle>']
     ] }
   };
   // v17: pasek przewijany poziomo (pozycje min. 60 px), aktywna pozycja wyśrodkowana; Trening ma własny pasek (fiolet).
   // v57 (przegląd designu, pkt 4): Finanse i Dieta – 5 pozycji + „Więcej” (arkusz nad paskiem z pozostałymi pozycjami)
-  const MORE = { fin: ['cush', 'goals', 'inv'], diet: ['menus', 'body'] };
+  const MORE = { fin: ['cush', 'goals', 'inv', 'ret'], diet: ['menus', 'body'] };
   const MORE_LBL = { goals: 'Cele finansowe', body: 'Skład ciała' };
   const MORE_IC = '<circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle>';
   function navbar(mod, active) {

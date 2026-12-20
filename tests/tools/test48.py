@@ -28,7 +28,7 @@ async def main():
         chk('bez opisów pod nazwą', await pg.locator('.ftile .s').count()==0)
         await pg.screenshot(path=SH+'train-home.png')
         await pg.goto(U+'#/fin'); await pg.wait_for_timeout(150)
-        chk('Finanse: 8 funkcji (v57: lista wierszy)', await pg.locator('.flistfn .frowfn').count()==8)
+        chk('Finanse: 9 funkcji (v57: lista wierszy)', await pg.locator('.flistfn .frowfn').count()==9)
         await pg.screenshot(path=SH+'fin-home.png', full_page=True)
         await pg.goto(U+'#/settle'); await pg.wait_for_timeout(150)
         chk('Rozliczenia: 2 kafelki', await pg.locator('.ftiles .ftile').count()==2)
