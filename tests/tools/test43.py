@@ -1,4 +1,4 @@
-from paths import PDF, ROOT, shots, wait_port
+from paths import PDF, ROOT, shots, wait_port, stab
 import asyncio, subprocess, time, sys, os, datetime, openpyxl
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8943','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8943)
@@ -12,7 +12,7 @@ async def main():
         pg=await ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(U); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(150)
         # ---- jadłospis z PDF (test zakładał wcześniej zaimportowany jadłospis) ----
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100); await stab(pg,'dat')
         if await pg.locator('[data-a=dpickpdf]').count()==0: await pg.click('[data-a=dsetgroup]')
         async with pg.expect_file_chooser() as fc: await pg.click('[data-a=dpickpdf]')
         await (await fc.value).set_files(PDF); await pg.click('[data-a=dimport]'); await pg.wait_for_selector('.modal-wrap', timeout=60000)
@@ -57,7 +57,7 @@ async def main():
         await pg.locator('[data-a=djbalday]').nth(1).click(); await pg.wait_for_timeout(120)
         chk('wiersz dnia przechodzi do dnia', d(-1).strftime('%d.%m') in await pg.inner_text('main'))
         # ---- eksport Finanse ----
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(150)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(150); await stab(pg,'dat')
         await pg.click('[data-a=xltog][data-k=xf]'); await pg.wait_for_timeout(100)
         t=await pg.inner_text('main')
         chk('Finanse: zakres od pierwszego wpisu', 'Zakres: od '+d(-50).strftime('%d.%m.%Y')+' (pierwszy wpis)' in t)

@@ -90,7 +90,7 @@
     const all = tp.p ? Math.round(tp.d / tp.p * 100) : 0;
     const per = [['w', '7 dni'], ['m', '30 dni'], ['a', 'Cały okres']];
     return `<div class="tcper" role="radiogroup" aria-label="Okres">${per.map(([v, l]) => `<button role="radio" aria-checked="${U.per === v}" class="${U.per === v ? 'on' : ''}" data-a="tcper" data-v="${v}">${l}</button>`).join('')}</div>
-      <div class="dcard" style="border-color:#4A3F7A;gap:8px">
+      <div class="dcard" style="border-color:#54458F;gap:8px">
         <div class="dhead" style="min-height:0;align-items:baseline"><div class="eyebrow">Wykonanie ogółem</div><div style="font-family:var(--display);font-size:26px;font-weight:700;color:var(--violet)">${all}%</div></div>
         <div class="fprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${all}" aria-label="Wykonanie aktywności"><span style="width:${all}%;background:var(--violet)"></span></div>
         <div style="font-size:13px;color:var(--muted)">Wykonano ${tp.d} z ${tp.p} zaplanowanych${tp.p - tp.d ? ' · porzucone: ' + (tp.p - tp.d) : ''}</div></div>

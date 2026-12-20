@@ -170,12 +170,12 @@
     const grid = [hi, (hi + lo) / 2, lo];
     const si = all.findIndex((e) => e.d === selD);
     const tip = B.tip && si >= 0 ? all[si] : null;
-    return `<div class="wchart bchart" style="--wyw:${A.axisW(grid.map((g) => fmt(g, sel.dec)))}px">
+    return `<div class="wchart bchart fchart" style="--wyw:${A.axisW(grid.map((g) => fmt(g, sel.dec)))}px">
         <div class="wy" aria-hidden="true">${grid.map((g) => `<div style="top:${py(g) - 8}px">${esc(fmt(g, sel.dec))}</div>`).join('')}</div>
         <div class="wscroll" tabindex="0" aria-label="Wykres wskaźnika, przewijany w poziomie" data-scroll="body-chart" data-autoend="1">
           <div style="position:relative;width:${W}px;height:${H}px">
             ${grid.map((g) => `<div class="wgrid" style="top:${py(g)}px"></div>`).join('')}
-            <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" style="position:absolute;inset:0"><polyline points="${all.map((e, i) => px(i).toFixed(1) + ',' + py(e.x).toFixed(1)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>
+            <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" style="position:absolute;inset:0">${A.chartLine(all.map((e, i) => px(i).toFixed(1) + ',' + py(e.x).toFixed(1)).join(' '), H, 'var(--accent)')}</svg>
             ${all.map((e, i) => `<button class="wdot${i === si ? ' on' : ''}${i === n - 1 ? ' last' : ''}" style="left:${(px(i) - 14).toFixed(1)}px;top:${(py(e.x) - 14).toFixed(1)}px" data-a="bdpick" data-d="${e.d}" data-tip="1" aria-label="${esc(dl(e.d) + ': ' + val(sel, e.x))}"><span></span></button>`).join('')}
           </div></div>
         ${tip ? `<div class="wtip" role="status"><div>${esc(dl(tip.d))}</div><div style="font-family:var(--display);font-weight:600;color:var(--text)">${esc(val(sel, tip.x))}</div></div>` : ''}

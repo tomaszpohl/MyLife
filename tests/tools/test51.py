@@ -1,4 +1,4 @@
-from paths import PDF, ROOT, shots, wait_port
+from paths import PDF, ROOT, shots, wait_port, stab
 import asyncio, subprocess, time, sys, os, datetime, openpyxl
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8971','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8971)
@@ -47,7 +47,7 @@ async def main():
         chk('Trening z dnia: bez obciążenia', 'bciążeni' not in await pg.inner_text('main'))
         await pg.goto(U+f'#/train/edit/{wid}'); await pg.wait_for_timeout(150)
         chk('formularz: bez obciążenia', 'bciążeni' not in await pg.inner_text('main'))
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(150)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(150); await stab(pg,'dat')
         await pg.click('[data-a=xltog][data-k=xt]'); await pg.wait_for_timeout(100)
         async with pg.expect_download() as dl: await pg.click('[data-a=xlexport][data-k=xt]')
         f=await dl.value; path=SH+f.suggested_filename; await f.save_as(path)
@@ -66,7 +66,7 @@ async def main():
         t=await pg.inner_text('[data-last="2"]')
         chk('kondycyjne: największa moc (200 W)', '30 min · Średnia moc: 150 W' in t and ('Najwyższy wynik · '+dmy(D(-20))) in t and '20 min · Średnia moc: 200 W' in t)
         col=await pg.evaluate("getComputedStyle(document.querySelector('.tlast .h.best')).color")
-        chk('zielona etykieta', col=='rgb(123, 224, 160)')
+        chk('zielona etykieta', col=='rgb(82, 219, 149)')
         await pg.screenshot(path=SH+'best.png', full_page=True)
         pid=await pg.evaluate("Train.plans()[0].id")
         await pg.goto(U+f'#/train/plan/{pid}'); await pg.wait_for_timeout(150)
@@ -74,7 +74,7 @@ async def main():
         chk('formularz planu: ostatnie i najwyższy wynik', 'Ostatnie wyniki' in t and 'Najwyższy wynik' in t)
         await pg.click('[data-a=navback]'); await pg.wait_for_timeout(100)
         # ---------- 6. Dziś → przepis ----------
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100); await stab(pg,'dat')
         if await pg.locator('[data-a=dpickpdf]').count()==0: await pg.click('[data-a=dsetgroup]')
         async with pg.expect_file_chooser() as fc: await pg.click('[data-a=dpickpdf]')
         await (await fc.value).set_files(PDF); await pg.click('[data-a=dimport]'); await pg.wait_for_selector('.modal-wrap', timeout=60000)

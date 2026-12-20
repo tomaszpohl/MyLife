@@ -1,5 +1,5 @@
 # Audyt układu: górny pasek i dolny pasek widoczne, przewija się tylko środek; brak poziomego przewijania.
-from paths import PDF, ROOT as APP, shots, wait_port
+from paths import PDF, ROOT as APP, shots, wait_port, stab
 import asyncio, subprocess, time, sys, os, json
 from playwright.async_api import async_playwright
 PORT=int(os.environ.get('PORT','8960')); ROOT=os.environ.get('ROOT', APP)
@@ -28,7 +28,7 @@ async def main():
         ctx=await b.new_context(viewport={'width':412,'height':915}); pg=await ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(U); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(200)
         # jadłospis z PDF
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100); await stab(pg,'dat')
         if await pg.locator('[data-a=dpickpdf]').count()==0: await pg.click('[data-a=dsetgroup]')
         async with pg.expect_file_chooser() as fc: await pg.click('[data-a=dpickpdf]')
         await (await fc.value).set_files(PDF); await pg.click('[data-a=dimport]'); await pg.wait_for_selector('.modal-wrap', timeout=60000)

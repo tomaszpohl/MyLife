@@ -46,13 +46,14 @@ async def main():
             chk(f'Dzień, {n}: uchwyt podzadania w kolorze modułu', len(g)==2 and all(x['c']==mc[n] for x in g), (mc[n],g))
         chk('Nawyki i Cele: nadal bez uchwytu podzadań', await pg.locator('.hab-wrap .subgrip').count()==0)
         og=await ev(COL, row(ids['wlasne'])+' .subpanel .subgrip'); ob=await ev(COL, row(ids['wlasne'])+' .subchk .box')
-        chk('zadanie własne: uchwyt i pole bez koloru modułu', all(x['c'] not in mc.values() for x in og) and all(x['b'] not in mc.values() for x in ob), (og,ob))
+        chk('zadanie własne: uchwyt neutralny, pole w kolorze Planu lub neutralne (v91)', all(x['c'] not in mc.values() for x in og) and all(x['b'] in (mc['zwrot'],'rgb(100, 118, 140)') for x in ob), (og,ob))
         # ---------- formularz ----------
+        FM={'zwrot':'rgb(82, 219, 149)','plan':'rgb(177, 152, 255)'}   # v91: formularz w kolorze swojego modułu (Dzień w jednym kolorze Planu)
         for n in ('zwrot','plan'):
             await ev("(i)=>{ location.hash='#/task/'+i; }", ids[n]); await w(400)
             g=await ev(COL,'.subcard .subgrip'); bx=await ev(COL,'.subcard .subchk .box')
-            chk(f'formularz, {n}: uchwyt w kolorze modułu', len(g)==2 and all(x['c']==mc[n] for x in g), (mc[n],g))
-            chk(f'formularz, {n}: pole w kolorze modułu', all(x['b']==mc[n] for x in bx), (mc[n],bx))
+            chk(f'formularz, {n}: uchwyt w kolorze modułu', len(g)==2 and all(x['c']==FM[n] for x in g), (FM[n],g))
+            chk(f'formularz, {n}: pole w kolorze modułu', all(x['b']==FM[n] for x in bx), (FM[n],bx))
         await ev("(i)=>{ location.hash='#/task/'+i; }", ids['wlasne']); await w(400)
         g=await ev(COL,'.subcard .subgrip')
         chk('formularz, zadanie własne: uchwyt bez koloru modułu', all(x['c'] not in mc.values() for x in g), g)
@@ -67,7 +68,7 @@ async def main():
                 bx=await ev(COL, f'.subwrap:has(.subtog[data-s*="{ids[n]}"]) .subro .b')
                 chk(f'{nm}, podgląd {n}: pola w kolorze modułu', len(bx)==2 and all(x['b']==mc[n] for x in bx) and any(x['bg']==mc[n] for x in bx), (mc[n],bx))
             bx=await ev(COL, f'.subwrap:has(.subtog[data-s*="{ids["wlasne"]}"]) .subro .b')
-            chk(f'{nm}, podgląd zadania własnego: bez koloru modułu', len(bx)==2 and all(x['b'] not in mc.values() for x in bx), bx)
+            chk(f'{nm}, podgląd zadania własnego: kolor Planu lub neutralny (v91)', len(bx)==2 and all(x['b'] in (mc['zwrot'],'rgb(100, 118, 140)') for x in bx), bx)
 
         # ---------- Planer 4: kafelek godziny ----------
         await ev("(i)=>{ location.hash='#/task/'+i; }", ids['wlasne']); await w(400); await ev("window.__pick=0")

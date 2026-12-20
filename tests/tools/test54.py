@@ -38,13 +38,13 @@ async def main():
         # 2. kolory modułów
         cols=await pg.evaluate("""()=>[...document.querySelectorAll('.row-wrap.mod')].map(w=>[w.className.match(/mod-(\\w+)/)[1], getComputedStyle(w.querySelector('.row')).borderLeftWidth, getComputedStyle(w.querySelector('.row')).borderLeftColor, (w.querySelector('.srcpill')||{}).textContent])""")
         d={c[0]:c for c in cols}
-        chk('plan treningu: pasek 4 px fiolet, „Trening · plan treningu”', 'train' in d and any(c[3]=='Trening · plan treningu' and c[1]=='4px' and c[2]=='rgb(185, 162, 255)' for c in cols), cols)
+        chk('plan treningu: pasek 4 px w kolorze Planu (v91), „Trening · plan treningu”', 'train' in d and any(c[3]=='Trening · plan treningu' and c[1]=='4px' and c[2]=='rgb(111, 177, 255)' for c in cols), cols)
         chk('aktywność: „Trening · aktywność” (bez dopisku „· aktywność”)', any(c[3]=='Trening · aktywność' for c in cols) and '· aktywność' not in await pg.inner_text('.act-wrap[data-act] .rep'))
-        chk('Rozliczenia: zieleń', any(c[0]=='settle' and c[2]=='rgb(123, 224, 160)' and c[3]=='Rozliczenia' for c in cols))
-        chk('Nawyki: limonka, „Nawyki · podzadania”', any(c[0]=='habit' and c[2]=='rgb(200, 226, 107)' and c[3]=='Nawyki · podzadania' for c in cols))
+        chk('Rozliczenia: zieleń', any(c[0]=='settle' and c[2]=='rgb(111, 177, 255)' and c[3]=='Rozliczenia' for c in cols))
+        chk('Nawyki: limonka, „Nawyki · podzadania”', any(c[0]=='habit' and c[2]=='rgb(111, 177, 255)' and c[3]=='Nawyki · podzadania' for c in cols))
         chk('zwykłe zadanie bez paska modułu', await pg.evaluate("getComputedStyle(document.querySelector('.row-wrap:not(.mod) .row')).borderLeftWidth")=='1px')
         await pg.click('.act-wrap[data-act] [data-a=actdone]'); await pg.wait_for_timeout(100)
-        chk('odhaczona aktywność: pole wyboru w kolorze modułu', await pg.evaluate("getComputedStyle(document.querySelector('.act-wrap[data-act] .check .box')).backgroundColor")=='rgb(185, 162, 255)')
+        chk('odhaczona aktywność: pole wyboru w kolorze modułu', await pg.evaluate("getComputedStyle(document.querySelector('.act-wrap[data-act] .check .box')).backgroundColor")=='rgb(111, 177, 255)')
         await pg.evaluate("window.Notif && 0"); await pg.goto(U+'#/plan/week'); await pg.wait_for_timeout(150)
         await pg.evaluate("()=>{ const b=document.querySelector('[data-a=wexpand], [data-a=wall]'); if(b) b.click(); }"); await pg.wait_for_timeout(150)
         wt=await pg.inner_text('main')

@@ -276,5 +276,5 @@
   };
   function reset() { Object.keys(U).forEach((k) => { U[k].msg = ''; }); }
   function init(app) { A = app; esc = A.esc; Object.assign(A.actions, actions); }
-  window.XlsxExport = { open: (k) => { if (U[k]) U[k].open = true; }, init, build, finSheets, trSheets, settingsSections, reset };
+  window.XlsxExport = { open: (k) => { if (U[k]) U[k].open = true; if (window.SettingsUI) window.SettingsUI.setTab('dat'); }, init, build, finSheets, trSheets, settingsSections, reset };
 })();

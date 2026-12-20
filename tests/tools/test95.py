@@ -1,6 +1,6 @@
 # v80 (Platforma 12): błędy Kalendarza Google – 401, 403, 429, 5xx i brak sieci; ekran „Błędy synchronizacji”, „Ponów”.
 #   Atrapa Google: gcal_mock.py. Dane zmyślone; zegar i strefa ustalone, więc test nie zależy od dnia tygodnia ani od daty.
-from paths import ROOT, shots, wait_port
+from paths import ROOT, shots, wait_port, stab
 from gcal_mock import GCalMock
 import asyncio, subprocess, sys
 from datetime import datetime
@@ -38,7 +38,7 @@ async def main():
             await pg.goto(U); await pg.evaluate("localStorage.clear()")
             await pg.evaluate("""([mode,k])=>{ localStorage.setItem('mylife.cal.v1', JSON.stringify({on:true,cid:'x.apps.googleusercontent.com',since:k,mode,known:{},err:[],ign:{}}));
                 localStorage.setItem('mylife.cal.tok', JSON.stringify({t:'atrapa-0',exp:Date.now()+3600000})); }""", [mode,TODAY])
-            await pg.goto(U+'#/settings'); await pg.reload()
+            await pg.goto(U+'#/settings'); await pg.reload(); await stab(pg,'int')
             await pg.wait_for_function("GCal.state().last && !GCal.isBusy()", timeout=8000)   # synchronizacja przy uruchomieniu
             await click('[data-a=gtog]')
         def broken(code, methods=None):
@@ -86,7 +86,7 @@ async def main():
         await pg.click('[data-a=gretry][data-i="0"]'); await pg.wait_for_function("!GCal.isBusy()"); await wait()
         chk('błąd trwa: „Ponów” próbuje i wpis zostaje', len(G.calls)>n and len(await rows())==1, (n,len(G.calls)))
         await pg.screenshot(path=shots('95')+'bledy.png')
-        await pg.goto(U+'#/settings'); await wait()
+        await pg.goto(U+'#/settings'); await wait(); await stab(pg,'int')
         if not await pg.locator('.gerrlink').count(): await click('[data-a=gtog]')
         chk('Ustawienia: „Błędy synchronizacji: 1”', 'Błędy synchronizacji: 1' in await pg.inner_text('.gerrlink'))
 

@@ -1,4 +1,4 @@
-from paths import ROOT, shots, wait_port
+from paths import ROOT, shots, wait_port, stab
 import asyncio, subprocess, time, sys, os
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8981','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8981)
@@ -28,7 +28,7 @@ async def main():
         # wejścia
         await pg.goto(U+'#/train'); await pg.wait_for_timeout(100)
         chk('kafelek na ekranie Trening', await pg.locator('a.ftile[href="#/train/catalog"]').count()==1)
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(120)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(120); await stab(pg,'dat')
         h=await pg.evaluate("!document.querySelector('a.xcset') && !document.querySelector('[data-scroll=settings]').innerText.includes('Trening: katalog ćwiczeń') && document.querySelector('[data-scroll=settings]').innerText.includes('Trening: eksport')")
         chk('v77: w Ustawieniach bez karty katalogu, „Trening: eksport” zostaje', h)
         hits=await pg.evaluate("SearchUI.hits('katalog cwiczen').map(p=>p[0][1])")

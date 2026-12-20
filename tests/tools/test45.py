@@ -1,4 +1,4 @@
-from paths import PDF, ROOT, shots, wait_port
+from paths import PDF, ROOT, shots, wait_port, stab
 import asyncio, subprocess, time, sys, os, datetime
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8946','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8946)
@@ -13,7 +13,7 @@ async def main():
         await pg.goto(U); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(150)
         T=await pg.evaluate("Core.todayKey()"); dd=lambda k: k[8:10]+'.'+k[5:7]+'.'+k[:4]
         # ---------- 5. Lista zakupów – Dodaj wydatek ----------
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100); await stab(pg,'dat')
         if await pg.locator('[data-a=dpickpdf]').count()==0: await pg.click('[data-a=dsetgroup]')
         async with pg.expect_file_chooser() as fc: await pg.click('[data-a=dpickpdf]')
         await (await fc.value).set_files(PDF); await pg.click('[data-a=dimport]'); await pg.wait_for_selector('.modal-wrap', timeout=60000)

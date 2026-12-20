@@ -1,6 +1,6 @@
 /* MyLife – moduł Cele: ekrany (v56, makieta „MyLife – odświeżony design (v2)”: GoalsHome, GoalDetail, GoalEdit, GoalProgress).
    Trasy: #/goals (lista: Aktywne x/5 · Wstrzymane · Archiwum), #/goals/g/<id> (szczegóły i kamienie milowe, okno kamienia),
-   #/goals/edit/new | #/goals/edit/<id> (Nowy / Edytuj cel), #/goals/progress (Postępy). Dolny pasek: Cele · Postępy (turkus #38D6C0). */
+   #/goals/edit/new | #/goals/edit/<id> (Nowy / Edytuj cel), #/goals/progress (Postępy). Dolny pasek: Cele · Postępy (turkus #2FD8C2). */
 (function () {
   'use strict';
   const C = window.Core, G = window.Goals;
@@ -17,7 +17,7 @@
     hab: '<path d="M17 2l3 3-3 3"></path><path d="M4 11V9a4 4 0 0 1 4-4h12"></path><path d="M7 22l-3-3 3-3"></path><path d="M20 13v2a4 4 0 0 1-4 4H4"></path><path d="m9.5 12 2 2 3.5-3.5"></path>',
     chev: '<path d="m9 6 6 6-6 6"></path>'
   };
-  const CHECK = (c) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${c || '#06222A'}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>`;
+  const CHECK = (c) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${c || '#07182C'}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>`;
   const navItems = [['home', '#/goals', 'Cele', P.icon], ['progress', '#/goals/progress', 'Postępy', P.trend]];
   const U = { keep: false, tab: 'act', msg: '', warn: false, undo: null, per: '30', open: {}, sh: null, dlg: null, f: null, del: false };
   const nf = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
@@ -49,7 +49,8 @@
       return `<div class="gcard"><a class="gcmain" href="#/goals/g/${g.id}" aria-label="${esc('Otwórz cel: ' + g.name)}" style="border-left-color:${g.color}">
           <span class="gch"><span class="gctx"><span class="gname">${esc(g.name)}</span><span class="gsub">${esc(sub)}</span></span><span class="gpct" style="color:${g.color}">${p}%</span></span>
           ${bar(p, g.color)}
-          <span class="gfoot">${tempoPill(t, st === 'done' ? 'Zrealizowany ' + (g.doneAt ? dmy(g.doneAt) : '') : '')}<span class="gnext">${esc(next)}</span></span></a>
+          <span class="gfoot">${tempoPill(t, st === 'done' ? 'Zrealizowany ' + (g.doneAt ? dmy(g.doneAt) : '') : '')}<span class="gnext">${esc(st === 'active' && g.ms.length && (U.mc && U.mc[g.id]) ? '' : next)}</span></span></a>
+        ${st === 'active' && g.ms.length ? '<div class="gmsw" style="border-left-color:' + g.color + '"><button class="gmshead" data-a="gmcol" data-id="' + g.id + '" aria-expanded="' + !!(U.mc && U.mc[g.id]) + '"><span>Kamienie milowe · ' + dn + ' z ' + g.ms.length + '</span><span class="gmchev' + (U.mc && U.mc[g.id] ? ' up' : '') + '">' + ic(20, 2, '<path d="m6 9 6 6 6-6"></path>') + '</span></button>' + (U.mc && U.mc[g.id] ? '<div class="gmsl">' + g.ms.map((m) => { const d = G.msDone(m), isn = !d && nx && nx.id === m.id; return '<span class="gmi' + (d ? ' d' : isn ? ' n' : '') + '"><i style="' + (d ? 'background:' + g.color + ';border-color:' + g.color : isn ? 'border-color:' + g.color : '') + '">' + (d ? CHECK() : '') + '</i><span class="gmin">' + esc(m.name) + '</span>' + (m.due && !d ? '<span class="gmid">' + dmy(m.due) + '</span>' : '') + '</span>'; }).join('') + '</div>' : '') + '</div>' : ''}
         ${st !== 'active' ? `<button class="gact" data-a="gresume" data-id="${g.id}">${st === 'paused' ? 'Wznów cel' : 'Przywróć do aktywnych'}</button>` : ''}</div>`;
     }).join('');
     const empty = U.tab === 'act' ? 'Nie masz aktywnych celów. Dodaj pierwszy przyciskiem „Dodaj cel”.' : U.tab === 'pause' ? 'Żaden cel nie jest wstrzymany.' : 'Archiwum jest puste. Zrealizowane cele pojawią się tu z historią.';
@@ -298,6 +299,7 @@
       R();
     },
     gtab: (el) => { U.tab = el.dataset.v; U.msg = ''; U.undo = null; R(); },
+    gmcol: (el) => { U.mc = U.mc || {}; U.mc[el.dataset.id] = !U.mc[el.dataset.id]; R(); },
     gfull: () => { flash(G.limitMsg(), true); R(); },
     gresume: (el) => { const g = G.get(el.dataset.id); if (!g) return; const r = G.setStatus(g.id, 'active'); if (r.err) flash(r.err, true); else { flash(curGoal() ? 'Cel jest znowu aktywny.' : 'Cel „' + g.name + '” jest znowu aktywny.'); if (!curGoal()) U.tab = 'act'; } R(); },
     gundo: () => { const u = U.undo; if (!u || !u.g) return; const g = G.restore(u); flash(g ? 'Cel „' + g.name + '” przywrócony razem z kamieniami.' + (g.status === 'paused' && u.g.status !== 'paused' ? ' Jest wstrzymany (limit 5 aktywnych).' : '') : ''); U.undo = null; R(); },

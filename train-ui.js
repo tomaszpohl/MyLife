@@ -1,7 +1,7 @@
 /* MyLife – moduł Trening: ekrany (v17).
    #/train – Trening (liczba treningów, czas od ostatniego, „Dodaj trening”, funkcje),
    #/train/cal – Aktywność fizyczna (kalendarz, v41), #/train/history – Historia treningów, #/train/progress – Postępy, #/train/edit/<id|new> – formularz.
-   Kolor modułu: fiolet #B9A2FF (tło ikon #221C3A, ramka #4A3F7A).
+   Kolor modułu: fiolet #B198FF (tło ikon #241E3B, ramka #54458F).
    v36 (makieta v181/v182): dystans w kondycji, znaczniki treningu (kolor wg kolejności w rejestrze), wyszukiwarka i filtr znacznika
    w Historii, treningi z Polar Flow (ikona „Polar”, karta danych tylko do odczytu, edycja zachowuje src/pid/pol). */
 (function () {
@@ -397,11 +397,11 @@
       const H = 176, W = Math.max(300, 56 + (n - 1) * 72), px = (i) => 28 + (W - 56) * i / (n - 1), py = (v) => 146 - 106 * (v - lo) / rg;
       const grid = [hi, (hi + lo) / 2, lo], sw = ws[si];
       chart = `<div class="u-flex u-col u-gap4"><div class="dhead"><div class="eyebrow">${lbl[1]}</div><div class="u-fs12 u-muted">${lbl[2]}</div></div>
-          <div class="wchart tchart" style="--wyw:${A.axisW(grid.map((v) => grp(Math.round(v * 10) / 10)))}px">
+          <div class="wchart tchart fchart" style="--wyw:${A.axisW(grid.map((v) => grp(Math.round(v * 10) / 10)))}px">
           <div class="wy" aria-hidden="true">${grid.map((v) => `<div style="top:${py(v) - 8}px">${grp(Math.round(v * 10) / 10)}</div>`).join('')}</div>
           <div class="wscroll" tabindex="0" aria-label="${esc('Wykres treningów z kategorią ' + sel + ', przewijany w poziomie')}" data-scroll="train-tchart" data-autoend="1"><div class="u-rel" style="width:${W}px;height:${H}px">
             ${grid.map((v) => `<div class="wgrid" style="top:${py(v)}px"></div>`).join('')}
-            <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" class="u-abs u-inset0"><polyline points="${ws.map((w, i) => px(i).toFixed(1) + ',' + py(val(w)).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>
+            <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" class="u-abs u-inset0">${A.chartLine(ws.map((w, i) => px(i).toFixed(1) + ',' + py(val(w)).toFixed(1)).join(' '), H, col)}</svg>
             ${A.chartTip(px(si), py(val(sw)), W, esc(dl(sw.d)), esc(grp(val(sw)) + unit), col)}
             ${ws.map((w, i) => `<button class="wdot tgd${i === si ? ' on' : ''}" style="left:${(px(i) - 14).toFixed(1)}px;top:${(py(val(w)) - 14).toFixed(1)}px;--tc:${col}" data-a="trtday" data-id="${w.id}" aria-label="${esc(dl(w.d) + ': ' + grp(val(w)) + unit)}"><span></span></button>`).join('')}
           </div></div>
@@ -417,7 +417,7 @@
         <div class="ddrop"><button class="select${T.tdd ? ' open tv' : ''}" data-a="trtdd" aria-haspopup="listbox" aria-expanded="${T.tdd}" aria-label="${esc('Kategoria: ' + sel)}"><span class="u-minw0 u-flex u-ai-center u-gap8"><span class="tgdotc" style="background:${col}"></span>${esc(sel)}</span><span class="frot${T.tdd ? ' up' : ''} u-flex">${K.down}</span></button>
           ${T.tdd ? `<div class="bdlist" role="listbox" aria-label="Kategorie">${used.map((t) => `<button role="option" class="bdopt tv${t === sel ? ' on' : ''}" aria-selected="${t === sel}" data-a="trptag" data-t="${esc(t)}"><span class="u-flex u-ai-center u-gap8"><span class="tgdotc" style="background:${tagCol(reg, t)}"></span>${esc(t)}</span><span class="sub">${pl(cnt(t), 'trening', 'treningi', 'treningów')}</span></button>`).join('')}</div>` : ''}</div>
         ${tmSeg}
-        <div class="tstats in tg3 teq"><div><div class="l">Treningi</div><div class="v">${n}</div></div><div><div class="l">Ostatni</div><div class="v">${n ? grp(last) + unit : '—'}</div></div><div><div class="l">Zmiana</div><div class="v ${n > 1 ? gc(g) : ''}">${n > 1 ? sgn(g) + unit : '—'}</div></div></div>
+        <div class="tstats in tg3 teq"><div><div class="l">Treningi</div><div class="v">${n}</div></div><div><div class="l">Ostatni</div><div class="v">${n ? grp(last) + '<small>' + unit + '</small>' : '—'}</div></div><div><div class="l">Zmiana</div><div class="v ${n > 1 ? gc(g) : ''}">${n > 1 ? sgn(g) + '<small>' + unit + '</small>' : '—'}</div></div></div>
         ${chart}
         <div class="u-fs12 u-muted">Dotknij punktu, aby zobaczyć wynik. Dotknij wiersza, aby przejść do treningu.</div>
         <div class="u-flex u-col"><div class="bhcols" aria-hidden="true"><span class="u-f-1">Data</span><span class="u-w84 u-ta-right">${lbl[3]}</span><span class="u-w62 u-ta-right">Zmiana</span></div>${rows}</div>
@@ -443,11 +443,11 @@
       const H = 176, W = Math.max(300, 56 + (n - 1) * 72), X0 = 28, X1 = W - 28, Y0 = 24, Y1 = 150;
       const px = (i) => X0 + (X1 - X0) * i / (n - 1), py = (v) => Y1 - (Y1 - Y0) * (v - lo) / ((hi - lo) || 1);
       const grid = [hi, (hi + lo) / 2, lo];
-      chart = `<div class="wchart tchart" style="--wyw:${A.axisW(grid.map((g) => fmt(g)))}px">
+      chart = `<div class="wchart tchart fchart" style="--wyw:${A.axisW(grid.map((g) => fmt(g)))}px">
           <div class="wy" aria-hidden="true">${grid.map((g) => `<div style="top:${py(g) - 8}px">${fmt(g)}</div>`).join('')}</div>
           <div class="wscroll" tabindex="0" aria-label="${card ? 'Wykres średniej mocy' : 'Wykres największego ciężaru'}, przewijany w poziomie" data-scroll="train-chart" data-autoend="1"><div class="u-rel" style="width:${W}px;height:${H}px">
             ${grid.map((g) => `<div class="wgrid" style="top:${py(g)}px"></div>`).join('')}
-            <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" class="u-abs u-inset0"><polyline points="${rows.map((r, i) => px(i).toFixed(1) + ',' + py(r.kg).toFixed(1)).join(' ')}" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>
+            <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" class="u-abs u-inset0">${A.chartLine(rows.map((r, i) => px(i).toFixed(1) + ',' + py(r.kg).toFixed(1)).join(' '), H, 'var(--violet)')}</svg>
             ${A.chartTip(px(si), py(sel.kg), W, esc(dl(sel.d)), esc(vt(sel.kg) + (card ? ' · ' : ' × ') + rt(sel)), 'var(--violet)')}
             ${rows.map((r, i) => `<button class="wdot${i === si ? ' on' : ''}${r.kg === best ? ' best' : ''}" style="left:${(px(i) - 14).toFixed(1)}px;top:${(py(r.kg) - 14).toFixed(1)}px" data-a="trday" data-id="${r.id}" aria-label="${esc(dl(r.d) + ': ' + vt(r.kg))}"><span></span></button>`).join('')}
           </div></div>

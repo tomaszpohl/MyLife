@@ -42,8 +42,8 @@
     star: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'
   };
   const MODS = [
-    ['pulpit', 'Pulpit i Dziś', '#C9D3DF', 'sun'], ['plan', 'Plan', '#5BD0E8', 'calcheck'], ['fin', 'Finanse', '#F2B94B', 'coin'],
-    ['diet', 'Dieta', '#FF8F73', 'apple'], ['train', 'Trening', '#B9A2FF', 'dumb'], ['settle', 'Rozliczenia', '#7BE0A0', 'swap'], ['habit', 'Nawyki', '#C8E26B', 'habit'], ['goal', 'Cele', '#38D6C0', 'target'], ['set', 'Ustawienia', '#93A1B2', 'sliders']
+    ['pulpit', 'Pulpit i Dziś', '#C9D3DF', 'sun'], ['plan', 'Plan', '#6FB1FF', 'calcheck'], ['fin', 'Finanse', '#FFC93E', 'coin'],
+    ['diet', 'Dieta', '#FF8566', 'apple'], ['train', 'Trening', '#B198FF', 'dumb'], ['settle', 'Rozliczenia', '#52DB95', 'swap'], ['habit', 'Nawyki', '#D3EC55', 'habit'], ['goal', 'Cele', '#2FD8C2', 'target'], ['set', 'Ustawienia', '#93A1B2', 'sliders']
   ];
   // [moduł, nazwa, cel (#/… albo nazwa akcji), opis, słowa kluczowe, ikona]
   const FUNCS = [

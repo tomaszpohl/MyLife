@@ -1,4 +1,4 @@
-from paths import ROOT, shots, wait_port
+from paths import ROOT, shots, wait_port, stab
 import asyncio, subprocess, time, sys, json, datetime, os
 from urllib.parse import urlparse, parse_qs
 from playwright.async_api import async_playwright
@@ -44,7 +44,7 @@ async def main():
         tr('r1', add(-1), '1', 30)                  # bieg – zwykły trening z Polar
         await pg.evaluate("(a)=>localStorage.setItem('mylife.polar.v1', JSON.stringify({on:true,url:a[0],since:Core.addDays(a[1],-70),last:'x',lastD:a[1],at:Date.now()}))", [W,T])
         await pg.evaluate("localStorage.setItem('mylife.polar.tok', JSON.stringify({a:'A0',r:'R0',exp:Date.now()+3e6}))")
-        await pg.goto(U+'#/settings'); await pg.reload(); await pg.wait_for_timeout(300)
+        await pg.goto(U+'#/settings'); await pg.reload(); await pg.wait_for_timeout(300); await stab(pg,'int')
         await pg.click('[data-a=pftog]'); await pg.wait_for_timeout(30)
         t=await pg.inner_text('main')
         chk('przełącznik „Łącz z ręcznymi treningami” włączony', await pg.locator('[data-a=pfauto][aria-checked=true]').count()==1 and 'gdy jest jeden' in t)
@@ -77,7 +77,7 @@ async def main():
         chk('ręczne połączenie s4 → Nogi', await pg.evaluate("Train.get(6).pol.pid==='s4' && Train.get(6).pol.auto===false") and 'Połączono z treningiem „Nogi”' in await pg.inner_text('.tqcard'))
         await pg.click('[data-a=trqskip]'); await pg.wait_for_timeout(30)
         chk('Pomiń – kolejka pusta, karta znika', await pg.evaluate("Train.polQ().length")==0 and await pg.locator('.tqcard').count()==0)
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100); await stab(pg,'int')
         if await pg.locator('[data-a=pfsync]').count()==0: await pg.click('[data-a=pftog]')
         await pg.click('[data-a=pfsync]'); await pg.wait_for_timeout(700)
         chk('pominięta sesja nie wraca', await pg.evaluate("Train.polQ().length")==0)

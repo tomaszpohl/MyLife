@@ -1,5 +1,5 @@
 # v56: moduł Cele (R16) i odświeżony design (v2)
-from paths import ROOT, wait_port
+from paths import ROOT, wait_port, stab
 import asyncio, subprocess, time, sys, json
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8962','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8962)
@@ -16,8 +16,8 @@ async def main():
         # ---------- design v2 ----------
         css=await pg.evaluate("(()=>{const s=getComputedStyle(document.documentElement);return [s.getPropertyValue('--surface').trim(),s.getPropertyValue('--line').trim(),s.getPropertyValue('--line-2').trim(),s.getPropertyValue('--surface-2').trim(),s.getPropertyValue('--dim').trim()].join()})()")
         chk('tokeny design v2', css=='#141C27,#273547,#35465B,#1A2330,#8896A8', css)
-        chk('ekran główny: h1 36 px, 7 kafli, Cele na całą szerokość', await pg.evaluate("getComputedStyle(document.querySelector('.home h1')).fontSize")=='36px' and await pg.locator('.modules.grid2 .module').count()==7 and await pg.evaluate("(()=>{const a=document.querySelector('.module.goal').getBoundingClientRect(),g=document.querySelector('.modules.grid2').getBoundingClientRect();return Math.abs(a.width-g.width)<2})()"))
-        chk('kafle z gradientem', 'linear-gradient' in await pg.evaluate("getComputedStyle(document.querySelector('.module.fin')).backgroundImage"))
+        chk('ekran główny: h1 32 px (v91), 7 kafli, Cele na całą szerokość', await pg.evaluate("getComputedStyle(document.querySelector('.home h1')).fontSize")=='32px' and await pg.locator('.modules.grid2 .module').count()==7 and await pg.evaluate("(()=>{const a=document.querySelector('.module.goal').getBoundingClientRect(),g=document.querySelector('.modules.grid2').getBoundingClientRect();return Math.abs(a.width-g.width)<2})()"))
+        chk('kafle: płaskie, z paskiem koloru modułu (v91, bez gradientu)', await pg.evaluate("getComputedStyle(document.querySelector('.module.fin')).backgroundImage")=='none' and 'inset' in await pg.evaluate("getComputedStyle(document.querySelector('.module.fin')).boxShadow"))
         chk('nagłówek sekcji 13 px (v57)', await pg.evaluate("getComputedStyle(document.querySelector('.homelbl')).fontSize")=='13px')
         # ---------- lista i formularz ----------
         await pg.click('a.module.goal'); await pg.wait_for_timeout(150)
@@ -164,7 +164,7 @@ async def main():
         chk('wyszukiwarka: kamienie milowe', 'Kamienie milowe celu' in await pg.inner_text('#srlist'))
         exp=await pg.evaluate("Goals.exportData()")
         chk('kopia: moduł Cele', len(exp['goals'])>=6)
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100); await pg.click('[data-a=export]'); await pg.wait_for_timeout(80)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100); await stab(pg,'dat'); await pg.click('[data-a=export]'); await pg.wait_for_timeout(80)
         chk('kopia: 7 modułów do wyboru, w tym Cele', 'Cele' in await pg.inner_text('main'))
         await pg.evaluate("(d)=>{ Goals.wipe(); Goals.importData(d); }", exp)
         chk('wczytanie kopii', await pg.evaluate("Goals.all().length")==len(exp['goals']))

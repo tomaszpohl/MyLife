@@ -86,13 +86,14 @@ async def main():
         for t,(m,s) in res.items():
             chk(f'Dzień, {t[:14]}: niezaznaczone podzadanie w kolorze modułu', s[1][0]==m[0], (m,s))
             chk(f'Dzień, {t[:14]}: zaznaczone podzadanie wypełnione kolorem modułu', s[0][1]==m[0] and s[0][0]==m[0], (m,s))
-        chk('zadanie własne: kolory jak dotąd (inne niż w modułach)', all(own[1][0][1]!=m[0] and own[1][1][0]!=m[0] for m,_ in res.values()), own)
+        chk('zadanie własne: zaznaczone w kolorze Planu, niezaznaczone neutralne (v91: w Planie jeden kolor)', all(own[1][0][1]==m[0] and own[1][1][0]!=m[0] for m,_ in res.values()), own)
         for t,i in ids:
             if t=='Własne': continue
             await go('#/task/'+i) if not t.startswith('Plan') else await ev("(i)=>{ location.hash='#/task/'+i; }", i)
             await w(300)
             s=await ev(col, '.subcard .subchk .box')
-            chk(f'formularz, {t[:14]}: kolor modułu', len(s)==2 and s[1][0]==res[t][0][0] and s[0][1]==res[t][0][0], (res[t], s))
+            FM={'Odebrać':'rgb(82, 219, 149)','Plan':'rgb(177, 152, 255)'}[t.split()[0]]   # v91: formularz w kolorze swojego modułu, Dzień w kolorze Planu
+            chk(f'formularz, {t[:14]}: kolor modułu', len(s)==2 and s[1][0]==FM and s[0][1]==FM, (res[t], s))
 
         # ---------- Planer 3 ----------
         await fresh(); await go('#/plan')

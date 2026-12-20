@@ -1,4 +1,4 @@
-from paths import PDF, ROOT, shots, wait_port
+from paths import PDF, ROOT, shots, wait_port, stab
 import asyncio, subprocess, time, sys, os, json
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8953','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8953)
@@ -82,7 +82,7 @@ async def main():
         await pg.screenshot(path=SH+'progress.png')
         # 7. Podsumowanie miesiąca
         await pg.goto(U+'#/summary'); await pg.wait_for_timeout(150)
-        t=await pg.locator('.sumtile').nth(-2).inner_text()   # v56: ostatni kafelek – Zaliczone kamienie; print('   ', repr(t))
+        t=await pg.locator('.sumtile').nth(-2).text_content()   # v56: ostatni kafelek – Zaliczone kamienie; print('   ', repr(t))
         chk('Podsumowanie: ostatni kafelek Statystyki nawyków', 'statystyki nawyków' in t.lower() and 'Zrealizowane' in t)
         await pg.locator('.sumtile').nth(-2).click(); await pg.wait_for_timeout(100)
         chk('kafelek otwiera Postępy nawyków', pg.url.endswith('#/habits/progress'))
@@ -93,7 +93,7 @@ async def main():
         chk('Szukaj: Powiadomienia', 'Powiadomienia' in await pg.inner_text('#srlist'))
         # 9. kopia danych – szósty moduł
         await pg.goto(U+'#/settings'); await pg.wait_for_timeout(150)
-        chk('Ustawienia: karta Powiadomienia na górze', await pg.evaluate("document.querySelector('[data-scroll=settings]').firstElementChild.classList.contains('ntset')"))
+        chk('Ustawienia: karta Powiadomienia na górze', await pg.evaluate("document.querySelector('.sttg[data-t=gen]').firstElementChild.classList.contains('ntset')"))
         data=await pg.evaluate("""()=>{ const o={}; o.h=Habits.exportData(); return o; }""")
         chk('eksport nawyków', len(data['h']['list'])==3)
         # 10. powiadomienia
@@ -104,6 +104,7 @@ async def main():
         chk('minuty co 5', await pg.locator('.ntrow .v').nth(1).inner_text()=='05')
         await pg.click('[data-a=ntstep][data-k=dayH][data-d="-1"]'); await pg.wait_for_timeout(60)
         chk('godzina 08 → 07', await pg.locator('.ntrow .v').nth(0).inner_text()=='07')
+        await pg.click('[data-a=nttab][data-v=hab]'); await pg.wait_for_timeout(60)   # v91: zakładki Powiadomień
         await pg.click('[data-a=ntsw][data-k=hab]'); await pg.wait_for_timeout(60)
         chk('wyłączenie nawyków ukrywa zegar', await pg.locator('.ntclock').count()==1)
         chk('zapis ustawień', await pg.evaluate("JSON.parse(localStorage['mylife.notif.v1']).hab===false && JSON.parse(localStorage['mylife.notif.v1']).dayH===7"))
@@ -140,7 +141,7 @@ async def main():
         # 12. lista zakupów – kategoria (lista rozwijana z wyszukiwarką)
         await pg.goto(U+'#/notif'); await pg.wait_for_timeout(150)
         chk('Powiadomienia: przycisk Włącz (zgoda – dotknięcie)', await pg.locator('[data-a=nton]').count()==1)
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100); await stab(pg,'dat')
         if await pg.locator('[data-a=dpickpdf]').count()==0: await pg.click('[data-a=dsetgroup]')
         async with pg.expect_file_chooser() as fc: await pg.click('[data-a=dpickpdf]')
         await (await fc.value).set_files(PDF); await pg.click('[data-a=dimport]'); await pg.wait_for_selector('.modal-wrap', timeout=60000)

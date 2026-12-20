@@ -227,7 +227,7 @@
         : `<label class="fpc fpcp"><span class="fplab">Plan (zł)</span><input class="finput amt fpin" type="text" inputmode="decimal" maxlength="12" placeholder="0,00" value="${fmtP(r.plan)}" data-in="fin-plan" data-cat="${esc(r.id)}" aria-label="${esc('Plan: ' + r.name)}" autocomplete="off"></label>`;
       const grip = r.locked ? '<span class="fpgrip ph" aria-hidden="true"></span>' : `<button class="fpgrip" data-pgrip="${esc(r.id)}" aria-label="${esc('Zmień kolejność: ' + r.name)}" aria-describedby="fp-help"${nq ? ' hidden' : ''}>${I.grip}</button>`;
       return `<div class="dcard fprow fpslim" data-pid="${esc(r.id)}"${r.locked ? ' data-locked="1"' : ''} data-pn="${esc(window.FinImport.norm(r.name))}"${vis(r) ? '' : ' hidden'}>
-        <div class="fpline">${grip}${dot(r.color)}<div class="fpname"><span class="n">${esc(r.name)}</span><span class="l" style="color:${c}">${ov ? 'Ponad plan ' + F.money(F.r2(r.spent - r.plan)) : 'Zostało ' + F.money(F.r2(r.plan - r.spent))}</span></div>
+        <div class="fpline">${grip}${dot(r.color)}<div class="fpname"><span class="n">${esc(r.name)}</span><span class="l" style="color:${c}">${ov ? F.money(F.r2(r.spent - r.plan)) : F.money(F.r2(r.plan - r.spent))}</span></div>
           <div class="fpc"><span class="fplab">Wydano</span><div class="fpval">${F.money(r.spent)}</div></div>${field}</div>
         <div class="fprog small" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, pc))}" aria-label="${esc('Wykorzystanie planu: ' + r.name)}"><span style="width:${Math.min(100, Math.round(pc * 10) / 10)}%;background:${c}"></span></div></div>`;
     }).join('');
@@ -237,7 +237,7 @@
         <div class="navrow"><button class="iconbtn soft boxed" data-a="fpprev" aria-label="Poprzedni okres">${I.prev}</button>
           <div class="big l">${esc(title)}</div>
           <button class="iconbtn soft boxed" data-a="fpnext" aria-label="Następny okres"${nextOff ? ' disabled' : ''}>${I.next}</button></div>
-        <div class="dcard fpsum u-gap8" style="border-color:${over ? '#6A2F36' : '#2B5A3C'}">
+        <div class="dcard fpsum u-gap8" style="border-color:${over ? '#6A2F36' : '#2C6A48'}">
           <div class="eyebrow">${esc(isY ? 'Rok ' + P.y : title)}</div>
           <div class="u-ff-display u-fs28 u-fw700" style="color:${col}">${over ? 'Ponad plan o ' + F.money(F.r2(v.spent - v.plan)) : 'Zostało ' + F.money(v.left)}</div>
           <div class="fprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, tp))}" aria-label="Wykorzystanie planu"><span style="width:${Math.min(100, Math.round(tp * 10) / 10)}%;background:${col}"></span></div>
@@ -496,7 +496,7 @@
         </div>
         ${n && !ed ? `<div class="dcard tight"><div class="dhead"><div class="eyebrow">Do zapisania</div><div class="u-fs13 u-fw600">Razem: ${F.money(tot)}</div></div>
           ${Ad.drafts.map((e, i) => { const c = F.catOf(e.cat), on = de && Ad.de === i; return `<div class="frow fdrow${on ? ' on' : ''}">${dot(c.color)}<button class="fdedit" data-a="fdeedit" data-i="${i}" aria-label="${esc('Edytuj pozycję z listy: ' + (e.desc || c.name) + ', ' + F.money(e.amt))}"><span class="ft"><span>${esc(e.desc || c.name)}</span><span>${esc(F.dlabel(e.date) + ' · ' + c.name + (e.from && F.assetById(e.from) ? ' · z: ' + F.assetById(e.from).name : ''))}</span></span><b>${F.money(e.amt)}</b><span class="pen" aria-hidden="true">${J.pen || '✎'}</span></button><button class="iconbtn soft" data-a="fdraftdel" data-i="${i}" aria-label="Usuń z listy: ${esc(e.desc || c.name)}">${J.x}</button></div>`; }).join('')}
-          ${ov.length ? `<div class="pfnote warn" role="status">${esc(ov.map((o) => 'Pozycje z „' + o.name + '” (' + F.money(o.sum) + ') przekraczają jego wartość – zostanie odjęte ' + F.money(o.val) + '.').join(' '))}</div><button class="pfconf" role="checkbox" aria-checked="${!!Ad.allConf}" data-a="fallconf"><span class="pfbox${Ad.allConf ? ' on' : ''}" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2A2415" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span><span>Rozumiem – aktywo spadnie najwyżej do zera, wydatki zostają w pełnej kwocie</span></button>` : ''}</div>` : ''}
+          ${ov.length ? `<div class="pfnote warn" role="status">${esc(ov.map((o) => 'Pozycje z „' + o.name + '” (' + F.money(o.sum) + ') przekraczają jego wartość – zostanie odjęte ' + F.money(o.val) + '.').join(' '))}</div><button class="pfconf" role="checkbox" aria-checked="${!!Ad.allConf}" data-a="fallconf"><span class="pfbox${Ad.allConf ? ' on' : ''}" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2C2512" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span><span>Rozumiem – aktywo spadnie najwyżej do zera, wydatki zostają w pełnej kwocie</span></button>` : ''}</div>` : ''}
       </div>
       ${ed ? '' : `<div class="footbar"><button class="primary" data-a="faddsave"${n && !(ov.length && !Ad.allConf) ? '' : ' disabled'}>${n ? 'Zapisz wszystkie (' + n + ' · ' + F.money(tot) + ')' : 'Zapisz wszystkie'}</button></div>`}
     </div>`;
@@ -628,7 +628,7 @@
         <div class="wscroll" tabindex="0" aria-label="Wykres majątku, przewijany w poziomie" data-scroll="fin-wchart" data-autoend="1">
           <div class="u-rel" style="width:${Wd}px;height:${Ht}px">
             ${grid.map((g) => `<div class="wgrid" style="top:${y(g)}px"></div>`).join('')}
-            <svg width="${Wd}" height="${Ht}" viewBox="0 0 ${Wd} ${Ht}" aria-hidden="true" class="u-abs u-inset0"><polyline points="${H.map((h, i) => x(i).toFixed(1) + ',' + y(h.net).toFixed(1)).join(' ')}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>
+            <svg width="${Wd}" height="${Ht}" viewBox="0 0 ${Wd} ${Ht}" aria-hidden="true" class="u-abs u-inset0">${A.chartLine(H.map((h, i) => x(i).toFixed(1) + ',' + y(h.net).toFixed(1)).join(' '), Ht, 'var(--gold)')}</svg>
             ${tip ? A.chartTip(x(si), y(tip.net), Wd, esc(F.dlabelY(tip.d)), F.money(tip.net), 'var(--gold)') : ''}
             ${H.map((h, i) => `<button class="wdot${si === i ? ' on' : ''}${i === n - 1 ? ' last' : ''}" style="left:${x(i) - 14}px;top:${y(h.net) - 14}px" data-a="fwtip" data-i="${i}" aria-label="${esc(F.dlabelY(h.d) + ': ' + F.money(h.net))}"><span></span></button>`).join('')}
           </div></div>
@@ -695,12 +695,12 @@
       <div class="dscroll" data-scroll="fin-worth">
         <span id="fw-help" hidden>Przeciągnij albo użyj strzałek w górę i w dół, aby zmienić kolejność pozycji.</span>
         <div class="dcard gold">
-          <div class="eyebrow">Majątek netto</div>
+          <div class="dhead u-minh0"><div class="eyebrow">Majątek netto</div>${prev ? '<div class="u-fs12 u-muted">' + F.dlabelY(prev.d) + '</div>' : ''}</div>
           <div class="fbig u-fs32" style="${net < 0 ? 'color:var(--danger)' : ''}">${F.money(net)}</div>
-          <div class="u-fs13" style="color:${dl > 0 ? 'var(--ok)' : dl < 0 ? 'var(--danger)' : 'var(--muted)'}">${prev ? esc(sign(dl) + ' od poprzedniej aktualizacji (' + F.dlabelY(prev.d) + ')') : last ? 'pierwszy wpis w historii' : 'brak wpisów'}</div>
+          <div class="u-fs13" style="color:${dl > 0 ? 'var(--ok)' : dl < 0 ? 'var(--danger)' : 'var(--muted)'}">${prev ? esc(sign(dl) + ' od poprzedniej aktualizacji') : last ? 'pierwszy wpis w historii' : 'brak wpisów'}</div>
           <div class="f2"><div><span>Aktywa</span><b class="u-c-ok">${F.money(F.sumType('a'))}</b></div><div><span>Zobowiązania</span><b class="u-c-danger">${F.money(F.sumType('l'))}</b></div></div>
         </div>
-        <div class="dcard u-gap4"><div class="dhead u-minh0"><div class="eyebrow">Historia majątku</div><div class="u-fs12 u-muted">${H.length > 1 ? 'od ' + esc(F.dlabelY(H[0].d)) + ' · ' + esc(sign(F.r2(last.net - H[0].net))) : H.length ? 'jeden punkt' : ''}</div></div>${chart}</div>
+        <div class="dcard u-gap4"><div class="dhead u-minh0"><div><div class="eyebrow">Historia majątku</div><div class="u-fs12 u-muted">${H.length > 1 ? 'od ' + esc(F.dlabelY(H[0].d)) : H.length ? 'jeden punkt' : ''}</div></div>${H.length > 1 ? '<b class="wdelta" style="color:' + (last.net - H[0].net < 0 ? 'var(--danger)' : 'var(--ok)') + '">' + esc(sign(F.r2(last.net - H[0].net))) + '</b>' : ''}</div>${chart}</div>
         <button class="primary u-f-none" data-a="fwaddopen">${J.plusL}<span>Dodaj aktywo lub zobowiązanie</span></button>
         ${sec('a', 'Aktywa', `<b class="u-fs13 u-c-ok">${F.money(F.sumType('a'))}</b>`, rowsOf('a'))}
         ${sec('l', 'Zobowiązania', `<b class="u-fs13 u-c-danger">${F.money(F.sumType('l'))}</b>`, rowsOf('l'))}

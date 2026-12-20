@@ -1,7 +1,7 @@
 # v88 (Platforma 11–12): dotąd nietestowane akcje data-a – Nawyki (hbday, hfday, hfdelno, hqopen), Cele (gfdue, gfdelno, gfull,
 #   gmsdueclr, gsteptog, gstepdel), Pasek skrótów (scgo, sccatclose) i Ustawienia (askload, bktoggle, bkok). Dane zmyślone,
 #   daty ustalone jawnie (bez zależności od dnia tygodnia i od daty).
-from paths import ROOT, wait_port
+from paths import ROOT, wait_port, stab
 import asyncio, subprocess, sys, json
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','9105','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 9105)
@@ -92,7 +92,7 @@ async def main():
         chk('sccatclose: „Gotowe” zamyka katalog', await ev("()=>!document.querySelector('[data-a=sccatclose]')"))
 
         # ---- Ustawienia: wybór modułów przy wczytaniu ----
-        await go('#/settings')
+        await go('#/settings'); await stab(pg,'dat')
         await pg.click('[data-a=askload]'); await w()
         n0 = await ev("()=>[...document.querySelectorAll('[data-a=bktoggle]')].filter(e=>e.getAttribute('aria-checked')==='true').length")
         tot = await ev("()=>document.querySelectorAll('[data-a=bktoggle]').length")

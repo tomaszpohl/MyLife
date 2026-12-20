@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const C = window.Core;
+  const ST = { tab: 'gen' };   // v91: zakładka Ustawień (Ogólne / Dane / Integracje), tylko w pamięci
   let A, S, I, esc, navBtns, srchBtn, back, render, longDay, downloadBlob;
 
   // ---------- v88 (Platforma 11): przypomnienie o kopii danych ----------
@@ -55,7 +56,9 @@
     const st = S.set;
     return `<main class="screen">
       <div class="topbar">${navBtns('Wróć', 'sback')}<h1>Ustawienia</h1>${window.SearchUI ? '<span style="margin-left:auto">' + srchBtn() + '</span>' : ''}</div>
-      <div class="form tight" style="gap:14px;padding-bottom:calc(20px + var(--safe-bottom))" data-scroll="settings">
+      <div class="form tight" style="gap:14px;padding-bottom:calc(20px + var(--safe-bottom))" data-scroll="settings" data-st="${ST.tab}">
+        <div class="seg ntseg stseg" role="tablist">${[['gen', 'Ogólne'], ['dat', 'Dane'], ['int', 'Integracje']].map(([v, l]) => `<button role="tab" class="${(ST.tab) === v ? 'on' : ''}" aria-selected="${(ST.tab) === v}" data-a="sttab" data-v="${v}">${l}</button>`).join('')}</div>
+        <div class="sttg" data-t="gen">
         ${window.NotifUI ? window.NotifUI.settingsCard() : ''}
         ${window.ShortcutsUI ? window.ShortcutsUI.settingsCard() : ''}
         <section class="scard">
@@ -64,7 +67,7 @@
             <div class="sico">${I.lockL}</div>
             <div style="display:flex;flex-direction:column;gap:4px">
               <div style="font-family:var(--display);font-size:17px;font-weight:600">Dane tylko na tym telefonie</div>
-              <div class="para" style="line-height:1.45">Zadania i ustawienia są zapisywane w pamięci aplikacji. Aplikacja działa bez internetu i nie wysyła Twoich danych na żadne serwery${window.GCal && window.GCal.state().on ? ' – poza zadaniami z godziną i wydarzeniami synchronizowanymi z połączonym Kalendarzem Google' : ''}${window.Polar && window.Polar.state().on ? (window.GCal && window.GCal.state().on ? '; treningi z Polar Flow są tylko pobierane (przez pośrednika)' : ' – treningi z Polar Flow są tylko pobierane (przez pośrednika)') : ''}.${window.Notif && ['on', 'err'].indexOf(window.Notif.status().kind) >= 0 ? ' Przy włączonych powiadomieniach do pośrednika trafiają godziny przypomnień i adres subskrypcji.' : ''}${window.ProdUI && window.ProdUI.offOn() ? ' Przy wyszukiwaniu produktów online do Open Food Facts trafia (przez pośrednika) kod lub nazwa szukanego produktu.' : ''}</div>
+              <details class="mkmore"><summary>Więcej</summary><div class="para" style="line-height:1.45">Zadania i ustawienia są zapisywane w pamięci aplikacji. Aplikacja działa bez internetu i nie wysyła Twoich danych na żadne serwery${window.GCal && window.GCal.state().on ? ' – poza zadaniami z godziną i wydarzeniami synchronizowanymi z połączonym Kalendarzem Google' : ''}${window.Polar && window.Polar.state().on ? (window.GCal && window.GCal.state().on ? '; treningi z Polar Flow są tylko pobierane (przez pośrednika)' : ' – treningi z Polar Flow są tylko pobierane (przez pośrednika)') : ''}.${window.Notif && ['on', 'err'].indexOf(window.Notif.status().kind) >= 0 ? ' Przy włączonych powiadomieniach do pośrednika trafiają godziny przypomnień i adres subskrypcji.' : ''}${window.ProdUI && window.ProdUI.offOn() ? ' Przy wyszukiwaniu produktów online do Open Food Facts trafia (przez pośrednika) kod lub nazwa szukanego produktu.' : ''}</div></details>
             </div>
           </div>
           <div style="display:flex;flex-direction:column">
@@ -75,6 +78,8 @@
           ${bs.due ? `<button class="bkset" data-a="bkset">${warnIco()}<span>Zapisz kopię danych</span></button>` : ''}
           <div class="warnbox">${I.warn}<span>Odinstalowanie aplikacji lub wyczyszczenie jej danych usuwa wszystkie zadania, dietę, finanse, treningi, rozliczenia, nawyki i cele. Zrób kopię przed zmianą telefonu.</span></div>
         </section>
+        </div>
+        <div class="sttg" data-t="dat">
         <section class="scard" id="bkcard" style="gap:12px">
           <div class="eyebrow">Kopia danych</div>
           <button class="bigbtn" data-a="export">${I.download}<span class="two"><span>Zapisz kopię do pliku</span><span>Zapisze dane z wybranych modułów</span></span></button>
@@ -85,9 +90,12 @@
         </section>
         ${window.DietUI ? window.DietUI.settingsSections() : ''}
         ${window.XlsxExport ? window.XlsxExport.settingsSections() : ''}
+        </div>
+        <div class="sttg" data-t="int">
         ${window.ProdUI ? window.ProdUI.settingsCard() : ''}
         ${window.GCalUI ? window.GCalUI.settingsSection() : ''}
         ${window.PolarUI ? window.PolarUI.settingsSection() : ''}
+        </div>
       </div>
     </main>`;
   }
@@ -110,7 +118,7 @@
   // ---------- Akcje ----------
   const actions = {
     sback: () => { S.set = { loadStep: 0, msg: '' }; S.bk = null; if (window.DietUI) window.DietUI.resetSettings(); if (window.GCalUI) window.GCalUI.reset(); if (window.PolarUI) window.PolarUI.reset(); if (window.XlsxExport) window.XlsxExport.reset(); back(); },
-    export: () => { S.set = { loadStep: 0, msg: '' }; S.bk = { mode: 'save', tasks: true, diet: true, fin: true, train: true, settle: true, habits: true, goals: true, sc: true }; render(); },
+    export: () => { ST.tab = 'dat'; S.set = { loadStep: 0, msg: '' }; S.bk = { mode: 'save', tasks: true, diet: true, fin: true, train: true, settle: true, habits: true, goals: true, sc: true }; render(); },
     bktoggle: (el) => { S.bk[el.dataset.k] = !S.bk[el.dataset.k]; render(); },
     bkclose: () => { S.bk = null; render(); },
     bkok: () => {
@@ -139,9 +147,10 @@
     },
     // v88 (Platforma 11): z notki na ekranie głównym do zapisu kopii w Ustawieniach; „Później” chowa notkę na 7 dni
     bkhome: () => { A.go('#/settings'); setTimeout(() => { actions.export(); scrollToBackup(); }, 60); },
+    sttab: (el) => { ST.tab = el.dataset.v; render(); },
     bkset: () => { actions.export(); scrollToBackup(); },
     bklater: () => { const s = bkState(); s.snooze = C.addDays(C.todayKey(), BK_SNOOZE); bkSave(s); render(); },
-    askload: () => { S.set = { loadStep: 0, msg: '' }; S.bk = { mode: 'load', tasks: true, diet: true, fin: true, train: true, settle: true, habits: true, goals: true, sc: true }; render(); },
+    askload: () => { ST.tab = 'dat'; S.set = { loadStep: 0, msg: '' }; S.bk = { mode: 'load', tasks: true, diet: true, fin: true, train: true, settle: true, habits: true, goals: true, sc: true }; render(); },
   };
   // Wybrany plik kopii (zdarzenie „change” pola w karcie „Kopia danych”; delegacja w app.js).
   function onImport(el) {
@@ -182,5 +191,5 @@
     ({ S, I, esc, navBtns, srchBtn, back, render, longDay, downloadBlob } = A);
     Object.assign(A.actions, actions);
   }
-  window.SettingsUI = { init, view: viewSettings, onImport, homeNote, backupStatus: bkStatus };
+  window.SettingsUI = { init, view: viewSettings, onImport, homeNote, backupStatus: bkStatus, setTab: (t) => { ST.tab = t; } };
 })();

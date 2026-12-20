@@ -114,7 +114,7 @@
     // v35.1: powrót z logowania Google (przekierowanie) – dokończenie połączenia albo synchronizacji.
     const r = G.takeResume();
     if (r) {
-      U.open = true;
+      U.open = true; if (window.SettingsUI) window.SettingsUI.setTab('int');
       if (r.kind === 'error') { U.msg = r.msg; U.err = true; }
       else if (r.kind === 'connect') setTimeout(() => run(G.finishConnect(r.since, r.mode), null, true), 0);
       else setTimeout(() => run(G.sync(true), null, A.route().name !== 'syncerr'), 0);

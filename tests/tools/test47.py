@@ -1,4 +1,4 @@
-from paths import PDF, ROOT, shots, wait_port
+from paths import PDF, ROOT, shots, wait_port, stab
 import asyncio, subprocess, time, sys, os, datetime
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8949','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8949)
@@ -14,7 +14,7 @@ async def main():
         T=await pg.evaluate("Core.todayKey()"); dd=lambda k: k[8:10]+'.'+k[5:7]+'.'+k[:4]
         Td=datetime.date.fromisoformat(T); PM=(Td.replace(day=1)-datetime.timedelta(days=1))  # ostatni dzień poprzedniego miesiąca
         # jadłospis
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100); await stab(pg,'dat')
         if await pg.locator('[data-a=dpickpdf]').count()==0: await pg.click('[data-a=dsetgroup]')
         async with pg.expect_file_chooser() as fc: await pg.click('[data-a=dpickpdf]')
         await (await fc.value).set_files(PDF); await pg.click('[data-a=dimport]'); await pg.wait_for_selector('.modal-wrap', timeout=60000)
@@ -40,7 +40,7 @@ async def main():
         await pg.screenshot(path=SH+'home.png')
         # ---------- Podsumowanie ----------
         await pg.click('a.smcard'); await pg.wait_for_timeout(150)
-        t=await pg.inner_text('main'); await pg.screenshot(path=SH+'summary.png', full_page=True)
+        t=await pg.evaluate("document.querySelector('main').textContent"); await pg.screenshot(path=SH+'summary.png', full_page=True)   # v91: opisy pod wartością są ukryte w CSS, czytamy textContent
         MN=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień']
         chk('tytuł i bieżący miesiąc, następny wyłączony', 'Podsumowanie miesiąca' in t and MN[Td.month-1]+' '+str(Td.year) in t and await pg.locator('[data-a=smnav][data-d="1"]').is_disabled())
         chk('wynik finansowy bieżący', '+980,00 zł' in t)
@@ -48,7 +48,7 @@ async def main():
         chk('waga bieżący: brak', 'Brak wpisów wagi w tym miesiącu' in t)
         chk('lupa i zębatka w nagłówku', await pg.locator('.topbar [data-a=srch]').count()==1)
         await pg.click('[data-a=smnav][data-d="-1"]'); await pg.wait_for_timeout(100)
-        t=await pg.inner_text('main')
+        t=await pg.evaluate("document.querySelector('main').textContent")
         chk('poprzedni miesiąc: wynik −100', '−100,00 zł' in t)
         chk('poprzedni: waga −1,0 kg', '−1,0 kg' in t and 'Teraz 90,0 kg' in t)
         chk('poprzedni: posiłki 67%, zjedzone 2 · niezjedzone 1', '67%' in t and 'Zjedzone 2 · niezjedzone 1' in t)

@@ -2,7 +2,7 @@
 #   błąd w którymkolwiek wybranym module (albo uszkodzony plik) nie zmienia żadnego modułu, komunikat „Nic nie wczytano…”
 #   z przyczyną; poprawna kopia zastępuje moduły jak dotąd. Kafel Diety na ekranie głównym nie liczy kcal z Polar jako zjedzonych.
 #   Dane zmyślone; test nie zależy od dnia tygodnia ani od daty (dzień danych = dzień uruchomienia, bez reguł zależnych od dnia).
-from paths import ROOT, wait_port
+from paths import ROOT, wait_port, stab
 import asyncio, subprocess, time, sys, json
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8990','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8990)
@@ -28,7 +28,7 @@ async def main():
         chk('stan wyjściowy zapisany', before[0] and 'Zadanie przed kopią' in before[0] and before[5] and 'Nawyk przed kopią' in before[5], before[0][:60] if before[0] else '')
 
         async def load(payload):
-            await pg.goto(U+'#/settings'); await w(300)
+            await pg.goto(U+'#/settings'); await w(300); await stab(pg,'dat')
             await pg.set_input_files('#importFile', files=[{'name':'kopia.json','mimeType':'application/json','buffer':payload.encode('utf-8')}])
             await w(500)
             return await pg.inner_text('#app')

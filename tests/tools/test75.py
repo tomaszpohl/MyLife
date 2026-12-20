@@ -1,6 +1,6 @@
 # v71: N22 (eksport Rozliczeń, Nawyków, Celów) i N23 (arkusze Inwestycje i Planer wydatków w eksporcie Finansów). Dane zmyślone.
 # Test nie zależy od dnia tygodnia ani od daty: wszystkie daty liczone od „dziś” czytanego z aplikacji.
-from paths import ROOT, shots, wait_port
+from paths import ROOT, shots, wait_port, stab
 import asyncio, subprocess, time, sys, openpyxl
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8989','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8989)
@@ -31,7 +31,7 @@ async def main():
         T=await ev("Core.todayKey()")
         dd=lambda k: k[8:10]+'.'+k[5:7]+'.'+k[0:4]
         d=lambda n: ev("(n)=>Core.addDays(Core.todayKey(),n)", n)
-        await pg.goto(U+'#/settings'); await w(250)
+        await pg.goto(U+'#/settings'); await w(250); await stab(pg,'dat')
         heads=await ev("[...document.querySelectorAll('[data-a=xltog]')].map(e=>e.dataset.k)")
         chk('kolejność kart eksportu', heads==['xf','xt','xs','xh','xg'], heads)
 

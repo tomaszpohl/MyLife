@@ -21,20 +21,21 @@ async def main():
         for h,t in [('#/fin/plan','Planer wydatków'),('#/train/history','Historia treningów'),('#/settle/groups','Rozliczenia grupowe')]:
             await pg.goto(U+h); await pg.wait_for_timeout(150)
             fs=await pg.evaluate("getComputedStyle(document.querySelector('.topbar h1')).fontSize")
-            chk(f'{t}: tytuł 18 px', fs=='18px')
+            chk(f'{t}: tytuł 24 px (v91)', fs=='24px')
         await pg.goto(U+'#/fin'); await pg.wait_for_timeout(120)
-        chk('krótki tytuł 22 px', await pg.evaluate("getComputedStyle(document.querySelector('.topbar h1')).fontSize")=='22px')
+        chk('krótki tytuł 24 px (v91)', await pg.evaluate("getComputedStyle(document.querySelector('.topbar h1')).fontSize")=='24px')
         # 2. zakładki przyciemnione
         await pg.goto(U+'#/train/progress'); await pg.wait_for_timeout(150)
-        chk('Postępy: zaznaczona zakładka #221C3A', await pg.evaluate("getComputedStyle(document.querySelector('.seg.tint .on')).backgroundColor")=='rgb(34, 28, 58)')
+        chk('Postępy: zaznaczona zakładka w kolorze Treningu, z podkreśleniem (v91)', await pg.evaluate("(()=>{const c=getComputedStyle(document.querySelector('.seg.tint .on')); return c.color+'|'+c.borderBottomColor+'|'+c.backgroundColor;})()")=='rgb(177, 152, 255)|rgb(177, 152, 255)|rgba(0, 0, 0, 0)')
         await pg.goto(U+'#/fin/inv'); await pg.wait_for_timeout(150)
-        chk('Inwestycje: zaznaczona zakładka #2A2415', await pg.evaluate("getComputedStyle(document.querySelector('.seg.tint .on')).backgroundColor")=='rgb(42, 36, 21)')
+        chk('Inwestycje: zaznaczona zakładka w kolorze Finansów, z podkreśleniem (v91)', await pg.evaluate("(()=>{const c=getComputedStyle(document.querySelector('.seg.tint .on')); return c.color+'|'+c.borderBottomColor+'|'+c.backgroundColor;})()")=='rgb(255, 201, 62)|rgb(255, 201, 62)|rgba(0, 0, 0, 0)')
         # 3. strzałka następnego miesiąca
         await pg.goto(U+'#/fin/result'); await pg.wait_for_timeout(150)
         chk('Wynik: strzałka dalej wyszarzona', await pg.evaluate("getComputedStyle(document.querySelector('[data-a=frnav][data-d=\"1\"]')).opacity")=='0.35')
         # 4. dymek przy punkcie
         await pg.goto(U+'#/diet/weight'); await pg.wait_for_timeout(150)
         chk('Waga: dymek w wykresie', await pg.locator('.wscroll .wtip.pt').count()==1)
+        await pg.click('[data-a=dwhist]'); await pg.wait_for_timeout(80)   # v91: historia wagi domyślnie zwinięta
         chk('Waga: historia bez dnia tygodnia, ×', await pg.locator('.whist .wdel').count()==3 and 'pon.' not in await pg.inner_text('.whist >> nth=0'))
         await pg.goto(U+'#/fin/worth'); await pg.wait_for_timeout(150)
         chk('Majątek: dymek w wykresie', await pg.locator('.wscroll .wtip.pt').count()==1)
@@ -50,7 +51,7 @@ async def main():
         chk('podzadania wcięte (~139 px)', abs(x-139)<3)
         # 8–9 ustawienia
         await pg.goto(U+'#/settings'); await pg.wait_for_timeout(150)
-        chk('kłódka niebieska', await pg.evaluate("getComputedStyle(document.querySelector('.sico')).color")=='rgb(91, 208, 232)')
+        chk('kłódka niebieska', await pg.evaluate("getComputedStyle(document.querySelector('.sico')).color")=='rgb(111, 177, 255)')
         # 11 pusta dieta bez Skład ciała
         await pg.goto(U+'#/diet'); await pg.wait_for_timeout(150)
         chk('pusta Dieta bez przycisku Skład ciała', await pg.locator('.dempty a[href="#/diet/body"]').count()==0)

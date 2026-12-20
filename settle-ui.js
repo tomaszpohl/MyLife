@@ -1,4 +1,4 @@
-/* MyLife – moduł Rozliczenia: ekrany (v21). Kolor modułu: zieleń #7BE0A0 (tło ikon #14281D, ramka #2B5A3C).
+/* MyLife – moduł Rozliczenia: ekrany (v21). Kolor modułu: zieleń #52DB95 (tło ikon #14291F, ramka #2C6A48).
    #/settle – Rozliczenia, #/settle/debts – Należności i zobowiązania, #/settle/groups – Rozliczenia grupowe,
    #/settle/group/<id> – rozliczenie, #/settle/calc/<id> – wyliczenie. */
 (function () {
@@ -110,7 +110,7 @@
       <div style="padding:10px 16px 0;flex:none"><div class="seg sseg" role="tablist"><button role="tab" aria-selected="${!owe}" class="${owe ? '' : 'on recv'}" data-a="sdtab" data-v="recv">Należności</button><button role="tab" aria-selected="${owe}" class="${owe ? 'on owe' : ''}" data-a="sdtab" data-v="owe">Zobowiązania</button></div></div>
       <div class="dscroll" data-scroll="settle-debts">
         <button class="sprimary ${owe ? 'owe' : ''}" data-a="sdnew">${K.plus}<span>${owe ? 'Dodaj zobowiązanie' : 'Dodaj należność'}</span></button>
-        <div class="dcard" style="border-color:${owe ? '#5A2A30' : '#2B5A3C'};gap:4px"><div class="eyebrow">${owe ? 'Razem jestem winien' : 'Razem należy mi się'}</div>
+        <div class="dcard" style="border-color:${owe ? '#5A2A30' : '#2C6A48'};gap:4px"><div class="eyebrow">${owe ? 'Razem jestem winien' : 'Razem należy mi się'}</div>
           <div class="fbig" style="color:${owe ? '#FF9C8A' : 'var(--ok)'}">${money(SE.sum(T))}</div>
           <div style="font-size:12px;line-height:1.4;color:var(--muted)">${owe ? 'Pozycje trafiają do Finanse · Majątek jako zobowiązania (kwoty tej samej osoby sumują się).' : 'Należności nie są księgowane w Majątku. Po oddaniu wpis znika.'}</div></div>
         ${owe && window.Fin ? syncCard() : ''}
@@ -330,10 +330,10 @@
           <div style="display:flex;align-items:center;gap:6px">
             <div class="sav"><div class="ava from">${esc(ini(t.from))}</div><div class="nm">${esc(t.from)}</div></div>
             <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px"><div style="font-family:var(--display);font-size:17px;font-weight:700">${m(t.c)}</div>
-              <svg width="100%" height="14" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><line x1="2" y1="7" x2="92" y2="7" stroke="#7BE0A0" stroke-width="2.5" stroke-linecap="round"></line><path d="M84 2l9 5-9 5" fill="none" stroke="#7BE0A0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+              <svg width="100%" height="14" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><line x1="2" y1="7" x2="92" y2="7" stroke="#52DB95" stroke-width="2.5" stroke-linecap="round"></line><path d="M84 2l9 5-9 5" fill="none" stroke="#52DB95" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
             <div class="sav"><div class="ava to">${esc(ini(t.to))}</div><div class="nm">${esc(t.to)}</div></div></div>
           <div style="text-align:center;font-size:13px;color:var(--muted)">${esc(t.from + ' oddaje ' + m(t.c) + ' dla ' + t.to)}</div></div>`).join('')
-        : '<div class="dcard" style="border-color:#2B5A3C"><div style="text-align:center;font-size:15px;color:var(--ok)">Wszyscy są rozliczeni, nikt nikomu nic nie zalega.</div></div>'}
+        : '<div class="dcard" style="border-color:#2C6A48"><div style="text-align:center;font-size:15px;color:var(--ok)">Wszyscy są rozliczeni, nikt nikomu nic nie zalega.</div></div>'}
       ${meBlock(g)}
       <div class="eyebrow" style="margin-top:8px">Bilans uczestników</div>
       <div class="dcard" style="gap:12px">${c.rows.map((r) => {

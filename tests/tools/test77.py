@@ -58,6 +58,7 @@ async def main():
         chk('wyłączenie usuwa pole', await ev("!('rem' in Habits.own()[0])"))
         await go('#/notif')
         await ev("Notif.set({hab:true})"); await go('#/notif')
+        await click('[data-a=nttab][data-v=hab]')   # v91: opis w zakładce Nawyki
         chk('Powiadomienia: nowy opis listy', 'bez tych z własnym przypomnieniem' in await pg.inner_text('.ntlist'))
         chk('bez błędów JS', not errs)
         if errs: print(errs)

@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v90 · 19.12.2026';
+  const APP_VERSION = 'v91 · 20.12.2026';
   const TITLE_MAX = 30;   // v78 (Planer 3): tytuł zadania w jednej linijce
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
@@ -364,12 +364,20 @@
     try { renderNow(); } finally { rendering = false; }
     if (renderAgain) { renderAgain = false; render(); }
   }
+  // v91: kolor modułu dla stylów – `data-mod` (moduł z adresu ekranu) i `data-root` (ekran główny modułu) na <html>.
+  const MOD_OF = { plan: 'plan', fin: 'fin', diet: 'diet', train: 'train', settle: 'settle', habits: 'habit', goals: 'goal' };
+  function modAttrs() {
+    const h = location.hash || '#/', de = document.documentElement, m = /^#\/(plan|fin|diet|train|settle|habits|goals)(\/|$)/.exec(h);
+    if (m) de.setAttribute('data-mod', MOD_OF[m[1]]); else de.removeAttribute('data-mod');
+    if (/^#\/(fin|train|settle|habits|diet|goals)\/?$/.test(h)) de.setAttribute('data-root', '1'); else de.removeAttribute('data-root');
+  }
   function renderNow() {
     renderedDay = C.todayKey();
     app.querySelectorAll('[data-scroll]').forEach((el) => { scrollMem[el.dataset.scroll] = el.scrollTop; if (el.dataset.autoend) { scrollMem[el.dataset.scroll + ':x'] = el.scrollLeft; scrollMem[el.dataset.scroll + ':w'] = el.scrollWidth; } });
     // v25: wykresy przewijane w poziomie – po wejściu na ekran zawsze od najnowszego końca (pozycja pamiętana tylko na tym samym ekranie)
     if (location.hash !== renderedHash) { Object.keys(scrollMem).forEach((k) => { if (/:[xw]$/.test(k)) delete scrollMem[k]; }); renderedHash = location.hash; }
     const r = route();
+    modAttrs();
     let html;
     if (r.name === 'plan') {
       const v = ['day', 'week', 'month'].includes(r.arg) ? r.arg : 'day';
@@ -448,6 +456,13 @@
     if (window.Goals) { const n = window.Goals.byStatus('active').length; o.goal = n ? [n + ' ' + C.plural(n, 'aktywny', 'aktywne', 'aktywnych'), 'z limitu ' + window.Goals.LIMIT] : ['—', 'brak aktywnych celów']; } else o.goal = ['—', 'brak danych'];
     return o;
   }
+  // v91: pasek wykonania dnia w karcie „Podsumowanie dnia” (zrobione / zaplanowane: zadania, posiłki, aktywności).
+  function dayProg(td) {
+    let done = 0, tot = 0;
+    [td.tasks, td.meals, td.acts].forEach((v) => { const m = /(\d+)\s*z\s*(\d+)/.exec(v); if (m) { done += +m[1]; tot += +m[2]; } });
+    const p = tot ? Math.round(done * 100 / tot) : 0;
+    return `<span class="tdprog"><i><b style="width:${p}%"></b></i><span>${p}%</span></span>`;
+  }
   function viewHome() {
     const T = C.todayKey(), st = homeStats();
     const tile = (cls, href, bg, col, body, name, v) => `<a class="module ${cls}" href="${href}">
@@ -462,8 +477,8 @@
       ${window.ShortcutsUI ? window.ShortcutsUI.homeBar() : ''}
       ${window.SettingsUI ? window.SettingsUI.homeNote() : ''}
       ${window.TodayUI ? `<a class="module tdcard tdbig" href="#/today" aria-label="${esc('Dziś: zadania ' + st.td.tasks + ', posiłki ' + st.td.meals + ', aktywności ' + st.td.acts + ', wydano ' + st.td.spent)}">
-        <span class="tdtitle"><span>Dziś</span>${svg(22, 2, '<path d="m9 6 6 6-6 6"></path>')}</span>
-        <span class="tdnums">${num(st.td.tasks, 'zadania zrobione')}${num(st.td.meals, 'posiłki zjedzone')}${num(st.td.acts, 'aktywności zrobione')}${num(st.td.spent, 'wydano dziś')}</span></a>` : ''}
+        <span class="tdtitle"><span>Podsumowanie dnia</span>${svg(22, 2, '<path d="m9 6 6 6-6 6"></path>')}</span>
+        <span class="tdnums">${num(st.td.tasks, 'zadania zrobione')}${num(st.td.meals, 'posiłki zjedzone')}${num(st.td.acts, 'aktywności zrobione')}${num(st.td.spent, 'wydano dziś')}</span>${dayProg(st.td)}</a>` : ''}
       ${window.SummaryUI ? `<a class="module smcard smslim" href="#/summary"><span class="txt"><span class="name">Podsumowanie miesiąca</span><span class="desc">${esc(st.sum)}</span></span><span style="color:var(--muted);flex:none;display:flex">${svg(22, 2, '<path d="m9 6 6 6-6 6"></path>')}</span></a>` : ''}
       <div class="homelbl">Moduły</div>
       <div class="modules grid2 num">
@@ -1633,7 +1648,18 @@
       return Math.max(34, Math.ceil(Math.max(0, ...labels.map((t) => axisCtx.measureText(String(t)).width))) + 6);
     } catch (e) { return 48; }
   }
-  window.App = { chartTip, axisW, I, svg, esc, datePick, dateBtn, calFmt, gearLink, srchBtn, navBtns, homeBtn, back, home, go, replace: navReplace, render, toast, route, actions, S, downloadBlob, longDay, version: APP_VERSION };
+  // v91: linia wykresu z wypełnieniem pod nią (gradient koloru linii do przezroczystości) i poświatą; wspólna dla Majątku,
+  // Wagi, Składu ciała i Treningu. `pts` – punkty „x,y x,y …” w układzie SVG, `h` – wysokość SVG, `col` – kolor linii.
+  let chartSeq = 0;
+  function chartLine(pts, h, col) {
+    const p = String(pts).trim().split(/\s+/);
+    if (p.length < 2) return `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>`;
+    const id = 'cf' + (++chartSeq), f = p[0].split(','), l = p[p.length - 1].split(',');
+    return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${col}" stop-opacity=".38"></stop><stop offset="1" style="stop-color:${col}" stop-opacity="0"></stop></linearGradient></defs>`
+      + `<polygon points="${pts} ${l[0]},${h} ${f[0]},${h}" fill="url(#${id})" stroke="none" pointer-events="none"></polygon>`
+      + `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 2px 6px color-mix(in srgb, ${col} 35%, transparent))"></polyline>`;
+  }
+  window.App = { chartTip, axisW, chartLine, I, svg, esc, datePick, dateBtn, calFmt, gearLink, srchBtn, navBtns, homeBtn, back, home, go, replace: navReplace, render, toast, route, actions, S, downloadBlob, longDay, version: APP_VERSION };
   if (window.Diet) { window.Diet.load(); }
   if (window.DietUI) { window.DietUI.init(window.App); }
   if (window.BodyUI) { window.BodyUI.init(window.App); }

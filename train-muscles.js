@@ -8,15 +8,15 @@
   'use strict';
   const KEY = 'mylife.train.muscles.v1';
   const G = [
-    { id: 'chest', n: 'Klatka', c: '#FF8F73' },
-    { id: 'back', n: 'Plecy', c: '#5BD0E8' },
-    { id: 'shoulders', n: 'Barki', c: '#F2B94B' },
-    { id: 'biceps', n: 'Biceps', c: '#B9A2FF' },
+    { id: 'chest', n: 'Klatka', c: '#FF8566' },
+    { id: 'back', n: 'Plecy', c: '#6FB1FF' },
+    { id: 'shoulders', n: 'Barki', c: '#FFC93E' },
+    { id: 'biceps', n: 'Biceps', c: '#B198FF' },
     { id: 'triceps', n: 'Triceps', c: '#FF9CC8' },
-    { id: 'forearms', n: 'Przedramiona', c: '#7BE0A0' },
-    { id: 'abs', n: 'Brzuch', c: '#C8E26B' },
+    { id: 'forearms', n: 'Przedramiona', c: '#52DB95' },
+    { id: 'abs', n: 'Brzuch', c: '#D3EC55' },
     { id: 'glutes', n: 'Pośladki', c: '#FF7A90' },
-    { id: 'quads', n: 'Uda (przód)', c: '#38D6C0' },
+    { id: 'quads', n: 'Uda (przód)', c: '#2FD8C2' },
     { id: 'hams', n: 'Uda (tył)', c: '#8FB4FF' },
     { id: 'calves', n: 'Łydki', c: '#E0A56B' },
     { id: 'full', n: 'Całe ciało', c: '#C9D3DF' }
@@ -218,7 +218,7 @@
   }
 
   // ---------- v60 (makieta v314): mapa ciepła obciążenia partii (serie: główna 1, pomocnicza 0,5) ----------
-  const HEAT_GRAD = 'linear-gradient(90deg, #7A5A2E, #F2B94B, #FF5A3C)';
+  const HEAT_GRAD = 'linear-gradient(90deg, #7A5A2E, #FFC93E, #FF5A3C)';
   function heatCol(t) {
     const st = [[0, [122, 90, 46]], [0.5, [242, 185, 75]], [1, [255, 90, 60]]];
     t = Math.max(0, Math.min(1, t)); const i = t < 0.5 ? 0 : 1, a = st[i], b = st[i + 1], k = (t - a[0]) / (b[0] - a[0]);

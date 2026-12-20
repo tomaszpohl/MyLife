@@ -3,7 +3,7 @@
 #        stary wpis z niezmienionym polem jest przyjmowany.
 #   N19: okno „Taki jadłospis już jest” po odczycie PDF, przed „Pierwszym dniem diety”; duplikat po treści dni; usunięte jadłospisy się nie liczą.
 # Test nie zależy od dnia tygodnia ani od daty: wpisy trafiają na „dziś” czytane z aplikacji, a sprawdzenia nie porównują dat.
-from paths import PDF, ROOT, shots, wait_port
+from paths import PDF, ROOT, shots, wait_port, stab
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8986','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8986)
@@ -64,7 +64,7 @@ async def main():
 
         # ================= N19: duplikat jadłospisu =================
         async def imp():
-            await pg.goto(U+'#/settings'); await w(150)
+            await pg.goto(U+'#/settings'); await w(150); await stab(pg,'dat')
             if await pg.locator('[data-a=dpickpdf]').count()==0: await pg.click('[data-a=dsetgroup]')
             async with pg.expect_file_chooser() as fc: await pg.click('[data-a=dpickpdf]')
             await (await fc.value).set_files(PDF); await pg.click('[data-a=dimport]'); await pg.wait_for_selector('.modal-wrap', timeout=60000); await w(100)

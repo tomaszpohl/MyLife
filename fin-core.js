@@ -6,18 +6,18 @@
   const KEY = 'mylife.fin.v1';
   // Kategorie jak w makiecie (decyzja właściciela z 22.10.2026).
   const CATS = [
-    { id: 'food', name: 'Jedzenie', color: '#7BE0A0' },
-    { id: 'home', name: 'Dom i rachunki', color: '#5BD0E8' },
-    { id: 'trans', name: 'Transport', color: '#F2B94B' },
+    { id: 'food', name: 'Jedzenie', color: '#52DB95' },
+    { id: 'home', name: 'Dom i rachunki', color: '#6FB1FF' },
+    { id: 'trans', name: 'Transport', color: '#FFC93E' },
     { id: 'health', name: 'Zdrowie', color: '#FF9CC8' },
     { id: 'fun', name: 'Rozrywka', color: '#B79CFF' },
-    { id: 'cloth', name: 'Ubrania', color: '#FF8F73' },
+    { id: 'cloth', name: 'Ubrania', color: '#FF8566' },
     { id: 'other', name: 'Inne', color: '#93A1B2' }
   ];
   const ICATS = [
-    { id: 'sal', name: 'Wynagrodzenie', color: '#7BE0A0' },
-    { id: 'bon', name: 'Premia', color: '#5BD0E8' },
-    { id: 'inv', name: 'Inwestycje i odsetki', color: '#F2B94B' },
+    { id: 'sal', name: 'Wynagrodzenie', color: '#52DB95' },
+    { id: 'bon', name: 'Premia', color: '#6FB1FF' },
+    { id: 'inv', name: 'Inwestycje i odsetki', color: '#FFC93E' },
     { id: 'oth', name: 'Inne', color: '#B79CFF' }
   ];
   const NONE = { id: 'none', name: 'Bez kategorii', color: '#8896A8' };

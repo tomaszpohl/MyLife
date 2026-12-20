@@ -604,12 +604,12 @@
       const pts = list.map((e, i) => [28 + i * step, y(e.kg)]);
       const grid = [hi, (hi + lo) / 2, lo];
       const ti = W.tip != null && W.tip < list.length ? W.tip : list.length - 1, tip = list[ti];   // v20: domyślnie zaznaczony ostatni pomiar
-      chart = `<div class="wchart" style="--wyw:${A.axisW(grid.map((g) => D.fmtNum(g, 1)))}px">
+      chart = `<div class="wchart fchart" style="--wyw:${A.axisW(grid.map((g) => D.fmtNum(g, 1)))}px">
         <div class="wy" aria-hidden="true">${grid.map((g) => `<div style="top:${y(g) - 8}px">${D.fmtNum(g, 1)}</div>`).join('')}</div>
         <div class="wscroll" tabindex="0" aria-label="Wykres wagi, przewijany w poziomie" data-scroll="diet-wchart" data-autoend="1">
           <div style="position:relative;width:${w}px;height:${H}px">
             ${grid.map((g) => `<div class="wgrid" style="top:${y(g)}px"></div>`).join('')}
-            <svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" aria-hidden="true" style="position:absolute;inset:0"><polyline points="${pts.map((p) => p.join(',')).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>
+            <svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" aria-hidden="true" style="position:absolute;inset:0">${A.chartLine(pts.map((p) => p.join(',')).join(' '), H, 'var(--accent)')}</svg>
             ${tip ? A.chartTip(pts[ti][0], pts[ti][1], w, esc(C.dmy(tip.k)) + (tip.k === T ? ' (dziś)' : ''), D.fmtNum(tip.kg, 1) + ' kg') : ''}
             ${pts.map((p, i) => `<button class="wdot${ti === i ? ' on' : ''}" style="left:${p[0] - 14}px;top:${p[1] - 14}px" data-a="dwtip" data-i="${i}" aria-label="${esc(C.dmy(list[i].k) + ': ' + D.fmtNum(list[i].kg, 1) + ' kg')}"><span></span></button>`).join('')}
           </div></div>
@@ -637,7 +637,7 @@
           <button class="primary${wi.msg ? ' dim' : ''}" id="wsave" style="flex:none" data-a="dwsave" aria-disabled="${!!wi.msg}"${isNaN(cur) && !wi.msg ? ' disabled' : ''}>${todayE ? 'Zaktualizuj wpis na dziś' : 'Zapisz wagę na dziś'}</button>
           ${W.saved ? `<div class="okbox" role="status">${I.ok}<span>Zapisano wpis na dziś</span></div>` : ''}</div>
         <div class="dcard"><div class="dhead"><div class="eyebrow">Wykres</div><div style="font-size:12px;color:var(--muted)">${esc(chartSub)}</div></div>${chart}</div>
-        <div class="dcard tight"><div class="eyebrow" style="padding-bottom:6px">Historia wpisów</div>${hist || '<div class="para">Brak wpisów.</div>'}</div>
+        <div class="dcard tight"><button class="bhhead" data-a="dwhist" aria-expanded="${!!W.histOpen}"><span class="eyebrow" style="text-align:left">Historia wpisów</span><span class="cnt">${list.length} ${C.plural(list.length, 'wpis', 'wpisy', 'wpisów')}<span class="frot${W.histOpen ? ' up' : ''}" style="display:flex">${A.svg(20, 2, '<path d="m6 9 6 6 6-6"></path>')}</span></span></button>${W.histOpen ? (hist || '<div class="para">Brak wpisów.</div>') : ''}</div>
       </div></main>`;
   }
 
@@ -896,6 +896,7 @@
     dwsave: () => { const wi = weightInfo(U.weight.kg), v = wi.cur; if (isNaN(v) || wi.msg) return; D.setWeight(today(), v); U.weight.saved = true; U.weight.tip = null; R(); },
     dwdel: (el) => { D.removeWeight(el.dataset.k); U.weight.tip = null; if (el.dataset.k === today()) U.weight.kg = ''; R(); },
     dwtip: (el) => { U.weight.tip = +el.dataset.i; R(); },
+    dwhist: () => { U.weight.histOpen = !U.weight.histOpen; R(); },
     // Ustawienia
     dsetgroup: () => { U.settings.open = !U.settings.open; R(); },
     dexpmode: (el) => { const St = U.settings; St.expMode = el.dataset.v; St.calOpen = false; St.expMsg = ''; R(); },
@@ -1102,7 +1103,7 @@
   window.DietUI = {
     init(app) { window.addEventListener('hashchange', () => { U.list.fd = null; }); A = app; I = app.I; esc = app.esc; Object.assign(app.actions, actions); if (window.PayFrom) window.PayFrom.reg('shxp', { st: () => U.shop.xp, amt: () => { const X = U.shop.xp; if (!X) return 0; const c = shopXpCheck(X); return c.err ? 0 : c.a; }, after: shopXpLive }); },
     view, settingsSections, onInput, onChange, onKey, onEscape, onRoute,
-    openSettings() { U.settings.open = true; },
+    openSettings() { U.settings.open = true; if (window.SettingsUI) window.SettingsUI.setTab('dat'); },
     journalDay: () => U.journal.k || today(),
     journalToday() { U.journal.tab = 'day'; U.journal.k = today(); U.journal.rec = null; },   // v55: dzień oglądany w Dzienniku (wpisy z produktu)   // v44: wyszukiwarka funkcji
     openRecipe(k, slot) { openRec = { k, slot }; },   // v51: wywoływane z ekranu „Dziś” przed przejściem do Dziennika

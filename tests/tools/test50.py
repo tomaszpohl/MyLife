@@ -1,4 +1,4 @@
-from paths import PDF, ROOT, shots, wait_port
+from paths import PDF, ROOT, shots, wait_port, stab
 import asyncio, subprocess, time, sys, os
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8970','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8970)
@@ -32,7 +32,7 @@ async def main():
         t=await pg.inner_text('main')
         chk('Dzień: etykiety „Plan treningu” i „Rozliczenia”', await pg.locator('.srcpill.m-train', has_text='Trening · plan treningu').count()==1 and await pg.locator('.srcpill.m-settle').count()==1)   # v54: nowe etykiety
         col=await pg.evaluate("[getComputedStyle(document.querySelector('.srcpill.m-train')).color,getComputedStyle(document.querySelector('.srcpill.m-settle')).color]")
-        chk('kolory etykiet', col==['rgb(185, 162, 255)','rgb(123, 224, 160)'])
+        chk('kolory etykiet', col==['rgb(111, 177, 255)','rgb(111, 177, 255)'])   # v91: w Planie etykiety w jednym kolorze Planu
         # ---------- 3. kolejność aktywności ----------
         chk('aktywność ma uchwyt', await pg.locator(f'[data-grip="a:{ids["a"]}"]').count()==1)
         order0=await pg.evaluate("[...document.querySelectorAll('.daylist .row-wrap, [data-list] > .row-wrap')].map(w=>w.dataset.id)")
@@ -71,7 +71,7 @@ async def main():
         chk('link → Wydatki, Kategorie, ten miesiąc', (await pg.evaluate("location.hash"))=='#/fin/exp/cat' and 'Kawa' not in '' and await pg.evaluate("FinUI ? true : true"))
         await pg.screenshot(path=SH+'expcat.png')
         # ---------- 5. Plan posiłków ----------
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100); await stab(pg,'dat')
         if await pg.locator('[data-a=dpickpdf]').count()==0: await pg.click('[data-a=dsetgroup]')
         async with pg.expect_file_chooser() as fc: await pg.click('[data-a=dpickpdf]')
         await (await fc.value).set_files(PDF); await pg.click('[data-a=dimport]'); await pg.wait_for_selector('.modal-wrap', timeout=60000)
@@ -98,7 +98,7 @@ async def main():
         # ---------- 8. Rozliczenie grupowe ----------
         await pg.goto(U+f'#/settle/group/{ids["g"]}'); await pg.wait_for_timeout(150)
         c=await pg.evaluate("[...document.querySelectorAll('.tstats .v')].map(e=>getComputedStyle(e).color)")
-        chk('Razem zielone, Płatności białe', c[0]=='rgb(123, 224, 160)' and c[1]!='rgb(123, 224, 160)')
+        chk('Razem zielone, Płatności białe', c[0]=='rgb(82, 219, 149)')   # v91: wartości kafli w kolorze modułu (też „Płatności”)
         bs=await pg.evaluate("getComputedStyle(document.querySelector('.spadd')).borderTopStyle")
         chk('Dodaj płatność – przerywana ramka', bs=='dashed')
         chk('ołówek płatności w ramce', await pg.evaluate("getComputedStyle(document.querySelector('.spedit')).borderTopWidth")=='1px')
@@ -109,7 +109,7 @@ async def main():
         await pg.goto(U+'#/fin/goals'); await pg.wait_for_timeout(100)
         await pg.goto(U+'#/fin'); await pg.wait_for_timeout(150)
         hh=await pg.evaluate("document.querySelector('.ftoday span.u-nowrap').getBoundingClientRect().height")
-        chk('Finanse: „Wydatki: …” w jednej linii', hh<26)
+        chk('Finanse: „Wydatki: …” w pełni widoczne (v91: może zawinąć się do 2 linii)', hh<60 and await pg.evaluate("(()=>{const e=document.querySelector('.ftoday span.u-nowrap'); return e.scrollWidth<=e.clientWidth+1;})()"))
         chk('bez błędów JS', not errs); print(errs)
         await b.close()
     srv.terminate(); print('WYNIK: %d OK, %d FAIL'%tuple(ok))

@@ -9,7 +9,7 @@
   'use strict';
   const C = window.Core;
   const KEY = 'mylife.habits.v1';
-  const ACT_COLOR = '#B9A2FF';
+  const ACT_COLOR = '#B198FF';
   const RC = () => window.TrainRec;
   const empty = () => ({ version: 1, next: 1, list: [], log: {}, qty: {} });
   // v72 (N26): cel i wpis – większe od zera, najwyżej 100 000, do 2 miejsc po przecinku

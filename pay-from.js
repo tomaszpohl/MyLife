@@ -33,7 +33,7 @@
   function confHtml(ctx, st, i) {
     if (!i.warn) return '';
     const on = !!(st && st.pfConf);
-    return `<button class="pfconf" role="checkbox" aria-checked="${on}" data-pfconf="${ctx}"><span class="pfbox${on ? ' on' : ''}" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2A2415" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span><span>${esc(confText(i))}</span></button>`;
+    return `<button class="pfconf" role="checkbox" aria-checked="${on}" data-pfconf="${ctx}"><span class="pfbox${on ? ' on' : ''}" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2C2512" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span><span>${esc(confText(i))}</span></button>`;
   }
   // Pole w oknie (ctx – nazwa okna, unikalna na ekranie). v59 (poprawka z 05.12.2026, makieta 310): przycisk jak „Kategoria”
   // (nazwa, kwota, strzałka) i panel z pozycjami 44 px zamiast systemowej listy; stan rozwinięcia w st.pfOpen.
@@ -41,7 +41,7 @@
   function ddHtml(ctx, st) {
     const Fi = F(), s = sel(st), as = Fi.assets(), a = Fi.assetById(s), open = !!(st && st.pfOpen);
     const name = a ? a.name : 'Nie zmieniaj majątku', am = a ? amtOf(st, a) : '';
-    const chk = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5BD0E8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>';
+    const chk = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6FB1FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>';
     const opt = (v, t, m) => `<button role="option" class="pfopt${v === s ? ' on' : ''}" aria-selected="${v === s}" data-pfopt="${ctx}" data-v="${esc(v)}"><span class="n">${esc(t)}</span>${m ? `<span class="m">${esc(m)}</span>` : ''}${v === s ? chk : ''}</button>`;
     return `<button type="button" id="pf-${ctx}" class="pfdd${open ? ' open' : ''}" data-pfbtn="${ctx}" data-value="${esc(s)}" aria-haspopup="listbox" aria-expanded="${open}" aria-label="${esc('Płatność z: ' + name + (am ? ', ' + am : ''))}"><span class="n">${esc(name)}</span>${am ? `<span class="m">${esc(am)}</span>` : ''}<svg class="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
       ${open ? `<div class="pfpanel"><div role="listbox" aria-label="Płatność z" class="pflist">${opt('', 'Nie zmieniaj majątku', '')}${as.map((x) => opt(x.id, x.name, amtOf(st, x))).join('')}</div></div>` : ''}`;

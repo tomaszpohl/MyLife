@@ -1,6 +1,6 @@
 # v80 (Platforma 12): akcje Kalendarza Google (gcal-ui.js) – łączenie z logowaniem, data i tryby, synchronizacja, rozłączenie.
 #   Atrapa Google: gcal_mock.py. Dane zmyślone; zegar i strefa ustalone, więc test nie zależy od dnia tygodnia ani od daty.
-from paths import ROOT, shots, wait_port
+from paths import ROOT, shots, wait_port, stab
 from gcal_mock import GCalMock
 import asyncio, subprocess, sys
 from datetime import datetime
@@ -35,7 +35,7 @@ async def main():
             await pg.evaluate("([n,t,k])=>{ const d=Core.blankTask(k); d.title=n; d.time=t; Core.upsert(d); }", [title,time,TODAY])
         async def fresh():
             G.reset()
-            await pg.goto(U); await pg.evaluate("localStorage.clear()"); await pg.goto(U+'#/settings'); await pg.reload(); await wait(300)
+            await pg.goto(U); await pg.evaluate("localStorage.clear()"); await pg.goto(U+'#/settings'); await pg.reload(); await wait(300); await stab(pg,'int')
         async def done(word='Synchronizacja zakończona'):
             await pg.wait_for_selector(f'.okbox:has-text("{word}")', timeout=8000); await wait()
         async def connect(mode):

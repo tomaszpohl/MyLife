@@ -127,15 +127,15 @@
   const askFinish = (g) => g.status === 'active' && !g.noAsk && g.ms.length > 0 && g.ms.every((m) => msDone(m));
   function notYet(id) { const g = get(id); if (g) { g.noAsk = true; save(); } }
   function tempo(g) {
-    if (g.status === 'done') return { t: 'Zrealizowany', c: '#7BE0A0', b: '#14281D', k: 'done' };
+    if (g.status === 'done') return { t: 'Zrealizowany', c: '#52DB95', b: '#14291F', k: 'done' };
     if (g.status === 'paused') return { t: 'Wstrzymany', c: '#93A1B2', b: '#1A2330', k: 'paused' };
     if (!g.due) return { t: 'Bez terminu', c: '#93A1B2', b: '#1A2330', k: 'nodue' };
     const s = C.parse(g.from).getTime(), e = C.parse(g.due).getTime(), n = C.parse(C.todayKey()).getTime();
     const tot = Math.max(1, e - s), exp = Math.max(0, Math.min(1, (n - s) / tot)), gap = exp - gP(g);
     if (n > e) return { t: 'Po terminie', c: '#FF9C8A', b: '#3A1A1F', k: 'late' };
-    if (gap <= 0.08) return { t: 'Na kursie', c: '#7BE0A0', b: '#14281D', k: 'ok' };
+    if (gap <= 0.08) return { t: 'Na kursie', c: '#52DB95', b: '#14291F', k: 'ok' };
     const w = Math.max(1, Math.round(gap * tot / 604800000));
-    return { t: 'Opóźniony o ' + w + ' tyg.', c: '#F2B94B', b: '#2A2415', k: 'behind', w };
+    return { t: 'Opóźniony o ' + w + ' tyg.', c: '#FFC93E', b: '#2C2512', k: 'behind', w };
   }
 
   // ---------- Zapis celów ----------

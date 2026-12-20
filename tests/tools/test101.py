@@ -3,7 +3,7 @@
 #   Postępy i Kalendarz: trdd, trpick, trday, trtday, trcpick; partie: trmpclose, trmpidx; Katalog: trxcdelno;
 #   Aktywności cykliczne: tcdone, tcrep, tctype, tcn, tcunit, tcwd, tcend, tchab, tcpol, tcclose, tcdelask, tcdelno, tcdelyes; Polar: pfaskno.
 #   Dane zmyślone; test nie zależy od dnia tygodnia ani od daty.
-from paths import ROOT, wait_port
+from paths import ROOT, wait_port, stab
 import asyncio, subprocess, sys
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','9101','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 9101)
@@ -135,7 +135,7 @@ async def main():
         await tap('[data-a=tcdelask]'); await tap('[data-a=tcdelyes]'); chk('tcdelyes: usuwa aktywność', await ev("TrainRec.list().length")==0)
         # ================= Polar: pfaskno =================
         await ev("(t)=>localStorage.setItem('mylife.polar.v1', JSON.stringify({on:true,url:'https://x.workers.dev',since:t,auto:true,at:Date.now()}))", T)
-        await pg.reload(); await w(300); await go('#/settings')
+        await pg.reload(); await w(300); await go('#/settings'); await stab(pg,'int')
         if await n('[data-a=pfask]')==0 and await n('[data-a=pftog]'): await tap('[data-a=pftog]')
         if await n('[data-a=pfask]'):
             await tap('[data-a=pfask]'); chk('okno „Rozłączyć Polar Flow?”', await n('[data-a=pfdisc]')>0)

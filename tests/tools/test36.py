@@ -1,4 +1,4 @@
-from paths import ROOT, shots, wait_port
+from paths import ROOT, shots, wait_port, stab
 import asyncio, subprocess, time, sys, json, datetime
 from urllib.parse import urlparse, parse_qs, unquote
 from playwright.async_api import async_playwright
@@ -70,7 +70,7 @@ async def main():
         # edycja zachowuje mapowanie
         await pg.evaluate("TrainRec.remove(TrainRec.list().find(a=>a.name==='Marsz').id)")
         # ---- Ustawienia: walidacja i połączenie
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100); await stab(pg,'int')
         chk('karta Polar w Ustawieniach', await pg.locator('text=Synchronizacja z Polar Flow').count()>0)
         await pg.click('[data-a=pftog]'); await pg.wait_for_timeout(50)
         chk('domyślny adres workera', await pg.input_value('#pfurl')==W)
@@ -132,7 +132,7 @@ async def main():
         # ---- usunięcie treningu z Polar – nie wraca; zmiany nie są nadpisywane
         await pg.evaluate("Train.remove(Train.list().find(w=>w.pid==='p1').id)")
         tr('p6', add(0), '2', 31)
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(80)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(80); await stab(pg,'int')
         if await pg.locator('[data-a=pfsync]').count()==0: await pg.click('[data-a=pftog]')
         await pg.click('[data-a=pfsync]'); await pg.wait_for_timeout(800)
         msg = await pg.inner_text('.pfmsg'); print('   ', msg)
@@ -164,7 +164,7 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(3500)
         chk('auto-sync po otwarciu', await pg.evaluate("!!Train.list().find(w=>w.pid==='p7')"))
         # ---- rozłączenie
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(80)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(80); await stab(pg,'int')
         if await pg.locator('[data-a=pfask]').count()==0: await pg.click('[data-a=pftog]')
         await pg.click('[data-a=pfask]'); await pg.click('[data-a=pfdisc]'); await pg.wait_for_timeout(50)
         chk('rozłączono, treningi zostają', not (await pg.evaluate("Polar.state().on")) and await pg.evaluate("Train.list().filter(w=>w.src==='polar').length")==6 and await pg.evaluate("localStorage.getItem('mylife.polar.tok')") is None)

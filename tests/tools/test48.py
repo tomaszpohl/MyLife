@@ -24,7 +24,7 @@ async def main():
         tl=await pg.locator('.ftiles .ftile').all_inner_texts()
         chk('Trening: 6 kafelków (v59: Katalog ćwiczeń), Plan treningu pierwszy', [t.strip() for t in tl]==['Plan treningu','Aktywność fizyczna','Historia treningów','Postępy','Katalog ćwiczeń','Aktywności cykliczne'])
         g=await pg.evaluate("(()=>{const e=document.querySelector('.ftiles');const s=getComputedStyle(e);const t=getComputedStyle(document.querySelector('.ftile'));return [s.gridTemplateColumns.split(' ').length,s.columnGap,t.textAlign,t.alignItems,t.justifyContent,parseFloat(t.minHeight)]})()")
-        chk('siatka 2 kolumn, odstęp 10, wyśrodkowane, min. 96 px', g[0]==2 and g[1]=='10px' and g[2]=='center' and g[3]=='center' and g[4]=='center' and g[5]==96)
+        chk('kafelki funkcji: jedna kolumna, do lewej, min. 60 px (v91: lista zamiast siatki)', g[0]==1 and g[2]=='left' and g[3]=='center' and g[5]==60)
         chk('bez opisów pod nazwą', await pg.locator('.ftile .s').count()==0)
         await pg.screenshot(path=SH+'train-home.png')
         await pg.goto(U+'#/fin'); await pg.wait_for_timeout(150)

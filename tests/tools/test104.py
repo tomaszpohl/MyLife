@@ -1,7 +1,7 @@
 # v88 (Platforma 12): wczytanie kopii sprawdza minimalną strukturę Nawyków, Cele i Paska skrótów jak pozostałe moduły.
 #   Błędna struktura (pusty obiekt, tablica, brak tablicy głównej) → „Nic nie wczytano…”, żaden moduł się nie zmienia.
 #   Poprawny pusty moduł zapisany przez aplikację i starsza kopia bez `qty` nadal się wczytują. Dane zmyślone, bez zależności od daty.
-from paths import ROOT, wait_port
+from paths import ROOT, wait_port, stab
 import asyncio, subprocess, sys, json
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','9104','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 9104)
@@ -23,7 +23,7 @@ async def main():
         before=await snap()
         chk('stan wyjściowy: nawyk, cel i skrót zapisane', 'Nawyk przed' in (before[1] or '') and 'Cel przed' in (before[2] or '') and '"ids":["' in (before[3] or ''), [x and x[:40] for x in before])
         async def load(mods):
-            await pg.goto(U+'#/settings'); await w(300)
+            await pg.goto(U+'#/settings'); await w(300); await stab(pg,'dat')
             payload=json.dumps({'app':'MyLife','version':2,'exported':'x','modules':mods})
             await pg.set_input_files('#importFile', files=[{'name':'kopia.json','mimeType':'application/json','buffer':payload.encode('utf-8')}])
             await w(500)

@@ -4,7 +4,7 @@
 #   Z15 – karta eksportu w Ustawieniach mówi „trzema arkuszami”, a plik ma trzy arkusze
 #   Z17 – przycisk „+” aktywności wygląda na wyłączony przy błędnym czasie lub dystansie także po wpisaniu rodzaju
 import asyncio, subprocess, time, sys, base64, io, os
-from paths import ROOT, OUT, wait_port
+from paths import ROOT, OUT, wait_port, stab
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','9012','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 9012)
 U='http://localhost:9012/'
@@ -63,7 +63,7 @@ async def main():
         chk('Z17: poprawny wpis zapisany', await acts()==[['Bieg',45,None]] or len(await acts())==1, await acts())
 
         # ===== Z15
-        await pg.goto(U+'#/settings'); await w(300)
+        await pg.goto(U+'#/settings'); await w(300); await stab(pg,'dat')
         await pg.click('[data-a=dsetgroup]'); await w(250)
         t=await ev("[...document.querySelectorAll('.para')].map(x=>x.textContent).find(s=>/Plik \\.xlsx/.test(s)&&/Dziennik/.test(s))||''")
         chk('Z15: karta mówi „trzema arkuszami”', 'trzema arkuszami' in t and 'dwoma' not in t, t[:60])

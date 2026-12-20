@@ -1,4 +1,4 @@
-from paths import ROOT, shots, wait_port
+from paths import ROOT, shots, wait_port, stab
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8956','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8956)
@@ -18,7 +18,7 @@ async def main():
         await pg.click('[data-a=jpsave]'); await pg.wait_for_timeout(100)
         await pg.screenshot(path=SH+'6-journal.png', full_page=True)
         el=await pg.query_selector('.jbal'); await el.scroll_into_view_if_needed(); await pg.screenshot(path=SH+'7-bal.png')
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(150)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(150); await stab(pg,'int')
         el=await pg.query_selector('.poffsw'); await el.scroll_into_view_if_needed(); await pg.screenshot(path=SH+'8-settings.png')
         await pg.goto(U+'#/diet/products'); await pg.wait_for_timeout(100); await pg.click('[data-a=pscan]'); await pg.wait_for_timeout(600); await pg.screenshot(path=SH+'9-scan.png')
         print('errs', errs)

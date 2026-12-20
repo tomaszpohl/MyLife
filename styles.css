@@ -18,10 +18,10 @@
   --surface-2: #1A2330;
   --line: #273547;
   --line-2: #35465B;
-  --accent: #5BD0E8;
-  --accent-ink: #06222A;
-  --accent-bg: #10303A;
-  --accent-line: #2A6F80;
+  --accent: #6FB1FF;
+  --accent-ink: #07182C;
+  --accent-bg: #16253A;
+  --accent-line: #3A6AA6;
   --text: #E8EEF5;
   --text-2: #C9D3DF;
   --muted: #93A1B2;
@@ -29,20 +29,20 @@
   --check: #64768C;   /* v86 (Platforma 5): ramki pól zaznaczenia, kontrast min. 3:1 (WCAG 1.4.11) */
   --danger-bg: #3A1A1F;
   --danger: #FF9C8A;
-  --gold: #F2B94B; --gold-bg: #2A2415;
-  --coral: #FF8F73; --coral-bg: #2E1B16;
+  --gold: #FFC93E; --gold-bg: #2C2512;
+  --coral: #FF8566; --coral-bg: #2F1C17;
   --display: 'Space Grotesk', system-ui, sans-serif;
   --body: 'IBM Plex Sans', system-ui, sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   color-scheme: dark;
-  --ok: #7BE0A0; --ok-bg: #123022; --ok-line: #2F7A4D; --bad-bg: #2A1519; --bad-line: #6A2F36; --coral-line: #6A3A2C;
+  --ok: #52DB95; --ok-bg: #14291F; --ok-line: #2F7A4D; --bad-bg: #2A1519; --bad-line: #6A2F36; --coral-line: #6A3A2C;
   --gold-line: #5A4A1F; --gold-text: #F2D9A0;
-  --violet: #B9A2FF; --violet-bg: #221C3A; --violet-line: #4A3F7A; --violet-ink: #1A1230; --violet-soft: #D9CCFF;
-  --green-bg: #14281D; --green-line: #2B5A3C; --green-ink: #06240F; --owe: #FF9C8A; --owe-ink: #2A0F12;
+  --violet: #B198FF; --violet-bg: #241E3B; --violet-line: #54458F; --violet-ink: #1B0F3D; --violet-soft: #D9CCFF;
+  --green-bg: #14291F; --green-line: #2C6A48; --green-ink: #03261A; --owe: #FF9C8A; --owe-ink: #2A0F12;
   --polar: #FF8A9A; --polar-bg: #2A1519; --polar-line: #6A2F36;
-  --lime: #C8E26B; --lime-bg: #222A14; --lime-line: #4A5A25; --lime-ink: #1A2208;
-  --teal: #38D6C0; --teal-bg: #0F2E2B; --teal-line: #1F6B63; --teal-ink: #062320; --card-2: #0F151C;
+  --lime: #D3EC55; --lime-bg: #232B12; --lime-line: #4A5A25; --lime-ink: #1C2403;
+  --teal: #2FD8C2; --teal-bg: #0F2D2A; --teal-line: #1F6B63; --teal-ink: #032622; --card-2: #0F151C;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }   /* v54: strona się nie przewija – tylko środek ekranu */
@@ -838,7 +838,7 @@ a.dcard { color: var(--text); }
 .act-wrap .subrow.done .subchk .box { background: var(--violet); border-color: var(--violet); color: var(--violet-ink); }
 .tccustom input:focus { border-color: var(--violet); outline: none; }
 
-/* v21: moduł Rozliczenia (zieleń #7BE0A0, tło ikon #14281D, ramka #2B5A3C) */
+/* v21: moduł Rozliczenia (zieleń #52DB95, tło ikon #14291F, ramka #2C6A48) */
 .module.settle { border-color: var(--green-line); }
 .navbar.green .nb.on { color: var(--ok); }
 .sfn .dico { background: var(--green-bg); color: var(--ok); width: 48px; height: 48px; border-radius: 14px; }
@@ -937,23 +937,23 @@ a.dcard { color: var(--text); }
 .fpgrip.ph { visibility: hidden; }
 .fpgrip[hidden] { display: none; }
 .fpgrip:focus-visible { outline: 2px solid var(--accent); }
-.fprow.lifting { position: relative; z-index: 5; border-color: #2A6F80; box-shadow: 0 8px 24px rgba(0,0,0,0.55); }
+.fprow.lifting { position: relative; z-index: 5; border-color: #3A6AA6; box-shadow: 0 8px 24px rgba(0,0,0,0.55); }
 .fprow[hidden], .fpnone[hidden] { display: none; }
 .dscroll[data-scroll="fin-plan"] { position: relative; }
-.fpmsg { position: absolute; right: 16px; width: min(260px, calc(100% - 32px)); z-index: 6; pointer-events: none; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; font-size: 13px; line-height: 1.4; background: #12261A; border: 1px solid #2B5A3C; color: var(--ok); }
+.fpmsg { position: absolute; right: 16px; width: min(260px, calc(100% - 32px)); z-index: 6; pointer-events: none; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; font-size: 13px; line-height: 1.4; background: #12261A; border: 1px solid #2C6A48; color: var(--ok); }
 .fpmsg.err { background: #2A2416; border-color: #F2D9A0; color: #F2D9A0; }
 .fpsearch { position: relative; }
 .fpclear { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: none; border: none; color: var(--dim); cursor: pointer; }
 .fpclear[hidden] { display: none; }
-.fpconfirm { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 14px; border: 1px solid #5A4A1F; background: #2A2415; color: var(--text); }
-.fpreplace { flex: 1; min-height: 44px; border: none; border-radius: 12px; background: #F2B94B; color: #1B1608; font: inherit; font-weight: 700; cursor: pointer; }
+.fpconfirm { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 14px; border: 1px solid #5A4A1F; background: #2C2512; color: var(--text); }
+.fpreplace { flex: 1; min-height: 44px; border: none; border-radius: 12px; background: #FFC93E; color: #2B1F00; font: inherit; font-weight: 700; cursor: pointer; }
 .fplist { display: flex; flex-direction: column; gap: 12px; }
 /* v29–v30: Trening – „Ciężar własny”, podpowiedzi nazw ćwiczeń */
 .tbw { min-height: 44px; display: flex; align-items: center; gap: 10px; text-align: left; background: none; border: none; padding: 0; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
-.tbw .bx { flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: var(--bg); border: 1.5px solid var(--check); color: #1A1230; }
+.tbw .bx { flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: var(--bg); border: 1.5px solid var(--check); color: #1B0F3D; }
 .tbw .bx.on { background: var(--violet); border-color: var(--violet); }
 .tin:disabled { opacity: 0.5; }
-.tsugg { display: flex; flex-direction: column; border-radius: 12px; border: 1px solid #4A3F7A; background: var(--surface-2); overflow: hidden; }
+.tsugg { display: flex; flex-direction: column; border-radius: 12px; border: 1px solid #54458F; background: var(--surface-2); overflow: hidden; }
 .tsugg[hidden] { display: none; }
 .tsugg button { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; background: none; border: none; border-bottom: 1px solid var(--line); padding: 6px 12px; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
 .tsugg button:last-child { border-bottom: none; }
@@ -962,7 +962,7 @@ a.dcard { color: var(--text); }
 .finput.bad { border-color: #6A2F36; }
 /* v31: Dziennik – wpis z aktywności cyklicznych; eksport diety – przykład arkusza, pole „Skład ciała tylko z zakresu” */
 .jauto { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--violet); }
-.tbw .bx.cy.on { background: var(--accent); border-color: var(--accent); color: #06222A; }
+.tbw .bx.cy.on { background: var(--accent); border-color: var(--accent); color: #07182C; }
 .expex { display: flex; flex-direction: column; gap: 6px; }
 .expscroll { overflow-x: auto; scrollbar-width: none; border: 1px solid var(--line); border-radius: 10px; }
 .expscroll::-webkit-scrollbar { display: none; }
@@ -1097,7 +1097,7 @@ a.dcard { color: var(--text); }
 .tgrow .d.g { color: var(--ok); } .tgrow .d.b { color: var(--danger, #FF9C8A); }
 .tgrow .bar { height: 6px; border-radius: 3px; background: var(--bg); } .tgrow .bar > div { height: 6px; border-radius: 3px; }
 .tstats.tg3 .v { font-size: 18px; }
-.fdrow.on { background: #10303A; border-radius: 10px; }
+.fdrow.on { background: #16253A; border-radius: 10px; }
 .fdedit { flex: 1; min-width: 0; min-height: 52px; display: flex; align-items: center; gap: 10px; text-align: left; background: none; border: none; padding: 0; color: var(--text); font-family: inherit; }
 .fdedit .ft { flex: 1; min-width: 0; }
 .fdedit .pen { flex: none; display: flex; color: var(--muted); } .fdrow.on .fdedit .pen { color: var(--accent); }
@@ -1107,7 +1107,7 @@ a.dcard { color: var(--text); }
 .froi .bar { height: 6px; border-radius: 3px; background: var(--bg); display: block; } .froi .bar > span { display: block; height: 6px; border-radius: 3px; }
 .flinkbtn { height: 48px; border-radius: 12px; background: var(--surface-2); border: 1px dashed #6A5A2A; color: var(--gold); font-size: 14px; font-weight: 600; font-family: inherit; }
 .frdopt { min-height: 48px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text); font-size: 14px; font-family: inherit; }
-.frdopt.on { border-color: var(--gold); background: #2A2415; }
+.frdopt.on { border-color: var(--gold); background: #2C2512; }
 .frdgoal { height: 36px; padding: 0 14px; border-radius: 18px; font-size: 14px; font-weight: 600; font-family: inherit; background: transparent; border: 1px solid var(--gc); color: var(--gc); }
 .frdgoal.on { background: rgba(255,255,255,0.12); }
 
@@ -1115,7 +1115,7 @@ a.dcard { color: var(--text); }
 .tchart .wdot.tgd span { border-color: var(--tc); }
 .tchart .wdot.tgd.on span { background: var(--text); width: 14px; height: 14px; border-radius: 7px; }
 .tgdotc { flex: none; width: 10px; height: 10px; border-radius: 5px; }
-.tgrow.on { background: #221C3A; border-radius: 8px; margin: 0 -6px; padding: 8px 6px; }
+.tgrow.on { background: #241E3B; border-radius: 8px; margin: 0 -6px; padding: 8px 6px; }
 .thcfg { min-height: 48px; }
 .tcover { position: absolute; inset: 0; z-index: 30; background: var(--bg); display: flex; flex-direction: column; }
 .tcbody { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px 16px 12px; }
@@ -1127,7 +1127,7 @@ a.dcard { color: var(--text); }
 .tcpal { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
 .tcpal button { height: 44px; padding: 0; background: none; border: none; display: flex; align-items: center; justify-content: center; }
 .tcpal button span { width: 26px; height: 26px; box-sizing: border-box; border-radius: 13px; border: 2px solid var(--bg); }
-.tcadd { flex: none; height: 48px; padding: 0 16px; border-radius: 12px; border: none; background: #5BD0E8; color: #06222A; font-size: 15px; font-weight: 600; font-family: inherit; }
+.tcadd { flex: none; height: 48px; padding: 0 16px; border-radius: 12px; border: none; background: #6FB1FF; color: #07182C; font-size: 15px; font-weight: 600; font-family: inherit; }
 .tcfield { min-height: 48px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--line-2); border-radius: 12px; color: var(--text); text-align: left; font-family: inherit; }
 .tcsync { min-height: 56px; background: var(--bg); }
 .tcsync .sw.on { background: var(--polar); }
@@ -1140,7 +1140,7 @@ a.dcard { color: var(--text); }
 .tqitem { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
 .tqeb { font-size: 11px; letter-spacing: .1em; color: var(--dim); font-weight: 500; }
 .tqcand { min-height: 48px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text); font-family: inherit; text-align: left; }
-.tqcand.same, .tqses.same { border-color: #2B5A3C; background: #10241A; }
+.tqcand.same, .tqses.same { border-color: #2C6A48; background: #10241A; }
 .tqsame { flex: none; font-size: 11px; font-weight: 600; color: var(--ok); }
 .tqskip { align-self: flex-start; height: 36px; padding: 0 12px; border-radius: 10px; background: transparent; border: 1px solid var(--line-2); color: var(--muted); font-size: 13px; font-family: inherit; }
 .tqunl { height: 44px; border-radius: 12px; background: transparent; border: 1px solid var(--polar-line); color: var(--polar); font-size: 14px; font-weight: 600; font-family: inherit; }
@@ -1162,20 +1162,20 @@ a.dcard { color: var(--text); }
 .tcalc.empty { visibility: hidden; }
 .tcalc .n { font-size: 15px; font-weight: 500; line-height: 1; }
 .tcalc.has { background: var(--surface-2, #1A2330); }
-.tcalc.today { border-color: #5BD0E8; }
+.tcalc.today { border-color: #6FB1FF; }
 .tcalc.today .n, .tcalc.on .n { font-weight: 700; }
-.tcalc.on { background: #B9A2FF; border-color: #B9A2FF; color: #1A1230; }
+.tcalc.on { background: #B198FF; border-color: #B198FF; color: #1B0F3D; }
 .tcalc .dots { height: 6px; display: flex; gap: 3px; align-items: center; }
-.tcalc .dots span { width: 6px; height: 6px; border-radius: 3px; background: #B9A2FF; }
+.tcalc .dots span { width: 6px; height: 6px; border-radius: 3px; background: #B198FF; }
 .tcalc .dots span.p { background: #FF8A9A; }
-.tcalc.on .dots span { background: #1A1230; }
+.tcalc.on .dots span { background: #1B0F3D; }
 .tcalleg { display: flex; align-items: center; gap: 14px; padding: 4px 8px 0 8px; font-size: 11px; color: var(--muted); }
 .tcalleg span { display: inline-flex; align-items: center; gap: 5px; }
-.tcalleg i { width: 6px; height: 6px; border-radius: 3px; background: #B9A2FF; }
+.tcalleg i { width: 6px; height: 6px; border-radius: 3px; background: #B198FF; }
 .tcalleg i.p { background: #FF8A9A; }
 .tcallist { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .tcalt { font-family: var(--display); font-size: 17px; font-weight: 600; }
-.tcalall { flex: none; height: 44px; padding: 0 14px; border-radius: 12px; background: transparent; border: 1px solid #4A3F7A; color: #B9A2FF; font-size: 14px; font-weight: 600; font-family: inherit; }
+.tcalall { flex: none; height: 44px; padding: 0 14px; border-radius: 12px; background: transparent; border: 1px solid #54458F; color: #B198FF; font-size: 14px; font-weight: 600; font-family: inherit; }
 .tcalhead .dparr { background: none; border: none; width: 44px; height: 44px; color: var(--text); }
 
 /* ---------- v41 (makieta v199): kolejność podzadań w formularzu zadania ---------- */
@@ -1188,7 +1188,7 @@ a.dcard { color: var(--text); }
 .bcamv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .bcamshade { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; padding: 76px 0 132px; box-sizing: border-box; }
 .bcamframe { position: relative; width: 72%; height: 100%; max-height: 640px; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0,0,0,.5); }
-.bcamframe i { position: absolute; width: 34px; height: 34px; border: 4px solid #5BD0E8; }
+.bcamframe i { position: absolute; width: 34px; height: 34px; border: 4px solid #6FB1FF; }
 .bcamframe .tl { top: -2px; left: -2px; border-right: none; border-bottom: none; border-radius: 14px 0 0 0; }
 .bcamframe .tr { top: -2px; right: -2px; border-left: none; border-bottom: none; border-radius: 0 14px 0 0; }
 .bcamframe .bl { bottom: -2px; left: -2px; border-right: none; border-top: none; border-radius: 0 0 0 14px; }
@@ -1196,7 +1196,7 @@ a.dcard { color: var(--text); }
 .bcamtop { position: relative; display: flex; align-items: center; gap: 8px; padding: calc(12px + env(safe-area-inset-top)) 12px 8px; }
 .bcamhint { flex: 1; min-width: 0; text-align: center; font-size: 13px; line-height: 1.35; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
 .bcambtn { flex: none; width: 48px; height: 48px; border-radius: 24px; border: none; background: rgba(0,0,0,.45); color: #fff; display: flex; align-items: center; justify-content: center; }
-.bcambtn.on { background: #F2B94B; color: #1A1206; }
+.bcambtn.on { background: #FFC93E; color: #2B1F00; }
 .bcambot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-around; padding: 20px 16px calc(28px + env(safe-area-inset-bottom)); }
 .bcamside { width: 72px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; color: #fff; font-size: 12px; font-family: inherit; }
 .bcamshot { width: 76px; height: 76px; border-radius: 38px; border: 4px solid #fff; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; }
@@ -1229,7 +1229,7 @@ a.dcard { color: var(--text); }
 .tdhead .eyebrow { flex: none; }
 .tdcount { flex: 1; text-align: right; font-size: 12px; color: var(--muted); }
 .tdrow { min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 6px 0; background: none; border: none; border-top: 1px solid var(--line); color: var(--text); font-family: inherit; text-align: left; width: 100%; }
-.tddot { flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 12px; border: 2px solid var(--line-2); display: flex; align-items: center; justify-content: center; color: #06222A; }
+.tddot { flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 12px; border: 2px solid var(--line-2); display: flex; align-items: center; justify-content: center; color: #07182C; }
 .tdrow.done .tddot { background: var(--ok); border-color: #2F7A4D; }
 .tdtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .tdtxt .t { font-size: 14px; line-height: 1.3; }
@@ -1304,10 +1304,10 @@ a.dcard { color: var(--text); }
 .sxpcat.on { border-color: #FF9C8A; background: #2A1518; }
 .thsw.bdaddw .sw.on { background: var(--accent); }
 /* v45 – Lista zakupów: „Dodaj wydatek” (makieta v208 – DietShopping) */
-.shopxpbtn { height: 48px; border-radius: 12px; border: 1px solid var(--accent-line, #2A6F80); background: #10303A; color: var(--accent); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; font-family: inherit; }
+.shopxpbtn { height: 48px; border-radius: 12px; border: 1px solid var(--accent-line, #3A6AA6); background: #16253A; color: var(--accent); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; font-family: inherit; }
 .shopxpmsg { font-size: 13px; line-height: 1.4; color: var(--ok); }
 .shxpf { display: flex; flex-direction: column; gap: 6px; }
-.sxpcat.cy.on { border-color: var(--accent); background: #10303A; }
+.sxpcat.cy.on { border-color: var(--accent); background: #16253A; }
 /* v45 – Wyliczenie: rozliczenie natychmiastowe (makieta v208–v209 – SettleCalc) */
 .shxpf .finput { width: 100%; box-sizing: border-box; height: 48px; padding: 0 12px; background: var(--bg); border: 1px solid var(--line-2); border-radius: 12px; color: var(--text); font-size: 16px; font-family: inherit; flex: none; }
 /* v46 – termin zwrotu i „Uregulować wpis?” z planu dnia (makieta v211–v214) */
@@ -1351,11 +1351,11 @@ a.dcard { color: var(--text); }
 .tplline { display: flex; gap: 8px; font-size: 13px; }
 .tplline span:first-child { flex: 1; min-width: 0; }
 .tplline .d { flex: none; color: var(--muted); }
-.tpluse, .tplcopy { min-height: 48px; border-radius: 12px; background: var(--violet-bg); border: 1px solid #4A3F7A; color: #D9CCFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; padding: 0 12px; text-align: center; }
+.tpluse, .tplcopy { min-height: 48px; border-radius: 12px; background: var(--violet-bg); border: 1px solid #54458F; color: #D9CCFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; padding: 0 12px; text-align: center; }
 .tplcopy { flex: none; border-radius: 14px; }
-.tpluse2 { flex: 1; min-width: 0; height: 52px; border-radius: 14px; background: var(--surface-2); border: 1px solid #4A3F7A; color: #D9CCFF; font-size: 14px; font-weight: 600; line-height: 1.15; padding: 0 8px; }
+.tpluse2 { flex: 1; min-width: 0; height: 52px; border-radius: 14px; background: var(--surface-2); border: 1px solid #54458F; color: #D9CCFF; font-size: 14px; font-weight: 600; line-height: 1.15; padding: 0 8px; }
 .tpluse2.off { border-color: var(--line-2); color: var(--muted); }
-.tplnote { flex-direction: row; align-items: flex-start; gap: 10px; border-color: #4A3F7A; font-size: 13px; line-height: 1.4; color: var(--text-2); }
+.tplnote { flex-direction: row; align-items: flex-start; gap: 10px; border-color: #54458F; font-size: 13px; line-height: 1.4; color: var(--text-2); }
 .tplnote svg { flex: none; color: var(--violet); margin-top: 1px; }
 .tdupwrap { z-index: 30; }
 .tdup { border-color: var(--gold); }
@@ -1364,13 +1364,13 @@ a.dcard { color: var(--text); }
 .tdupyes { height: 48px; border-radius: 12px; border: none; background: var(--violet); color: var(--violet-ink); font-size: 15px; font-weight: 600; }
 
 /* ---------- v49 (makieta v229–v231): Zaplanuj trening, ostatnie wyniki ---------- */
-.tplsched { min-height: 48px; border-radius: 12px; background: #10303A; border: 1px solid #1F5A6B; color: var(--accent, #5BD0E8); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; padding: 0 12px; }
-.tplmsg { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border-radius: 14px; background: #10303A; border: 1px solid #1F5A6B; padding: 10px 12px; font-size: 13px; line-height: 1.4; color: var(--text-2); }
-.tplmsg button { background: none; border: none; padding: 6px 0; min-height: 32px; color: var(--accent, #5BD0E8); font-weight: 600; font-size: 13px; }
+.tplsched { min-height: 48px; border-radius: 12px; background: #16253A; border: 1px solid #3A6AA6; color: var(--accent, #6FB1FF); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; padding: 0 12px; }
+.tplmsg { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border-radius: 14px; background: #16253A; border: 1px solid #3A6AA6; padding: 10px 12px; font-size: 13px; line-height: 1.4; color: var(--text-2); }
+.tplmsg button { background: none; border: none; padding: 6px 0; min-height: 32px; color: var(--accent, #6FB1FF); font-weight: 600; font-size: 13px; }
 .dphead { display: flex; flex-direction: column; gap: 8px; padding: 0; }
 .dpht { font-family: var(--display); font-size: 17px; font-weight: 600; }
 .dphs { font-size: 13px; color: var(--muted); word-break: break-word; }
-.tlast { display: flex; flex-direction: column; gap: 3px; border-radius: 12px; background: var(--bg); border: 1px solid #4A3F7A; padding: 8px 12px; font-size: 13px; }
+.tlast { display: flex; flex-direction: column; gap: 3px; border-radius: 12px; background: var(--bg); border: 1px solid #54458F; padding: 8px 12px; font-size: 13px; }
 .tlast .h { color: var(--violet); font-weight: 600; letter-spacing: 0; font-size: 12px; }
 .tlast[hidden] { display: none; }
 
@@ -1387,17 +1387,17 @@ a.dcard { color: var(--text); }
 /* 9 (makieta v232–v233): etykieta źródła wpisu w planie dnia */
 .srcrow { display: flex; padding: 2px 0 1px; }
 .srcpill { flex: none; display: inline-block; font-size: 11px; font-weight: 600; line-height: 1; padding: 3px 7px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
-.srcpill.tp { color: #B9A2FF; }
-.srcpill.st { color: #7BE0A0; }
+.srcpill.tp { color: #B198FF; }
+.srcpill.st { color: #52DB95; }
 .tirow .srcpill { margin-left: 2px; }
 /* 5. Plan posiłków – osobna karta każdego posiłku (jak w makiecie) */
 .dcard.pslotcard { padding: 12px 8px 12px 14px; }
 .pslotcard .pslot { border: none; padding: 0; }
 .ptotal { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 0; font-size: 13px; color: var(--muted); }
 /* 8. Rozliczenie grupowe – jak w makiecie: przerywana „Dodaj płatność”, ołówek w ramce, zielony podział */
-.fsecbtn.spadd { height: 48px; border-radius: 12px; border: 1px dashed #2B5A3C; background: transparent; color: var(--ok); }
+.fsecbtn.spadd { height: 48px; border-radius: 12px; border: 1px dashed #2C6A48; background: transparent; color: var(--ok); }
 .iconbtn.spedit { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line-2); color: var(--ok); }
-.tcalleg i.t { width: 10px; height: 10px; border-radius: 3px; background: none; border: 1.5px solid var(--accent, #5BD0E8); box-sizing: border-box; }
+.tcalleg i.t { width: 10px; height: 10px; border-radius: 3px; background: none; border: 1.5px solid var(--accent, #6FB1FF); box-sizing: border-box; }
 /* 9. Przyciski w ramce jak w makiecie (Planer wydatków – okres, Inwestycje – rok, Cele – ołówek) */
 .iconbtn.boxed { border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line-2); }
 .iconbtn.boxed:disabled { opacity: .4; }
@@ -1409,13 +1409,13 @@ a.dcard { color: var(--text); }
 .tstats.teq .v { font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 5. Najwyższy wynik ćwiczenia */
 .tlast .sep { height: 1px; background: var(--line-2); margin: 5px 0 3px; }
-.tlast .h.best { color: #7BE0A0; }
+.tlast .h.best { color: #52DB95; }
 /* 7. Lupa i koło zębate – odstęp 4 px na wszystkich ekranach (makieta v236) */
 /* 7. Ekran główny: górny margines 24 px jak w makiecie – lupa i zębatka 16 px od góry, jak w nagłówkach pozostałych ekranów */
 /* ===== v52 – wyrównanie z makietą ===== */
 .topbar h1.fit { font-size: 18px; flex: 1; }
-.seg.tint.tv > .on { background: #221C3A; color: #D9CCFF; }
-.seg.tint.gold > .on { background: #2A2415; color: #F2D9A0; }
+.seg.tint.tv > .on { background: #241E3B; color: #D9CCFF; }
+.seg.tint.gold > .on { background: #2C2512; color: #F2D9A0; }
 .seg.small.tint > * { height: 40px; font-size: 14px; }
 .seg.small.tint.big > * { height: 44px; }
 .seg.tv.tint:not(.tmseg) > * { height: 44px; }
@@ -1453,7 +1453,7 @@ a.dcard { color: var(--text); }
 .module.habit { border-color: var(--lime-line); }
 .navbar.lime .nb.on { color: var(--lime); }
 .hscroll { padding-top: 12px; }
-.hmsg { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #14281D; border: 1px solid #2B5A3C; color: #BDF0CE; font-size: 14px; font-weight: 600; }
+.hmsg { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #14291F; border: 1px solid #2C6A48; color: #BDF0CE; font-size: 14px; font-weight: 600; }
 .hdays { flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .hday { min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-family: inherit; }
 .hday.on { background: #273547; border-color: var(--lime); color: var(--text); }
@@ -1509,14 +1509,14 @@ a.dcard { color: var(--text); }
 
 /* ---------- v53: Powiadomienia (makieta Notifications) ---------- */
 .ntset { flex: none; min-height: 72px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; color: var(--text); }
-.ntset .ico { flex: none; width: 44px; height: 44px; border-radius: 12px; background: #10303A; color: var(--accent); display: flex; align-items: center; justify-content: center; }
+.ntset .ico { flex: none; width: 44px; height: 44px; border-radius: 12px; background: #16253A; color: var(--accent); display: flex; align-items: center; justify-content: center; }
 .ntlist { gap: 14px; padding-top: 12px; }
 .ntinfo { flex: none; display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.45; }
 .ntstate { gap: 8px; }
 .ntstate .tx { font-size: 14px; line-height: 1.45; color: var(--text-2); }
 .ntstate.warn { border-color: var(--gold-line); }
 .ntstate.warn .tx { color: var(--gold-text); }
-.ntgo { height: 48px; border-radius: 12px; border: none; background: var(--accent); color: #06222A; font-size: 15px; font-weight: 600; font-family: inherit; }
+.ntgo { height: 48px; border-radius: 12px; border: none; background: var(--accent); color: #07182C; font-size: 15px; font-weight: 600; font-family: inherit; }
 .ntgo[disabled] { background: #273547; color: #8896A8; }
 .ntoff { height: 44px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line-2); color: var(--text-2); font-size: 14px; font-weight: 500; font-family: inherit; }
 .ntcard { flex: none; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; display: flex; flex-direction: column; overflow: hidden; }
@@ -1530,7 +1530,7 @@ a.dcard { color: var(--text); }
 .ntsw .tr > span { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 11px; background: var(--muted); }
 .ntsw .st { flex: none; font-size: 12px; font-weight: 600; width: 28px; color: var(--muted); }
 .ntsw.on .tr { background: var(--accent); border-color: var(--accent); }
-.ntsw.on .tr > span { left: 22px; background: #06222A; }
+.ntsw.on .tr > span { left: 22px; background: #07182C; }
 .ntsw.on .st { color: var(--accent); }
 .ntsw.lime.on .tr { background: var(--lime); border-color: var(--lime); }
 .ntsw.lime.on .tr > span { background: var(--lime-ink); }
@@ -1556,20 +1556,20 @@ a.dcard { color: var(--text); }
 @media (max-height: 720px) { .mscroll > .month-panel { flex: none; min-height: auto; overflow: visible; } }
 
 /* ---------- v54: kolory modułów w Planie dnia (makieta v273, pkt 12) ---------- */
-.mod-train { --mc: #B9A2FF; --mfg: #1A1230; }
-.mod-habit { --mc: #C8E26B; --mfg: #1A2208; }
-.mod-settle { --mc: #7BE0A0; --mfg: #06241A; }
-.mod-fin { --mc: #F2B94B; --mfg: #2A1F06; }
-.mod-diet { --mc: #FF8F73; --mfg: #2A0F08; }
+.mod-train { --mc: #B198FF; --mfg: #1B0F3D; }
+.mod-habit { --mc: #D3EC55; --mfg: #1C2403; }
+.mod-settle { --mc: #52DB95; --mfg: #03261A; }
+.mod-fin { --mc: #FFC93E; --mfg: #2B1F00; }
+.mod-diet { --mc: #FF8566; --mfg: #33120A; }
 .row-wrap.mod > .row { border-left: 4px solid var(--mc); padding-left: 11px; }
 .row-wrap.mod .check .box { border-color: var(--mc); }
 .row-wrap.mod .row.done .check .box, .row-wrap.mod .check .box.on { background: var(--mc); border-color: var(--mc); color: var(--mfg); }
 .hab-wrap .subchk[aria-pressed="true"] .box { background: var(--mc); border-color: var(--mc); color: var(--mfg); }
-.srcpill.m-train { color: #B9A2FF; }
-.srcpill.m-habit { color: #C8E26B; }
-.srcpill.m-settle { color: #7BE0A0; }
-.srcpill.m-fin { color: #F2B94B; }
-.srcpill.m-diet { color: #FF8F73; }
+.srcpill.m-train { color: #B198FF; }
+.srcpill.m-habit { color: #D3EC55; }
+.srcpill.m-settle { color: #52DB95; }
+.srcpill.m-fin { color: #FFC93E; }
+.srcpill.m-diet { color: #FF8566; }
 .witem .srcrow, .mitem .srcrow { display: flex; margin: 2px 0; }
 
 /* ---------- v54: Postępy nawyków jak statystyki aktywności (makieta v273, pkt 13) ---------- */
@@ -1594,7 +1594,7 @@ a.dcard { color: var(--text); }
 .hdots .g { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
 
 /* ---------- v55 (R15, makieta DietProducts / DietJournal): Produkty, wpisy z produktu, Open Food Facts, skaner ---------- */
-.primary.pcoral { background: var(--coral); color: #2A0F08; }
+.primary.pcoral { background: var(--coral); color: #33120A; }
 .primary.pcoral.dim { background: var(--line); color: var(--dim); }
 .btn2.pscanbig { flex: 1; height: 52px; min-height: 52px; border-radius: 14px; color: var(--coral); font-weight: 600; }
 .dcard.prow { flex-direction: row; align-items: center; gap: 4px; padding: 12px 6px 12px 14px; }
@@ -1602,7 +1602,7 @@ a.dcard { color: var(--text); }
 .pmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .psrc { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
 .psrc.off { background: var(--accent-bg); color: var(--accent); }
-.psrc.own { background: #2A2415; color: var(--gold-text); }
+.psrc.own { background: #2C2512; color: var(--gold-text); }
 .dcard.pempty { padding: 20px 16px; text-align: center; font-size: 13px; color: var(--muted); line-height: 1.45; }
 .plinkrow { flex: none; min-height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line-2); color: var(--text); font-size: 14px; }
 .poffrow { display: flex; align-items: center; gap: 8px; min-height: 56px; padding-top: 8px; border-top: 1px solid var(--line); }
@@ -1614,7 +1614,7 @@ a.dcard { color: var(--text); }
 .pfld { flex: none; display: flex; flex-direction: column; gap: 6px; }
 .plab { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; }
 .perr { font-size: 12px; color: var(--danger); }
-.pedited { font-size: 12px; line-height: 1.4; padding: 10px 12px; border-radius: 12px; background: #2A2415; color: var(--gold-text); }
+.pedited { font-size: 12px; line-height: 1.4; padding: 10px 12px; border-radius: 12px; background: #2C2512; color: var(--gold-text); }
 .pwarn { font-size: 13px; line-height: 1.45; padding: 12px 14px; border-radius: 12px; background: var(--bad-bg); border: 1px solid var(--bad-line); color: #FFB4A8; }
 .pscanbtn { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--coral); }
 .seg.punit { flex: none; }
@@ -1624,15 +1624,15 @@ a.dcard { color: var(--text); }
 .pscframe { width: 78%; height: 90px; border-radius: 12px; border: 2px solid var(--coral); display: flex; align-items: center; justify-content: center; }
 .pscframe svg { width: 140px; height: 56px; }
 .pschint { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 12px; color: var(--muted); }
-.pscgo { height: 48px; flex: none; padding: 0 16px; border-radius: 12px; border: none; background: var(--coral); color: #2A0F08; font-size: 15px; font-weight: 600; font-family: inherit; }
+.pscgo { height: 48px; flex: none; padding: 0 16px; border-radius: 12px; border: none; background: var(--coral); color: #33120A; font-size: 15px; font-weight: 600; font-family: inherit; }
 .pscgo.off { background: var(--line); color: var(--dim); }
 .dcard.pscres { gap: 10px; }
 .jentry.jprod { gap: 4px; }
 .pkc { padding: 2px 8px; border-radius: 999px; background: var(--coral-bg); color: var(--coral); font-weight: 600; }
 .btn2.pjadd { margin-top: 8px; color: var(--coral); font-size: 14px; font-weight: 600; }
 .pshitem, .pshoff { flex: none; min-height: 60px; padding: 8px 14px; display: flex; align-items: center; gap: 10px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--text); font-family: inherit; }
-.pshoff { background: #0F1D24; border-color: #2A6F80; }
-.pneedpc { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 14px; background: #2A2415; border: 1px solid var(--gold-line); }
+.pshoff { background: #0F1D24; border-color: #3A6AA6; }
+.pneedpc { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 14px; background: #2C2512; border: 1px solid var(--gold-line); }
 .dcard.pres { gap: 4px; }
 .dcard.pres.ok { border-color: #4A3A35; }
 .dcard.pres .v { font-family: var(--display); font-size: 26px; font-weight: 600; color: var(--dim); }
@@ -1657,22 +1657,22 @@ a.dcard { color: var(--text); }
    Tokeny: karty #141C27, linie #273547 / #35465B, tło drugie #1A2330, tekst przygaszony #8896A8 (lepszy kontrast),
    promień kart 20 px, nagłówki sekcji 12 px / 0,1em, kafle modułów z gradientem w kolorze modułu i cieniem. */
 .home .module { box-shadow: 0 6px 18px rgba(0,0,0,.28); }
-.modules.grid2 .module.active { background: linear-gradient(155deg, #10303A99 0%, var(--surface) 65%); }
-.modules.grid2 .module.fin { background: linear-gradient(155deg, #2A241599 0%, var(--surface) 65%); }
-.modules.grid2 .module.diet { background: linear-gradient(155deg, #2E1B1699 0%, var(--surface) 65%); }
-.modules.grid2 .module.train { background: linear-gradient(155deg, #221C3A99 0%, var(--surface) 65%); }
-.modules.grid2 .module.settle { background: linear-gradient(155deg, #14281D99 0%, var(--surface) 65%); }
-.modules.grid2 .module.habit { background: linear-gradient(155deg, #222A1499 0%, var(--surface) 65%); }
-.modules.grid2 .module.goal { background: linear-gradient(155deg, #0F2E2B99 0%, var(--surface) 65%); border-color: var(--teal-line); }
+.modules.grid2 .module.active { background: linear-gradient(155deg, #16253A99 0%, var(--surface) 65%); }
+.modules.grid2 .module.fin { background: linear-gradient(155deg, #2C251299 0%, var(--surface) 65%); }
+.modules.grid2 .module.diet { background: linear-gradient(155deg, #2F1C1799 0%, var(--surface) 65%); }
+.modules.grid2 .module.train { background: linear-gradient(155deg, #241E3B99 0%, var(--surface) 65%); }
+.modules.grid2 .module.settle { background: linear-gradient(155deg, #14291F99 0%, var(--surface) 65%); }
+.modules.grid2 .module.habit { background: linear-gradient(155deg, #232B1299 0%, var(--surface) 65%); }
+.modules.grid2 .module.goal { background: linear-gradient(155deg, #0F2D2A99 0%, var(--surface) 65%); border-color: var(--teal-line); }
 .modules.grid2 .module.wide { grid-column: 1 / -1; }
 
 /* ---------- v56: moduł Cele (R16, makieta GoalsHome / GoalDetail / GoalEdit / GoalProgress) ---------- */
 .navbar.teal .nb.on { color: var(--teal); }
-.mod-goal { --mc: #38D6C0; --mfg: #062320; }
-.srcpill.m-goal { color: #38D6C0; }
+.mod-goal { --mc: #2FD8C2; --mfg: #032622; }
+.srcpill.m-goal { color: #2FD8C2; }
 .glist, .gform { gap: 12px; }
-.gmsg { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #14281D; border: 1px solid #2B5A3C; color: #BDF0CE; font-size: 14px; font-weight: 600; }
-.gmsg.warn { background: #2A2415; border-color: #5A4A1F; color: #F2D9A0; }
+.gmsg { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #14291F; border: 1px solid #2C6A48; color: #BDF0CE; font-size: 14px; font-weight: 600; }
+.gmsg.warn { background: #2C2512; border-color: #5A4A1F; color: #F2D9A0; }
 .gundo { flex: none; height: 44px; margin: -12px -8px -12px 0; padding: 0 8px; background: none; border: none; color: var(--accent); font-size: 12px; font-weight: 500; }
 .gseg { flex: none; display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px; gap: 4px; }
 .gseg > button { flex: 1; min-width: 0; min-height: 44px; border-radius: 10px; border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; font-family: inherit; padding: 0 4px; }
@@ -1701,10 +1701,10 @@ a.dcard { color: var(--text); }
 .gadd.full { background: var(--surface-2); border: 1px solid var(--line-2); color: var(--muted); }
 .ghead { flex: none; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid transparent; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .gwhy { padding: 10px 12px; border-radius: 12px; background: var(--card-2); display: flex; flex-direction: column; gap: 3px; font-size: 14px; line-height: 1.45; }
-.gask { flex: none; padding: 14px; border-radius: 16px; background: #14281D; border: 1px solid #2B5A3C; display: flex; flex-direction: column; gap: 10px; color: #BDF0CE; font-size: 15px; font-weight: 600; }
-.gfin { flex: 1; min-height: 48px; border: none; border-radius: 12px; background: #7BE0A0; color: #06241A; font-size: 15px; font-weight: 600; font-family: inherit; }
+.gask { flex: none; padding: 14px; border-radius: 16px; background: #14291F; border: 1px solid #2C6A48; display: flex; flex-direction: column; gap: 10px; color: #BDF0CE; font-size: 15px; font-weight: 600; }
+.gfin { flex: 1; min-height: 48px; border: none; border-radius: 12px; background: #52DB95; color: #03261A; font-size: 15px; font-weight: 600; font-family: inherit; }
 .gms { flex: none; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; display: flex; flex-direction: column; overflow: hidden; }
-.gms.done { border-color: #2B5A3C; }
+.gms.done { border-color: #2C6A48; }
 .gmsrow { display: flex; align-items: center; }
 .gmschk { flex: 1; min-width: 0; min-height: 68px; display: flex; align-items: center; gap: 12px; padding: 8px 6px 8px 14px; background: none; border: none; text-align: left; color: var(--text); font-family: inherit; }
 .gbox { flex: none; width: 26px; height: 26px; box-sizing: border-box; border-radius: 8px; border: 2px solid; display: flex; align-items: center; justify-content: center; }
@@ -1719,7 +1719,7 @@ a.dcard { color: var(--text); }
 .gms.lifting { position: relative; z-index: 5; border-color: var(--teal-line); box-shadow: 0 8px 24px rgba(0,0,0,0.55); }
 .gdlg h2 { margin: 0; font-family: var(--display); font-size: 20px; font-weight: 600; }
 .gdlg .gtxt { font-size: 14px; line-height: 1.45; color: var(--text-2); }
-.gdlg .gnote2 { font-size: 13px; line-height: 1.45; color: #F2D9A0; background: #2A2415; border: 1px solid #5A4A1F; border-radius: 12px; padding: 10px 12px; }
+.gdlg .gnote2 { font-size: 13px; line-height: 1.45; color: #F2D9A0; background: #2C2512; border: 1px solid #5A4A1F; border-radius: 12px; padding: 10px 12px; }
 .gdlg .gbtns { display: flex; gap: 10px; }
 .gdlg .gbtns > button { height: 48px; white-space: nowrap; }
 .gdlg .gbtns > button:first-child { flex: none; }
@@ -1734,7 +1734,7 @@ a.dcard { color: var(--text); }
 .thsw.gsync { min-height: 64px; padding: 8px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
 .gsync .sw.on, .gform .sw.on { background: var(--teal); }
 .gbtn { flex: 1; min-height: 48px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line-2); color: var(--text-2); font-size: 14px; font-weight: 600; font-family: inherit; display: flex; align-items: center; justify-content: center; }
-.gbtn.ok { border-color: #2B5A3C; color: #7BE0A0; }
+.gbtn.ok { border-color: #2C6A48; color: #52DB95; }
 .gbtn.main { background: var(--teal); border: none; color: var(--teal-ink); }
 .gbtn.edit { flex: none; background: var(--surface); border-color: var(--line); font-weight: 500; }
 .gsheet { gap: 16px; }
@@ -1778,11 +1778,11 @@ a.dcard { color: var(--text); }
 .pfpanel { padding: 8px; background: #1A2330; border: 1px solid #35465B; border-radius: 12px; }
 .pflist { display: flex; flex-direction: column; max-height: 224px; overflow-y: auto; }
 .pfopt { width: 100%; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 10px; background: transparent; border: none; border-radius: 8px; color: var(--text); font-size: 15px; font-family: inherit; text-align: left; }
-.pfopt.on { background: #10303A; color: #5BD0E8; }
+.pfopt.on { background: #16253A; color: #6FB1FF; }
 .pfopt svg { flex: none; }
 .pfnote { font-size: 13px; line-height: 1.4; color: var(--muted); }
 .pfnote.warn { color: #F2D9A0; }
-.pfconf { min-height: 48px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; gap: 10px; background: #2A2415; border: 1px solid #5A4A1F; border-radius: 12px; color: #F2D9A0; font-size: 14px; line-height: 1.35; text-align: left; font-family: inherit; cursor: pointer; width: 100%; }
+.pfconf { min-height: 48px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; gap: 10px; background: #2C2512; border: 1px solid #5A4A1F; border-radius: 12px; color: #F2D9A0; font-size: 14px; line-height: 1.35; text-align: left; font-family: inherit; cursor: pointer; width: 100%; }
 .pfbox { flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 7px; border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; }
 .pfbox svg { opacity: 0; }
 .pfbox.on { background: var(--gold); }
@@ -1850,7 +1850,7 @@ a.dcard { color: var(--text); }
 .sccat { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--text); text-align: left; font-family: inherit; cursor: pointer; }
 .sccat.on { border-color: var(--accent-line); }
 .sccat[aria-disabled="true"] { opacity: .45; }
-.sccheck { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--check); display: flex; align-items: center; justify-content: center; color: var(--accent-ink, #062320); }
+.sccheck { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--check); display: flex; align-items: center; justify-content: center; color: var(--accent-ink, #032622); }
 .sccat.on .sccheck { background: var(--accent); border-color: var(--accent); color: #06202A; }
 .sccard { text-decoration: none; color: var(--text); }
 .scmsg { display: flex; align-items: center; gap: 10px; }
@@ -1914,14 +1914,14 @@ a.dcard { color: var(--text); }
 .tmusrow .src { margin-left: auto; font-size: 11px; color: var(--dim); }
 .tmusneed { display: flex; align-items: center; gap: 8px; border-radius: 12px; background: var(--bg); border: 1px dashed #6A2F36; padding: 4px 4px 4px 12px; }
 .tmusneed span { flex: 1; min-width: 0; font-size: 12px; line-height: 1.35; color: #FF9C8A; }
-.tmusneed button { flex: none; min-height: 44px; padding: 0 12px; border-radius: 10px; background: #221C3A; border: 1px solid #4A3F7A; color: #D9CCFF; font-size: 13px; font-weight: 600; }
+.tmusneed button { flex: none; min-height: 44px; padding: 0 12px; border-radius: 10px; background: #241E3B; border: 1px solid #54458F; color: #D9CCFF; font-size: 13px; font-weight: 600; }
 .tmuscard { gap: 10px; }
 .tmusnote { font-size: 12px; line-height: 1.4; color: var(--dim); }
 .tmfchips { display: flex; flex-wrap: wrap; gap: 0 4px; }
 .tmfchip { min-height: 44px; display: inline-flex; align-items: center; background: none; border: none; padding: 0 2px; }
 .tmfchip .mchip { height: 28px; padding: 0 12px; border-radius: 14px; font-size: 13px; }
 .tmfchip.on .mchip { box-shadow: 0 0 0 2px var(--text); }
-.tmfclear { min-height: 44px; border-radius: 12px; background: #221C3A; border: 1px solid #4A3F7A; color: #D9CCFF; font-size: 14px; font-weight: 600; }
+.tmfclear { min-height: 44px; border-radius: 12px; background: #241E3B; border: 1px solid #54458F; color: #D9CCFF; font-size: 14px; font-weight: 600; }
 .thmus { display: flex; align-items: flex-start; gap: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
 .thmus > .mchips { flex: 1; min-width: 0; }
 .thsil { flex: none; width: 112px; }
@@ -1952,16 +1952,16 @@ a.dcard { color: var(--text); }
 .tmweek .w { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600; }
 .tmweek .s { font-size: 12px; color: var(--muted); }
 .tmempty { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: var(--bg); border: 1px dashed var(--line-2); font-size: 14px; line-height: 1.45; color: var(--muted); }
-.tmempty button { min-height: 44px; border-radius: 12px; background: #221C3A; border: 1px solid #4A3F7A; color: #D9CCFF; font-size: 14px; font-weight: 600; }
+.tmempty button { min-height: 44px; border-radius: 12px; background: #241E3B; border: 1px solid #54458F; color: #D9CCFF; font-size: 14px; font-weight: 600; }
 .tmrows { display: flex; flex-direction: column; }
 .tmrow { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px; margin: 0 -8px; width: calc(100% + 16px); border: none; border-top: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--text); text-align: left; }
-.tmrow.on { background: #221C3A; }
+.tmrow.on { background: #241E3B; }
 .tmrow .t { display: flex; align-items: center; gap: 8px; }
 .tmrow .dot { flex: none; width: 10px; height: 10px; border-radius: 5px; }
 .tmrow .nm { flex: 1; min-width: 0; font-size: 14px; }
 .tmrow .v { flex: none; font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 600; }
 .tmrow .d { flex: none; width: 52px; text-align: right; font-size: 12px; font-weight: 600; color: var(--muted); }
-.tmrow .d.g { color: #7BE0A0; } .tmrow .d.b { color: #FF9C8A; } .tmrow .d.n { color: var(--dim); }
+.tmrow .d.g { color: #52DB95; } .tmrow .d.b { color: #FF9C8A; } .tmrow .d.n { color: var(--dim); }
 .tmrow .bar { display: block; height: 6px; border-radius: 3px; background: var(--bg); }
 .tmrow .bar > span { display: block; height: 6px; border-radius: 3px; }
 .tmdet { gap: 10px; }
@@ -1986,11 +1986,11 @@ a.dcard { color: var(--text); }
 .xcintro { font-size: 13px; line-height: 1.45; color: var(--muted); }
 .xcsearch { flex: none; display: flex; align-items: center; gap: 8px; height: 48px; box-sizing: border-box; padding: 0 12px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 14px; color: var(--muted); }
 .xcsearch input { flex: 1; min-width: 0; height: 44px; background: none; border: none; color: var(--text); font-size: 15px; font-family: inherit; outline: none; }
-.xcadd { flex: none; height: 48px; border-radius: 14px; background: var(--surface-2); border: 1px dashed #4A3F7A; color: #B9A2FF; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 600; }
+.xcadd { flex: none; height: 48px; border-radius: 14px; background: var(--surface-2); border: 1px dashed #54458F; color: #B198FF; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 600; }
 .xccount { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 28px; font-size: 13px; color: var(--muted); font-weight: 500; }
 .xcundo { flex: none; height: 44px; margin: -8px 0; padding: 0; background: none; border: none; display: flex; align-items: center; }
-.xcundo > span { height: 28px; box-sizing: border-box; padding: 0 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line-2); color: #B9A2FF; font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 5px; }
-.xcmsg { font-size: 13px; color: #7BE0A0; }
+.xcundo > span { height: 28px; box-sizing: border-box; padding: 0 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line-2); color: #B198FF; font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 5px; }
+.xcmsg { font-size: 13px; color: #52DB95; }
 .xcempty { padding: 20px 14px; text-align: center; font-size: 14px; line-height: 1.45; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
 .xcempty[hidden], .xcw[hidden] { display: none; }
 .xclist { display: flex; flex-direction: column; gap: 12px; }
@@ -2062,7 +2062,7 @@ a.dcard { color: var(--text); }
 .bfnote.fmt { color: #F2D9A0; }
 
 /* ---------- v72: nawyki w „Dziś” (N24), przypomnienie (N25), cel z ilością (N26) ---------- */
-.tdbox { flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 8px; border: 2px solid; display: flex; align-items: center; justify-content: center; color: #06222A; }
+.tdbox { flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 8px; border: 2px solid; display: flex; align-items: center; justify-content: center; color: #07182C; }
 .tdrow.tdhab { min-height: 60px; }
 .hqbar { display: block; height: 5px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
 .hqbar > span { display: block; height: 100%; }
@@ -2114,7 +2114,7 @@ a.dcard { color: var(--text); }
 .u-ai-center:not(#_) { align-items:center; }
 .u-ai-flex-end:not(#_) { align-items:flex-end; }
 .u-ai-flex-start:not(#_) { align-items:flex-start; }
-.u-bg-5bd0e8:not(#_) { background:#5BD0E8; }
+.u-bg-5bd0e8:not(#_) { background:#6FB1FF; }
 .u-bg-line-2:not(#_) { background:var(--line-2); }
 .u-bc-1f4a57:not(#_) { border-color:#1F4A57; }
 .u-bc-6a2f36:not(#_) { border-color:#6A2F36; }
@@ -2123,7 +2123,7 @@ a.dcard { color: var(--text); }
 .u-br5:not(#_) { border-radius:5px; }
 .u-bt-none:not(#_) { border-top:none; }
 .u-bt1-line:not(#_) { border-top:1px solid var(--line); }
-.u-c-06222a:not(#_) { color:#06222A; }
+.u-c-06222a:not(#_) { color:#07182C; }
 .u-c-accent:not(#_) { color:var(--accent); }
 .u-c-c9d3df:not(#_) { color:#C9D3DF; }
 .u-c-danger:not(#_) { color:var(--danger); }
@@ -2263,8 +2263,676 @@ a.dcard { color: var(--text); }
 .bknote .bktx { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.45; min-width: 0; }
 .bknote .bktx b { font-family: var(--display); font-size: 15px; font-weight: 600; color: #FFE9B8; }
 .bknote .bkbtns { display: flex; gap: 8px; }
-.bknote .bkgo { flex: 1; min-height: 44px; border-radius: 12px; background: var(--gold); color: #2A1F05; font-family: var(--body); font-size: 14px; font-weight: 600; border: 0; }
+.bknote .bkgo { flex: 1; min-height: 44px; border-radius: 12px; background: var(--gold); color: #2B1F00; font-family: var(--body); font-size: 14px; font-weight: 600; border: 0; }
 .bknote .bklater { min-height: 44px; padding: 0 18px; border-radius: 12px; background: transparent; border: 1px solid var(--gold-line); color: var(--gold-text); font-family: var(--body); font-size: 14px; font-weight: 600; }
 .kv .bad { color: var(--gold); }
 .bkset { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; width: 100%; border-radius: 12px; border: 1px solid var(--gold-line); background: var(--gold-bg); color: var(--gold-text); font-family: var(--body); font-size: 14px; font-weight: 600; }
 .bkset svg { color: var(--gold); }
+
+
+/* =====================================================================
+   v91 – wygląd „R1 + Bento” (układ R1, paleta modułów z Bento, kolorowy blok modułu).
+   Przeniesione z makiety „MyLife makieta – R1 + Bento” bez flag v91/rd1/mx. Przedrostek `html:root`
+   (jedna klasa) i `html:root:root` (dwie klasy) zachowuje siłę selektorów z makiety, żeby kolejność
+   reguł dawała ten sam wynik. Kolor modułu daje atrybut `data-mod` na <html> (ustawia go app.js).
+   ===================================================================== */
+/* =====================================================================
+   v91 – część 1: tokeny modułów i warstwa „Bento” (kolor modułu przez zmienne).
+   Kolor modułu = --mod, --mod-ink, --mod-soft, --mod-line (ustawia go atrybut data-mod na <html>).
+   ===================================================================== */
+/* ---------- 1. Tokeny modułów (jedno miejsce prawdy) ---------- */
+html:root { --c-plan: #6FB1FF;   --ci-plan: #07182C;   --cs-plan: #16253A;   --cl-plan: #3A6AA6;
+  --c-fin: #FFC93E;    --ci-fin: #2B1F00;    --cs-fin: #2C2512;    --cl-fin: #6B5718;
+  --c-diet: #FF8566;   --ci-diet: #33120A;   --cs-diet: #2F1C17;   --cl-diet: #7A412F;
+  --c-train: #B198FF;  --ci-train: #1B0F3D;  --cs-train: #241E3B;  --cl-train: #54458F;
+  --c-settle: #52DB95; --ci-settle: #03261A; --cs-settle: #14291F;  --cl-settle: #2C6A48;
+  --c-habit: #D3EC55;  --ci-habit: #1C2403;  --cs-habit: #232B12;  --cl-habit: #566B1E;
+  --c-goal: #2FD8C2;   --ci-goal: #032622;   --cs-goal: #0F2D2A;   --cl-goal: #1D716A;
+  /* domyślnie (ekran główny, Dziś, Ustawienia): akcent aplikacji = jak dotąd */
+  --mod: var(--c-plan); --mod-ink: var(--ci-plan); --mod-soft: var(--cs-plan); --mod-line: var(--cl-plan);
+  --slot-w: 88px;
+  --nb-w: 72px; }
+html:root[data-mod="plan"] { --mod: var(--c-plan);   --mod-ink: var(--ci-plan);   --mod-soft: var(--cs-plan);   --mod-line: var(--cl-plan); }
+html:root[data-mod="fin"] { --mod: var(--c-fin);    --mod-ink: var(--ci-fin);    --mod-soft: var(--cs-fin);    --mod-line: var(--cl-fin); }
+html:root[data-mod="diet"] { --mod: var(--c-diet);   --mod-ink: var(--ci-diet);   --mod-soft: var(--cs-diet);   --mod-line: var(--cl-diet); }
+html:root[data-mod="train"] { --mod: var(--c-train);  --mod-ink: var(--ci-train);  --mod-soft: var(--cs-train);  --mod-line: var(--cl-train); }
+html:root[data-mod="settle"] { --mod: var(--c-settle); --mod-ink: var(--ci-settle); --mod-soft: var(--cs-settle); --mod-line: var(--cl-settle); }
+html:root[data-mod="habit"] { --mod: var(--c-habit);  --mod-ink: var(--ci-habit);  --mod-soft: var(--cs-habit);  --mod-line: var(--cl-habit); }
+html:root[data-mod="goal"] { --mod: var(--c-goal);   --mod-ink: var(--ci-goal);   --mod-soft: var(--cs-goal);   --mod-line: var(--cl-goal); }
+/* Dotychczasowy „akcent” (przyciski główne, aktywne zakładki, fokus, godziny) staje się kolorem modułu */
+html:root[data-mod] { --accent: var(--mod); --accent-ink: var(--mod-ink); --accent-bg: var(--mod-soft); --accent-line: var(--mod-line); }
+/* ---------- 2. Nagłówek: kolor modułu w tytule, 4 ikony o jasnej hierarchii ---------- */
+html:root[data-mod] .topbar h1 { color: var(--mod); }
+html:root .topbar > .iconbtn:first-child { color: var(--text); }
+html:root .topbar > .iconbtn.soft,
+html:root .hdrbtns .iconbtn.soft,
+html:root .topbar > span > .iconbtn.soft { color: var(--muted); }
+html:root .topbar > .iconbtn:nth-child(2) { margin-left: -8px; }
+/* wstecz + dom jako para */
+/* ---------- 3. Jeden wzór menu modułu: lista wierszy (jak Finanse) ---------- */
+html:root .ftiles { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+html:root .dfn.ftile { flex-direction: row; align-items: center; justify-content: flex-start; text-align: left;
+  gap: 12px; padding: 10px 14px; min-height: 64px; border-radius: 18px; }
+html:root .dfn.ftile .dico { width: 40px; height: 40px; border-radius: 12px; }
+html:root .dfn.ftile .t { width: auto; flex: 1; font-size: 16px; text-align: left; }
+html:root .dfn.ftile::after { content: ''; flex: none; width: 20px; height: 20px; background: var(--muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* ikony funkcji: kolor modułu (zamiast osobnych reguł .tfn, .sfn, .dico.gold) */
+html:root[data-mod] .dfn .dico,
+html:root[data-mod] .dfn.frowfn .dico,
+html:root[data-mod] .tfn .dico,
+html:root[data-mod] .sfn .dico { background: var(--mod-soft); color: var(--mod); width: 40px; height: 40px; border-radius: 12px; }
+/* ---------- 4. Jeden dolny pasek: ta sama wielkość i kształt pozycji, aktywna = pastylka ---------- */
+html:root .navbar { justify-content: space-around; gap: 0; overflow: visible;
+  padding: 6px 4px calc(10px + var(--safe-bottom)) 4px; }
+html:root .navbar .nb,
+html:root .navbar.fixed .nb { flex: 1 1 0; min-width: 0; max-width: var(--nb-w); min-height: 52px; padding: 0;
+  border-radius: 14px; font-size: 12px; font-weight: 500; letter-spacing: -0.02em; gap: 3px; }
+html:root .navbar .nb.on,
+html:root .navbar .nb.nbmore.on { background: var(--mod-soft); color: var(--mod); font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--mod-line); }
+html:root .nbsheet .nbsi svg { color: var(--mod); }
+html:root .nbsheet .nbsi.on { background: var(--mod-soft); }
+/* ---------- 5. Kolor modułu na ekranie modułu: liczby, karty, zakładki ---------- */
+html:root[data-mod] .tstats:not(.in) .v:not(.g):not(.b),
+html:root[data-mod] .htiles .v { color: var(--mod); }
+html:root[data-mod] .tstats > a.dcard,
+html:root[data-mod] .htiles > div { background: linear-gradient(155deg, var(--mod-soft) 0%, var(--surface) 75%); border-color: var(--mod-line); }
+html:root[data-mod] .fbig { color: var(--mod); }
+html:root[data-mod] .eyebrow { color: var(--muted); }
+html:root[data-mod] .dcard.accent { border-color: var(--mod-line); background: linear-gradient(155deg, var(--mod-soft) 0%, var(--surface) 55%); }
+html:root[data-mod] .tprimary,
+html:root[data-mod] .hadd,
+html:root[data-mod] .gadd:not(.full),
+html:root[data-mod] .sprimary:not(.owe):not(.off),
+html:root[data-mod] .fadd:not(.off) { background: var(--mod); color: var(--mod-ink); }
+/* ---------- 6. Dieta, karta „Dziś”: kolumna z nazwą posiłku mieści najdłuższą nazwę ---------- */
+html:root .dmeal .slot { width: var(--slot-w); white-space: nowrap; }
+html:root .dmeal { gap: 10px; }
+/* ---------- 7. Ekran główny: jedna mocniejsza karta „Dziś” ---------- */
+html:root .module.tdcard.tdbig { padding: 18px; gap: 16px; border-radius: 26px; border-color: var(--cl-plan);
+  background: linear-gradient(150deg, #1B4A59 0%, #12303B 42%, var(--surface) 100%);
+  box-shadow: 0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06); }
+html:root .tdbig .tdtitle > span { font-size: 30px; letter-spacing: -0.01em; }
+html:root .tdbig .tdtitle svg { color: var(--c-plan); }
+html:root .tdn .v { font-size: 26px; line-height: 1.1; }
+html:root .tdn .l { color: var(--text-2); }
+html:root .tdprog { display: none; }
+/* pozostałe karty ekranu głównego uspokojone, żeby „Dziś” dominowała */
+html:root .module.smcard.smslim { background: transparent; }
+html:root .modules.grid2 .module { border-radius: 18px; }
+/* ---------- 8. Ustawienia: mniej tekstu w kartach, spójne rzędy ---------- */
+html:root .form .scard { padding: 14px; gap: 10px; border-radius: 18px; }
+html:root .form .scard.sgroup { padding: 0; gap: 0; }
+html:root .form .sghead { min-height: 60px; padding: 0 14px; }
+html:root .form .ntset { min-height: 64px; padding: 10px 14px; border-radius: 18px; }
+html:root .form .ntset .ico { width: 40px; height: 40px; }
+html:root .form .scard > div:not(.eyebrow) { line-height: 1.4; }
+html:root .form .scard .bigbtn { min-height: 56px; border-radius: 14px; }
+html:root .form .scard .bigbtn .two span:last-child { font-size: 12px; }
+html:root .form .warnbox { padding: 10px 12px; font-size: 12px; line-height: 1.4; }
+html:root .form .scard .eyebrow { font-size: 12px; color: var(--dim); }
+/* ---------- 9. Cele: pusty stan z ikoną i kolorem modułu ---------- */
+html:root .gempty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  min-height: 280px; padding: 32px 28px; font-size: 15px; line-height: 1.5; color: var(--text-2);
+  background: linear-gradient(180deg, var(--cs-goal) 0%, var(--surface) 85%);
+  border: 1px dashed var(--cl-goal); border-radius: 24px; }
+html:root .gempty::before { content: ''; width: 64px; height: 64px; background: var(--c-goal);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3Ccircle cx='12' cy='12' r='1.2'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3Ccircle cx='12' cy='12' r='1.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* ---------- 10. Najmniejszy tekst 12 px (w v90 kilka etykiet miało 11 px) ---------- */
+html:root .strip .d,
+html:root .hday .w,
+html:root .f3 span,
+html:root .tstats.in .l,
+html:root .statrow .slot { font-size: 12px; }
+/* ---------- 10b. Wszystkie reguły v90 z tekstem poniżej 12 px (wygenerowane z CSS v90) ---------- */
+html:root .strip .d,
+html:root .dbadge .d,
+html:root .wline .tm.allday,
+html:root .witem .tm.allday,
+html:root .dow-row,
+html:root .mitem .tm.allday,
+html:root .badge,
+html:root .pdfb,
+html:root .shoprow .amt .meas,
+html:root .navbar .nb,
+html:root .f3 span,
+html:root .f2 span,
+html:root .mlegend,
+html:root .fbadge,
+html:root .navbar.gold .nb span,
+html:root .simrow .ct,
+html:root .btile .nm,
+html:root .btile .d,
+html:root .bhcols,
+html:root .tstats.in .l,
+html:root .tsethead,
+html:root .tdh .kind,
+html:root .fpie span,
+html:root .tckpi span,
+html:root .tcleg,
+html:root .dpdow,
+html:root .fplab,
+html:root .tsugg .s,
+html:root .expscroll table,
+html:root .shopsrch,
+html:root .tcpopt .tcpnote,
+html:root .tqeb,
+html:root .tqsame,
+html:root .tcalwd span,
+html:root .tcalleg,
+html:root .jbalv span,
+html:root .jbalhead,
+html:root .srtxt .m,
+html:root .sumtxt .l,
+html:root .srcpill,
+html:root .statrow .slot,
+html:root .hday .w,
+html:root .hweeks .p,
+html:root .hk3 span,
+html:root .hdots .l,
+html:root .hdots .g,
+html:root .psrc,
+html:root .gtile > span,
+html:root .scl,
+html:root .mchip.xs,
+html:root .tmusrow .src,
+html:root .tmbar .v,
+html:root .tmbar .l,
+html:root .mheatleg .bar,
+html:root .u-fs11:not(#_) { font-size: 12px; }
+html:root [style*="font-size:11px"],
+html:root [style*="font-size: 11px"] { font-size: 12px !important; }
+/* przełączniki segmentowe: cel dotykowy 44 px (w v90: 40 px) */
+html:root .seg > * { height: 44px; }
+html:root .seg.small > * { height: 44px; }
+/* nagłówek 360 px: ciaśniejszy tracking, żeby „Aktywności" się mieściło */
+@media (max-width: 374px) {
+  html:root .navbar .nb { letter-spacing: -0.045em; }
+}
+/* Ustawienia: długie akapity zwinięte pod „Więcej" */
+html:root details.mkmore > summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 6px; color: var(--accent); font-size: 14px; font-weight: 600; }
+html:root details.mkmore > summary::-webkit-details-marker { display: none; }
+html:root details.mkmore > summary::after { content: ''; width: 18px; height: 18px; background: currentColor; transition: transform .15s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+html:root details.mkmore[open] > summary::after { transform: rotate(180deg); }
+/* =====================================================================
+   v91 – część 2: układ „R1” (płaskie karty, zakładki z podkreśleniem, dolny pasek, promienie).
+   Wspólne: tabelaryczne cyfry, tokeny kształtu przez zmienne.
+   ===================================================================== */
+html:root:root { --rd-card-bd: var(--line); }
+html:root:root .v,
+html:root:root .fbig,
+html:root:root .amt,
+html:root:root .mval .v,
+html:root:root .tdn .v,
+html:root:root .n { font-variant-numeric: tabular-nums; }
+/* =====================================================================
+   R1  „PANEL" – pulpit sterowniczy: płasko, linie, małe promienie,
+   lista pogrupowana w jednej karcie, kolor modułu jako pasek-znacznik,
+   zakładki z podkreśleniem, wskaźnik na górze pozycji paska.
+   ===================================================================== */
+html:root:root { --r1: 12px; --r1-s: 8px; }
+/* karty: płaskie, jedna linia, bez gradientów */
+html:root:root .dcard,
+html:root:root .dfn,
+html:root:root .module,
+html:root:root .scard,
+html:root:root .ntset,
+html:root:root .module.smcard.smslim { border-radius: var(--r1); background: var(--surface); border: 1px solid var(--line); box-shadow: none; }
+html:root:root[data-mod] .tstats > a.dcard,
+html:root:root[data-mod] .htiles > div,
+html:root:root[data-mod] .dcard.accent { background: var(--surface); border-color: var(--line);
+  box-shadow: inset 4px 0 0 var(--mod);          /* kolor modułu = znacznik z lewej */ }
+html:root:root .dcard.statrow,
+html:root:root .tstats.in > div { border-radius: var(--r1-s); }
+/* lista funkcji modułu = jedna pogrupowana karta z liniami podziału */
+html:root:root .ftiles,
+html:root:root .flistfn { gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r1); overflow: hidden; }
+html:root:root .ftiles > .dfn,
+html:root:root .flistfn > .dfn { border: none; border-radius: 0; background: transparent; box-shadow: none; min-height: 60px; }
+html:root:root .ftiles > .dfn + .dfn,
+html:root:root .flistfn > .dfn + .dfn { border-top: 1px solid var(--line); }
+html:root:root[data-mod] .dfn .dico { border-radius: 10px; width: 36px; height: 36px; background: transparent; box-shadow: inset 0 0 0 1px var(--mod-line); }
+/* nagłówek: znacznik modułu przed tytułem */
+html:root:root .topbar h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+html:root:root[data-mod] .topbar h1::before { content: ''; display: inline-block; width: 4px; height: 20px; margin-right: 10px; border-radius: 2px;
+  background: var(--mod); vertical-align: -2px; }
+/* przyciski: prostokąty z małym promieniem */
+html:root:root .primary,
+html:root:root .tprimary,
+html:root:root .hadd,
+html:root:root .gadd,
+html:root:root .sprimary,
+html:root:root .fadd { border-radius: 10px; font-weight: 700; letter-spacing: .005em; }
+html:root:root .finput,
+html:root:root .sheet-opt,
+html:root:root .jbtn,
+html:root:root .iconbtn.boxed { border-radius: 10px; }
+html:root:root .mchip { border-radius: 6px; }
+html:root:root .badge,
+html:root:root .fbadge { border-radius: 6px; }
+html:root:root .sheet { border-radius: 16px 16px 0 0; }
+/* zakładki: podkreślenie zamiast wypełnionej pastylki */
+html:root:root .seg,
+html:root:root .seg.small { background: none; border: none; border-bottom: 1px solid var(--line); border-radius: 0; padding: 0; gap: 0; }
+html:root:root .seg > * { border-radius: 0; height: 46px; background: none !important; color: var(--muted) !important; border-bottom: 3px solid transparent; margin-bottom: -1px; font-weight: 500; }
+html:root:root .seg > .on { color: var(--accent) !important; border-bottom-color: var(--accent); font-weight: 700; }
+/* dolny pasek: wskaźnik na górnej krawędzi zamiast pastylki */
+html:root:root .navbar { background: var(--bg); border-top: 1px solid var(--line); }
+html:root:root .navbar .nb { position: relative; border-radius: 0; }
+html:root:root .navbar .nb.on,
+html:root:root .navbar .nb.nbmore.on { background: none; box-shadow: none; color: var(--mod); }
+html:root:root .navbar .nb.on::before { content: ''; position: absolute; top: -5px; left: 16%; right: 16%; height: 3px; border-radius: 0 0 3px 3px; background: var(--mod); }
+/* pasek dni */
+html:root:root .strip button { border-radius: var(--r1-s); }
+/* ekran główny: karta Dziś = tablica wskaźników, kafle modułów z kolorową krawędzią */
+html:root:root .module.tdcard.tdbig { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r1); padding: 16px 16px 16px 20px;
+  box-shadow: inset 4px 0 0 var(--c-plan); }
+html:root:root .tdbig .tdtitle > span { font-size: 26px; }
+html:root:root .tdbig .tdn { border-top: 1px solid var(--line); padding-top: 10px; }
+html:root:root .modules.grid2 .module,
+html:root:root .modules.grid2.num .module { border-radius: var(--r1); background: var(--surface); border-color: var(--line); }
+html:root:root .modules.grid2 .module.active { box-shadow: inset 4px 0 0 var(--c-plan); }
+html:root:root .modules.grid2 .module.fin { box-shadow: inset 4px 0 0 var(--c-fin); }
+html:root:root .modules.grid2 .module.diet { box-shadow: inset 4px 0 0 var(--c-diet); }
+html:root:root .modules.grid2 .module.train { box-shadow: inset 4px 0 0 var(--c-train); }
+html:root:root .modules.grid2 .module.settle { box-shadow: inset 4px 0 0 var(--c-settle); }
+html:root:root .modules.grid2 .module.habit { box-shadow: inset 4px 0 0 var(--c-habit); }
+html:root:root .modules.grid2 .module.goal { box-shadow: inset 4px 0 0 var(--c-goal); }
+html:root:root .modules.grid2 .module .ico { border-radius: 8px; }
+/* Ustawienia / pusty stan */
+html:root:root .gempty { border-radius: var(--r1); background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--c-goal); }
+/* R1: Ustawienia – kolejne wiersze tej samej rodziny zlane w jedną pogrupowaną kartę (gap formularza = 14px) */
+html:root:root :is(.form, .sttg) > a.ntset + a.ntset,
+html:root:root :is(.form, .sttg) > .scard.sgroup:has(> button.sghead:first-child) + .scard.sgroup:has(> button.sghead:first-child) { margin-top: -14px; border-top-left-radius: 0; border-top-right-radius: 0; }
+html:root:root :is(.form, .sttg) > a.ntset:has(+ a.ntset),
+html:root:root :is(.form, .sttg) > .scard.sgroup:has(> button.sghead:first-child):has(+ .scard.sgroup > button.sghead:first-child) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: transparent; }
+html:root:root :is(.form, .sttg) > a.ntset + a.ntset { border-top: 1px solid var(--line); }
+html:root:root :is(.form, .sttg) > .scard.sgroup:has(> button.sghead:first-child) + .scard.sgroup:has(> button.sghead:first-child) { border-top: 1px solid var(--line); }
+/* R1 – poprawki z przeglądu (1a, 2a) */
+/* 1. jedna reguła: karty ze statystykami na ekranach głównych modułów mają pasek koloru z lewej */
+html:root:root[data-mod][data-root] .dcard:not(.statrow):not(.dfn) { box-shadow: inset 4px 0 0 var(--mod); }
+/* 2. zakładki Cele = podkreślenie, jak w pozostałych miejscach */
+html:root:root .gseg { background: none; border: none; border-bottom: 1px solid var(--line); border-radius: 0; padding: 0; gap: 0; }
+html:root:root .gseg > button { border-radius: 0; background: none; border-bottom: 3px solid transparent; margin-bottom: -1px; min-height: 46px; font-weight: 500; }
+html:root:root .gseg > button.on { background: none; color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+/* 3. jeden promień kart (12 px) także w Nawykach i Celach */
+html:root:root .gcard,
+html:root:root .mcard,
+html:root:root .hrow { border-radius: var(--r1); }
+html:root:root[data-mod] .htiles > div { border-radius: var(--r1); }
+/* 4. Dieta – karta „Dziś": ciaśniejsze wiersze posiłków */
+html:root:root .dcard.accent .dmeal { min-height: 40px; padding: 2px 0; }
+html:root:root .dcard.accent .dmeal .nm { line-height: 1.25; }
+/* ===== poprawki po przeglądzie (decyzje 1.a, 2.a) – R1 i R2 ===== */
+/* 1.a mapa nawyków i treningu: „porzucona" = pusty kwadrat z krzyżykiem (drugi znak oprócz koloru) */
+html:root .hdots .d > span[style*="#FF9C8A" i],
+html:root .tcdots .miss { background: linear-gradient(45deg, transparent 42%, #FF9C8A 42% 58%, transparent 58%),
+              linear-gradient(-45deg, transparent 42%, #FF9C8A 42% 58%, transparent 58%) !important;
+  border-color: #FF9C8A !important; }
+html:root .tcleg .miss { background: linear-gradient(45deg, transparent 40%, #FF9C8A 40% 60%, transparent 60%),
+              linear-gradient(-45deg, transparent 40%, #FF9C8A 40% 60%, transparent 60%) !important; }
+/* 2.a legenda: tekst w kolorze tekstu, znacznik (kwadrat) w kolorze serii */
+html:root .hdots .g > span:nth-child(-n+2) { font-size: 0; display: inline-flex; align-items: center; gap: 6px; }
+html:root .hdots .g > span:nth-child(-n+2) > span { font-size: 12px; color: var(--muted) !important; }
+html:root .hdots .g > span:nth-child(-n+2)::before { content: ''; width: 12px; height: 12px; border-radius: 3px; box-sizing: border-box; border: 2px solid #52DB95; background: #52DB95; }
+html:root .hdots .g > span:nth-child(2)::before { border-color: #FF9C8A;
+  background: linear-gradient(45deg, transparent 38%, #FF9C8A 38% 62%, transparent 62%), linear-gradient(-45deg, transparent 38%, #FF9C8A 38% 62%, transparent 62%); }
+/* 2.a Podsumowanie miesiąca (R1): pasek z lewej zamiast kolorowej ramki */
+html:root:root .sumtile { border-radius: var(--r1); border-color: var(--line) !important; }
+html:root:root .sumtile:has(.sumico[style*="var(--gold)"]) { box-shadow: inset 4px 0 0 var(--gold); }
+html:root:root .sumtile:has(.sumico[style*="var(--violet)"]) { box-shadow: inset 4px 0 0 var(--violet); }
+html:root:root .sumtile:has(.sumico[style*="var(--coral)"]) { box-shadow: inset 4px 0 0 var(--coral); }
+html:root:root .sumtile:has(.sumico[style*="var(--lime)"]) { box-shadow: inset 4px 0 0 var(--lime); }
+html:root:root .sumtile:has(.sumico[style*="var(--teal)"]) { box-shadow: inset 4px 0 0 var(--teal); }
+/* 2.a R1: znacznik tytułu na całą wysokość tytułu (także dwuwierszowego) */
+html:root:root[data-mod] .topbar h1::before { content: none; }
+html:root:root[data-mod] .topbar h1 { border-left: 4px solid var(--mod); padding-left: 10px; line-height: 1.12; }
+/* ===== 4 pomysły po przeglądzie (R1): spójne promienie, karta „Dziś", pasek dolny ===== */
+/* 4. jeden promień kart (12 px) i jeden promień przycisków/pól (10 px) na pozostałych ekranach */
+html:root:root .tdsec,
+html:root:root .ntcard,
+html:root:root .gprow,
+html:root:root .gsum,
+html:root:root .summon,
+html:root:root .card,
+html:root:root .row,
+html:root:root .wday,
+html:root:root .scempty { border-radius: var(--r1); }
+html:root:root input.quick,
+html:root:root button.plus,
+html:root:root button.bigbtn,
+html:root:root button.taddex,
+html:root:root button.xcadd,
+html:root:root label.xcsearch,
+html:root:root .hseg,
+html:root:root button.hsave,
+html:root:root button.scaddbtn,
+html:root:root button.pscanbig,
+html:root:root button.fsecbtn,
+html:root:root a.schint,
+html:root:root .ntclock,
+html:root:root .tr { border-radius: 10px; }
+/* 1. karta „Dziś": luźniejszy układ czterech liczb */
+html:root:root .module.tdcard.tdbig { padding: 20px 20px 20px 24px; gap: 14px; }
+html:root:root .tdbig .tdn { padding-top: 14px; padding-bottom: 4px; }
+html:root:root .tdbig .tdgrid,
+html:root:root .tdbig .tdnums { row-gap: 18px; column-gap: 20px; }
+/* 3. dolny pasek: grubsza kreska i delikatne tło aktywnej pozycji */
+html:root:root .navbar .nb.on::before { height: 4px; left: 10%; right: 10%; }
+html:root:root .navbar .nb.on,
+html:root:root .navbar .nb.nbmore.on { background: linear-gradient(to bottom, var(--mod-soft), transparent 80%); font-weight: 700; }
+html:root:root .scard button.bigbtn,
+html:root:root button.bigbtn { border-radius: 10px !important; }
+/* v91 – część 3: „R1 + Bento”: układ i linie z R1, paleta modułów i kolorowy blok z Bento */
+html:root:root { --gold: var(--c-fin); --gold-bg: var(--cs-fin); --coral: var(--c-diet); --coral-bg: var(--cs-diet);
+  --violet: var(--c-train); --violet-bg: var(--cs-train); --lime: var(--c-habit); --lime-bg: var(--cs-habit);
+  --teal: var(--c-goal); --teal-bg: var(--cs-goal); --ok: var(--c-settle); --green-bg: var(--cs-settle); }
+html:root:root[data-root] .dscroll > .dcard:first-child:not(:has(button)),
+html:root:root[data-root] .tstats > :first-child,
+html:root:root[data-root] .htiles > :first-child { background: var(--mod); color: var(--mod-ink); box-shadow: none; border: none; }
+html:root:root[data-root] .dscroll > .dcard:first-child:not(:has(button)) *,
+html:root:root[data-root] .tstats > :first-child *,
+html:root:root[data-root] .htiles > :first-child * { color: var(--mod-ink) !important; }
+html:root:root[data-root] .dscroll > .dcard:first-child:not(:has(button)) .eyebrow,
+html:root:root[data-root] .tstats > :first-child .l { opacity: .72; }
+html:root:root[data-root] .dscroll > .dcard:first-child:not(:has(button)) { border-left-color: transparent; }
+html:root:root[data-root] .tstats > :first-child,
+html:root:root[data-root] .htiles > :first-child,
+html:root:root[data-root] .dscroll > .dcard:first-child:not(:has(button)) { background: var(--mod) !important; border-color: transparent !important; }
+/* akcent ogólny = kolor Planu (ekran główny, skróty); w modułach --accent i tak = kolor modułu */
+html:root:root { --accent: var(--c-plan); --accent-ink: var(--ci-plan); --accent-bg: var(--cs-plan); --accent-line: var(--cl-plan); }
+html:root:root[data-mod] { --accent: var(--mod); --accent-ink: var(--mod-ink); --accent-bg: var(--mod-soft); --accent-line: var(--mod-line); }
+/* Planer dnia: zadania powiązane z innymi modułami (Trening, Nawyki, Cele…) – jeden kolor Planu zamiast kolorów modułów */
+html:root:root[data-mod="plan"] .mod,
+html:root:root[data-mod="plan"] [class*="mod-"] { --mc: var(--c-plan); --mfg: var(--ci-plan); }
+html:root:root[data-mod="plan"] .srcpill,
+html:root:root[data-mod="plan"] .srcpill[class*="m-"],
+html:root:root[data-mod="plan"] .srcpill.tp,
+html:root:root[data-mod="plan"] .srcpill.st { color: var(--c-plan); }
+/* elementy z zaszytym niebieskim tłem w kodzie: w module mają tło i linię modułu */
+html:root:root[data-mod] .fdrow.on,
+html:root:root[data-mod] .shopxpbtn,
+html:root:root[data-mod] .sxpcat.cy.on,
+html:root:root[data-mod] .tplsched,
+html:root:root[data-mod] .tplmsg,
+html:root:root[data-mod] .pfopt.on { background: var(--mod-soft); }
+html:root:root[data-mod] .tplsched,
+html:root:root[data-mod] .tplmsg,
+html:root:root[data-mod] .shopxpbtn { border-color: var(--mod-line); }
+html:root:root[data-mod] .pfopt.on { color: var(--mod); }
+/* „porzucona" (nawyki, aktywności cykliczne): czerwony wypełniony kwadrat */
+html:root:root .hdots .d > span[style*="#FF9C8A" i],
+html:root:root .tcdots .miss,
+html:root:root .tcleg .miss { background: #FF9C8A !important; border-color: #FF9C8A !important; }
+html:root:root .hdots .g > span:nth-child(2)::before { background: #FF9C8A; border-color: #FF9C8A; }
+/* ekran główny: Podsumowanie miesiąca – ten sam układ co karta „Dziś” (lewy pasek, padding), pasek w kolorach wszystkich modułów */
+html:root:root .module.smcard.smslim { border: 1px solid var(--line); border-radius: var(--r1); padding: 16px 16px 16px 20px;
+  background: linear-gradient(to bottom, var(--c-plan) 0 14.28%, var(--c-fin) 0 28.57%, var(--c-diet) 0 42.85%, var(--c-train) 0 57.14%, var(--c-settle) 0 71.42%, var(--c-habit) 0 85.71%, var(--c-goal) 0) left top / 4px 100% no-repeat, var(--surface);
+  box-shadow: none; }
+html:root:root .module.smcard.smslim > span:last-child { color: var(--accent) !important; }
+html:root:root .module.smcard.smslim .name { font-size: 17px; }
+/* ===== ekran główny bez przewijania (390×844): węższa karta „Dziś”, niższe kafle ===== */
+html:root:root .module.tdcard.tdbig { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "title prog" "nums nums";
+  align-items: center; column-gap: 12px; row-gap: 8px; padding: 12px 14px 12px 18px; }
+html:root:root .tdbig .tdtitle { grid-area: title; display: inline-flex; align-items: center; gap: 8px; padding: 0; }
+html:root:root .tdbig .tdtitle > span { font-size: 22px; line-height: 1.1; }
+html:root:root .tdbig .tdprog { grid-area: prog; justify-self: end; width: 100%; max-width: 170px; margin: 0; }
+html:root:root .tdbig .tdnums { grid-area: nums; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+html:root:root .tdbig .tdn { border-top: 1px solid var(--line); padding-top: 6px; gap: 0; min-width: 0; }
+html:root:root .tdbig .tdn .v { font-size: 19px; line-height: 1.15; white-space: nowrap; }
+html:root:root .tdbig .tdn .l { font-size: 12px; line-height: 1.2; }
+html:root:root .module.smcard.smslim { padding: 10px 14px 10px 18px; }
+html:root:root .modules.grid2 .module { padding-top: 10px; padding-bottom: 10px; gap: 4px; }
+html:root:root .modules.grid2 .module { padding-top: 8px; padding-bottom: 8px; gap: 2px; }
+html:root:root .modules.grid2 { gap: 8px; }
+html:root:root .home h1 { font-size: 32px; line-height: 1.1; }
+html:root:root .home .schint { padding-top: 8px; padding-bottom: 8px; min-height: 0; }
+html:root:root .module.smcard.smslim { padding-top: 8px; padding-bottom: 8px; }
+html:root:root .module.tdcard.tdbig { padding-top: 10px; padding-bottom: 10px; }
+html:root:root .home-foot { padding-top: 0; padding-bottom: 8px; margin-top: 0; }
+/* Podsumowanie dnia = ten sam układ co Podsumowanie miesiąca: tytuł ze strzałką i jedna linia pod spodem (pasek wykonania dnia) */
+html:root:root .module.tdcard.tdbig { display: flex; flex-direction: column; gap: 4px; padding: 8px 14px 8px 18px; }
+html:root:root .tdbig .tdnums { display: none; }
+html:root:root .tdbig .tdtitle { display: flex; justify-content: space-between; width: 100%; }
+html:root:root .tdbig .tdtitle > span { font-size: 17px; font-weight: 600; line-height: 1.2; }
+html:root:root .tdbig .tdprog { display: flex; align-items: center; gap: 10px; width: 100%; max-width: none; justify-self: stretch; }
+html:root:root .tdbig .tdprog i { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; display: block; }
+html:root:root .tdbig .tdprog i b { display: block; height: 100%; border-radius: 99px; background: var(--c-plan); }
+html:root:root .tdbig .tdprog span { font-size: 13px; color: var(--muted); flex: none; }
+/* Podsumowanie miesiąca na ekranie głównym: tylko tytuł (bez wyniku i liczby treningów), wysokość jak karta dnia */
+html:root:root .module.smcard.smslim .desc { display: none; }
+html:root:root .module.smcard.smslim { min-height: 61px; align-items: center; }
+/* Podsumowanie miesiąca: pasek w kolorze Planu, jak Podsumowanie dnia */
+html:root:root .module.smcard.smslim { background: linear-gradient(var(--c-plan), var(--c-plan)) left top / 4px 100% no-repeat, var(--surface); }
+/* ===== Podsumowanie miesiąca – nowy układ: siatka kafli, bez szarych dopisków ===== */
+html:root:root .sumlist { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+html:root:root .sumlist .summon { grid-column: 1 / -1; }
+html:root:root .sumlist .sumtile { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 14px 16px 18px; min-height: 124px;
+  border-color: var(--line) !important; text-align: left; }
+html:root:root .sumlist .sumtile > span:last-child { display: none !important; }
+html:root:root .sumlist .sumtile .sumico { width: 36px; height: 36px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+html:root:root .sumlist .sumtile .sumtxt { width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+html:root:root .sumlist .sumtile .sumtxt .s { display: none; }
+html:root:root .sumlist .sumtile .sumtxt .l { font-size: 13px; font-weight: 600; }
+html:root:root .sumlist .sumtile .sumtxt .v { font-size: 24px; line-height: 1.15; color: var(--text) !important; white-space: nowrap; }
+/* wynik finansowy: szeroki kafel w układzie poziomym; wartość dodatnia = zielona, ujemna = czerwona (kolor ustawia aplikacja) */
+html:root:root .sumlist .sumtile:first-of-type { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 14px; min-height: 0; }
+html:root:root .sumlist .sumtile:first-of-type .sumtxt .v { font-size: 30px; color: var(--ok) !important; }
+html:root:root .sumlist .sumtile:first-of-type .sumtxt .v[style*="FF9C8A" i] { color: #FF9C8A !important; }
+/* Finanse: kafel Majątek netto w układzie jak wynik w Podsumowaniu miesiąca (ikona, nazwa w kolorze modułu, duża wartość) */
+html:root:root[data-root][data-mod="fin"] .dscroll > a.dcard.gold:first-child { background: linear-gradient(var(--c-fin), var(--c-fin)) left top / 4px 100% no-repeat, var(--surface) !important;
+  border: 1px solid var(--line) !important; border-radius: var(--r1);
+  display: grid; grid-template-columns: 36px 1fr; grid-template-areas: "ico head" "ico big" "ico delta"; column-gap: 14px; row-gap: 2px; align-items: center; padding: 14px 16px 14px 18px; }
+html:root:root[data-root][data-mod="fin"] .dscroll > a.dcard.gold:first-child::before { content: ''; grid-area: ico; width: 36px; height: 36px; border-radius: 10px; align-self: start;
+  background: rgba(0,0,0,.28) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23FFC93E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M14 7h7v7'/%3E%3C/svg%3E") center / 20px no-repeat; }
+html:root:root[data-root][data-mod="fin"] .dscroll > a.dcard.gold:first-child .dhead { grid-area: head; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+html:root:root[data-root][data-mod="fin"] .dscroll > a.dcard.gold:first-child .fbig { grid-area: big; font-size: 30px; line-height: 1.15; }
+html:root:root[data-root][data-mod="fin"] .dscroll > a.dcard.gold:first-child > div:last-child { grid-area: delta; }
+html:root:root[data-root][data-mod="fin"] .dscroll > a.dcard.gold:first-child .eyebrow { color: var(--c-fin) !important; font-size: 13px; font-weight: 600; opacity: 1; }
+html:root:root[data-root][data-mod="fin"] .dscroll > a.dcard.gold:first-child .fbig { color: var(--text) !important; }
+html:root:root[data-root][data-mod="fin"] .dscroll > a.dcard.gold:first-child .u-muted { color: var(--muted) !important; opacity: 1; }
+html:root:root[data-root][data-mod="fin"] .dscroll > a.dcard.gold:first-child > div.u-fs13 { color: var(--ok) !important; }
+/* Majątek netto: bez ikony */
+html:root:root[data-root][data-mod="fin"] .dscroll > a.dcard.gold:first-child::before { content: none; display: none; }
+html:root:root[data-root][data-mod="fin"] .dscroll > a.dcard.gold:first-child { grid-template-columns: 1fr; grid-template-areas: "head" "big" "delta"; }
+/* Finanse: kafel „Dziś · wydatki” + „Dodaj wydatek” – kwota w całej szerokości (bez przycinania), przycisk pod spodem */
+html:root:root .dcard:has(> .ftoday) { flex-direction: column !important; align-items: stretch !important; gap: 10px !important; padding: 12px 16px 14px 18px; }
+html:root:root .dcard:has(> .ftoday) .ftoday { width: 100%; }
+html:root:root .dcard:has(> .ftoday) .ftoday .u-fs15 { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-size: 18px; }
+html:root:root .dcard:has(> .ftoday) .ftoday .u-fs15 b { font-size: 24px; }
+html:root:root .dcard:has(> .ftoday) .fadd { width: 100%; }
+/* Majątek: karta Majątek netto jak w Finansach (złota kreska, nazwa w kolorze modułu, biała kwota); niższe kafle Aktywa / Zobowiązania / Historia zmian */
+html:root:root[data-mod="fin"] .dscroll > .dcard.gold:not(a) { background: linear-gradient(var(--c-fin), var(--c-fin)) left top / 4px 100% no-repeat, var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r1); padding: 14px 16px 14px 18px; gap: 4px; }
+html:root:root[data-mod="fin"] .dscroll > .dcard.gold:not(a) > .eyebrow { color: var(--c-fin) !important; font-size: 13px; font-weight: 600; }
+html:root:root[data-mod="fin"] .dscroll > .dcard.gold:not(a) > .fbig { color: var(--text) !important; font-size: 30px; line-height: 1.15; }
+html:root:root .dcard.tight:has(> .fsec) { padding: 0 16px 0 18px !important; min-height: 0; }
+html:root:root .dcard.tight > .fsec { min-height: 52px; padding: 0; display: flex; align-items: center; gap: 10px; }
+html:root:root .dcard.tight.u-pb4 { padding-bottom: 0 !important; }
+/* Majątek: przy zwiniętych sekcjach całość na jednym ekranie – bez kafelków Aktywa/Zobowiązania w karcie (te kwoty są w zwijanych sekcjach poniżej) */
+html:root:root[data-mod="fin"] .dscroll > .dcard.gold:not(a) .f2 { display: none; }
+html:root:root[data-mod="fin"][data-root] .dscroll,
+html:root:root[data-mod="fin"] .dscroll[data-scroll="fin-worth"] { gap: 10px; }
+html:root:root[data-mod="fin"] .dscroll > .dcard.gold:not(a) > .dhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+html:root:root[data-mod="fin"] .dscroll > .dcard.gold:not(a) > .dhead .u-muted { color: var(--muted) !important; }
+html:root:root[data-mod="fin"] .dscroll > .dcard.gold:not(a) > .dhead .eyebrow { color: var(--c-fin) !important; font-size: 13px; font-weight: 600; }
+/* Majątek: pozycje aktywów i zobowiązań – nazwa w całości (bez łamania wyrazów), znaczek pod nazwą, kwota po prawej */
+html:root:root .wrow .fitem { display: grid !important; grid-template-columns: minmax(0, 1fr) auto 16px; grid-template-areas: "name amt chev" "badge amt chev";
+  column-gap: 10px; row-gap: 4px; align-items: center; text-align: left; padding-top: 10px; padding-bottom: 10px; }
+html:root:root .wrow .fitem > span:first-child { grid-area: name; word-break: normal !important; overflow-wrap: break-word; hyphens: none; font-size: 16px; font-weight: 500; line-height: 1.25; }
+html:root:root .wrow .fitem > .fbadge { grid-area: badge; justify-self: start; margin: 0; }
+html:root:root .wrow .fitem > b { grid-area: amt; white-space: nowrap; font-size: 16px; text-align: right; }
+html:root:root .wrow .fitem > span:last-child { grid-area: chev; }
+html:root:root .fsec .eyebrow { font-size: 15px; font-weight: 600; color: var(--text); }
+html:root:root .fsec b { font-size: 16px !important; }
+html:root:root .wrow .fitem:not(:has(.fbadge)) { grid-template-areas: "name amt chev"; row-gap: 0; }
+/* Wykres historii majątku (Majątek): grubsza linia z wypełnieniem, kropki tylko jako akcenty, przerywana siatka, kolorowa etykieta */
+html:root:root .dcard:has(.fchart) > .dhead { align-items: flex-start; }
+html:root:root .wdelta { font-family: var(--display); font-size: 22px; line-height: 1.1; }
+html:root:root .fchart polyline { stroke-width: 3; filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--accent) 35%, transparent)); }
+html:root:root .fchart .wgrid { background: none; border-top: 1px dashed var(--line-2); height: 0; opacity: .7; }
+html:root:root .fchart .wy div { font-size: 12px; color: var(--muted); }
+html:root:root .fchart .wdot span { width: 6px; height: 6px; border: none; border-radius: 50%; background: var(--tc, var(--accent)); opacity: .7; }
+html:root:root .fchart .wdot.last span { width: 12px; height: 12px; opacity: 1; border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--tc, var(--accent)); background: var(--tc, var(--accent)); }
+html:root:root .fchart .wdot.on span { width: 12px; height: 12px; opacity: 1; background: var(--text); border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--text); }
+html:root:root .fchart .wtip.pt { background: var(--tc, var(--accent)) !important; border: none !important; color: var(--accent-ink) !important; font-weight: 600; box-shadow: 0 6px 16px rgba(0,0,0,.4); }
+html:root:root .fchart .wtip.pt .v { color: var(--accent-ink) !important; font-size: 15px; }
+html:root:root .fchart .wtip.pt > div:first-child { color: var(--accent-ink); opacity: .8; font-weight: 500; }
+html:root:root .fchart .wtip.pt { top: auto !important; bottom: 8px; }
+html:root:root .fchart .wdot span { width: 10px; height: 10px; opacity: 1; box-shadow: 0 0 0 2px var(--surface); }
+html:root:root .fchart .wdot.last span,
+html:root:root .fchart .wdot.on span { width: 16px; height: 16px; border-width: 3px; }
+/* Planer wydatków: węższy kafel „Zostało / Ponad plan”, przycisk kopiowania z nazwą miesiąca w jednej linii */
+html:root:root .dcard.fpsum { padding: 10px 14px 12px 14px; gap: 6px !important; }
+html:root:root .dcard.fpsum > .eyebrow { display: none; }
+html:root:root .dcard.fpsum > div[style*="color"] { font-size: 24px !important; line-height: 1.15; }
+html:root:root .fpsum .fprog { height: 6px; }
+html:root:root .fpsum .u-fs13 { font-size: 12px; }
+html:root:root [data-a="fpcopy"] { white-space: nowrap; font-size: 13px; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; min-height: 44px; }
+/* Planer wydatków: wiersz kategorii w dwóch liniach – (1) uchwyt, kolor i nazwa, (2) Wydano · Plan · Wynik; bez paska */
+html:root:root .fprow .fprog { display: none; }
+html:root:root .fprow .fpline { display: grid; grid-template-columns: 24px 14px minmax(0,1fr) 104px 96px; column-gap: 8px; row-gap: 8px; align-items: center; }
+html:root:root .fprow .fpline > .fpname { display: contents; }
+html:root:root .fprow .fpline > .fpgrip { grid-column: 1; grid-row: 1; }
+html:root:root .fprow .fpline > .fpgrip + * { grid-column: 2; grid-row: 1; }
+html:root:root .fprow .fpname .n { grid-column: 3 / -1; grid-row: 1; font-size: 16px; font-weight: 600; line-height: 1.25; min-width: 0; }
+html:root:root .fprow .fpline > .fpc:not(.fpcp) { grid-column: 1 / 4; grid-row: 2; }
+html:root:root .fprow .fpline > .fpcp { grid-column: 4; grid-row: 2; }
+html:root:root .fprow .fpname .l { grid-column: 5; grid-row: 2; display: flex; flex-direction: column; font-size: 13px; font-weight: 600; line-height: 1.2; text-align: right; white-space: nowrap; align-items: flex-end; }
+html:root:root .fprow .fpname .l::before { content: 'Wynik'; font-size: 12px; font-weight: 400; color: var(--muted); }
+html:root:root .fprow .fpc { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+html:root:root .fprow .fpcp { align-items: stretch; }
+html:root:root .fprow .fpc .fpval { text-align: left; font-size: 15px; font-weight: 600; }
+html:root:root .fprow .fpin { width: 100%; min-width: 0; text-align: right; }
+/* Dieta: wykresy wagi i składu ciała jak wykres majątku; tooltip składu ciała jako pigułka; ramka jadłospisu pod kształt kafelka */
+html:root:root .fchart > .wtip:not(.pt) { background: var(--accent); border: none; color: var(--accent-ink); font-weight: 500; }
+html:root:root .fchart > .wtip:not(.pt) > div { color: var(--accent-ink) !important; }
+html:root:root .mwrap { border-radius: var(--r1); }
+html:root:root .mwrap > .mcard { border-radius: var(--r1); }
+html:root:root .dcard.tight:has(> .bhhead) { padding-top: 4px; padding-bottom: 4px; gap: 0; }
+html:root:root .dcard.tight:has(> .bhhead) .bhhead { min-height: 44px; }
+/* Trening: wykresy jak majątek (kolor kategorii z --tc), kafelki Ostatni / Zmiana bez ucinania */
+html:root:root .tchart.fchart .wtip.pt,
+html:root:root .tchart.fchart .wtip.pt .v,
+html:root:root .tchart.fchart .wtip.pt > div:first-child { color: #10131A !important; }
+html:root:root .tstats.teq { display: grid; grid-template-columns: minmax(0,.7fr) minmax(0,1.15fr) minmax(0,1.15fr); gap: 8px; }
+html:root:root .tstats.teq .v { overflow: visible; text-overflow: clip; font-size: 20px; line-height: 1.1; }
+html:root:root .tstats.teq .v small { display: block; font-family: var(--sans, inherit); font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+/* porzucone: liczba w tym samym czerwonym co kwadrat „porzucona” */
+html:root:root .tckpi b[style*="FF9C8A" i],
+html:root:root .hk3 b[style*="FF9C8A" i] { color: #FF9C8A !important; }
+html:root:root .tstats.teq > div { justify-content: flex-start; }
+html:root:root .tstats.teq > div { align-items: center; text-align: center; }
+/* Rozliczenia – przegląd: Należności jak Zobowiązania (ciemny kafelek z paskiem), kwota na zielono */
+html:root:root[data-mod="settle"][data-root] .tstats > :first-child { background: var(--surface) !important; border: 1px solid var(--line) !important; box-shadow: inset 4px 0 0 var(--mod) !important; color: var(--text) !important; }
+html:root:root[data-mod="settle"][data-root] .tstats > :first-child * { color: var(--text) !important; }
+html:root:root[data-mod="settle"][data-root] .tstats > :first-child .eyebrow,
+html:root:root[data-mod="settle"][data-root] .tstats > :first-child .l { color: var(--muted) !important; opacity: 1; }
+html:root:root[data-mod="settle"][data-root] .tstats > :first-child .v { color: var(--ok) !important; }
+/* Długi: aktywna karta „Zobowiązania” w kolorze przycisku „Dodaj zobowiązanie” */
+html:root:root .seg.sseg > button.on.owe { color: var(--owe) !important; border-bottom-color: var(--owe) !important; background: transparent !important; }
+/* Rozliczenia grupowe: uczestnicy wyśrodkowani; „Dzielone na…” w jednej linii na całą szerokość */
+html:root:root .schips { justify-content: center; }
+html:root:root .mcard.spay .sirow { display: grid; grid-template-columns: minmax(0,1fr) auto auto; column-gap: 10px; row-gap: 0; align-items: center; }
+html:root:root .mcard.spay .sirow > div:first-child { display: contents; }
+html:root:root .mcard.spay .sirow > div:first-child > div:nth-child(1) { grid-column: 1; grid-row: 1; }
+html:root:root .mcard.spay .sirow > div:first-child > div:nth-child(2) { grid-column: 1; grid-row: 2; }
+html:root:root .mcard.spay .sirow > div:first-child > div:nth-child(3) { grid-column: 1 / -1; grid-row: 3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:root:root .mcard.spay .sirow > b { grid-column: 2; grid-row: 1 / 3; }
+html:root:root .mcard.spay .sirow > .spedit { grid-column: 3; grid-row: 1 / 3; }
+/* kolor zobowiązań (#FF9C8A): pasek kafelka Zobowiązania, porzucone w aktywnościach cyklicznych */
+html:root:root[data-mod="settle"][data-root] .tstats > :nth-child(2) { box-shadow: inset 4px 0 0 #FF9C8A !important; }
+html:root:root .tcdots .miss,
+html:root:root .tcleg .miss { background: #FF9C8A !important; border-color: #FF9C8A !important; }
+html:root:root .tckpi b[style*="FF9C8A" i] { color: #FF9C8A !important; }
+html:root:root .hk3 b[style*="FF9C8A" i] { color: #FF9C8A !important; }
+/* Cele: kamienie milowe na kartach listy */
+html:root:root .gmsl { display: flex; flex-direction: column; gap: 7px; margin: 2px 0 6px; }
+html:root:root .gmi { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); min-width: 0; }
+html:root:root .gmi > i { flex: none; width: 18px; height: 18px; box-sizing: border-box; border: 2px solid var(--line-2); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
+html:root:root .gmi > i svg { width: 12px; height: 12px; }
+html:root:root .gmi .gmin { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:root:root .gmi.n { color: var(--text); font-weight: 600; }
+html:root:root .gmi.d .gmin { opacity: .65; text-decoration: line-through; text-decoration-color: var(--line-2); }
+html:root:root .gmi .gmid { flex: none; font-size: 12px; font-weight: 400; color: var(--muted); }
+html:root:root .gmsw { border-left: 4px solid transparent; padding: 0 14px 4px 10px; border-top: 1px solid var(--line); }
+html:root:root .gmshead { display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 44px; background: none; border: none; padding: 0 0 0 4px; color: var(--muted); font-size: 14px; font-weight: 500; text-align: left; }
+html:root:root .gmchev { display: flex; }
+html:root:root .gmchev.up { transform: rotate(180deg); }
+html:root:root .gmsw .gmsl { margin: 2px 0 10px 4px; }
+/* Podsumowanie miesiąca: niższe kafelki – etykieta nad wartością, ikona z prawej w linii wartości */
+html:root:root .sumlist .sumtile:not(:first-of-type) { display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: auto auto; column-gap: 8px; row-gap: 2px; align-items: center; padding: 10px 12px 10px 16px; min-height: 0; }
+html:root:root .sumlist .sumtile:not(:first-of-type) .sumtxt { display: contents; }
+html:root:root .sumlist .sumtile:not(:first-of-type) .sumtxt .l { grid-column: 1 / -1; grid-row: 1; }
+html:root:root .sumlist .sumtile:not(:first-of-type) .sumtxt .v { grid-column: 1; grid-row: 2; font-size: 22px; }
+html:root:root .sumlist .sumtile:not(:first-of-type) .sumico { grid-column: 2; grid-row: 2; width: 30px; height: 30px; }
+html:root:root .sumlist .sumtile:not(:first-of-type) .sumico svg { width: 20px; height: 20px; }
+html:root:root .sumlist .sumtile:first-of-type { padding-top: 10px; padding-bottom: 10px; }
+html:root:root .sumlist .sumtile:not(:first-of-type) .sumico { display: none; }
+html:root:root .sumlist .sumtile:not(:first-of-type) .sumtxt .v { grid-column: 1 / -1; }
+/* Powiadomienia: lżejsze karty modułów (pasek w kolorze modułu, bez ramek w ramkach), zwarte przykłady */
+html:root:root .ntinfo { padding: 10px 12px; font-size: 13px; }
+html:root:root .ntstate { padding: 10px 12px; }
+html:root:root .ntstate .eyebrow { margin-bottom: 2px; }
+html:root:root .ntcard { border-radius: 14px; box-shadow: inset 4px 0 0 var(--c-plan); }
+html:root:root .ntcard:nth-of-type(4) { box-shadow: inset 4px 0 0 var(--c-habit); }
+html:root:root .ntcard:nth-of-type(5) { box-shadow: inset 4px 0 0 var(--c-goal); }
+html:root:root .nth { padding: 12px 16px 0 20px; }
+html:root:root .nth .eyebrow { font-size: 17px; font-weight: 600; color: var(--text); text-transform: none; letter-spacing: 0; }
+html:root:root .ntsw { min-height: 60px; padding: 8px 16px 8px 20px; }
+html:root:root .ntbody { padding: 0 16px 10px 20px; gap: 8px; }
+html:root:root .ntclock { padding: 0; background: transparent; border: none; gap: 6px; }
+html:root:root .ntclock .eyebrow { font-size: 13px; color: var(--muted); }
+html:root:root .ntrow { justify-content: flex-start; gap: 6px; }
+html:root:root .ntrow .v { width: 44px; font-size: 26px; }
+html:root:root .ntrow .c { width: 10px; font-size: 26px; }
+html:root:root .ntnote { text-align: left; }
+html:root:root .ntex { padding: 8px 12px; background: transparent; border: 1px dashed var(--line-2); flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+html:root:root .ntex .eyebrow { font-size: 12px; flex-basis: 100%; }
+html:root:root .ntex .t { font-size: 13px; }
+html:root:root .ntex .s { font-size: 12px; }
+html:root:root .ntsep { margin: 2px 16px 2px 20px; }
+html:root:root .ntfoot { padding: 0 4px 8px; }
+/* Powiadomienia: jeden ekran bez przewijania – zakładki modułów, opis pod „Jak działają powiadomienia” */
+html:root:root .ntlist { gap: 8px; }
+html:root:root .ntlist .ntinfobtn { flex: none; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: 14px; text-align: left; }
+html:root:root .ntlist .ntinfobtn > span:nth-child(2) { flex: 1; }
+html:root:root .ntlist .ntchev { display: flex; }
+html:root:root .ntlist[data-ni="1"] .ntchev { transform: rotate(180deg); }
+html:root:root .ntlist:not([data-ni="1"]) .ntinfo,
+html:root:root .ntlist:not([data-ni="1"]) .ntfoot { display: none; }
+html:root:root .ntlist[data-nt="day"] .ntcard:not([data-k="day"]),
+html:root:root .ntlist[data-nt="hab"] .ntcard:not([data-k="hab"]),
+html:root:root .ntlist[data-nt="goal"] .ntcard:not([data-k="goal"]) { display: none; }
+html:root:root .ntlist .ntstate { padding: 8px 12px; }
+html:root:root .ntlist .ntstate .eyebrow { display: none; }
+html:root:root .ntlist .ntstate .tx { font-size: 13px; line-height: 1.4; }
+html:root:root .ntlist .ntseg { flex: none; }
+html:root:root .ntlist .ntcard[data-k="day"] { box-shadow: inset 4px 0 0 var(--c-plan); }
+html:root:root .ntlist .ntcard[data-k="hab"] { box-shadow: inset 4px 0 0 var(--c-habit); }
+html:root:root .ntlist .ntcard[data-k="goal"] { box-shadow: inset 4px 0 0 var(--c-goal); }
+/* Powiadomienia: kolory modułów (zakładka, obramowanie karty, nagłówek, ramki kroków i przykładu) */
+html:root:root .ntlist { --nc: var(--c-plan); --ns: var(--cs-plan); --nl: var(--cl-plan); --ni: var(--ci-plan); }
+html:root:root .ntlist[data-nt="hab"] { --nc: var(--c-habit); --ns: var(--cs-habit); --nl: var(--cl-habit); --ni: var(--ci-habit); }
+html:root:root .ntlist[data-nt="goal"] { --nc: var(--c-goal); --ns: var(--cs-goal); --nl: var(--cl-goal); --ni: var(--ci-goal); }
+html:root:root .ntlist .ntseg > .on { color: var(--nc) !important; border-bottom-color: var(--nc) !important; }
+html:root:root .ntlist .ntcard { border-color: var(--nl); background: var(--ns); }
+html:root:root .ntlist .ntcard .nth .eyebrow { color: var(--nc); }
+html:root:root .ntlist .ntcard .nth .ico { background: var(--nc) !important; color: var(--ni) !important; }
+html:root:root .ntlist .ntcard .ntrow > button { border-color: var(--nl); background: transparent; color: var(--nc); }
+html:root:root .ntlist .ntcard .ntex { border-color: var(--nl); }
+html:root:root .ntlist .ntcard .ntex .eyebrow { color: var(--nc); }
+html:root:root .ntlist .ntcard .ntsep { background: var(--nl); opacity: .6; }
+/* Ustawienia: trzy zakładki (Ogólne · Dane · Integracje) – każda mieści się na jednym ekranie */
+.sttg { display: contents; }
+.form[data-st="gen"] > .sttg:not([data-t="gen"]),
+.form[data-st="dat"] > .sttg:not([data-t="dat"]),
+.form[data-st="int"] > .sttg:not([data-t="int"]) { display: none; }
+html:root:root .form > .stseg { flex: none; }
+/* v91: wąskie ekrany (≤ 340 px) – zegar w Powiadomieniach mieści się w karcie (makieta ma tu 1 px nadmiaru) */
+@media (max-width: 340px) { html:root:root .ntrow { gap: 4px; } html:root:root .ntrow > button { width: 40px; } }

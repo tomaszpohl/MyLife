@@ -1,4 +1,4 @@
-from paths import ROOT, shots, wait_port
+from paths import ROOT, shots, wait_port, stab
 import asyncio, subprocess, time, sys, json, datetime, os
 from urllib.parse import urlparse, parse_qs
 from playwright.async_api import async_playwright
@@ -45,7 +45,7 @@ async def main():
         tr('p1', add(-1), '9', 45); tr('p2', add(-1), '1', 30)
         await pg.evaluate("(T)=>localStorage.setItem('mylife.polar.v1', JSON.stringify({on:true,url:'%s',since:Core.addDays(T,-5),last:'',at:0}))"%W, T)
         await pg.evaluate("localStorage.setItem('mylife.polar.tok', JSON.stringify({a:'A0',r:'R0',exp:Date.now()+3e6}))")
-        await pg.goto(U+'#/settings'); await pg.reload(); await pg.wait_for_timeout(300)
+        await pg.goto(U+'#/settings'); await pg.reload(); await pg.wait_for_timeout(300); await stab(pg,'int')
         await pg.click('[data-a=pftog]')
         chk('informacja o sesjach siłowych w Ustawieniach (od v39)', 'Sesje siłowe z zegarka nie tworzą osobnych treningów' in await pg.inner_text('main'))
         await pg.click('[data-a=pfsync]'); await pg.wait_for_timeout(800)

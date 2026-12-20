@@ -26,11 +26,11 @@ async def main():
         await pg.goto(U); await ev("localStorage.clear()"); await ev(SEED); await pg.reload(); await w(300)
 
         # ===== N20 =====
-        await pg.goto(U+'#/settings'); await w(200); t=await pg.inner_text('main')
+        await pg.goto(U+'#/settings'); await w(200); await pg.click('details.mkmore > summary'); t=await pg.inner_text('main')
         chk('N20: bez dodatków – dane nie są wysyłane; od v88 bez zdania o czcionkach Google', 'nie wysyła Twoich danych na żadne serwery.' in t and 'Google Fonts' not in t and 'czcionki' not in t)
         chk('N20: bez powiadomień i wyszukiwania online nie ma ich dopisków', 'adres subskrypcji' not in t and 'szukanego produktu' not in t)
         await ev("localStorage.setItem('mylife.diet.off.v1', JSON.stringify({on:true})); window.Notif.status=()=>({kind:'on'}); App.render ? App.render() : window.dispatchEvent(new HashChangeEvent('hashchange'))"); await w(200)
-        t=await pg.inner_text('main')
+        await pg.click('details.mkmore > summary'); t=await pg.inner_text('main')
         chk('N20: dopisek o powiadomieniach', 'godziny przypomnień i adres subskrypcji' in t)
         chk('N20: dopisek o Open Food Facts', 'kod lub nazwa szukanego produktu' in t)
 

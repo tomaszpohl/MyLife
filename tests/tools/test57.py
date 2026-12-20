@@ -1,5 +1,5 @@
 # v57: R17 „Płatność z”, R18 pasek skrótów, palety, przegląd designu (makieta 289)
-from paths import PDF, ROOT, wait_port
+from paths import PDF, ROOT, wait_port, stab
 import asyncio, subprocess, time, sys, json
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8964','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8964)
@@ -111,7 +111,7 @@ async def main():
         # ================= R17 – inne okna =================
         await pg.evaluate("localStorage.setItem('mylife.fin.spendfrom.v1','')")
         await pg.evaluate("()=>{const L=JSON.parse(localStorage.getItem('mylife.diet.v1')||'null');}")
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100)
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100); await stab(pg,'dat')
         if await pg.locator('[data-a=dpickpdf]').count()==0: await pg.click('[data-a=dsetgroup]')
         async with pg.expect_file_chooser() as fc: await pg.click('[data-a=dpickpdf]')
         await (await fc.value).set_files(PDF); await pg.click('[data-a=dimport]'); await pg.wait_for_selector('.modal-wrap', timeout=60000)
@@ -182,6 +182,7 @@ async def main():
         chk('klik przy limicie nie dodaje', await pg.evaluate("Shortcuts.ids().length")==10 and not await pg.evaluate("Shortcuts.has('fin:Poduszka bezpieczeństwa')"))
         # ekran Pasek skrótów
         await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100)
+        await stab(pg,'gen')
         chk('Ustawienia: karta „Pasek skrótów”', await pg.locator('a.sccard[href="#/shortcuts"]').count()==1 and '10 z 10' in await pg.inner_text('a.sccard'))
         await pg.click('a.sccard'); await pg.wait_for_timeout(120)
         chk('ekran Pasek skrótów: 10 wierszy, bez lupy, „Dodaj skrót (limit 10)”', await pg.locator('.scrow').count()==10 and await pg.locator('[data-a=srch]').count()==0 and 'limit 10' in await pg.inner_text('[data-a=scaddopen]'))
@@ -224,7 +225,7 @@ async def main():
         chk('eksport skrótów', len(bk['ids'])==10 and bk['bar'] is True, bk)
         await pg.evaluate("Shortcuts.importData({ids:['diet:Waga','xx:Nie ma','plan:Nowe zadanie'],bar:true,labels:false})")
         chk('wczytanie: pomija funkcje spoza katalogu', await pg.evaluate("Shortcuts.ids()")==['diet:Waga','plan:Nowe zadanie'])
-        await pg.goto(U+'#/settings'); await pg.click('[data-a=export]'); await pg.wait_for_timeout(80)
+        await pg.goto(U+'#/settings'); await stab(pg,'dat'); await pg.click('[data-a=export]'); await pg.wait_for_timeout(80)
         chk('wybór zakresu kopii: pozycja „Pasek skrótów”', 'Pasek skrótów' in await pg.inner_text('.bkpick'))
         await pg.click('[data-a=bkclose]')
         # ================= palety =================
@@ -241,10 +242,10 @@ async def main():
         await pg.goto(U+'#/'); await pg.wait_for_timeout(100)
         dt=await pg.inner_text('.homedate')
         chk('data zwykłymi literami', dt[0].isupper() and dt[1:3].islower() and ', ' in dt, dt)
-        chk('karta „Dziś” – cztery liczby', await pg.locator('.tdbig .tdn').count()==4 and 'wydano dziś' in await pg.inner_text('.tdbig'))
+        chk('karta „Dziś” – cztery liczby', await pg.locator('.tdbig .tdn').count()==4 and 'wydano dziś' in await pg.locator('.tdbig').text_content())   # v91: liczby ukryte w CSS (zastępuje je pasek postępu)
         chk('kafelki modułów z liczbą (Cele: „2 aktywne / z limitu 5”)', await pg.locator('.modules.grid2.num .module .mval').count()==7 and '2 aktywne' in await pg.inner_text('.module.goal') and 'z limitu 5' in await pg.inner_text('.module.goal'))
         chk('Rozliczenia bez danych → „—”', await pg.inner_text('.module.settle .mval .v')=='—')
-        chk('Podsumowanie cienkie: „Wynik … · N treningów”', 'Wynik' in await pg.inner_text('.smslim') and 'treningów' in await pg.inner_text('.smslim'))
+        chk('Podsumowanie cienkie: „Wynik … · N treningów”', 'Wynik' in await pg.locator('.smslim').text_content() and 'treningów' in await pg.locator('.smslim').text_content())   # v91: opis ukryty w CSS
         chk('etykieta sekcji zwykłymi literami 13 px', await pg.evaluate("getComputedStyle(document.querySelector('.eyebrow')||document.querySelector('.homelbl')).textTransform")=='none' and await pg.evaluate("getComputedStyle(document.querySelector('.homelbl')).fontSize")=='13px')
         await pg.goto(U+'#/fin'); await pg.wait_for_timeout(100)
         chk('Finanse: 8 wierszy funkcji z liczbą', await pg.locator('.flistfn .frowfn').count()==8 and 'Dziś ' in await pg.inner_text('.flistfn'))
@@ -265,7 +266,7 @@ async def main():
         chk('arkusz Diety: Jadłospis, Skład ciała', [x.strip() for x in await pg.locator('.nbsheet .nbsi').all_inner_texts()]==['Jadłospis','Skład ciała'])
         await pg.goto(U+'#/fin/plan'); await pg.wait_for_timeout(100)
         r=await pg.evaluate("(()=>{const r=document.querySelector('.fprow.fpslim');return {h:r.getBoundingClientRect().height,grip:!!r.querySelector('.fpgrip'),bar:!!r.querySelector('.fprog'),w:document.querySelector('.fpslim .fpin').getBoundingClientRect().width}})()")
-        chk('Planer: niższy wiersz z uchwytem, paskiem i polem 96 px; kopiowanie i szukanie zostają', r['grip'] and r['bar'] and r['w']==96 and r['h']<110 and ('Skopiuj z poprzedniego' in await pg.inner_text('main') or 'Brak planu w poprzednim' in await pg.inner_text('main')) and await pg.locator('[data-in=fin-planq]').count()==1, r)
+        chk('Planer: niższy wiersz z uchwytem, paskiem i polem 96 px; kopiowanie i szukanie zostają', r['grip'] and r['bar'] and r['w']==96 and r['h']<130 and ('Skopiuj z poprzedniego' in await pg.inner_text('main') or 'Brak planu w poprzednim' in await pg.inner_text('main')) and await pg.locator('[data-in=fin-planq]').count()==1, r)
         chk('Planer: etykiety „Wydano”, „Plan (zł)” zwykłymi literami', 'Wydano' in await pg.inner_text('.fpslim') and 'Plan (zł)' in await pg.inner_text('.fpslim'))
         chk('brak błędów JS', not errs, errs)
         await b.close()

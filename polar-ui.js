@@ -80,7 +80,7 @@
     // Powrót z logowania Polar – dokończenie połączenia (pierwsza synchronizacja) albo synchronizacji.
     const r = P.takeResume();
     if (r) {
-      U.open = true;
+      U.open = true; if (window.SettingsUI) window.SettingsUI.setTab('int');
       if (r.kind === 'error') { U.msg = r.msg; U.err = true; }
       else setTimeout(() => run(P.sync(false, r.kind === 'connect')), 0);
     }

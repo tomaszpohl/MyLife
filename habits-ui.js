@@ -1,11 +1,11 @@
 /* MyLife – moduł Nawyki: ekrany (v53, makieta v263–v269). Trasy: #/habits (Nawyki), #/habits/progress (Postępy nawyków),
-   #/habits/edit/new | #/habits/edit/<id> (Nowy / Edytuj nawyk). Dolny pasek: Nawyki · Postępy (limonkowy akcent #C8E26B). */
+   #/habits/edit/new | #/habits/edit/<id> (Nowy / Edytuj nawyk). Dolny pasek: Nawyki · Postępy (limonkowy akcent #D3EC55). */
 (function () {
   'use strict';
   const C = window.Core, H = window.Habits;
   let A, esc;
   const R = () => A.render();
-  const LIME = '#C8E26B';
+  const LIME = '#D3EC55';
   const ic = (w, sw, body, st) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${st ? ' style="' + st + '"' : ''}>${body}</svg>`;
   const P = {
     cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M8 3v4M16 3v4M3.5 10h17"></path><path d="m9 15 2 2 4-4"></path>',
@@ -13,11 +13,11 @@
     icon: '<path d="M17 2l3 3-3 3"></path><path d="M4 11V9a4 4 0 0 1 4-4h12"></path><path d="M7 22l-3-3 3-3"></path><path d="M20 13v2a4 4 0 0 1-4 4H4"></path><path d="m9.5 12 2 2 3.5-3.5"></path>'
   };
   const K = {
-    check: (c) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c || '#06222A'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>`,
+    check: (c) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c || '#07182C'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>`,
     pen: ic(20, 1.8, '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"></path><path d="m13.5 6.5 4 4"></path>'),
     plus: ic(20, 2.4, '<path d="M12 5v14M5 12h14"></path>'),
     trash: ic(18, 1.8, '<path d="M4 7h16"></path><path d="M10 11v6M14 11v6"></path><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"></path><path d="M9 7V4h6v3"></path>'),
-    ok: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7BE0A0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12 5 5 9-10"></path></svg>'
+    ok: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#52DB95" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="m5 12 5 5 9-10"></path></svg>'
   };
   const COLS = [['#C8E26B', 'limonkowy'], ['#5BD0E8', 'błękitny'], ['#B9A2FF', 'fioletowy'], ['#7BE0A0', 'zielony'], ['#F2B94B', 'żółty'], ['#FF8F73', 'koralowy'], ['#FF9CC8', 'różowy'], ['#6FA8FF', 'niebieski'],
     ['#4FC3B8', 'morski'], ['#A5E86B', 'jasnozielony'], ['#E8D44D', 'cytrynowy'], ['#FFA24D', 'pomarańczowy'], ['#FF6F6F', 'czerwony'], ['#E58BE8', 'magenta'], ['#C792EA', 'lawendowy'], ['#8E9BFF', 'indygo'],
@@ -97,7 +97,7 @@
   function viewProgress() {
     const per = U.per, L = H.all();
     let tp = 0, td = 0, tm = 0;
-    const DOT = { ok: ['#7BE0A0', '#7BE0A0', 'zrealizowana'], miss: ['#FF9C8A', '#FF9C8A', 'porzucona'], today: ['transparent', LIME, 'dziś, do zrobienia'] };
+    const DOT = { ok: ['#52DB95', '#52DB95', 'zrealizowana'], miss: ['#FF9C8A', '#FF9C8A', 'porzucona'], today: ['transparent', LIME, 'dziś, do zrobienia'] };
     const cards = L.map((h) => {
       const st = H.stat(h, per); tp += st.cal.planned; td += st.cal.done; tm += st.cal.missed;   // v61 (1B): karta ogólna – dni kalendarzowe
       const pc = st.planned ? Math.round(100 * st.done / st.planned) : 0;
@@ -108,7 +108,7 @@
         <div class="hpl2">${st.planned ? 'Zrealizowane ' + st.done + ' z ' + st.planned + (st.missed ? ' · porzucone: ' + st.missed : '') : 'Brak zaplanowanych dni w tym okresie'}</div>
         <div class="hk3"><div><b>${st.streak}</b><span>seria teraz</span></div><div><b>${st.best}</b><span>najdłuższa seria</span></div><div><b${st.missed ? ' style="color:#FF9C8A"' : ''}>${st.missed}</b><span>porzucone</span></div></div>
         ${st.dots.length ? `<div class="hdots"><div class="l">${(per === 'w' ? 'Ostatnie 7 ' : 'Ostatnie 30 ') + (st.daily ? 'dni' : 'terminów')}</div><div class="d">${dots}</div>
-          <div class="g"><span>■ <span style="color:#7BE0A0">zrealizowana</span></span><span>■ <span style="color:#FF9C8A">porzucona</span></span><span>□ dziś</span></div></div>` : ''}
+          <div class="g"><span>■ <span style="color:#52DB95">zrealizowana</span></span><span>■ <span style="color:#FF9C8A">porzucona</span></span><span>□ dziś</span></div></div>` : ''}
       </div>`;
     }).join('');
     const all = tp ? Math.round(100 * td / tp) : 0;

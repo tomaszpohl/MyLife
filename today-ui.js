@@ -47,7 +47,7 @@
         <button class="tdlink" data-a="${tp ? 'tdtplan' : 'tdplan'}"${tp ? ` data-id="${tp.id}"` : ''} aria-label="${esc((x.done ? 'Zrobione: ' : 'Do zrobienia: ') + t.title + (tp ? '. Otwórz plan treningu' : '. Otwórz plan dnia'))}"><span class="tdtxt"><span class="t">${esc(t.title)}</span>${parts.length ? `<span class="s">${esc(parts.join(' · '))}</span>` : ''}</span><span class="tdchev">${CHEV}</span></button></div>`;
     }).join('');
     const more = list.length - MAX_T;
-    return `<section class="tdsec" style="border-color:var(--accent-line, #2A6F80)">
+    return `<section class="tdsec" style="border-color:var(--accent-line, #3A6AA6)">
         ${head('tdplan', 'var(--accent)', P.plan, 'Zadania', 'Zrobione ' + done + ' z ' + list.length)}
         ${list.length ? rows : empty('Brak zadań na dziś.')}
         ${more > 0 ? `<button class="tdmore" data-a="tdplan"><span>${esc('Jeszcze ' + more + ' ' + C.plural(more, 'zadanie', 'zadania', 'zadań') + ' w planie dnia')}</span>${CHEV}</button>` : ''}

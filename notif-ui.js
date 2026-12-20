@@ -67,21 +67,23 @@
   function view() {
     const c = N().get(), ex = examples();
     return `<main class="screen"><div class="topbar">${A.navBtns('Wróć do ustawień')}<h1>Powiadomienia</h1>${window.SearchUI ? '<span class="hdrbtns" style="margin-left:auto">' + A.srchBtn() + '</span>' : ''}</div>
-      <div class="dscroll ntlist" data-scroll="notif">
+      <div class="dscroll ntlist" data-scroll="notif" data-nt="${U.nt || 'day'}" data-ni="${U.ni ? 1 : ''}">
+        <button class="ntinfobtn" data-a="ntinfo" aria-expanded="${!!U.ni}">${ic(18, 1.8, P.bell)}<span>Jak działają powiadomienia</span><span class="ntchev">${ic(20, 2, '<path d="m6 9 6 6 6-6"></path>')}</span></button>
         <div class="ntinfo"><span style="flex:none;display:flex">${ic(18, 1.8, P.bell)}</span><span>Powiadomienia przygotowuje telefon, a o właściwej porze budzi je Twój pośrednik Cloudflare (ten sam co dla Polar Flow) – telefon musi mieć internet. Treść powiadomień zostaje na telefonie; pośrednik dostaje tylko godziny. Jeśli Android pyta o zgodę na powiadomienia, zezwól na nie dla aplikacji.</span></div>
         ${stateCard()}
-        <div class="ntcard"><div class="nth"><div class="ico" style="background:#10303A;color:#5BD0E8">${ic(18, 1.8, P.cal)}</div><div class="eyebrow">Plan dnia</div></div>
+        <div class="seg ntseg" role="tablist">${[['day', 'Plan dnia'], ['hab', 'Nawyki'], ['goal', 'Cele']].map(([v, l]) => `<button role="tab" class="${(U.nt || 'day') === v ? 'on' : ''}" aria-selected="${(U.nt || 'day') === v}" data-a="nttab" data-v="${v}">${l}</button>`).join('')}</div>
+        <div class="ntcard" data-k="day"><div class="nth"><div class="ico" style="background:#16253A;color:#6FB1FF">${ic(18, 1.8, P.cal)}</div><div class="eyebrow">Plan dnia</div></div>
           ${sw('dayList', c.dayList, 'Lista zadań na dany dzień', 'Jedno zbiorcze powiadomienie z zadaniami zaplanowanymi na ten dzień.')}
           ${c.dayList ? `<div class="ntbody">${clock('t-lbl', 'Godzina powiadomienia zbiorczego', c.dayH, c.dayM, 'dayH', 'dayM')}${sample(pad(c.dayH) + ':' + pad(c.dayM), ex.d.title, ex.d.body)}</div>` : ''}
           <div class="ntsep"></div>
           ${sw('task', c.task, 'Dotyczące danego zadania', 'Powiadomienie o zadaniu o godzinie ustawionej w tym zadaniu. Dotyczy zadań z godziną.')}
           ${c.task ? `<div class="ntbody">${sample(ex.t.when, ex.t.title, ex.t.body)}</div>` : ''}
         </div>
-        <div class="ntcard"><div class="nth"><div class="ico" style="background:#222A14;color:#C8E26B">${ic(18, 1.8, P.hab)}</div><div class="eyebrow">Nawyki</div></div>
+        <div class="ntcard" data-k="hab"><div class="nth"><div class="ico" style="background:#232B12;color:#D3EC55">${ic(18, 1.8, P.hab)}</div><div class="eyebrow">Nawyki</div></div>
           ${sw('hab', c.hab, 'Lista nawyków na początek dnia', 'Jedno zbiorcze powiadomienie z nawykami na ten dzień, bez tych z własnym przypomnieniem.', true)}
           ${c.hab ? `<div class="ntbody">${clock('th-lbl', 'Godzina powiadomienia o nawykach', c.habH, c.habM, 'habH', 'habM')}${sample(pad(c.habH) + ':' + pad(c.habM), ex.h.title, ex.h.body)}</div>` : ''}
         </div>
-        <div class="ntcard"><div class="nth"><div class="ico" style="background:#0F2E2B;color:#38D6C0">${ic(18, 1.8, '<circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.2"></circle>')}</div><div class="eyebrow">Cele</div></div>
+        <div class="ntcard" data-k="goal"><div class="nth"><div class="ico" style="background:#0F2D2A;color:#2FD8C2">${ic(18, 1.8, '<circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.2"></circle>')}</div><div class="eyebrow">Cele</div></div>
           ${sw('goal', c.goal, 'Przypomnienie o terminie kamienia', 'O 9:00 dzień przed terminem kamienia milowego i w dniu terminu. Ten sam mechanizm push, bez treści u pośrednika.', 'teal')}
           ${c.goal ? `<div class="ntbody">${sample(ex.g.when, ex.g.title, ex.g.body)}</div>` : ''}
         </div>
@@ -95,6 +97,8 @@
     U.busy = false; A.render();
   }
   const actions = {
+    nttab: (el) => { U.nt = el.dataset.v; A.render(); },
+    ntinfo: () => { U.ni = !U.ni; A.render(); },
     ntsw: (el) => { const k = el.dataset.k, c = N().get(); N().set({ [k]: !c[k] }); A.render(); },
     ntstep: (el) => { const k = el.dataset.k, c = N().get(); N().set({ [k]: c[k] + +el.dataset.d }); A.render(); },
     nton: () => run(() => N().enable()),

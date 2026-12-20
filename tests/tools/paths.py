@@ -31,3 +31,11 @@ def wait_port(srv, port, timeout=10):
                 srv.kill()
                 raise RuntimeError(f'Serwer na porcie {port} nie wystartował w {timeout} s')
             time.sleep(0.05)
+
+
+async def stab(pg, tab):
+    """v91: Ustawienia mają zakładki Ogólne / Dane / Integracje (`gen` / `dat` / `int`). Wybiera zakładkę przed użyciem jej kontrolek."""
+    sel = f'[data-a=sttab][data-v={tab}]'
+    await pg.wait_for_selector(sel, timeout=5000)
+    await pg.click(sel)
+    await pg.wait_for_timeout(60)

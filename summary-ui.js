@@ -90,8 +90,8 @@
           <div class="t" aria-live="polite">${esc(MN[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4))}</div>
           <button class="iconbtn" data-a="smnav" data-d="1" aria-label="Następny miesiąc"${nextOff ? ' disabled' : ''}>${ic(22, 2, '<path d="m9 6 6 6-6 6"></path>')}</button></div>
         ${s.fin ? tile('smfin', 'var(--gold)', '#5A4A1F', P.wallet, 'Wynik finansowy', s.fin, s.fin.v === '—' ? '' : s.fin.neg ? '#FF9C8A' : 'var(--ok)') : ''}
-        ${s.act ? tile('smact', 'var(--violet)', '#4A3F7A', P.arrows, 'Statystyki aktywności', s.act) : ''}
-        ${s.tr ? tile('smtr', 'var(--violet)', '#4A3F7A', P.dumb, 'Historia treningów', s.tr) : ''}
+        ${s.act ? tile('smact', 'var(--violet)', '#54458F', P.arrows, 'Statystyki aktywności', s.act) : ''}
+        ${s.tr ? tile('smtr', 'var(--violet)', '#54458F', P.dumb, 'Historia treningów', s.tr) : ''}
         ${s.w ? tile('smw', 'var(--coral)', '#6A3A2C', P.trend, 'Zmiana wagi', s.w) : ''}
         ${s.meal ? tile('smmeal', 'var(--coral)', '#6A3A2C', P.apple, 'Posiłki', s.meal) : ''}
         ${s.hab ? tile('smhab', 'var(--lime)', '#4A5A25', P.habit, 'Statystyki nawyków', s.hab) : ''}

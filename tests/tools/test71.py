@@ -1,7 +1,7 @@
 # v70: test N16 + N17 – Dieta: ścisły zapis liczb (Waga, kwota z Listy zakupów, Produkty, ilość, Skład ciała) i komunikat zakresu wagi (zakres: claude/spec/dieta.md, punkt 9).
 #   Pod polem komunikat z nazwą pola, bursztynowa ramka, zapis zablokowany. Dane zmyślone. Test nie zależy od dnia tygodnia ani od daty
 #   (waga zapisuje się na „dziś”, ale sprawdzamy ją przez Diet.weights(), bez wyboru dnia).
-from paths import PDF, ROOT, shots, wait_port
+from paths import PDF, ROOT, shots, wait_port, stab
 import asyncio, subprocess, time, sys
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8985','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8985)
@@ -46,7 +46,7 @@ async def main():
         chk('Waga: ± działa przy poprawnym zapisie (72,5)', await pg.input_value(F)=='72,5')
 
         # ================= Kwota z Listy zakupów (N16, jak Finanse N8) =================
-        await pg.goto(U+'#/settings'); await w(100)
+        await pg.goto(U+'#/settings'); await w(100); await stab(pg,'dat')
         if await pg.locator('[data-a=dpickpdf]').count()==0: await pg.click('[data-a=dsetgroup]')
         async with pg.expect_file_chooser() as fc: await pg.click('[data-a=dpickpdf]')
         await (await fc.value).set_files(PDF); await pg.click('[data-a=dimport]'); await pg.wait_for_selector('.modal-wrap', timeout=60000)

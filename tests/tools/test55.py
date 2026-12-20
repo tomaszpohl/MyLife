@@ -1,6 +1,6 @@
 # v55 (R15): baza produktów, wpisy z produktu w Dzienniku, Bilans „Poza jadłospisem”, eksport i kopia,
 # Open Food Facts przez atrapę pośrednika, skaner kodu (atrapa aparatu z kodem EAN-13, ZXing), wyszukiwarka funkcji.
-from paths import EAN_Y4M, ROOT, wait_port
+from paths import EAN_Y4M, ROOT, wait_port, stab
 import asyncio, subprocess, time, sys, os, json, io, zipfile
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8957','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8957)
@@ -136,8 +136,8 @@ async def main():
         chk('wczytanie kopii z produktami', await pg.evaluate("Diet.prodList().length")==3)
 
         # ---------- 3. Ustawienia i Open Food Facts ----------
-        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(120)
-        sw=pg.locator('.poffsw')
+        await pg.goto(U+'#/settings'); await pg.wait_for_timeout(120); await stab(pg,'int')
+        sw=pg.locator('.poffsw'); await pg.click('.sttg[data-t=int] details.mkmore > summary')   # v91: długi opis zwinięty
         chk('Ustawienia: przełącznik OFF wyłączony, ODbL', await sw.get_attribute('aria-checked')=='false' and 'ODbL' in await pg.inner_text('section:has(.poffsw)'))
         await sw.click(); await pg.wait_for_timeout(60)
         chk('włączenie zapisane', await pg.evaluate("JSON.parse(localStorage['mylife.diet.off.v1']).on")==True)

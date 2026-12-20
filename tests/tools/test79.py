@@ -42,6 +42,7 @@ async def run(b, mode):
     chk(T('Waga: „+” po pierwszym dotknięciu (80,1)'), await pg.input_value(F)=='80,1', await pg.input_value(F))
     await typ(F,'80'); await act('[data-a=dwstep][data-d="-1"]')
     chk(T('Waga: „−” po pierwszym dotknięciu (79,9)'), await pg.input_value(F)=='79,9', await pg.input_value(F))
+    if not await pg.locator('[data-a=dwdel]').count(): await act('[data-a=dwhist]')   # v91: historia wagi zwinięta
     await typ(F,'75'); await act('[data-a=dwdel][data-k="2026-01-10"]')
     chk(T('Waga: ✕ w historii po pierwszym dotknięciu'), await kg()==[70,73], await kg())
     chk(T('Waga: wpisana wartość zostaje po przerysowaniu'), await pg.input_value(F)=='75', await pg.input_value(F))

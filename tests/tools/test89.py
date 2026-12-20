@@ -2,7 +2,7 @@
 #   Trening 1 – skala mapy ciepła bez obcinania; Finanse 1 – „Wybierz kategorię” bez wcięcia; Nawyki 1 i Cele 1 – miejsce przycisku
 #   dodawania; Rozliczenia 1–2 – podpowiedzi osób i kolejność wpisów; Planer 2–3 – „Dodaj godzinę” i kolory uchwytów.
 #   Dane zmyślone; test nie zależy od dnia tygodnia ani od daty.
-from paths import ROOT, PDF, shots, wait_port
+from paths import ROOT, PDF, shots, wait_port, stab
 import asyncio, subprocess, time, sys, json
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8992','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8992)
@@ -162,7 +162,7 @@ async def main():
         await ev("()=>{ Settle.addDebt('owe','Ola',10,'x',Core.todayKey()); Settle.setSyncExp(true); }")
         await go('#/settle/debts/owe'); await pg.click('[data-a=sdask]'); await w(); await pg.click('[data-a=sdyes]'); await w(200)
         await noindent('[data-a=scxtog]','Rozliczenia')
-        await fresh(); await go('#/settings')
+        await fresh(); await go('#/settings'); await stab(pg,'dat')
         if await pg.locator('[data-a=dpickpdf]').count()==0: await pg.click('[data-a=dsetgroup]')
         async with pg.expect_file_chooser() as fc: await pg.click('[data-a=dpickpdf]')
         await (await fc.value).set_files(PDF); await pg.click('[data-a=dimport]'); await pg.wait_for_selector('.modal-wrap', timeout=60000)

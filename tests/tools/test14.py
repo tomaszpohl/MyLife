@@ -1,4 +1,4 @@
-from paths import PDF, ROOT, shots, wait_port
+from paths import PDF, ROOT, shots, wait_port, stab
 import asyncio, subprocess, time, sys, os
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8782','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8782)
@@ -6,7 +6,7 @@ U='http://localhost:8782/'
 SH=shots('14'); os.makedirs(SH, exist_ok=True)
 MOZ = "Mozzarella light Sottile Gusto BIEDRONKA"
 async def importPdf(pg):
-    await pg.goto(U+'#/settings'); await pg.wait_for_timeout(200)
+    await pg.goto(U+'#/settings'); await pg.wait_for_timeout(200); await stab(pg,'dat')
     if await pg.locator('[data-a=dpickpdf]').count()==0: await pg.click('[data-a=dsetgroup]')
     async with pg.expect_file_chooser() as fc: await pg.click('[data-a=dpickpdf]')
     await (await fc.value).set_files(PDF); await pg.click('[data-a=dimport]'); await pg.wait_for_selector('.modal-wrap', timeout=60000)

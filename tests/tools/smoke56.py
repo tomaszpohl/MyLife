@@ -36,7 +36,7 @@ async def main():
         await pg.goto(U+'#/today'); await pg.wait_for_timeout(150); el=await pg.query_selector('.tdgoal'); await el.scroll_into_view_if_needed(); await pg.screenshot(path=SH+'09-today.png')
         await pg.goto(U+'#/summary'); await pg.wait_for_timeout(150); await pg.screenshot(path=SH+'10-summary.png')
         await pg.goto(U+'#/goals/progress'); await pg.wait_for_timeout(150); await pg.screenshot(path=SH+'11-progress.png')
-        await pg.goto(U+'#/notif'); await pg.wait_for_timeout(150); el=await pg.query_selector('.ntsw.teal'); await el.scroll_into_view_if_needed(); await pg.screenshot(path=SH+'12-notif.png')
+        await pg.goto(U+'#/notif'); await pg.wait_for_timeout(150); await pg.click('[data-a=nttab][data-v=goal]'); await pg.wait_for_timeout(80); el=await pg.query_selector('.ntsw.teal'); await el.scroll_into_view_if_needed(); await pg.screenshot(path=SH+'12-notif.png')
         await pg.goto(U+'#/diet'); await pg.wait_for_timeout(150); await pg.screenshot(path=SH+'13-diet.png')
         await pg.goto(U+'#/settings'); await pg.wait_for_timeout(150); await pg.screenshot(path=SH+'14-settings.png')
         print('errs', errs)

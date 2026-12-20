@@ -80,7 +80,7 @@
   // Karta w Ustawieniach (obok „Powiadomienia”)
   function settingsCard() {
     const n = ids().length;
-    return `<a class="ntset sccard" href="#/shortcuts"><div class="ico" style="background:#10303A;color:var(--accent)">${A.svg(22, 1.8, `<path d="${SU() ? SU().ICON.star : ''}"></path>`)}</div>
+    return `<a class="ntset sccard" href="#/shortcuts"><div class="ico" style="background:#16253A;color:var(--accent)">${A.svg(22, 1.8, `<path d="${SU() ? SU().ICON.star : ''}"></path>`)}</div>
       <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><div style="font-family:var(--display);font-size:17px;font-weight:600">Pasek skrótów</div><div style="font-size:13px;line-height:1.4;color:var(--muted)">${n ? n + ' z ' + LIMIT + ' · ' + (barOn() ? 'widoczny na ekranie głównym' : 'ukryty na ekranie głównym') : 'Najczęściej używane funkcje w jednym miejscu'}</div></div>
       <div style="flex:none;color:var(--muted);display:flex">${A.svg(18, 2, '<path d="m9 6 6 6-6 6"></path>')}</div></a>`;
   }
