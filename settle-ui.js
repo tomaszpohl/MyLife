@@ -45,7 +45,7 @@
     const nR = SE.debts('recv').length, nO = SE.debts('owe').length, nG = SE.groups().length;
     return `<main class="screen">${topbar('Rozliczenia')}
       <div class="dscroll" data-scroll="settle-home">
-        <div class="tstats"><a class="dcard" href="#/settle/debts" data-tab="recv"><div class="eyebrow">Należności</div><div class="v" style="font-size:19px;color:var(--ok)">${money(SE.sum('recv'))}</div></a>
+        <div class="tstats"><a class="dcard" href="#/settle/debts" data-tab="recv"><div class="eyebrow">Należności</div><div class="v" style="font-size:19px;color:var(--text)">${money(SE.sum('recv'))}</div></a>
           <a class="dcard" href="#/settle/debts/owe"><div class="eyebrow">Zobowiązania</div><div class="v" style="font-size:19px;color:#FF9C8A">${money(SE.sum('owe'))}</div></a></div>
         <div class="eyebrow" style="margin-top:4px">Funkcje</div>
         <div class="ftiles">${fn('#/settle/debts', P.debts, 'Należności i zobowiązania')}

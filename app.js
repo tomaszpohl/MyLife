@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v94 · 21.12.2026';
+  const APP_VERSION = 'v95 · 21.12.2026';
   const TITLE_MAX = 30;   // v78 (Planer 3): tytuł zadania w jednej linijce
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
@@ -365,6 +365,31 @@
     try { renderNow(); } finally { rendering = false; }
     if (renderAgain) { renderAgain = false; render(); }
   }
+  // v95 (Platforma 20): na wąskim ekranie i przy dużej czcionce liczby w kartach i tytuły ekranów nie są ucinane –
+  // rozmiar czcionki maleje tylko wtedy, gdy napis się nie mieści (tytuł najmniej 14 px, liczba 13 px).
+  const FIT = '.topbar h1, .modules .module .name, .modules .module .mval .v, a.dcard.gold .fbig, .dcard .f3 b, .ftoday b, .tstats > .dcard .v, .htiles .v, .sumtile .v';
+  function fitOver(el) {
+    if (el.tagName === 'H1') return el.scrollWidth > el.clientWidth + 1;
+    const card = el.closest('.module, .dcard, .sumtile, .htiles > div'), r = document.createRange();
+    if (!card) return false;
+    r.selectNodeContents(el);
+    const t = r.getBoundingClientRect(), c = card.getBoundingClientRect(), p = el.parentElement.getBoundingClientRect();
+    const lim = Math.min(c.right - 6, (p.width ? p.right : c.right) + 1);
+    return t.right > lim || (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) || (el.parentElement.clientWidth > 0 && el.parentElement.scrollWidth > el.parentElement.clientWidth + 1);
+  }
+  function fitText() {
+    app.querySelectorAll('[data-fit]').forEach((el) => { el.style.removeProperty('font-size'); el.removeAttribute('data-fit'); });
+    app.querySelectorAll(FIT).forEach((el) => {
+      const min = el.tagName === 'H1' ? 14 : 13;
+      let f = parseFloat(getComputedStyle(el).fontSize);
+      while (f > min && fitOver(el)) { f = Math.max(min, f - 1); el.style.setProperty('font-size', f + 'px', 'important'); el.setAttribute('data-fit', ''); }
+    });
+  }
+  let fitQueued = false;
+  function fitSoon() { if (!fitQueued) { fitQueued = true; requestAnimationFrame(() => { fitQueued = false; fitText(); }); } }
+  new MutationObserver(fitSoon).observe(app, { childList: true, subtree: true });   // tylko zmiany treści, więc dopasowanie nie wywołuje samo siebie
+  window.addEventListener('resize', fitSoon);
+  if (document.fonts) document.fonts.ready.then(fitSoon);
   // v91: kolor modułu dla stylów – `data-mod` (moduł z adresu ekranu) i `data-root` (ekran główny modułu) na <html>.
   const MOD_OF = { plan: 'plan', fin: 'fin', diet: 'diet', train: 'train', settle: 'settle', habits: 'habit', goals: 'goal' };
   function modAttrs() {
@@ -451,7 +476,7 @@
     } else o.train = ['—', 'brak danych'];
     if (window.Settle) {
       const r = window.Settle.sum('recv'), w = window.Settle.sum('owe');
-      o.settle = r > 0 ? [F ? F.money(r) : r, 'należy Ci się'] : w > 0 ? [F ? F.money(w) : w, 'jesteś winien'] : ['—', 'brak należności i zobowiązań'];
+      o.settle = r > 0 ? [F ? F.money(r) : r, 'należy Ci się'] : w > 0 ? [F ? F.money(w) : w, 'jesteś winien', true] : ['—', 'brak należności i zobowiązań'];
     } else o.settle = ['—', 'brak danych'];
     if (window.Habits) { const h = window.Habits.forDay(T); o.habit = h.length ? [h.filter((x) => window.Habits.isDone(x, T)).length + ' z ' + h.length, C.plural(h.length, 'nawyku dziś', 'nawyków dziś', 'nawyków dziś')] : ['—', 'brak nawyków na dziś']; } else o.habit = ['—', 'brak danych'];
     if (window.Goals) { const n = window.Goals.byStatus('active').length; o.goal = n ? [n + ' ' + C.plural(n, 'aktywny', 'aktywne', 'aktywnych'), 'z limitu ' + window.Goals.LIMIT] : ['—', 'brak aktywnych celów']; } else o.goal = ['—', 'brak danych'];
@@ -468,7 +493,7 @@
     const T = C.todayKey(), st = homeStats();
     const tile = (cls, href, bg, col, body, name, v) => `<a class="module ${cls}" href="${href}">
           <span class="mhead"><span class="ico" style="background:${bg};color:${col}">${svg(20, 1.8, body)}</span><span class="name">${name}</span></span>
-          <span class="mval"><span class="v" style="color:${col}">${esc(v[0])}</span><span class="l">${esc(v[1])}</span></span></a>`;
+          <span class="mval"><span class="v" style="color:${v[2] ? '#FF9C8A' : 'var(--text)'}">${esc(v[0])}</span><span class="l">${esc(v[1])}</span></span></a>`;
     const num = (v, l) => `<span class="tdn"><span class="v">${esc(v)}</span><span class="l">${l}</span></span>`;
     return `<main class="screen home">
       <div class="hometop"><div style="display:flex;flex-direction:column;gap:6px">

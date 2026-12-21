@@ -118,7 +118,7 @@
           <div class="f3">
             <div><span>Przychody</span><b class="u-c-ok">${F.money(r.inc)}</b></div>
             <div><span>Wydatki</span><b class="u-c-danger">${F.money(r.exp)}</b></div>
-            <div><span>Wynik</span><b class="u-fw700" style="color:${r.res >= 0 ? 'var(--ok)' : 'var(--danger)'}">${esc(F.signed(r.res))}</b></div>
+            <div><span>Wynik</span><b class="u-fw700" style="color:${r.res >= 0 ? 'var(--text)' : 'var(--danger)'}">${esc(F.signed(r.res))}</b></div>
           </div>
         </a>
         <div class="dcard u-row u-ai-center u-gap12">

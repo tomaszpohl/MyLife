@@ -2723,7 +2723,7 @@ html:root:root .sumlist .sumtile .sumtxt .l { font-size: 13px; font-weight: 600;
 html:root:root .sumlist .sumtile .sumtxt .v { font-size: 24px; line-height: 1.15; color: var(--text) !important; white-space: nowrap; }
 /* wynik finansowy: szeroki kafel w układzie poziomym; wartość dodatnia = zielona, ujemna = czerwona (kolor ustawia aplikacja) */
 html:root:root .sumlist .sumtile:first-of-type { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 14px; min-height: 0; }
-html:root:root .sumlist .sumtile:first-of-type .sumtxt .v { font-size: 30px; color: var(--ok) !important; }
+html:root:root .sumlist .sumtile:first-of-type .sumtxt .v { font-size: 30px; color: var(--text) !important; }
 html:root:root .sumlist .sumtile:first-of-type .sumtxt .v[style*="FF9C8A" i] { color: #FF9C8A !important; }
 /* Finanse: kafel Majątek netto w układzie jak wynik w Podsumowaniu miesiąca (ikona, nazwa w kolorze modułu, duża wartość) */
 html:root:root[data-root][data-mod="fin"] .dscroll > a.dcard.gold:first-child { background: linear-gradient(var(--c-fin), var(--c-fin)) left top / 4px 100% no-repeat, var(--surface) !important;
@@ -2834,7 +2834,6 @@ html:root:root[data-mod="settle"][data-root] .tstats > :first-child { background
 html:root:root[data-mod="settle"][data-root] .tstats > :first-child * { color: var(--text) !important; }
 html:root:root[data-mod="settle"][data-root] .tstats > :first-child .eyebrow,
 html:root:root[data-mod="settle"][data-root] .tstats > :first-child .l { color: var(--muted) !important; opacity: 1; }
-html:root:root[data-mod="settle"][data-root] .tstats > :first-child .v { color: var(--ok) !important; }
 /* Długi: aktywna karta „Zobowiązania” w kolorze przycisku „Dodaj zobowiązanie” */
 html:root:root .seg.sseg > button.on.owe { color: var(--owe) !important; border-bottom-color: var(--owe) !important; background: transparent !important; }
 /* Rozliczenia grupowe: uczestnicy wyśrodkowani; „Dzielone na…” w jednej linii na całą szerokość */
@@ -2937,3 +2936,60 @@ html:root:root .ntlist .ntcard .ntsep { background: var(--nl); opacity: .6; }
 html:root:root .form > .stseg { flex: none; }
 /* v91: wąskie ekrany (≤ 340 px) – zegar w Powiadomieniach mieści się w karcie (makieta ma tu 1 px nadmiaru) */
 @media (max-width: 340px) { html:root:root .ntrow { gap: 4px; } html:root:root .ntrow > button { width: 40px; } }
+
+/* ===== v95 (Platforma 20): jeden styl kart z linią po lewej, wzór „Majątek netto” ===== */
+/* tytuł 13 px / 600 w kolorze modułu */
+html:root:root:root[data-mod] .dscroll > a.dcard .eyebrow,
+html:root:root:root[data-mod="fin"] .dscroll > .dcard .dhead > :first-child,
+html:root:root:root[data-mod="fin"] .dcard .ftoday .eyebrow,
+html:root:root:root[data-mod] .dcard.accent .eyebrow:first-child,
+html:root:root:root[data-mod] .dcard.accent .dhead .eyebrow,
+html:root:root:root[data-mod] .tstats > a.dcard:not(:first-child) .eyebrow,
+html:root:root:root[data-mod="settle"][data-root] .tstats > a.dcard .eyebrow,
+html:root:root:root[data-mod] .htiles > div:not(:first-child) .eyebrow { color: var(--mod) !important; font-size: 13px; font-weight: 600; opacity: 1; text-transform: none; letter-spacing: 0; }
+html:root:root:root[data-mod="settle"][data-root] .tstats > a.dcard:nth-child(2) .eyebrow { color: #FF9C8A !important; }
+/* duże liczby białe (czerwone tylko ujemne i Zobowiązania) */
+html:root:root:root[data-mod] .tstats > a.dcard:not(:first-child) .v,
+html:root:root:root[data-mod] .htiles > div:not(:first-child) .v,
+html:root:root:root .dcard.accent .wkg { color: var(--text) !important; }
+html:root:root:root[data-mod="settle"][data-root] .tstats > a.dcard:nth-child(2) .v { color: #FF9C8A !important; }
+/* ekran główny */
+html:root:root:root .modules.grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html:root:root:root .modules.grid2 .module { min-width: 0; }
+html:root:root:root .modules.grid2 .module .name { font-size: 14px; font-weight: 600; }
+html:root:root:root .modules.grid2 .module.active .name { color: var(--c-plan); }
+html:root:root:root .modules.grid2 .module.fin .name { color: var(--c-fin); }
+html:root:root:root .modules.grid2 .module.diet .name { color: var(--c-diet); }
+html:root:root:root .modules.grid2 .module.train .name { color: var(--c-train); }
+html:root:root:root .modules.grid2 .module.settle .name { color: var(--c-settle); }
+html:root:root:root .modules.grid2 .module.habit .name { color: var(--c-habit); }
+html:root:root:root .modules.grid2 .module.goal .name { color: var(--c-goal); }
+html:root:root:root .tdbig .tdtitle > span,
+html:root:root:root .smslim .name { color: var(--c-plan); }
+/* Podsumowanie miesiąca */
+html:root:root:root .sumtile .sumtxt .l { font-size: 13px; font-weight: 600; }
+/* Cele i Powiadomienia */
+html:root:root:root .ghead { border-radius: var(--r1); }
+html:root:root:root .ntlist .ntcard { background: var(--surface); border-color: var(--line); }
+html:root:root:root .ntlist .ntcard .nth .eyebrow { font-size: 13px; }
+/* v95: nic nie ucięte – data schodzi pod tytuł, liczby w jednej linii (rozmiar dobiera fitText w app.js) */
+html:root:root:root .dhead { flex-wrap: wrap; column-gap: 8px; }
+html:root:root:root .modules .module .name,
+html:root:root:root .modules .module .mval .v,
+html:root:root:root a.dcard.gold .fbig,
+html:root:root:root .dcard .f3 b,
+html:root:root:root .ftoday b,
+html:root:root:root .tstats > .dcard .v,
+html:root:root:root .htiles .v,
+html:root:root:root .sumtile .v { white-space: nowrap; }
+/* tytuły ekranów: łamanie tylko między słowami */
+html:root:root:root .topbar h1 { min-width: 0; overflow-wrap: normal; word-break: keep-all; hyphens: none; }
+@media (max-width: 340px) {
+  html:root:root:root .topbar { gap: 2px; padding-left: 8px; padding-right: 8px; }
+  html:root:root:root .ntlist .ntcard .ntbody { padding-left: 14px; padding-right: 8px; }
+  html:root:root:root .ntlist .ntcard .ntrow { gap: 2px; }
+  html:root:root:root .ntlist .ntcard .ntrow .v { width: auto; min-width: 36px; }
+  /* Dieta, karta „Dziś”: nazwa posiłku nad nazwą dania */
+  html:root:root:root .dcard.accent button.dmeal { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 0; align-content: center; }
+  html:root:root:root .dcard.accent button.dmeal .slot { grid-column: 1 / -1; width: auto; }
+}
