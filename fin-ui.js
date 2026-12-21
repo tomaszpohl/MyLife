@@ -104,14 +104,14 @@
     const [a, b] = monthRange(ym(T)), r = F.result(a, b);
     const todaySum = F.sum(F.expIn(T, T));
     // v57 (przegląd designu, pkt 5): lista wierszy z ikoną, nazwą i jedną liczbą (zamiast kafelków 2×n z v48)
-    const fn = (href, icon, t, v) => `<a class="dfn frowfn" href="${href}"><div class="dico gold">${icon}</div><span class="txt"><span class="t">${t}</span><span class="s">${esc(v)}</span></span><span class="chev" aria-hidden="true">${J.chev}</span></a>`;
+    const fn = (href, icon, t, v, neg) => `<a class="dfn frowfn" href="${href}"><div class="dico gold">${icon}</div><span class="txt"><span class="t">${t}</span><span class="s">${neg ? '<span style="color:var(--danger)">' + esc(v.slice(0, neg.length)) + '</span>' + esc(v.slice(neg.length)) : esc(v)}</span></span><span class="chev" aria-hidden="true">${J.chev}</span></a>`;
     const pv = F.planView(ym(T)), ct = F.cushTarget(), gl = F.goals(), gt = F.goalsTotal();
     return `<main class="screen u-rel">${topbar('Finanse')}
       <div class="dscroll" data-scroll="fin-home">
         <a class="dcard gold u-gap6" href="#/fin/worth">
           <div class="dhead u-minh0"><div class="eyebrow">Majątek netto</div><div class="u-fs12 u-muted">${last ? 'stan na ' + esc(F.dlabelY(last.d)) : 'brak wpisów'}</div></div>
-          <div class="fbig">${F.money(F.net())}</div>
-          <div class="u-fs13" style="color:${dl > 0 ? 'var(--ok)' : dl < 0 ? 'var(--danger)' : 'var(--muted)'}">${!last ? 'Dodaj pierwsze aktywo lub zobowiązanie' : prev ? esc(F.signed(dl)) + ' od poprzedniej aktualizacji' : 'pierwszy wpis'}</div>
+          <div class="fbig"${negSt(F.net())}>${F.money(F.net())}</div>
+          <div class="u-fs13" style="color:${dl > 0 ? 'var(--ok)' : dl < 0 ? 'var(--danger) !important' : 'var(--muted)'}">${!last ? 'Dodaj pierwsze aktywo lub zobowiązanie' : prev ? esc(F.signed(dl)) + ' od poprzedniej aktualizacji' : 'pierwszy wpis'}</div>
         </a>
         <a class="dcard" href="#/fin/result">
           <div class="dhead u-minh0"><div class="eyebrow">${esc(monthTitle(T))}</div><div class="u-fs12 u-muted">wynik miesiąca</div></div>
@@ -131,7 +131,7 @@
         </div>
         ${okbox(U.home.msg)}
         <div class="eyebrow">Funkcje</div>
-        <div class="flistfn">${fn('#/fin/worth', J.trend, 'Majątek', F.money(F.net()))}
+        <div class="flistfn">${fn('#/fin/worth', J.trend, 'Majątek', F.money(F.net()), isNeg(F.net()) ? F.money(F.net()) : '')}
         ${fn('#/fin/exp', J.cart, 'Wydatki', 'Dziś ' + F.money(todaySum))}
         ${fn('#/fin/exp/cat', J.pie, 'Wydatki wg kategorii', monthTitle(T))}
         ${fn('#/fin/plan', J.plan, 'Planer wydatków', pv.plan > 0 ? (pv.left >= 0 ? 'Zostało ' + F.money(pv.left) : 'Ponad plan o ' + F.money(-pv.left)) : 'Brak planu na ten miesiąc')}
@@ -139,10 +139,15 @@
         ${fn('#/fin/goals', J.target, 'Cele finansowe', gl.length ? pf(gt.pct) + ' · ' + gl.length + ' ' + C.plural(gl.length, 'cel', 'cele', 'celów') : 'Brak celów')}
         ${fn('#/fin/inv', J.invest, 'Inwestycje', F.money(F.sum(F.invIn(T.slice(0, 4) + '-01-01', T).map((e) => ({ amt: e.amt })))) + ' w ' + T.slice(0, 4))}
         ${fn('#/fin/ret', J.umbrella, 'Emerytura', F.emerComps().length ? F.money(F.emerSum()) : 'Brak składników')}
-        ${fn('#/fin/result', J.cash, 'Wynik finansowy', F.signed(r.res) + ' w tym miesiącu')}</div>
+        ${fn('#/fin/result', J.cash, 'Wynik finansowy', F.signed(r.res) + ' w tym miesiącu', isNeg(r.res) ? F.signed(r.res) : '')}</div>
       </div>
       ${U.add ? addOverlay() : ''}${U.cats ? catsOverlay() : ''}</main>`;
   }
+
+  // v94 (Finanse 1): kwota ujemna na czerwono (--danger). Styl w linii z !important, bo reguły v91 w styles.css wymuszają biały / zielony kolor.
+  const isNeg = (v) => v < 0 && F.r2(v) !== 0;
+  const negSt = (v) => (isNeg(v) ? ' style="color:var(--danger) !important"' : '');
+  const pvHtml = (t) => esc(t).replace(/^(Majątek netto po zmianie: )(−[\d  ]+,\d\d zł)/, '$1<span style="color:var(--danger)">$2</span>');
 
   const pf = (x) => String(Math.round(x * 10) / 10).replace('.', ',') + '%';
 
@@ -640,7 +645,7 @@
     const sec = (key, label, extra, inner) => `<div class="dcard tight u-pb4">
         <button class="fsec" data-a="fwsec" data-v="${key}" aria-expanded="${!!W.open[key]}"><span class="eyebrow u-f-1">${label}</span>${extra}<span class="frot${W.open[key] ? ' up' : ''}">${J.down}</span></button>
         ${W.open[key] ? inner : ''}</div>`;
-    const rowsOf = (t) => its.filter((i) => i.type === t).map((i) => `<div class="wrow" data-wid="${i.id}"><button class="fpgrip" data-wgrip="${i.id}" aria-label="${esc('Zmień kolejność: ' + i.name)}" aria-describedby="fw-help">${I.grip}</button><button class="fitem" data-a="fwedit" data-id="${i.id}" aria-label="${esc('Zaktualizuj: ' + i.name + ', ' + F.money(i.val))}"><span class="u-f-1 u-minw0 u-fs15 u-break">${esc(i.name)}</span>${F.inCush(i.id) ? '<span class="fbadge">Poduszka</span>' : ''}${F.goalOf(i.id) ? '<span class="fbadge goal">Cel</span>' : ''}${F.inEmer(i.id) ? '<span class="fbadge ret">Emerytura</span>' : ''}<b>${F.money(i.val)}</b><span class="u-c-dim u-flex">${J.chevS}</span></button></div>`).join('') || '<div class="para u-p8-0-10">Brak pozycji. Dodaj pierwszą przyciskiem „Dodaj aktywo lub zobowiązanie”.</div>';
+    const rowsOf = (t) => its.filter((i) => i.type === t).map((i) => `<div class="wrow" data-wid="${i.id}"><button class="fpgrip" data-wgrip="${i.id}" aria-label="${esc('Zmień kolejność: ' + i.name)}" aria-describedby="fw-help">${I.grip}</button><button class="fitem" data-a="fwedit" data-id="${i.id}" aria-label="${esc('Zaktualizuj: ' + i.name + ', ' + F.money(i.val))}"><span class="u-f-1 u-minw0 u-fs15 u-break">${esc(i.name)}</span>${F.inCush(i.id) ? '<span class="fbadge">Poduszka</span>' : ''}${F.goalOf(i.id) ? '<span class="fbadge goal">Cel</span>' : ''}${F.inEmer(i.id) ? '<span class="fbadge ret">Emerytura</span>' : ''}<b${negSt(i.val)}>${F.money(i.val)}</b><span class="u-c-dim u-flex">${J.chevS}</span></button></div>`).join('') || '<div class="para u-p8-0-10">Brak pozycji. Dodaj pierwszą przyciskiem „Dodaj aktywo lub zobowiązanie”.</div>';
     // Historia zmian z filtrem: „Wszystkie” albo jedna pozycja (wartość przed → po; dla zobowiązań spadek jest zielony).
     const fItem = W.hf !== 'all' ? its.find((i) => i.id === W.hf) : null;
     if (W.hf !== 'all' && !fItem) W.hf = 'all';
@@ -649,10 +654,10 @@
     const histFiltered = fItem ? F.itemHist(fItem).slice().reverse().map((h) => {
       if (h.kind === 'ren') return `<div class="frow u-minh56"><span class="ft"><span>${esc(h.note)}</span><span>${esc(F.dlabelY(h.d))}</span></span></div>`;
       const d = F.r2(h.to - h.from), good = fItem.type === 'a' ? d > 0 : d < 0;
-      return `<div class="frow u-minh56"><span class="ft"><span>${esc((KIND[h.kind] || 'Zmiana') + ': ' + F.money(h.from) + ' → ' + F.money(h.to))}</span><span>${esc(F.dlabelY(h.d))}</span></span><span class="u-flex u-col u-ai-flex-end u-gap2"><b class="u-ff-display u-fs14">${F.money(h.to)}</b><span class="u-fs12 u-fw600" style="color:${d === 0 ? 'var(--muted)' : good ? 'var(--ok)' : 'var(--danger)'}">${d === 0 ? 'bez zmian' : sign(d)}</span></span></div>`;
+      return `<div class="frow u-minh56"><span class="ft"><span>${esc((KIND[h.kind] || 'Zmiana') + ': ' + F.money(h.from) + ' → ' + F.money(h.to))}</span><span>${esc(F.dlabelY(h.d))}</span></span><span class="u-flex u-col u-ai-flex-end u-gap2"><b class="u-ff-display u-fs14"${negSt(h.to)}>${F.money(h.to)}</b><span class="u-fs12 u-fw600" style="color:${d === 0 ? 'var(--muted)' : good ? 'var(--ok)' : 'var(--danger)'}">${d === 0 ? 'bez zmian' : sign(d)}</span></span></div>`;
     }).join('') || '<div class="para u-p8-0-12">Brak zmian tej pozycji.</div>' : '';
     const histRows = `<div class="u-fs12 u-muted u-pb6">Filtr: ${fItem ? 'Zmiany pozycji: ' + esc(fItem.name) : 'Wszystkie zmiany majątku'}</div>${hfChips}` + (fItem ? histFiltered : (HA.map((h, i) => { const d = i === 0 ? null : F.r2(h.net - HA[i - 1].net); return { h, d }; }).reverse().map(({ h, d }) =>
-      `<div class="frow u-minh56"><span class="ft"><span>${esc(h.note)}</span><span>${esc(F.dlabelY(h.d))}</span></span><span class="u-flex u-col u-ai-flex-end u-gap2"><b class="u-ff-display u-fs14">${F.money(h.net)}</b><span class="u-fs12 u-fw600" style="color:${d === null || d === 0 ? 'var(--muted)' : d > 0 ? 'var(--ok)' : 'var(--danger)'}">${d === null ? 'start' : d === 0 ? 'bez zmian' : sign(d)}</span></span></div>`).join('') || '<div class="para u-p8-0-10">Brak wpisów.</div>'));
+      `<div class="frow u-minh56"><span class="ft"><span>${esc(h.note)}</span><span>${esc(F.dlabelY(h.d))}</span></span><span class="u-flex u-col u-ai-flex-end u-gap2"><b class="u-ff-display u-fs14"${negSt(h.net)}>${F.money(h.net)}</b><span class="u-fs12 u-fw600" style="color:${d === null || d === 0 ? 'var(--muted)' : d > 0 ? 'var(--ok)' : 'var(--danger)'}">${d === null ? 'start' : d === 0 ? 'bez zmian' : sign(d)}</span></span></div>`).join('') || '<div class="para u-p8-0-10">Brak wpisów.</div>'));
     // Okna: aktualizacja pozycji i nowa pozycja
     let modal = '';
     const ed = W.edit && its.find((i) => i.id === W.edit.id);
@@ -682,7 +687,7 @@
         ${F.goalOf(ed.id) ? `<div class="fnote">${esc('Ta pozycja jest powiązana z celem „' + F.goalOf(ed.id).name + '” – zmiana kwoty zaktualizuje też cel.')}</div>` : ''}
         <div class="u-fs13 u-muted u-mb-n8">Wartość</div>
         <div class="u-flex u-ai-center u-gap8"><input class="finput amt gold${fmtCls('fin-wedit', W.edit.val)}" type="text" inputmode="decimal" maxlength="12" aria-label="Nowa wartość w złotych" value="${esc(W.edit.val)}" data-in="fin-wedit" autocomplete="off"><span class="u-muted">zł</span></div>${fmtMsg('fin-wedit', W.edit.val)}
-        <div data-pv class="u-fs12 u-lh1_4 u-muted">${esc(pv)}</div>
+        <div data-pv class="u-fs12 u-lh1_4 u-muted">${pvHtml(pv)}</div>
         <div class="u-flex u-gap10"><button class="btn-cancel small" data-a="fweditclose">Anuluj</button><button class="primary u-h48 u-fs14" data-a="fweditsave"${can ? '' : ' disabled'}>Zapisz aktualizację</button></div>
         <button class="btn-del u-h44 u-fs14" data-a="fwremove">Usuń pozycję</button></div></div>`;
     } else if (W.add) {
@@ -700,7 +705,7 @@
         <span id="fw-help" hidden>Przeciągnij albo użyj strzałek w górę i w dół, aby zmienić kolejność pozycji.</span>
         <div class="dcard gold">
           <div class="dhead u-minh0"><div class="eyebrow">Majątek netto</div>${prev ? '<div class="u-fs12 u-muted">' + F.dlabelY(prev.d) + '</div>' : ''}</div>
-          <div class="fbig u-fs32" style="${net < 0 ? 'color:var(--danger)' : ''}">${F.money(net)}</div>
+          <div class="fbig u-fs32"${negSt(net)}>${F.money(net)}</div>
           <div class="u-fs13" style="color:${dl > 0 ? 'var(--ok)' : dl < 0 ? 'var(--danger)' : 'var(--muted)'}">${prev ? esc(sign(dl) + ' od poprzedniej aktualizacji') : last ? 'pierwszy wpis w historii' : 'brak wpisów'}</div>
           <div class="f2"><div><span>Aktywa</span><b class="u-c-ok">${F.money(F.sumType('a'))}</b></div><div><span>Zobowiązania</span><b class="u-c-danger">${F.money(F.sumType('l'))}</b></div></div>
         </div>
@@ -1354,7 +1359,7 @@
       const its = F.items(), ed = its.find((i) => i.id === W.edit.id); if (!ed) return;
       const nv = parseVal(W.edit.val), b = q('[data-a=fweditsave]'), pv = q('[data-pv]'), one = owed(ed.id)[0];
       if (b) b.disabled = !canEdit(ed, one, nv, W.edit.name);
-      if (pv) pv.textContent = editPreview(its, ed, one, nv, W.edit.val);
+      if (pv) pv.innerHTML = pvHtml(editPreview(its, ed, one, nv, W.edit.val));
     }
   }
   function onChange(el, k) {
