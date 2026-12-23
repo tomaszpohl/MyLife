@@ -2993,3 +2993,7 @@ html:root:root:root .topbar h1 { min-width: 0; overflow-wrap: normal; word-break
   html:root:root:root .dcard.accent button.dmeal { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 0; align-content: center; }
   html:root:root:root .dcard.accent button.dmeal .slot { grid-column: 1 / -1; width: auto; }
 }
+
+/* v96 (Trening 1): linia „Źródło części danych: Polar Flow” */
+.polsrc { flex: none; width: 100%; grid-column: 1 / -1; font-size: 12px; line-height: 1.4; color: var(--muted); font-weight: 400; }
+.tdsec > .polsrc { padding: 4px 0 10px; }

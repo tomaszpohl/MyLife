@@ -458,7 +458,7 @@
       });
       row.push(j.devs.map((x) => x.text).concat(j.prods.map((x) => prodText(x) + ' ' + x.kcal + ' kcal')).join('; '));
       row.push(j.prods.length ? Math.round(j.prods.reduce((t, x) => t + (x.kcal || 0), 0)) : '');
-      row.push(dayActs(k).map((x) => actText(x, ' ')).join('; '));
+      row.push(dayActs(k).map((x) => actText(x, ' ') + (x.polar ? ' (Polar)' : '')).join('; '));
       rows.push(row);
     }
     return [head].concat(rows);

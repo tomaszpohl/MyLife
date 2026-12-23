@@ -33,7 +33,8 @@ Jeden Worker obsługuje Polar Flow, powiadomienia i Open Food Facts. Pełna list
 1. Workers & Pages → utwórz Workera i wklej kod z `worker.js`.
 2. Settings → Variables and Secrets:
    - `ALLOWED_ORIGIN` – adres aplikacji bez ścieżki, np. `https://<login>.github.io` (tekst),
-   - `POLAR_CLIENT_ID` i `POLAR_CLIENT_SECRET` – z `admin.polaraccesslink.com` (sekret tylko dla drugiej zmiennej); potrzebne tylko do Polar Flow.
+   - `POLAR_CLIENT_ID` i `POLAR_CLIENT_SECRET` – z `admin.polaraccesslink.com` (sekret tylko dla drugiej zmiennej); potrzebne tylko do Polar Flow,
+   - `OFF_CONTACT` – Twój kontaktowy e-mail (tekst, opcjonalnie); Worker podaje go Open Food Facts w nagłówku `User-Agent`. Adres wpisujesz tylko w Cloudflare, nigdy w kodzie.
 3. Powiadomienia: Workers & Pages → KV → *Create namespace* (np. `mylife-push`). Worker → Settings → Bindings → *Add* → KV namespace, nazwa zmiennej **`PUSH`**. Worker → Settings → Triggers → Cron Triggers → *Add* → `* * * * *` (co minutę).
 4. Sprawdzenie: adres Workera w przeglądarce pokazuje „Powiadomienia (KV „PUSH”): gotowe”. Klucze powiadomień (VAPID) Worker tworzy sam przy pierwszym użyciu.
 
@@ -61,4 +62,4 @@ Wymagają Workera z punktu 5 (KV `PUSH` i cron) oraz aplikacji zainstalowanej z 
 
 ## 9. Open Food Facts
 
-Używa tego samego Workera (adresy `/off/…`) i nie wymaga dodatkowej konfiguracji. Włączenie: Ustawienia → „Produkty spoza jadłospisu” → „Szukaj produktów online (Open Food Facts)”.
+Używa tego samego Workera (adresy `/off/…`); jedyna dodatkowa zmienna to opcjonalna `OFF_CONTACT` (punkt 5). Worker przedstawia się Open Food Facts jako „MyLife/numer wersji (kontakt)”. Po nazwie aplikacja szuka dopiero po dotknięciu „Szukaj” albo klawisza Enter, nie częściej niż co 12 sekund. Włączenie: Ustawienia → „Produkty spoza jadłospisu” → „Szukaj produktów online (Open Food Facts)”.

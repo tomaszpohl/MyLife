@@ -203,6 +203,15 @@
   }
   function polUnlink(wid) { const w = get(wid); if (!linked(w)) return false; qBack(w); delete w.pol; save(); return true; }
   function polSkip(pid) { const n = db.pol.q.length; db.pol.q = db.pol.q.filter((z) => z.pid !== pid); if (db.pol.q.length !== n) save(); return db.pol.q.length !== n; }
+  // ---------- v96 (Trening 2): usunięcie wszystkiego, co przyszło z Polar ----------
+  const polCounts = () => ({ tr: db.list.filter((w) => w.src === 'polar').length, att: db.list.filter((w) => w.src !== 'polar' && w.pol).length, q: db.pol.q.length, ids: Object.keys(db.pol.seen).length + Object.keys(db.pol.sq).length });
+  // Treningi z Polar (także edytowane), dane dołączone do ręcznych treningów, kolejka i zapamiętane identyfikatory. Odhaczenia zostają.
+  function polPurge() {
+    db.list = db.list.filter((w) => w.src !== 'polar');
+    db.list.forEach((w) => { delete w.pol; });
+    db.pol.q = []; db.pol.seen = {}; db.pol.sq = {};
+    save();
+  }
   // Automatycznie: tylko gdy tego dnia jest dokładnie jeden ręczny trening bez danych z Polar i dokładnie jedna sesja w kolejce.
   function polAuto() {
     let n = 0;
@@ -258,5 +267,5 @@
   }
 
   window.Train = { onChange: (f) => listeners.push(f), renameEx, plans, plan, planUpsert, planRemove, planDups, schedule, planTasks, load, save, list, get, upsert, remove, restore, stats, volOf, ivMinutes, norm, daysSinceLast, progress, known, exportData, importData, checkData, summary, recDb, tags, polSeen, tagColors, tagAdd, tagRemove, sportOf,
-    linked, polQ, polFree, polQAdd, polLink, polUnlink, polSkip, polAuto };
+    linked, polQ, polFree, polQAdd, polLink, polUnlink, polSkip, polAuto, polCounts, polPurge };
 })();

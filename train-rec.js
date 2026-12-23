@@ -200,5 +200,29 @@
     return { planned, done, late, missed, streak, best, over, dots, dotsLabel: per === 'w' ? 'Ostatnie 7 terminów' : 'Ostatnie 30 terminów' };
   }
 
-  window.TrainRec = { closePast, isMissed, setHabit, list, get, base, occ, overdue, dates, forDay, setDone, repText, upsert, remove, stat, dm, durText, journalEntry, doneDays, skipTerm, snapAct, restoreAct, polarTick, polarEntries, syncOf };
+  // ---------- v96 (Trening 1): Polar jako źródło danych (umowa API) – linia pod sumami i statystykami, tylko gdy dane z Polar w nich są ----------
+  const POL_NOTE = 'Źródło części danych: Polar Flow';
+  const polNote = (on) => (on ? '<div class="polsrc">' + POL_NOTE + '</div>' : '');
+  const inRange = (k, from, to) => (!from || k >= from) && (!to || k <= to);
+  // Czy w zakresie dni jest trening pobrany z Polar (liczniki i daty treningów).
+  const polarAny = (from, to) => TR.list().some((w) => w.src === 'polar' && inRange(w.d, from, to));
+  // Odhaczenie nie zapisuje źródła: liczy się wykonany termin, w którego dniu wykonania jest trening z Polar o sporcie przypisanym do aktywności.
+  function polarDone(a, from, to) {
+    if (!a || !Array.isArray(a.polar) || !a.polar.length) return false;
+    const days = {}; TR.list().forEach((w) => { if (w.src === 'polar' && a.polar.indexOf(TR.sportOf(w)) >= 0) days[w.d] = 1; });
+    return Object.keys(a.done || {}).some((x) => !!days[a.done[x]] && inRange(x, from, to));
+  }
+  const polarDoneAny = (from, to) => list().some((a) => polarDone(a, from, to));
+  const polarHabits = (from, to) => list().some((a) => a.habit && polarDone(a, from, to));
+  // Miernik kamienia „z modułu”: czy pokazywana wartość zawiera dane z Polar.
+  function polarLink(l) {
+    if (!l) return false;
+    const T = C.todayKey();
+    if (l.src === 'polarDist') return TR.list().some((w) => w.src === 'polar' && w.ex.some((x) => x.km > 0));
+    if (l.src === 'trainCount') return polarAny(T.slice(0, 7) + '-01', T.slice(0, 7) + '-31');
+    if (l.src === 'habit') return String(l.ref).charAt(0) === 'a' && polarDone(get(String(l.ref).slice(1)));
+    return false;
+  }
+
+  window.TrainRec = { POL_NOTE, polNote, polarAny, polarDone, polarDoneAny, polarHabits, polarLink, closePast, isMissed, setHabit, list, get, base, occ, overdue, dates, forDay, setDone, repText, upsert, remove, stat, dm, durText, journalEntry, doneDays, skipTerm, snapAct, restoreAct, polarTick, polarEntries, syncOf };
 })();

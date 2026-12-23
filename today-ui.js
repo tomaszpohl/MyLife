@@ -68,6 +68,7 @@
     return `<section class="tdsec tdhabsec" style="border-color:var(--lime-line)">
         ${head('tdhabits', 'var(--lime)', UI.icon, 'Nawyki', 'Zrealizowane ' + done + ' z ' + list.length)}
         ${list.length ? rows : empty('Brak nawyków na dziś. Dodasz je w Nawykach.')}
+        ${window.TrainRec ? window.TrainRec.polNote(list.some((h) => h.act && window.TrainRec.polarDone(h.a))) : ''}
       </section>`;
   }
 
@@ -99,6 +100,7 @@
     return `<section class="tdsec" style="border-color:var(--violet-line)">
         ${head('tdtrain', 'var(--violet)', P.dumb, 'Aktywności', 'Zrobione ' + done + ' z ' + list.length)}
         ${list.length ? rows : empty('Brak aktywności na dziś. Możesz dodać aktywność w Treningu.')}
+        ${R.polNote(list.some((x) => x.done && R.polarDone(x.a, T, T)))}
       </section>`;
   }
 

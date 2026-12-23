@@ -81,6 +81,7 @@
         <div class="tstats"><a class="dcard" href="#/train/history" aria-label="Liczba treningów: ${n}. Zobacz historię treningów"><div class="eyebrow">Liczba treningów</div><div class="v">${n}</div></a>
           ${last ? `<a class="dcard" href="#/train/day/${last.id}" aria-label="Ostatni trening: ${esc(dl(last.d))}. Zobacz ćwiczenia"><div class="eyebrow">Ostatni trening</div><div class="v">${esc(dl(last.d).replace(/^[^,]+, /, ''))}</div></a>`
             : '<div class="dcard"><div class="eyebrow">Ostatni trening</div><div class="v">—</div></div>'}</div>
+        ${window.TrainRec.polNote(window.TrainRec.polarAny())}
         <button class="tprimary" data-a="trnew">${K.plus}<span>Dodaj trening</span></button>
         <div class="eyebrow u-mt4">Funkcje</div>
         <div class="ftiles">${fn('#/train/plan', P.plan, 'Plan treningu')}

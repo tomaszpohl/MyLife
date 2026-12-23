@@ -51,20 +51,25 @@
     return { status: r.status, j };
   }
   // Produkt po kodzie: { found: true, o: { ean, name, kcal100|null, unit, pieceG } } albo { found: false }
+  // v96 (Dieta 2): numer wersji dla pośrednika – trafia do nagłówka User-Agent wysyłanego do Open Food Facts
+  const ver = () => (String((A && A.version) || '').match(/\d+/) || [''])[0];
   async function offProduct(code) {
     if (offCache.p[code]) return offCache.p[code];
-    const { status, j } = await offGet('/off/product/' + encodeURIComponent(code));
+    const { status, j } = await offGet('/off/product/' + encodeURIComponent(code) + '?v=' + ver());
     const res = status === 404 || !j.product ? { found: false } : { found: true, o: j.product };
     offCache.p[code] = res; return res;
   }
-  // Szukanie po nazwie – limit OFF (ok. 10 zapytań na minutę): bufor zapytań i odstęp ≥ 6 s między zapytaniami
-  async function offSearch(q) {
+  // Szukanie po nazwie – limit OFF (ok. 10 zapytań na minutę): bufor zapytań i odstęp ≥ 12 s między zapytaniami
+  // (pośrednik przy braku polskich wyników pyta też bazę światową). Oczekujące szukanie rezygnuje, gdy `stale()` – fraza już się zmieniła.
+  async function offSearch(q, stale) {
     const key = nrm(q).trim();
     if (offCache.s[key]) return offCache.s[key];
-    const wait = lastSearch + 6000 - Date.now();
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    while (lastSearch + 12000 > Date.now()) {
+      await new Promise((r) => setTimeout(r, lastSearch + 12000 - Date.now()));
+      if (stale && stale()) return null;
+    }
     lastSearch = Date.now();
-    const { j } = await offGet('/off/search?q=' + encodeURIComponent(q.trim()));
+    const { j } = await offGet('/off/search?q=' + encodeURIComponent(q.trim()) + '&v=' + ver());
     const list = Array.isArray(j.products) ? j.products : [];
     offCache.s[key] = list; return list;
   }
@@ -200,25 +205,30 @@
   function offResults(q) {
     const O = U.off;
     if (!q || nrm(q).trim().length < 3) return '<div class="pnote2">Wpisz co najmniej 3 znaki nazwy w polu wyżej albo zeskanuj kod. Wyniki są buforowane, a szukanie po nazwie ma limit zapytań.</div>';
-    if (O.q !== q || O.busy) return '<div class="pnote2">Szukam w Open Food Facts…</div>';
+    if (O.q !== q) return `<div class="pnote2">Dotknij „Szukaj”, żeby wyszukać „${esc(q.trim())}” w Open Food Facts.</div>`;
+    if (O.busy) return '<div class="pnote2">Szukam w Open Food Facts…</div>';
     if (O.err) return `<div class="pwarn">${esc(O.err)}</div>`;
     if (!O.items || !O.items.length) return '<div class="pnote2">Brak wyników w Open Food Facts. Dodaj produkt ręcznie.</div>';
     return O.items.map((o, i) => { const have = D.prodByEan(normEan(o.ean)); return `<div class="poffrow"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="font-size:14px;line-height:1.3">${esc(o.name)}</div><div style="font-size:12px;color:${o.kcal100 == null ? 'var(--gold-text)' : 'var(--coral)'}">${esc(o.kcal100 == null ? 'Open Food Facts nie podaje kcal – uzupełnij ręcznie' : kcalTxt(o))}</div></div>
       <button class="poffbtn" data-a="poffsave" data-i="${i}"${have ? ' aria-disabled="true"' : ''}>${have ? 'Już zapisany' : o.kcal100 == null ? 'Dodaj i uzupełnij' : 'Zapisz'}</button></div>`; }).join('');
   }
-  // Szukanie z opóźnieniem (bez zapytania przy każdym znaku); wynik podmienia tylko kontener wyników
-  let offTimer = null;
-  function offSchedule(q, target) {
-    clearTimeout(offTimer);
-    if (!offOn() || nrm(q).trim().length < 3) { U.off = { q: '', busy: false, items: null, err: '' }; paintOff(target); return; }
-    if (U.off.q === q && !U.off.busy && U.off.items) { paintOff(target); return; }
-    U.off = { q, busy: true, items: null, err: '' }; paintOff(target);
-    offTimer = setTimeout(async () => {
-      let items = null, err = '';
-      try { items = await offSearch(q); } catch (e) { err = e.message; }
-      if (U.off.q !== q) return;
-      U.off = { q, busy: false, items, err }; paintOff(target);
-    }, 900);
+  // v96 (Dieta 1): zapytanie o nazwę wychodzi tylko po „Szukaj” albo Enter; pisanie tylko chowa stare wyniki
+  const offIdle = () => ({ q: '', busy: false, items: null, err: '' });
+  const offShort = (q) => nrm(q).trim().length < 3;
+  const goBtn = (action, q) => `<button class="pscgo${offShort(q) ? ' off' : ''}" id="${action}-btn" data-a="${action}">Szukaj</button>`;
+  async function offAsk(target) {
+    const q = target === 'sheet' ? (U.sh ? U.sh.q : '') : U.q;
+    if (!offOn() || offShort(q) || (U.off.q === q && (U.off.busy || U.off.items))) return;
+    const req = U.off = { q, busy: true, items: null, err: '' }; paintOff(target);
+    let items = null, err = '';
+    try { items = await offSearch(q, () => U.off !== req); } catch (e) { err = e.message; }
+    if (U.off !== req) return;
+    U.off = { q, busy: false, items, err }; paintOff(target);
+  }
+  function offTyped(q, target) {
+    if (U.off.q !== q) U.off = offIdle();
+    const b = document.getElementById((target === 'sheet' ? 'jpoffgo' : 'poffgo') + '-btn'); if (b) b.classList.toggle('off', offShort(q));
+    paintOff(target);
   }
   function paintOff(target) {
     const el = document.getElementById(target === 'sheet' ? 'shoffres' : 'poffres'); if (!el) return;
@@ -241,11 +251,10 @@
   function view() {
     const L = D.prodList(), nq = nrm(U.q).trim();
     const vis = L.filter((p) => !nq || (nrm(p.name) + ' ' + (p.ean || '')).indexOf(nq) >= 0);
-    if (offOn() && nq.length >= 3 && U.off.q !== U.q) setTimeout(() => offSchedule(U.q, 'list'), 0);
     return `<main class="screen" style="position:relative"><div class="topbar">${A.navBtns('Wróć')}<h1>Produkty</h1>${A.gearLink('margin-left:auto')}</div>
       <div class="dscroll" data-scroll="diet-products">
         <div style="flex:none;display:flex;gap:8px"><button class="primary pcoral" data-a="padd">${ic(16, 2.4, P.plus)}<span>Dodaj produkt</span></button><button class="btn2 pscanbig" data-a="pscan">${ic(20, 1.8, P.bars)}<span>Skanuj kod</span></button></div>
-        <input class="finput" style="flex:none" type="text" aria-label="Szukaj produktu" placeholder="Szukaj po nazwie lub kodzie EAN" value="${esc(U.q)}" data-in="diet-prod-q">
+        <div style="flex:none;display:flex;gap:8px"><input class="finput" style="flex:1;min-width:0" type="text" aria-label="Szukaj produktu" placeholder="Szukaj po nazwie lub kodzie EAN" value="${esc(U.q)}" data-in="diet-prod-q" data-key="diet-prod-q"${offOn() ? ' enterkeyhint="search"' : ''}>${offOn() ? goBtn('poffgo', U.q) : ''}</div>
         ${U.msg ? `<div class="okbox" role="status"><span style="flex:1">${esc(U.msg)}</span>${U.undo ? '<button class="linkbtn" data-a="pundo">Cofnij</button>' : ''}</div>` : ''}
         <div class="dhead"><div class="eyebrow">Na telefonie</div><div id="pcount" style="font-size:12px;color:var(--muted)">${nq ? vis.length + ' z ' + L.length : L.length}</div></div>
         <div id="pempty" class="dcard pempty"${vis.length ? ' hidden' : ''}>${esc(nq ? 'Brak produktów pasujących do „' + U.q + '”.' : 'Baza jest pusta. Dodaj produkt ręcznie albo zeskanuj kod.')}</div>
@@ -270,7 +279,8 @@
     if (!offOn()) return '';
     if (nrm(q).trim().length < 3) return '<div style="font-size:13px;color:var(--muted)">Wpisz co najmniej 3 znaki, żeby szukać online.</div>';
     const O = U.off;
-    if (O.q !== q || O.busy) return '<div style="font-size:13px;color:var(--muted)">Szukam w Open Food Facts…</div>';
+    if (O.q !== q) return `<div style="font-size:13px;color:var(--muted)">Dotknij „Szukaj”, żeby wyszukać „${esc(q)}” w Open Food Facts.</div>`;
+    if (O.busy) return '<div style="font-size:13px;color:var(--muted)">Szukam w Open Food Facts…</div>';
     if (O.err) return `<div class="pwarn">${esc(O.err)}</div>`;
     const items = (O.items || []).filter((o) => !D.prodByEan(normEan(o.ean)));
     if (!items.length) return '<div style="font-size:13px;color:var(--muted)">Brak wyników w Open Food Facts.</div>';
@@ -294,8 +304,7 @@
       title = 'Dodaj z produktu'; back = 'Zamknij';
       const nq = nrm(H.q).trim(), L = D.prodList();
       const vis = L.filter((p) => !nq || (nrm(p.name) + ' ' + (p.ean || '')).indexOf(nq) >= 0);
-      if (on && nq.length >= 3 && U.off.q !== H.q) setTimeout(() => offSchedule(H.q, 'sheet'), 0);
-      body = `<div style="flex:none;display:flex;gap:8px"><input class="finput" type="text" aria-label="Szukaj produktu" placeholder="Szukaj po nazwie" value="${esc(H.q)}" data-in="diet-prod-shq"><button class="pscanbtn" data-a="jpscan" aria-label="Skanuj kod">${ic(18, 1.8, P.bars)}</button></div>
+      body = `<div style="flex:none;display:flex;gap:8px"><input class="finput" style="flex:1;min-width:0" type="text" aria-label="Szukaj produktu" placeholder="Szukaj po nazwie" value="${esc(H.q)}" data-in="diet-prod-shq" data-key="diet-prod-shq"${on ? ' enterkeyhint="search"' : ''}>${on ? goBtn('jpoffgo', H.q) : ''}<button class="pscanbtn" data-a="jpscan" aria-label="Skanuj kod">${ic(18, 1.8, P.bars)}</button></div>
         <div id="shnone" style="font-size:13px;color:var(--muted);padding:8px 0"${vis.length ? ' hidden' : ''}>${L.length ? 'Brak produktów pasujących do wpisanej frazy.' : 'Baza produktów jest pusta – dodaj produkt w „Produkty” albo zeskanuj kod.'}</div>
         ${L.map((p) => `<button class="pshitem" data-a="jppick" data-id="${p.id}" data-pn="${esc(nrm(p.name) + ' ' + (p.ean || ''))}"${vis.indexOf(p) < 0 ? ' hidden' : ''}><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600;line-height:1.3">${esc(p.name)}</span><span style="font-size:12px;color:var(--coral)">${esc(kcalTxt(p))}</span></span><span style="flex:none;color:var(--dim);display:flex">${ic(18, 2, P.chev)}</span></button>`).join('')}
         ${on ? `<div class="eyebrow" style="padding-top:6px">Open Food Facts</div><div id="shoffres" style="display:flex;flex-direction:column;gap:10px" aria-live="polite">${sheetOff(H.q)}</div>` : '<div style="font-size:12px;line-height:1.45;color:var(--dim)">Szukanie online (Open Food Facts) jest wyłączone w Ustawieniach – wybierasz tylko spośród produktów na telefonie.</div>'}
@@ -381,6 +390,8 @@
       if (o.kcal100 == null) { U.form = formOff(o); R(); return; }
       const p = saveOff(o); U.msg = 'Zapisano „' + p.name + '” w bazie na telefonie – działa też bez internetu.'; U.undo = null; R();
     },
+    poffgo: () => { offAsk('list'); },
+    jpoffgo: () => { offAsk('sheet'); },
     poffsw: () => { offSet(!offOn()); U.off = { q: '', busy: false, items: null, err: '' }; R(); },
     // Skaner z ekranu Produkty
     pscan: () => { U.scan = { from: 'products', ean: '', busy: false, res: null, cam: '' }; U.msg = ''; U.undo = null; R(); startCam((c) => scanLook(c)); },
@@ -436,12 +447,12 @@
   // ---------- Pola ----------
   function onInput(el, k) {
     const v = el.value;
-    if (k === 'diet-prod-q') { U.q = v.slice(0, 60); filterList(); offSchedule(U.q, 'list'); return; }
+    if (k === 'diet-prod-q') { U.q = v.slice(0, 60); filterList(); offTyped(U.q, 'list'); return; }
     if (k === 'diet-prod-shq' && U.sh) {
       U.sh.q = v.slice(0, 60); const nq = nrm(U.sh.q).trim(); let n = 0;
       document.querySelectorAll('.pshitem[data-pn]').forEach((b) => { const ok = !nq || b.dataset.pn.indexOf(nq) >= 0; b.hidden = !ok; if (ok) n++; });
       const e = document.getElementById('shnone'); if (e) e.hidden = n > 0;
-      offSchedule(U.sh.q, 'sheet'); return;
+      offTyped(U.sh.q, 'sheet'); return;
     }
     if (k === 'diet-prod-sc' && U.scan) {
       el.value = v.replace(/\D/g, '').slice(0, 14); U.scan.ean = el.value; if (U.sh && U.sh.step === 'scan') { U.sh.ean = el.value; }
@@ -465,6 +476,9 @@
     if (e.key !== 'Enter') return false;
     const k = e.target.dataset.key;
     if (k === 'diet-prod-sc') { if (U.sh && U.sh.step === 'scan') actions.jsclook(); else actions.psclook(); return true; }
+    // Enter / „Szukaj” na klawiaturze: to samo co przycisk; klawiatura się chowa, żeby było widać wyniki
+    if (k === 'diet-prod-q') { offAsk('list'); e.target.blur(); return true; }
+    if (k === 'diet-prod-shq') { offAsk('sheet'); e.target.blur(); return true; }
     return false;
   }
   function onEscape() {

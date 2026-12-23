@@ -104,6 +104,7 @@
           ${s.dots.length ? `<div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:11px;color:var(--muted)">${s.dotsLabel}</div>
             <div class="tcdots">${s.dots.map((d) => `<span class="${d.c}" title="${esc(d.tip)}" role="img" aria-label="${esc(d.tip)}"></span>`).join('')}</div>
             <div class="tcleg"><span><i class="ok"></i>zrealizowana</span><span><i class="miss"></i>porzucona</span><span><i class="today"></i>dziś</span></div></div>` : ''}
+          ${RC.polNote(RC.polarDone(a))}
         </div>`;
       }).join('') : '<div class="dcard"><div class="para" style="text-align:center;font-size:14px">Brak danych. Dodaj aktywność, aby zobaczyć statystyki.</div></div>'}`;
   }

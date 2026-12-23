@@ -29,7 +29,7 @@ chk('product 200', r.status === 200);
 chk('product fields', j.product.name === 'Baton zbożowy – Sante' && j.product.kcal100 === 395 && j.product.unit === 'g' && j.product.pieceG === 24 && j.product.ean === '5900000000011');
 chk('no macros', !('proteins' in j.product) && Object.keys(j.product).join() === 'ean,name,kcal100,unit,pieceG');
 chk('cors', r.headers.get('Access-Control-Allow-Origin') === 'https://app.example');
-chk('user-agent', calls[0].ua && /^MyLife\/55/.test(calls[0].ua) && calls[0].ua.indexOf('@') < 0);
+chk('user-agent bez wersji i e-maila (stara aplikacja, brak zmiennej)', calls[0].ua === 'MyLife (aplikacja osobista; https://app.example)');
 chk('fields param', calls[0].url.indexOf('fields=') > 0 && calls[0].url.startsWith('https://world.openfoodfacts.org/api/v2/product/'));
 const n1 = calls.length; ({ r, j } = await get('/off/product/5900000000011'));
 chk('cached', calls.length === n1 && j.product.kcal100 === 395);
@@ -56,4 +56,16 @@ chk('options', r.status === 204);
 chk('works without Polar vars', r.status === 200);
 ({ r } = await get('/'));
 chk('root text', (await r.text()).indexOf('Open Food Facts') > 0);
+// v96 (Dieta 2): wersja z ?v=, e-mail ze zmiennej OFF_CONTACT (zmyślony); wersja nie dzieli bufora
+{
+  rate = false; const env2 = Object.assign({}, env, { OFF_CONTACT: 'kontakt@example.com' });
+  store.clear(); let n = calls.length;
+  await get('/off/product/5900000000011?v=96', env2);
+  chk('user-agent: wersja i e-mail', calls[n].ua === 'MyLife/96 (kontakt@example.com)');
+  n = calls.length; await get('/off/product/5900000000011?v=97', env2); chk('inna wersja trafia w bufor', calls.length === n);
+  await get('/off/product/5900000000011', env2); chk('brak wersji trafia w ten sam bufor', calls.length === n);
+  store.clear(); n = calls.length; await get('/off/search?q=czekolada&v=96', env2); chk('szukanie: wersja w nagłówku, nie w zapytaniu do OFF', calls[n].ua === 'MyLife/96 (kontakt@example.com)' && !new URL(calls[n].url).searchParams.has('v'));
+  n = calls.length; await get('/off/search?q=czekolada&v=97', env2); chk('szukanie: bufor mimo innej wersji', calls.length === n);
+  for (const bad of ['to nie e-mail', 'a(b)@x.pl', 'ą@x.pl']) { store.clear(); n = calls.length; await get('/off/product/5900000000011?v=96x', Object.assign({}, env, { OFF_CONTACT: bad })); chk('zła zmienna i zła wersja pominięte: ' + bad, calls[n].ua === 'MyLife (aplikacja osobista; https://app.example)'); }
+}
 console.log('WYNIK', [ok, bad]);

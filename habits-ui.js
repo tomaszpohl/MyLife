@@ -83,6 +83,7 @@
         <div class="hdays" role="group" aria-label="Wybór dnia">${days}</div>
         <div class="htiles"><div><div class="eyebrow">${sel === T ? 'Dziś' : C.dmy(sel).slice(0, 5)}</div><div class="v" style="color:${LIME}">${nDone} z ${sch.length}</div></div>
           <div><div class="eyebrow">Ostatnie 7 dni</div><div class="v">${ps ? Math.round(100 * pd / ps) + '%' : '—'}</div></div></div>
+        ${window.TrainRec ? window.TrainRec.polNote(window.TrainRec.polarHabits()) : ''}
         <a class="hadd" href="#/habits/edit/new">${K.plus}Dodaj nawyk</a>
         <div class="eyebrow" style="margin-top:2px">${sel === T ? 'Nawyki na dziś' : 'Nawyki · ' + esc(WDL[H.dow(sel)]) + ' ' + C.dmy(sel).slice(0, 5)}</div>
         ${!L.length ? '<div class="hempty">Nie masz jeszcze żadnych nawyków. Dodaj pierwszy przyciskiem „Dodaj nawyk”.</div>' : !sch.length ? '<div class="hempty" style="padding:20px 16px">Na ten dzień nie zaplanowano żadnych nawyków.</div>' : ''}
@@ -121,6 +122,7 @@
         <div class="dcard hpall"><div class="hph"><span class="eyebrow">Realizacja · ${names[per]}</span><span class="p big" style="color:${LIME}">${all}%</span></div>
           <div class="hbar big" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${all}" aria-label="Realizacja nawyków"><div style="width:${all}%;background:${LIME}"></div></div>
           <div class="hpl2 m">${tp ? 'Zrealizowane ' + td + ' z ' + tp + ' zaplanowanych dni' + (tm ? ' · porzucone: ' + tm : '') : 'Brak zaplanowanych dni w tym okresie'}</div></div>
+        ${window.TrainRec ? window.TrainRec.polNote(window.TrainRec.polarHabits()) : ''}
         ${cards}`}
       </div></main>`;
   }

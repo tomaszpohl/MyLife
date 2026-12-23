@@ -3,7 +3,16 @@
   'use strict';
   const C = window.Core, P = window.Polar;
   let A, esc, I;
-  const U = { open: false, url: null, since: null, tried: false, ask: false, msg: '', err: false };
+  const U = { open: false, url: null, since: null, tried: false, ask: false, purge: false, msg: '', err: false };
+  // v96 (Trening 2): dostęp po stronie Polar odbiera sam użytkownik (API nie ma unieważnienia tokenu)
+  const REVOKE = 'Dostęp po stronie Polar odbierz sam: account.polar.com albo Polar Flow → Ustawienia → Partnerzy.';
+  function purgeBox(busy) {
+    const n = window.Train.polCounts();
+    if (!(n.tr || n.att || n.q || n.ids)) return '';
+    if (!U.purge) return `<button class="gdisc" data-a="pfpurge" aria-haspopup="dialog"${busy ? ' disabled' : ''}>Usuń dane z Polar</button>`;
+    return `<div class="pfask" role="alert"><div>Usunąć dane z Polar? Treningi z Polar: ${n.tr}. Dane dołączone do ręcznych treningów: ${n.att}. Sesje do przypisania: ${n.q}.<br><br>Ręczne treningi i odhaczenia zostają.${P.state().on ? ' Polar Flow zostanie rozłączony.' : ''} Tego nie można cofnąć. Zapisane wcześniej pliki kopii nadal zawierają te dane.</div>
+      <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="pfpurgeno">Anuluj</button><button class="primary danger" style="height:44px;flex:1" data-a="pfpurgeyes">Usuń dane</button></div></div>`;
+  }
   const PULSE = '<path d="M3 12h4l2-5 4 10 2-5h6"></path>';
 
   function settingsSection() {
@@ -34,6 +43,7 @@
         ${on ? (U.ask ? `<div class="pfask" role="alert"><div>Rozłączyć Polar Flow? Treningi pobrane z Polar zostają w historii; kolejne nie będą pobierane.</div>
               <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="pfaskno">Anuluj</button><button class="primary danger" style="height:44px;flex:1" data-a="pfdisc">Rozłącz</button></div></div>`
             : '<button class="gdisc" data-a="pfask" aria-haspopup="dialog">Rozłącz Polar Flow</button>') : ''}
+        ${purgeBox(busy)}
       </div>`;
     }
     return `<section class="scard sgroup">
@@ -66,13 +76,21 @@
       run(P.sync(true, false).then((r) => (r ? Object.assign({}, r, { msg: 'Synchronizacja od ' + C.dmy(k) + '. ' + r.msg }) : r)));
     } }),
     pfauto: () => { P.setAuto(P.state().auto === false); U.msg = ''; A.render(); },
-    pfask: () => { U.ask = true; U.msg = ''; A.render(); },
+    pfask: () => { U.ask = true; U.purge = false; U.msg = ''; A.render(); },
     pfaskno: () => { U.ask = false; A.render(); },
-    pfdisc: () => { P.disconnect(); U.ask = false; U.url = null; U.since = null; U.msg = 'Rozłączono Polar Flow.'; U.err = false; A.render(); }
+    pfdisc: () => { P.disconnect(); U.ask = false; U.url = null; U.since = null; U.msg = 'Rozłączono Polar Flow. Tokeny usunięte z telefonu. ' + REVOKE; U.err = false; A.render(); },
+    pfpurge: () => { U.purge = true; U.ask = false; U.msg = ''; A.render(); },
+    pfpurgeno: () => { U.purge = false; A.render(); },
+    pfpurgeyes: () => {
+      const was = P.state().on;
+      if (!P.purge()) return;
+      U.purge = false; U.url = null; U.since = null; U.err = false;
+      U.msg = 'Usunięto dane z Polar.' + (was ? ' Polar Flow rozłączony, tokeny usunięte z telefonu. ' + REVOKE : ''); A.render();
+    }
   };
   function onInput(el, k) { if (k === 'polar-url') U.url = el.value.slice(0, 120); }
-  function onEscape() { if (U.ask) { U.ask = false; return true; } return false; }
-  function reset() { U.ask = false; U.msg = ''; U.url = null; U.since = null; U.tried = false; }
+  function onEscape() { if (U.ask || U.purge) { U.ask = false; U.purge = false; return true; } return false; }
+  function reset() { U.ask = false; U.purge = false; U.msg = ''; U.url = null; U.since = null; U.tried = false; }
   function init(app) {
     A = app; esc = A.esc; I = A.I;
     Object.assign(A.actions, actions);

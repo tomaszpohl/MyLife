@@ -6,6 +6,7 @@
      ALLOWED_ORIGIN       – adres aplikacji bez ścieżki, np. https://tomaszpohl.github.io   (tekst)
      POLAR_CLIENT_ID      – Client ID z admin.polaraccesslink.com                        (tekst albo sekret)
      POLAR_CLIENT_SECRET  – Client secret z admin.polaraccesslink.com                   (SEKRET)
+     OFF_CONTACT          – e-mail kontaktowy dla Open Food Facts; nieobowiązkowa        (tekst)
 
    Adresy workera:
      GET  /                 – sprawdzenie, czy działa
@@ -29,7 +30,8 @@
      GET  /off/search?q=<nazwa>   – do 20 produktów: { products: [ … ] } (najpierw produkty z Polski, gdy brak – cała baza)
      Worker dodaje własny nagłówek User-Agent (wymóg Open Food Facts), zwraca tylko nazwę, kod, kcal na 100 g / 100 ml
      i masę opakowania (bez makroskładników) i trzyma odpowiedzi w pamięci podręcznej Cloudflare (produkt 7 dni, szukanie 1 dzień),
-     bo szukanie po nazwie ma ścisły limit (ok. 10 zapytań na minutę). Nie wymaga klucza API ani nowych zmiennych. */
+     bo szukanie po nazwie ma ścisły limit (ok. 10 zapytań na minutę). Nie wymaga klucza API.
+     v96: User-Agent to „MyLife/<wersja> (<e-mail ze zmiennej OFF_CONTACT>)”; wersję aplikacja podaje w ?v=, bez zmiennej nagłówek nie ma e-maila. */
 
 const AUTH = 'https://auth.polar.com/oauth';
 const API = 'https://www.polaraccesslink.com/v4/data';
@@ -138,7 +140,12 @@ async function tick(env, when) {
 
 // ---------- v55: Open Food Facts ----------
 const OFF_FIELDS = 'code,product_name,product_name_pl,generic_name_pl,brands,nutriments,quantity,product_quantity,product_quantity_unit';
-const offUA = (env) => 'MyLife/55 (aplikacja osobista; ' + (env.ALLOWED_ORIGIN || 'brak adresu') + ')';
+// v96 (Dieta 2): „MyLife/<wersja> (<e-mail>)”. Wersję podaje aplikacja (?v=), e-mail – zmienna OFF_CONTACT (nie z kodu: repozytorium jest publiczne).
+function offUA(env, v) {
+  const mail = String(env.OFF_CONTACT || '').trim();
+  const who = /^[!-~]+@[!-~]+\.[!-~]+$/.test(mail) && !/[()]/.test(mail) ? mail : 'aplikacja osobista; ' + (env.ALLOWED_ORIGIN || 'brak adresu');
+  return 'MyLife' + (/^\d{1,5}$/.test(v || '') ? '/' + v : '') + ' (' + who + ')';
+}
 function offMap(p) {
   if (!p) return null;
   const n = p.nutriments || {};
@@ -154,8 +161,8 @@ function offMap(p) {
   else if (brand && name.toLowerCase().indexOf(brand.toLowerCase()) < 0) name += ' – ' + brand;
   return { ean: String(p.code || ''), name: name.slice(0, 80), kcal100: kcal, unit, pieceG };
 }
-async function offFetch(env, url) {
-  const r = await fetch(url, { headers: { 'User-Agent': offUA(env), Accept: 'application/json' } });
+async function offFetch(env, url, v) {
+  const r = await fetch(url, { headers: { 'User-Agent': offUA(env, v), Accept: 'application/json' } });
   if (r.status === 429) return { rate: true };
   if (!r.ok && r.status !== 404) return { fail: r.status };
   let j = {}; try { j = await r.json(); } catch (e) {}
@@ -163,12 +170,14 @@ async function offFetch(env, url) {
 }
 async function offRoutes(request, env, url, ctx) {
   const path = url.pathname, cache = typeof caches !== 'undefined' ? caches.default : null;
-  const ckey = new Request('https://off-cache.mylife.invalid' + path + url.search);
+  // numer wersji nie należy do klucza bufora – odpowiedź od niego nie zależy
+  const v = url.searchParams.get('v'), kp = new URLSearchParams(url.search); kp.delete('v');
+  const ckey = new Request('https://off-cache.mylife.invalid' + path + (kp.toString() ? '?' + kp.toString() : ''));
   if (cache) { const hit = await cache.match(ckey); if (hit) { const h = new Headers(cors(env, { 'Content-Type': 'application/json' })); return new Response(hit.body, { status: hit.status, headers: h }); } }
   const keep = (resp, sec) => { if (cache) { const c = new Response(resp.clone().body, { status: resp.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=' + sec } }); const p = cache.put(ckey, c); if (ctx && ctx.waitUntil) ctx.waitUntil(p); } return resp; };
   const m = /^\/off\/product\/(\d{8,14})$/.exec(path);
   if (m) {
-    const r = await offFetch(env, 'https://world.openfoodfacts.org/api/v2/product/' + m[1] + '?fields=' + OFF_FIELDS);
+    const r = await offFetch(env, 'https://world.openfoodfacts.org/api/v2/product/' + m[1] + '?fields=' + OFF_FIELDS, v);
     if (r.rate) return json(env, { error: 'rate' }, 429);
     if (r.fail) return json(env, { error: 'off_' + r.fail }, 502);
     if (r.status === 404 || !r.j || r.j.status === 0 || !r.j.product) return keep(json(env, { error: 'not_found' }, 404), 3600);
@@ -179,12 +188,12 @@ async function offRoutes(request, env, url, ctx) {
     const q = String(url.searchParams.get('q') || '').trim();
     if (q.length < 2 || q.length > 60) return json(env, { error: 'bad_q' }, 400);
     const qs = '/cgi/search.pl?search_simple=1&action=process&json=1&page_size=20&search_terms=' + encodeURIComponent(q) + '&fields=' + OFF_FIELDS;
-    let r = await offFetch(env, 'https://pl.openfoodfacts.org' + qs);
+    let r = await offFetch(env, 'https://pl.openfoodfacts.org' + qs, v);
     if (r.rate) return json(env, { error: 'rate' }, 429);
     if (r.fail) return json(env, { error: 'off_' + r.fail }, 502);
     let list = (r.j && r.j.products) || [];
     if (!list.length) {
-      r = await offFetch(env, 'https://world.openfoodfacts.org' + qs);
+      r = await offFetch(env, 'https://world.openfoodfacts.org' + qs, v);
       if (r.rate) return json(env, { error: 'rate' }, 429);
       if (r.fail) return json(env, { error: 'off_' + r.fail }, 502);
       list = (r.j && r.j.products) || [];

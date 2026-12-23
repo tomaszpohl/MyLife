@@ -16,7 +16,7 @@ calls=[]
 async def worker(route):
     u=route.request.url; calls.append(u)
     if '/off/product/' in u:
-        code=u.rsplit('/',1)[1]
+        code=u.rsplit('/',1)[1].split('?')[0]
         if code in OFF: await route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin':'*'}, body=json.dumps({'product':OFF[code]}))
         else: await route.fulfill(status=404, content_type='application/json', headers={'Access-Control-Allow-Origin':'*'}, body=json.dumps({'error':'not_found'}))
     elif '/off/search' in u:
@@ -145,10 +145,12 @@ async def main():
         chk('OFF: podpowiedź 3 znaki', 'co najmniej 3 znaki' in await pg.inner_text('#poffres'))
         n0=len(calls)
         await pg.type('[data-in="diet-prod-q"]','czek', delay=40); await pg.wait_for_timeout(300)
-        chk('debounce: bez zapytania od razu', len([c for c in calls[n0:] if '/off/search' in c])==0)
+        chk('samo pisanie nie wysyła zapytania (v96)', len([c for c in calls[n0:] if '/off/search' in c])==0)
         await pg.wait_for_timeout(1200)
+        chk('także po przerwie w pisaniu – jest podpowiedź „Dotknij „Szukaj””', len([c for c in calls[n0:] if '/off/search' in c])==0 and 'Dotknij „Szukaj”' in await pg.inner_text('#poffres'))
+        await pg.click('[data-a=poffgo]'); await pg.wait_for_timeout(300)
         srch=[c for c in calls[n0:] if '/off/search' in c]
-        chk('jedno zapytanie po przerwie w pisaniu', len(srch)==1 and 'q=czek' in srch[0], srch)
+        chk('jedno zapytanie po „Szukaj”, z numerem wersji', len(srch)==1 and 'q=czek' in srch[0] and '&v=' in srch[0], srch)
         chk('wyniki OFF: Zapisz / Dodaj i uzupełnij', 'Czekolada mleczna – Wedel' in await pg.inner_text('#poffres') and await pg.locator('[data-a=poffsave]').count()==2)
         await pg.click('[data-a=poffsave][data-i="0"]'); await pg.wait_for_timeout(80)
         chk('zapis z OFF: źródło Open Food Facts', await pg.evaluate("(()=>{const p=Diet.prodByEan('5901234123457');return p&&p.src==='off'&&p.kcal100===535&&p.pieceG===100})()"))
@@ -163,7 +165,7 @@ async def main():
         await pg.click('#pf-save', force=True); await pg.wait_for_timeout(60)
         chk('znacznik „zmienione”', 'Open Food Facts · zmienione' in await pg.inner_text('.prow:has-text("Wafelek")'))
         # limit 429
-        await pg.fill('[data-in="diet-prod-q"]','limit'); await pg.wait_for_timeout(7500)
+        await pg.fill('[data-in="diet-prod-q"]','limit'); await pg.click('[data-a=poffgo]'); await pg.wait_for_selector('#poffres .pwarn', timeout=14000)
         chk('limit 429 – komunikat', 'ogranicza liczbę wyszukiwań' in await pg.inner_text('#poffres'))
         # ręczny kod w skanerze: nieznany lokalnie → OFF → brak
         await pg.fill('[data-in="diet-prod-q"]',''); await pg.click('[data-a=pscan]'); await pg.wait_for_timeout(200)

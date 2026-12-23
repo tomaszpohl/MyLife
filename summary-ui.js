@@ -74,6 +74,9 @@
       const gm = window.Goals.month(m);
       o.goal = { v: String(gm.done), sub: gm.next ? 'Najbliższy: ' + gm.next.name + ' · ' + C.dmy(gm.next.due) : 'Brak zaplanowanych kamieni' };
     }
+    // v96 (Trening 1): czy któraś suma miesiąca zawiera dane z Polar
+    const R = window.TrainRec;
+    if (R) o.polar = R.polarAny(a, lastDay(m)) || R.polarDoneAny(a, b) || (!!window.Goals && window.Goals.all().some((g) => g.ms.some((x) => x.done && x.doneAt && ym(x.doneAt) === m && x.meter && x.meter.type === 'link' && R.polarLink(x.meter.link))));
     return o;
   }
   const tile = (act, color, line, icon, label, x, valColor) => `<button class="sumtile" data-a="${act}" style="border-color:${line}">
@@ -96,6 +99,7 @@
         ${s.meal ? tile('smmeal', 'var(--coral)', '#6A3A2C', P.apple, 'Posiłki', s.meal) : ''}
         ${s.hab ? tile('smhab', 'var(--lime)', '#4A5A25', P.habit, 'Statystyki nawyków', s.hab) : ''}
         ${s.goal ? tile('smgoal', 'var(--teal)', 'var(--teal-line)', '<circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.2"></circle>', 'Zaliczone kamienie', s.goal) : ''}
+        ${window.TrainRec ? window.TrainRec.polNote(s.polar) : ''}
       </div></main>`;
   }
   const homeCard = () => `<a class="module tdcard smcard" href="#/summary">

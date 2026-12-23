@@ -68,6 +68,8 @@
   }
 
   // ---------- Szczegóły ----------
+  // v96 (Trening 1): miernik „z modułu”, którego wartość pochodzi (także) z danych Polar
+  const polMs = (m) => !!(window.TrainRec && m.meter && m.meter.type === 'link' && !m.meter.detached && window.TrainRec.polarLink(m.meter.link));
   function meterText(m) {
     const t = m.meter; if (!t) return '';
     const u = t.unit ? ' ' + t.unit : '';
@@ -87,7 +89,7 @@
       return `<div class="gms${d ? ' done' : ''}" data-ms="${m.id}"><div class="gmsrow">${grip}
           <button class="gmschk" role="checkbox" aria-checked="${d}" aria-disabled="${auto && !d}" data-a="gmstog" data-id="${m.id}" aria-label="${esc((d ? 'Cofnij zaliczenie: ' : 'Zalicz kamień: ') + m.name)}">
             <span class="gbox" style="border-color:${auto ? 'var(--line-2)' : g.color};background:${d ? g.color : 'transparent'}">${d ? CHECK() : ''}</span>
-            <span class="gmstx"><span class="gmsn">${esc(m.name)}</span><span class="gmss">${esc(sub)}</span>${mt ? `<span class="gmsm">${esc(mt)}</span>` : ''}</span></button>
+            <span class="gmstx"><span class="gmsn">${esc(m.name)}</span><span class="gmss">${esc(sub)}</span>${mt ? `<span class="gmsm">${esc(mt)}</span>` : ''}${polMs(m) ? `<span class="gmsm">${window.TrainRec.POL_NOTE}</span>` : ''}</span></button>
           <button class="gmsed" data-a="gmsedit" data-id="${m.id}" aria-label="${esc('Edytuj kamień: ' + m.name)}">${ic(20, 1.8, P.pen)}</button></div>
         ${mt ? `<div style="padding:0 14px 10px">${bar(pr, g.color, 6)}</div>` : ''}
         ${steps.length ? `<div class="gsteps"><button class="gstx" data-a="gmsopen" data-id="${m.id}" aria-expanded="${open}">Kroki: ${steps.filter((s) => s.done).length} z ${steps.length} · ${open ? 'zwiń' : 'rozwiń'}</button>

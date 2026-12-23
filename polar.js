@@ -180,6 +180,14 @@
   }
   function connect(url, since) { return login({ kind: 'connect', url: String(url).trim().replace(/\/+$/, ''), since }); }
   function disconnect() { st.on = false; clearTok(); save(); }
+  // v96 (Trening 2): usunięcie danych z Polar także rozłącza (inaczej następna synchronizacja pobrałaby je z powrotem).
+  function purge() {
+    if (busy) return false;
+    try { localStorage.removeItem(PEND); } catch (e) {}
+    st.on = false; st.last = ''; st.lastD = ''; st.at = 0; st.f39 = 0; clearTok();
+    window.Train.polPurge(); save();
+    return true;
+  }
   // Samoczynnie przy otwarciu i powrocie do aplikacji (tylko z ważnym tokenem odświeżania, bez przechodzenia do logowania).
   function auto() {
     if (!st.on || busy || !hasRefresh() || Date.now() - (st.at || 0) < AUTO || navigator.onLine === false) return null;
@@ -192,5 +200,5 @@
   // treningi i sesje już pobrane (po identyfikatorze Polar: pol.seen, pol.sq) nie są dodawane drugi raz.
   function setSince(k) { if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return; st.since = k; st.f39 = 0; save(); }
   function setAuto(v) { st.auto = !!v; save(); }
-  window.Polar = { setSince, setAuto, SKIP, load, state, sync, auto, connect, disconnect, takeResume, isBusy, onChange, urlOk, DEF_URL, toWorkout, flat };
+  window.Polar = { setSince, setAuto, SKIP, load, state, sync, auto, connect, disconnect, purge, takeResume, isBusy, onChange, urlOk, DEF_URL, toWorkout, flat };
 })();

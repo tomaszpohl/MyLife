@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v95 · 21.12.2026';
+  const APP_VERSION = 'v96 · 23.12.2026';
   const TITLE_MAX = 30;   // v78 (Planer 3): tytuł zadania w jednej linijce
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
@@ -472,6 +472,7 @@
     if (window.Train) {
       const l = window.Train.list().filter((w) => w.d.slice(0, 7) === m);
       o.train = l.length ? [l.length + ' ' + C.plural(l.length, 'trening', 'treningi', 'treningów'), 'ostatni ' + C.dmy(l[0].d).slice(0, 5)] : ['—', 'brak treningów w tym miesiącu'];
+      if (window.TrainRec && l.some((w) => w.src === 'polar')) o.train[3] = 'w tym Polar Flow';
       o.sum += ' · ' + l.length + ' ' + C.plural(l.length, 'trening', 'treningi', 'treningów');
     } else o.train = ['—', 'brak danych'];
     if (window.Settle) {
@@ -493,7 +494,7 @@
     const T = C.todayKey(), st = homeStats();
     const tile = (cls, href, bg, col, body, name, v) => `<a class="module ${cls}" href="${href}">
           <span class="mhead"><span class="ico" style="background:${bg};color:${col}">${svg(20, 1.8, body)}</span><span class="name">${name}</span></span>
-          <span class="mval"><span class="v" style="color:${v[2] ? '#FF9C8A' : 'var(--text)'}">${esc(v[0])}</span><span class="l">${esc(v[1])}</span></span></a>`;
+          <span class="mval"><span class="v" style="color:${v[2] ? '#FF9C8A' : 'var(--text)'}">${esc(v[0])}</span><span class="l">${esc(v[1])}</span>${v[3] ? `<span class="l polsrc">${esc(v[3])}</span>` : ''}</span></a>`;
     const num = (v, l) => `<span class="tdn"><span class="v">${esc(v)}</span><span class="l">${l}</span></span>`;
     return `<main class="screen home">
       <div class="hometop"><div style="display:flex;flex-direction:column;gap:6px">
@@ -576,7 +577,7 @@
         <div class="dayhead"><div class="t">${esc(dayTitle(k))}</div>${pill}</div>
         <div class="sub">${esc(summary)}</div>
       </div>
-      <div class="list" data-scroll="day" data-list="${k}">${rows || `<p class="empty">Brak zadań na ten dzień.<br>Dodaj pierwsze poniżej.</p>`}</div>
+      <div class="list" data-scroll="day" data-list="${k}">${rows || `<p class="empty">Brak zadań na ten dzień.<br>Dodaj pierwsze poniżej.</p>`}${RCx() ? RCx().polNote(acts.some((x) => x.done && RCx().polarDone(x.a, k, k))) : ''}</div>
       <span id="grip-help" class="sr-only">Przeciągnij albo użyj strzałek w górę i w dół, aby przenieść zadanie.</span>
       <div class="footbar">
         <label class="sr-only" for="quick">Szybko dodaj zadanie</label>
