@@ -1,4 +1,4 @@
-/* MyLife – moduł Nawyki: dane (v53, makieta v263–v269: HabitsHome, HabitProgress, HabitEdit; design.md „20.11.2026”).
+/* MyLife – moduł Nawyki: dane (v53, makieta v263–v269: HabitsHome, HabitProgress, HabitEdit).
    localStorage['mylife.habits.v1'] = { version: 1, next, list: [{ id, name, color, days: [1–7] (puste = codziennie; 1 = pon.), from: 'RRRR-MM-DD', sync }],
                                       log: { 'RRRR-MM-DD': [id nawyku, …] }, qty: { 'RRRR-MM-DD': { id nawyku: [wpisy ilości] } } }.
    v72: w nawyku opcjonalnie rem: 'GG:MM' (N25, przypomnienie) oraz goal i unit (N26, cel dzienny z ilością). O realizacji dnia decyduje zawsze log.

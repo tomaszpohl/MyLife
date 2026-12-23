@@ -1,4 +1,4 @@
-/* MyLife – powiadomienia (v53, makieta: Notifications, design.md „20.11.2026”, decyzja właściciela: przez Worker Cloudflare).
+/* MyLife – powiadomienia (v53, makieta: Notifications, decyzja właściciela: przez Worker Cloudflare).
    Ustawienia w localStorage['mylife.notif.v1'] = { dayList, dayH, dayM, task, hab, habH, habM, goal (v56) } (domyślnie wszystko włączone, 08:00).
    Jak to działa (aplikacja w przeglądarce nie może sama zaplanować powiadomienia na później):
    1. Telefon układa plan na 7 dni naprzód: lista zadań dnia (o dayH:dayM, tylko gdy są zadania), każde zadanie z godziną
@@ -6,17 +6,25 @@
    2. Treść planu zostaje na telefonie – w pamięci Cache Storage „mylife-notif” (czyta ją service worker).
    3. Do pośrednika (ten sam Worker co dla Polar) trafiają tylko godziny (znaczniki czasu) i adres subskrypcji push.
       O czasie worker wysyła pusty „push” (bez treści), a service worker pokazuje powiadomienia, których pora właśnie minęła.
-   Stan subskrypcji: localStorage['mylife.notif.push'] = { on, id, key, sig, at, err }.
+   Stan subskrypcji: localStorage['mylife.notif.push'] = { on, id, key, sig, at, err, ek } (ek, v97: '' | 'none' | 'bad' | 'srv' – kłopot z kluczem).
    Plan wysyłany jest tylko po zmianie listy godzin (np. nowe zadanie z godziną, zmiana ustawień, nowy dzień). */
 (function () {
   'use strict';
   const C = window.Core;
+  // v97 (Platforma 1): klucz właściciela do pośrednika (sekret PUSH_KEY w Cloudflare); tylko na telefonie, poza kopią danych
+  const SKEY = 'mylife.notif.key';
   const KEY = 'mylife.notif.v1', PKEY = 'mylife.notif.push';
   const CACHE = 'mylife-notif', PLAN = 'notif-plan.json';
   const DAYS = 7, MAXT = 200;
   const DEF = { dayList: true, dayH: 8, dayM: 0, task: true, hab: true, habH: 8, habM: 0, goal: true };   // v56: goal – przypomnienia o terminach kamieni
   let cfg = load(), ps = loadP(), timer = null, busy = false;
   const listeners = [];
+  const KEYTXT = {
+    none: 'Powiadomienia działają, ale brakuje klucza. Bez niego pośrednik nie przyjmie nowych godzin i w ciągu 7 dni powiadomienia przestaną przychodzić.',
+    bad: 'Pośrednik odrzucił klucz. Sprawdź, czy jest taki sam jak PUSH_KEY w Cloudflare. Nowe godziny nie zostały wysłane.',
+    srv: 'W pośredniku nie ustawiono klucza (PUSH_KEY). Dodaj go w Cloudflare.'
+  };
+  const secret = () => { try { return localStorage.getItem(SKEY) || ''; } catch (e) { return ''; } };
 
   function load() {
     try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o.dayList === 'boolean') return Object.assign({}, DEF, o); } catch (e) {}
@@ -88,10 +96,12 @@
   function unb64u(s) { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   async function call(path, body) {
     let r;
-    try { r = await fetch(workerUrl() + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}); }
+    try { r = await fetch(workerUrl() + path, body ? { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, path === '/push/sub' && secret() ? { Authorization: 'Bearer ' + secret() } : {}), body: JSON.stringify(body) } : {}); }
     catch (e) { throw new Error('Nie udało się połączyć z usługą powiadomień. Sprawdź internet i spróbuj ponownie.'); }
     let j = {}; try { j = await r.json(); } catch (e) {}
-    if (!r.ok) throw new Error(j.error === 'no_kv' ? 'W workerze brakuje powiązania KV „PUSH” (zob. instrukcję w README).' : 'Pośrednik odpowiedział błędem ' + r.status + (j.error ? ' (' + j.error + ')' : '') + '.');
+    const ek = r.status === 401 && j.error === 'bad_key' ? (secret() ? 'bad' : 'none') : j.error === 'no_push_key' ? 'srv' : '';
+    if (ek) throw Object.assign(new Error(KEYTXT[ek]), { ek });
+    if (!r.ok) throw new Error(j.error === 'no_kv' ? 'W workerze brakuje powiązania KV „PUSH” (zob. INSTALACJA.md, punkt 5).' : 'Pośrednik odpowiedział błędem ' + r.status + (j.error ? ' (' + j.error + ')' : '') + '.');
     return j;
   }
   async function subscription(force) {
@@ -116,8 +126,8 @@
       const sub = await subscription(false);
       if (!ps.id) ps.id = b64u(crypto.getRandomValues(new Uint8Array(16)));
       await call('/push/sub', { id: ps.id, sub: sub.toJSON(), times: tm });
-      ps.sig = sig; ps.at = Date.now(); ps.err = '';
-    } catch (e) { ps.err = e.message || String(e); }
+      ps.sig = sig; ps.at = Date.now(); ps.err = ''; ps.ek = '';
+    } catch (e) { ps.err = e.message || String(e); ps.ek = e.ek || ps.ek || ''; }
     busy = false; saveP();
   }
   function changed() {
@@ -133,10 +143,25 @@
     if (!supported()) throw new Error('Ta przeglądarka nie obsługuje powiadomień push. Zainstaluj aplikację na ekranie głównym (Chrome na Androidzie).');
     const r = await Notification.requestPermission();
     if (r !== 'granted') throw new Error('Brak zgody na powiadomienia. Zezwól na nie w ustawieniach przeglądarki lub telefonu.');
-    ps.on = true; ps.err = ''; ps.sig = ''; saveP();
+    ps.on = true; ps.err = ''; ps.ek = ''; ps.sig = ''; saveP();
     await upload(true);
     if (ps.err) throw new Error(ps.err);
   }
+  // v97: zapis klucza (puste pole = zapisany klucz, tylko sprawdzenie); przy włączonych powiadomieniach od razu wysyła godziny, żeby sprawdzić klucz
+  async function setKey(v) {
+    const k = String(v || '').trim() || secret(), bad = (t) => Object.assign(new Error(t), { field: true });   // field: błąd wpisu, klucz nie jest zapisywany
+    if (!k) throw bad('Wpisz klucz powiadomień.');
+    if (k.length < 16) throw bad('Klucz ma co najmniej 16 znaków.');
+    if (!/^[!-~]+$/.test(k)) throw bad('Klucz może mieć tylko litery bez polskich znaków, cyfry i znaki, bez spacji.');
+    try { localStorage.setItem(SKEY, k); } catch (e) { throw new Error('Nie udało się zapisać klucza w pamięci telefonu.'); }
+    if (!ps.on) return;
+    while (busy) await new Promise((r) => setTimeout(r, 100));   // trwa wysyłanie ze starym kluczem
+    ps.ek = ''; ps.err = ''; ps.sig = ''; saveP();   // pusty podpis: bez sieci wyśle się po jej odzyskaniu
+    await upload(true);
+    if (ps.err) throw new Error(ps.err);
+  }
+  // Kłopot z kluczem przy włączonych powiadomieniach: '' | 'none' | 'bad' | 'srv' (notka na ekranie głównym i karta „Na tym telefonie”)
+  const keyIssue = () => (!ps.on || !supported() || perm() !== 'granted' ? '' : !secret() ? 'none' : ps.ek || '');
   async function disable(keepOn) {
     const id = ps.id;
     if (!keepOn) ps.on = false;
@@ -148,6 +173,7 @@
     if (!supported()) return { kind: 'unsup' };
     if (perm() === 'denied') return { kind: 'denied' };
     if (!ps.on || perm() !== 'granted') return { kind: 'off' };
+    if (keyIssue()) return { kind: 'key', issue: keyIssue(), err: KEYTXT[keyIssue()] };
     if (ps.err) return { kind: 'err', err: ps.err };
     return { kind: 'on', at: ps.at, n: times(plan()).length };
   }
@@ -160,5 +186,5 @@
   }
   const onChange = (f) => listeners.push(f);
 
-  window.Notif = { KEY, DEF, get, set, plan, times, init, changed, enable, disable, status, supported, onChange, isBusy: () => busy, retry: () => upload(true) };
+  window.Notif = { KEY, DEF, get, set, plan, times, init, changed, enable, disable, status, supported, onChange, isBusy: () => busy, retry: () => upload(true), setKey, hasKey: () => !!secret(), keyIssue };
 })();

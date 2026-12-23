@@ -6,7 +6,7 @@ Osobista aplikacja na telefon z Androidem (PWA): planer dnia, dieta, finanse, tr
 
 - **Plan dnia** – zadania z podzadaniami, powtarzaniem i opcjonalną godziną; widoki Dzień, Tydzień i Miesiąc.
 - **Dieta** – jadłospisy z PDF od dietetyka, plan posiłków, lista zakupów, dziennik, waga, skład ciała ze zdjęcia wydruku, produkty i skaner kodów.
-- **Finanse** – majątek, wydatki z planerem, wynik, poduszka bezpieczeństwa, cele finansowe i inwestycje (tylko PLN).
+- **Finanse** – majątek, wydatki z planerem, wynik, poduszka bezpieczeństwa, cele finansowe, inwestycje i emerytura (tylko PLN).
 - **Trening** – treningi, plany, postępy, partie mięśniowe i aktywności cykliczne; treningi z Polar Flow.
 - **Rozliczenia** – należności, zobowiązania i rozliczenia grupowe.
 - **Nawyki** – odhaczanie, serie i statystyki.

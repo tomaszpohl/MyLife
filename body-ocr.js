@@ -1,5 +1,5 @@
 /* MyLife – Skład ciała: odczyt wartości ze zdjęcia wydruku analizatora Tanita BC-418 (v16; v25 – kadr po barwie, parser;
-   v26 – silnik PaddleOCR PP-OCRv4 zamiast poprzedniego silnika, decyzja właściciela po porównaniu na 20 zdjęciach – dev.md, v25/v26).
+   v26 – silnik PaddleOCR PP-OCRv4 zamiast poprzedniego silnika, decyzja właściciela po porównaniu na 20 zdjęciach).
    1) przygotowanie zdjęcia: kadr do papieru (po barwie), kolorowy kadr do 2000 px dla PaddleOCR i obraz czarno-biały do wzorców cyfr,
    2) PaddleOCR (modele w ocr-worker.js): wykrywanie ramek tekstu, rozpoznawanie każdej ramki, składanie ramek w wiersze,
    3) parse(): etykiety wydruku -> wartości, z poprawą liter mylonych z cyframi i wyborem wariantu zgodnego

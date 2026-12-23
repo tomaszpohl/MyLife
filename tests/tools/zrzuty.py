@@ -3,7 +3,7 @@
 #   py tests/tools/zrzuty.py zrob <folder> [<folder aplikacji>]
 #   py tests/tools/zrzuty.py porownaj <folder przed> <folder po>
 import asyncio, gzip, json, os, socket, subprocess, sys
-from paths import PDF, ROOT, OUT, wait_port
+from paths import PDF, ROOT, OUT, wait_port, stab
 
 ONLY = [x for x in os.environ.get('ZRZUTY_ONLY', '').split(',') if x]
 PORT = int(os.environ.get('ZRZUTY_PORT', 8899))   # v87: drugi port pozwala zrobić zrzuty dwóch wersji równolegle
@@ -206,7 +206,9 @@ def screens(ids, mid):
              'settle', 'settle/debts', 'settle/debts/owe', 'settle/groups', f"settle/group/{ids['g']}", f"settle/calc/{ids['g']}",
              'habits', 'habits/progress', 'habits/edit/new', 'goals', 'goals/edit/new']
     out = [r(u.replace('/', '_') or 'glowny', '#/' + u) for u in plain]
-    out += [r('okno_kopia', '#/settings', act('export')),
+    tab = lambda v: act('sttab') + f'[data-v={v}]'   # v97: zakładki Ustawień (od v91)
+    out += [r('okno_kopia', '#/settings', tab('dat'), act('export')),
+            r('ustawienia_dane', '#/settings', tab('dat')), r('ustawienia_integracje', '#/settings', tab('int')),
             r('okno_wydatek', '#/fin/exp', act('faddopen')),
             r('okno_wiecej_fin', '#/fin', act('nbmore')),
             r('okno_wiecej_dieta', '#/diet', act('nbmore')),
@@ -269,6 +271,7 @@ async def make(dest, app):
 
         ctx, pg = await page(SHOT)
         await pg.goto(U + '#/settings'); await pg.wait_for_timeout(100)
+        if await pg.locator(act('sttab')).count(): await stab(pg, 'dat')   # v97: od v91 import PDF i kopia są w zakładce „Dane” (starsze wersje nie mają zakładek)
         if await pg.locator(act('dpickpdf')).count() == 0: await pg.click(act('dsetgroup'))
         async with pg.expect_file_chooser() as fc: await pg.click(act('dpickpdf'))
         await (await fc.value).set_files(PDF); await pg.click(act('dimport')); await pg.wait_for_selector('.modal-wrap', timeout=60000)

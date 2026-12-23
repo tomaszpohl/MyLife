@@ -46,14 +46,14 @@
     ['pulpit', 'Pulpit i Dziś', '#C9D3DF', 'sun'], ['plan', 'Plan', '#6FB1FF', 'calcheck'], ['fin', 'Finanse', '#FFC93E', 'coin'],
     ['diet', 'Dieta', '#FF8566', 'apple'], ['train', 'Trening', '#B198FF', 'dumb'], ['settle', 'Rozliczenia', '#52DB95', 'swap'], ['habit', 'Nawyki', '#D3EC55', 'habit'], ['goal', 'Cele', '#2FD8C2', 'target'], ['set', 'Ustawienia', '#93A1B2', 'sliders']
   ];
-  // [moduł, nazwa, cel (#/… albo nazwa akcji), opis, słowa kluczowe, ikona]
+  // [moduł, nazwa, cel (#/… albo nazwa akcji), opis, słowa kluczowe, ikona, dawna nazwa (v97, tylko po zmianie nazwy: zostaje w kluczu skrótu)]
   const FUNCS = [
     ['pulpit', 'Pulpit główny', '#/', 'Skróty do wszystkich modułów', 'start ekran główny moduły skróty', 'home'],
     ['pulpit', 'Dziś', '#/today', 'Zadania, posiłki, aktywności i wydatki na dziś – z odhaczaniem', 'dzisiaj dzień odhacz posiłki zadania', 'sun'],
     ['pulpit', 'Podsumowanie miesiąca', '#/summary', 'Wynik finansowy, aktywności, treningi, waga i posiłki w miesiącu', 'podsumowanie miesiąc statystyki wynik waga posiłki', 'chart'],
-    ['plan', 'Planer dnia – dzień', '#/plan/day', 'Zadania i podzadania wybranego dnia', 'zadania lista dzień podzadania kolejność', 'calcheck'],
-    ['plan', 'Planer dnia – tydzień', '#/plan/week', 'Widok tygodnia z zadaniami', 'tydzień kalendarz', 'cal'],
-    ['plan', 'Planer dnia – miesiąc', '#/plan/month', 'Kalendarz miesiąca z zaległymi dniami', 'miesiąc kalendarz zaległe', 'cal'],
+    ['plan', 'Plan dnia – dzień', '#/plan/day', 'Zadania i podzadania wybranego dnia', 'zadania lista dzień podzadania kolejność planer', 'calcheck', 'Planer dnia – dzień'],
+    ['plan', 'Plan dnia – tydzień', '#/plan/week', 'Widok tygodnia z zadaniami', 'tydzień kalendarz planer', 'cal', 'Planer dnia – tydzień'],
+    ['plan', 'Plan dnia – miesiąc', '#/plan/month', 'Kalendarz miesiąca z zaległymi dniami', 'miesiąc kalendarz zaległe planer', 'cal', 'Planer dnia – miesiąc'],
     ['plan', 'Nowe zadanie', '!new', 'Dodaj zadanie z terminem, godziną, powtarzaniem i podzadaniami', 'dodaj zadanie nowe godzina podzadanie cykliczne powtarzanie', 'plus'],
     ['fin', 'Finanse – przegląd', '#/fin', 'Wejście do wydatków, majątku, celów i inwestycji', 'finanse start budżet', 'wallet'],
     ['fin', 'Wydatki', '#/fin/exp', 'Lista i dodawanie wydatków', 'wydatek dodaj zakupy lista', 'cart'],
@@ -107,7 +107,7 @@
   ];
   const U = { q: '', open: {}, tab: 'search' };
   const SC = () => window.ShortcutsUI;
-  const keyOf = (f) => f[0] + ':' + f[1];
+  const keyOf = (f) => f[0] + ':' + (f[6] || f[1]);   // klucz zapisany w skrótach i kopiach – nie zmienia się razem z nazwą
   // v57 (R18): gwiazdka „Dodaj do skrótów” przy funkcji w wynikach i w drzewku
   const star = (f) => (SC() ? SC().star(keyOf(f)) : '');
   const norm = (s) => String(s).toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '');

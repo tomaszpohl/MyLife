@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v96 · 23.12.2026';
+  const APP_VERSION = 'v97 · 23.12.2026';
   const TITLE_MAX = 30;   // v78 (Planer 3): tytuł zadania w jednej linijce
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------
@@ -458,7 +458,7 @@
       const p = D.planFor(T), j = D.jday(T), meals = p ? p.meals.filter((x) => x.dish) : [];
       if (meals.length) o.td.meals = meals.filter((x) => j.meals[x.slot] === 'eaten').length + ' z ' + meals.length;
       // v76 (D3): kcal z Polar to spalone, nie zjedzone – kafla nie zasilają
-      const b = D.balance(T), plan = meals.reduce((t, x) => t + (x.kcal || 0), 0);
+      const b = D.balance(T), plan = meals.reduce((t, x) => t + (x.dish.kcal || 0), 0);
       o.diet = plan ? [Math.round(b.eat + (b.out || 0)) + ' kcal', 'zjedzone z ' + Math.round(plan)] : (b.nEaten || b.nOut) ? [Math.round(b.eat + (b.out || 0)) + ' kcal', 'zjedzone dziś'] : ['—', 'brak jadłospisu na dziś'];
     } else o.diet = ['—', 'brak danych'];
     if (window.TrainRec) { const a = window.TrainRec.forDay(T); if (a.length) o.td.acts = a.filter((x) => x.done).length + ' z ' + a.length; }
@@ -502,6 +502,7 @@
         <h1>MyLife</h1>
       </div>${gearLink('margin-top:-8px')}</div>
       ${window.ShortcutsUI ? window.ShortcutsUI.homeBar() : ''}
+      ${window.NotifUI ? window.NotifUI.homeNote() : ''}
       ${window.SettingsUI ? window.SettingsUI.homeNote() : ''}
       ${window.TodayUI ? `<a class="module tdcard tdbig" href="#/today" aria-label="${esc('Dziś: zadania ' + st.td.tasks + ', posiłki ' + st.td.meals + ', aktywności ' + st.td.acts + ', wydano ' + st.td.spent)}">
         <span class="tdtitle"><span>Podsumowanie dnia</span>${svg(22, 2, '<path d="m9 6 6 6-6 6"></path>')}</span>
@@ -523,7 +524,7 @@
 
   // ---------- Wspólne części planera ----------
   function planTop() {
-    return `<div class="topbar">${navBtns()}<h1>Planer dnia</h1>${gearLink('margin-left:auto')}</div>`;
+    return `<div class="topbar">${navBtns()}<h1>Plan dnia</h1>${gearLink('margin-left:auto')}</div>`;
   }
   function seg(active) {
     const b = (v, label) => v === active ? `<div class="on" aria-current="page">${label}</div>` : `<a href="#/plan/${v}" data-nav="replace">${label}</a>`;

@@ -139,6 +139,7 @@ async def main():
             chk('drugi push nie dubluje', ns2==1)
         chk('SW: aktualna wersja pamięci', __import__('re').search(r'mylife-v\d+', await pg.evaluate("caches.keys().then(k=>k.join(','))")) is not None)
         # 12. lista zakupów – kategoria (lista rozwijana z wyszukiwarką)
+        await pg.evaluate("localStorage.setItem('mylife.notif.key', crypto.randomUUID())")   # v97: bez klucza zamiast „Włącz” jest pole klucza (test116)
         await pg.goto(U+'#/notif'); await pg.wait_for_timeout(150)
         chk('Powiadomienia: przycisk Włącz (zgoda – dotknięcie)', await pg.locator('[data-a=nton]').count()==1)
         await pg.goto(U+'#/settings'); await pg.wait_for_timeout(100); await stab(pg,'dat')

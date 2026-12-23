@@ -110,7 +110,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
 .row-del { position: absolute; inset: 0; background: var(--danger-bg); display: none; align-items: center; gap: 10px; padding-left: 20px; color: var(--danger); font-size: 14px; font-weight: 600; }
 .row-wrap.swiping .row-del { display: flex; }
 .row .time { width: 44px; flex: none; font-family: var(--display); font-size: 15px; font-weight: 600; color: var(--accent); }
-.row .time.allday { font-size: 12px; font-weight: 500; color: var(--muted); font-family: var(--body); }
 .row .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; background: none; border: none; padding: 8px 0; text-align: left; align-self: stretch; justify-content: center; }
 .row .title { font-size: 15px; color: var(--text); overflow-wrap: anywhere; }
 .row.done .title { color: var(--muted); text-decoration: line-through; }
@@ -147,7 +146,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
 .wday .lines { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; padding-top: 2px; }
 .wline { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
 .wline .tm { width: 40px; flex: none; font-family: var(--display); font-size: 13px; font-weight: 600; color: var(--accent); }
-.wline .tm.allday { font-family: var(--body); font-weight: 500; font-size: 11px; color: var(--muted); }
 .wline .nm { flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wline.done .nm { color: var(--muted); text-decoration: line-through; }
 .more { font-size: 12px; color: var(--muted); padding-left: 0; }
@@ -155,7 +153,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
 .wday .items { margin: 0 12px 4px 12px; border-top: 1px solid var(--line); padding: 12px 2px 6px 60px; display: flex; flex-direction: column; gap: 12px; }
 .witem { display: flex; gap: 10px; align-items: flex-start; background: none; border: none; padding: 0; text-align: left; width: 100%; }
 .witem .tm { width: 40px; flex: none; font-family: var(--display); font-size: 13px; font-weight: 600; color: var(--accent); padding-top: 1px; }
-.witem .tm.allday { font-family: var(--body); font-weight: 500; font-size: 11px; color: var(--muted); }
 .witem .c { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .witem .ti { font-size: 14px; }
 .witem.done .ti { color: var(--muted); text-decoration: line-through; }
@@ -177,7 +174,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
 .card .hdr .t { font-family: var(--display); font-size: 16px; font-weight: 600; }
 .card .hdr .c { flex: none; font-size: 12px; color: var(--muted); }
 .mitem .tm { width: 44px; flex: none; font-family: var(--display); font-size: 14px; font-weight: 600; color: var(--accent); padding-top: 1px; }
-.mitem .tm.allday { font-family: var(--body); font-size: 11px; font-weight: 500; color: var(--muted); padding-top: 3px; }
 .mitem .c { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .mitem .ti { font-size: 14px; }
 
@@ -1301,14 +1297,11 @@ a.dcard { color: var(--text); }
 .sxpbox > div { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
 .sxpbox > div > span:first-child { color: var(--muted); flex: none; }
 .sxpbox b { font-family: var(--display); font-weight: 700; }
-.sxpcat { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text); font-size: 14px; font-family: inherit; display: flex; align-items: center; gap: 8px; }
-.sxpcat.on { border-color: #FF9C8A; background: #2A1518; }
 .thsw.bdaddw .sw.on { background: var(--accent); }
 /* v45 – Lista zakupów: „Dodaj wydatek” (makieta v208 – DietShopping) */
 .shopxpbtn { height: 48px; border-radius: 12px; border: 1px solid var(--accent-line, #3A6AA6); background: #16253A; color: var(--accent); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; font-family: inherit; }
 .shopxpmsg { font-size: 13px; line-height: 1.4; color: var(--ok); }
 .shxpf { display: flex; flex-direction: column; gap: 6px; }
-.sxpcat.cy.on { border-color: var(--accent); background: #16253A; }
 /* v45 – Wyliczenie: rozliczenie natychmiastowe (makieta v208–v209 – SettleCalc) */
 .shxpf .finput { width: 100%; box-sizing: border-box; height: 48px; padding: 0 12px; background: var(--bg); border: 1px solid var(--line-2); border-radius: 12px; color: var(--text); font-size: 16px; font-family: inherit; flex: none; }
 /* v46 – termin zwrotu i „Uregulować wpis?” z planu dnia (makieta v211–v214) */
@@ -1480,10 +1473,6 @@ a.dcard { color: var(--text); }
 .hseg > button { flex: 1; min-height: 44px; border-radius: 10px; border: none; background: transparent; color: var(--text-2); font-size: 14px; font-weight: 500; font-family: inherit; }
 .hseg > button.on { background: var(--lime); color: var(--lime-ink); font-weight: 600; }
 .hform .hseg > button { font-weight: 600; }
-.hweeks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-items: end; height: 120px; }
-.hweeks > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; }
-.hweeks .p { font-size: 11px; color: var(--text-2); }
-.hweeks .b { width: 100%; border-radius: 6px 6px 2px 2px; }
 .hph { display: flex; align-items: center; gap: 10px; }
 .hph .dot { flex: none; width: 12px; height: 12px; border-radius: 6px; }
 .hph .p { flex: none; font-family: var(--display); font-weight: 700; font-size: 20px; }
@@ -1641,7 +1630,7 @@ a.dcard { color: var(--text); }
 .jbalout { display: flex; justify-content: space-between; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 10px; background: var(--coral-bg); font-size: 13px; }
 .jbalout span { color: #FFB4A0; }
 .jbalout b { font-family: var(--display); font-weight: 600; color: var(--coral); }
-.thsw.poffsw { min-height: 56px; background: var(--bg); }
+.thsw.poffsw { min-height: 56px; padding: 10px 12px; background: var(--bg); }
 .thsw.poffsw .sw.on { background: var(--coral); }
 .dscanframe { position: relative; width: 82%; height: 34%; max-height: 220px; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0,0,0,.5); }
 .dscanframe i { position: absolute; width: 30px; height: 30px; border: 4px solid var(--coral); }
@@ -2391,10 +2380,7 @@ html:root .statrow .slot { font-size: 12px; }
 /* ---------- 10b. Wszystkie reguły v90 z tekstem poniżej 12 px (wygenerowane z CSS v90) ---------- */
 html:root .strip .d,
 html:root .dbadge .d,
-html:root .wline .tm.allday,
-html:root .witem .tm.allday,
 html:root .dow-row,
-html:root .mitem .tm.allday,
 html:root .badge,
 html:root .pdfb,
 html:root .shoprow .amt .meas,
@@ -2431,7 +2417,6 @@ html:root .sumtxt .l,
 html:root .srcpill,
 html:root .statrow .slot,
 html:root .hday .w,
-html:root .hweeks .p,
 html:root .hk3 span,
 html:root .hdots .l,
 html:root .hdots .g,
@@ -2464,7 +2449,6 @@ html:root details.mkmore[open] > summary::after { transform: rotate(180deg); }
    v91 – część 2: układ „R1” (płaskie karty, zakładki z podkreśleniem, dolny pasek, promienie).
    Wspólne: tabelaryczne cyfry, tokeny kształtu przez zmienne.
    ===================================================================== */
-html:root:root { --rd-card-bd: var(--line); }
 html:root:root .v,
 html:root:root .fbig,
 html:root:root .amt,
@@ -2621,7 +2605,6 @@ html:root:root .tr { border-radius: 10px; }
 /* 1. karta „Dziś": luźniejszy układ czterech liczb */
 html:root:root .module.tdcard.tdbig { padding: 20px 20px 20px 24px; gap: 14px; }
 html:root:root .tdbig .tdn { padding-top: 14px; padding-bottom: 4px; }
-html:root:root .tdbig .tdgrid,
 html:root:root .tdbig .tdnums { row-gap: 18px; column-gap: 20px; }
 /* 3. dolny pasek: grubsza kreska i delikatne tło aktywnej pozycji */
 html:root:root .navbar .nb.on::before { height: 4px; left: 10%; right: 10%; }
@@ -2658,7 +2641,6 @@ html:root:root[data-mod="plan"] .srcpill.st { color: var(--c-plan); }
 /* elementy z zaszytym niebieskim tłem w kodzie: w module mają tło i linię modułu */
 html:root:root[data-mod] .fdrow.on,
 html:root:root[data-mod] .shopxpbtn,
-html:root:root[data-mod] .sxpcat.cy.on,
 html:root:root[data-mod] .tplsched,
 html:root:root[data-mod] .tplmsg,
 html:root:root[data-mod] .pfopt.on { background: var(--mod-soft); }
@@ -2997,3 +2979,32 @@ html:root:root:root .topbar h1 { min-width: 0; overflow-wrap: normal; word-break
 /* v96 (Trening 1): linia „Źródło części danych: Polar Flow” */
 .polsrc { flex: none; width: 100%; grid-column: 1 / -1; font-size: 12px; line-height: 1.4; color: var(--muted); font-weight: 400; }
 .tdsec > .polsrc { padding: 4px 0 10px; }
+
+/* v97 (Platforma 1): pole klucza w karcie „Na tym telefonie” i notka o kluczu na ekranie głównym */
+.ntkey { display: flex; flex-direction: column; gap: 6px; }
+.ntkey label { font-size: 13px; font-weight: 600; color: var(--text); }
+.ntkey .r { display: flex; gap: 8px; }
+.ntkey .r .finput { flex: 1; min-width: 0; width: auto; }
+.ntkey .r .ntoff { height: auto; min-height: 48px; padding: 0 14px; }
+.ntkey .finput.bad { border-color: var(--gold); }
+.ntkey .h { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.ntrow2 { display: flex; gap: 8px; }
+.ntrow2 .ntoff { padding: 0 14px; }
+.ntrow2 .ntoff:first-child { flex: 1; }
+.bknote a.bkgo { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* v97 (Platforma 3): obszar dotyku 44 px – pozycje w Tygodniu i Miesiącu (wyższe wiersze zamiast odstępów, makieta zaakceptowana 23.12.2026),
+   „Pomiń tę sesję” i cele w oknie ROI (niewidoczny ::after jak w v85; w ROI odstęp między rzędami 8 px) */
+.wday .items:not(#_) { gap: 0; padding-top: 4px; }
+.month-panel .card:not(#_) { row-gap: 0; }
+.month-panel .card:not(#_) > .hdr { margin-bottom: 12px; }
+.month-panel .card:not(#_) > .pillbtn { margin: -8px 0 2px 0 !important; }
+.witem:not(#_), .mitem:not(#_) { min-height: 44px; align-items: center; padding: 5px 0; }
+.wday .subline:not(#_), .month-panel .subline:not(#_) { align-items: center; }
+.wday .subline:not(#_) > .subtog, .month-panel .subline:not(#_) > .subtog { margin: 0 -6px 0 0; }
+.wday .subline:not(#_):not(:last-child), .month-panel .subline:not(#_):not(:last-child) { margin-bottom: -4px; }
+.wday .subline:not(#_) + *, .month-panel .subline:not(#_) + * { margin-bottom: 8px; }
+.ttagrow:not(#_):has(> .frdgoal) { row-gap: 8px; }
+.frdgoal:not(#_) { min-width: 44px; }
+.tqskip:not(#_), .frdgoal:not(#_) { position: relative; }
+.tqskip:not(#_)::after, .frdgoal:not(#_)::after { content: ""; position: absolute; inset: -5px -1px; }

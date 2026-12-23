@@ -162,7 +162,6 @@
           ${mp.m ? '<button class="tprimary u-f-1" data-a="trmpsave">Zapisz partie</button>' : '<button class="tprimary off u-f-1" data-a="trmpsave" aria-disabled="true" aria-label="Zapisz partie – najpierw wybierz partię główną">Wybierz partię główną</button>'}</div></div>`;
   }
   // Odświeżenie miejsc z partiami w formularzu po zmianie słownika (bez przerysowania pól nazw).
-  function liveMusAll() { const D = T.draft; if (!D) return; D.ex.forEach((x, i) => liveMus(i)); }
 
   // ---------- Historia treningów ----------
   // v36: wyszukiwarka po nazwie (fragment, bez wielkości liter i polskich znaków) i filtr znacznika – łączą się.

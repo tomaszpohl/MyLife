@@ -1,4 +1,4 @@
-/* MyLife – synchronizacja treningów z Polar Flow (v36, makieta v181/v182, design.md „11.11 – Synchronizacja z Polar Flow”).
+/* MyLife – synchronizacja treningów z Polar Flow (v36, makieta v181/v182).
    Polar AccessLink v4 (tylko odczyt) przez pośrednika – Cloudflare Worker właściciela (klucz klienta Polar jest tylko w workerze):
      GET  <worker>/auth/start?return=<adres aplikacji>&nonce=…&scope=…  → logowanie Polar, powrót z #polar_access=…&polar_refresh=…&polar_expires=…&polar_nonce=…
      POST <worker>/auth/refresh { refresh_token }                       → nowy token (ważny ok. 1 h)

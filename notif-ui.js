@@ -6,7 +6,7 @@
   'use strict';
   const N = () => window.Notif;
   let A, esc;
-  const U = { busy: false, err: '' };
+  const U = { busy: false, err: '', kv: '', kshow: false, kedit: false, kbad: false };   // v97: pole klucza – wpis tylko w pamięci do zapisania
   const ic = (w, sw, body) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
   const P = {
     bell: '<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15L6 17Z"></path><path d="M10 21a2 2 0 0 0 4 0"></path>',
@@ -49,18 +49,30 @@
     return { g: gx, d: d || fb.d, t: t ? { when: f(t), title: t.title, body: t.body } : { when: '08:30', title: 'Przegląd samochodu', body: 'Zadanie z planu dnia · dziś, 08:30' }, h: h || fb.h };
   }
 
+  // v97 (Platforma 1): klucz powiadomień (ten sam co sekret PUSH_KEY w Cloudflare). Zapisany klucz nie jest już pokazywany.
+  function keyField(label, bad) {
+    return `<div class="ntkey"><label for="ntkey">Klucz powiadomień</label>
+      <div class="r"><input id="ntkey" class="finput${bad ? ' bad' : ''}" type="${U.kshow ? 'text' : 'password'}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="${N().hasKey() ? 'Puste = zapisany klucz' : 'Wklej klucz'}" value="${esc(U.kv)}">
+        <button class="ntoff" data-a="ntkeyshow" aria-pressed="${U.kshow}">${U.kshow ? 'Ukryj' : 'Pokaż'}</button></div>
+      <div class="h">Ten sam tekst co sekret PUSH_KEY w Cloudflare. Klucz zostaje na tym telefonie i nie trafia do kopii danych.</div></div>
+      <button class="ntgo" data-a="ntkeysave"${U.busy ? ' disabled' : ''}>${U.busy ? 'Sprawdzanie…' : label}</button>`;
+  }
+  const OFFBTN = '<button class="ntoff" data-a="ntoff">Wyłącz na tym telefonie</button>', CHGBTN = '<button class="ntoff" data-a="ntkeyedit">Zmień klucz</button>';
   function stateCard() {
-    const s = N().status();
+    const s = N().status(), has = N().hasKey();
     let txt, btn = '', cls = '';
     if (s.kind === 'unsup') { txt = 'Ta przeglądarka nie obsługuje powiadomień push. Na Androidzie otwórz aplikację w Chrome i zainstaluj ją na ekranie głównym.'; cls = ' warn'; }
     else if (s.kind === 'denied') { txt = 'Powiadomienia są zablokowane dla aplikacji. Zezwól na nie w ustawieniach telefonu (Aplikacje → MyLife → Powiadomienia) i wróć tutaj.'; cls = ' warn'; }
-    else if (s.kind === 'off') { txt = 'Powiadomienia nie są jeszcze włączone na tym telefonie. Telefon zapyta o zgodę.'; btn = `<button class="ntgo" data-a="nton"${U.busy ? ' disabled' : ''}>${U.busy ? 'Włączanie…' : 'Włącz powiadomienia'}</button>`; }
-    else if (s.kind === 'err') { txt = s.err; cls = ' warn'; btn = `<button class="ntgo" data-a="ntretry"${U.busy ? ' disabled' : ''}>${U.busy ? 'Wysyłanie…' : 'Spróbuj ponownie'}</button>`; }
+    else if (s.kind === 'off') { txt = 'Powiadomienia nie są jeszcze włączone na tym telefonie. ' + (has ? 'Telefon zapyta o zgodę.' : 'Wpisz klucz, potem telefon zapyta o zgodę.'); btn = has && !U.kedit ? `<button class="ntgo" data-a="nton"${U.busy ? ' disabled' : ''}>${U.busy ? 'Włączanie…' : 'Włącz powiadomienia'}</button>${CHGBTN}` : keyField('Zapisz klucz i włącz powiadomienia', U.kbad); }
+    else if (s.kind === 'key') { txt = s.err; cls = ' warn'; btn = keyField('Zapisz i sprawdź', U.kbad || s.issue === 'bad') + OFFBTN; }
+    else if (U.kedit) { txt = 'Wpisz nowy klucz. Dotychczasowy działa, dopóki go nie zapiszesz.'; btn = keyField('Zapisz i sprawdź', U.kbad) + '<button class="ntoff" data-a="ntkeyno">Anuluj</button>'; }
+    else if (s.kind === 'err') { txt = s.err; cls = ' warn'; btn = `<button class="ntgo" data-a="ntretry"${U.busy ? ' disabled' : ''}>${U.busy ? 'Wysyłanie…' : 'Spróbuj ponownie'}</button><div class="ntrow2">${OFFBTN}${CHGBTN}</div>`; }
     else {
       const d = s.at ? new Date(s.at) : null;
       txt = 'Włączone na tym telefonie. Zaplanowane: ' + s.n + ' ' + window.Core.plural(s.n, 'powiadomienie', 'powiadomienia', 'powiadomień') + ' w najbliższych 7 dniach' + (d ? ' · godziny wysłane ' + window.Core.dmy(window.Core.key(d)).slice(0, 5) + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : '') + '.';
-      btn = `<button class="ntoff" data-a="ntoff">Wyłącz na tym telefonie</button>`;
+      btn = `<div class="ntrow2">${OFFBTN}${CHGBTN}</div>`;
     }
+    if (U.err) cls = ' warn';
     return `<div class="dcard ntstate${cls}" role="status"><div class="eyebrow">Na tym telefonie</div><div class="tx">${esc(U.err || txt)}</div>${btn}</div>`;
   }
 
@@ -103,14 +115,36 @@
     ntstep: (el) => { const k = el.dataset.k, c = N().get(); N().set({ [k]: c[k] + +el.dataset.d }); A.render(); },
     nton: () => run(() => N().enable()),
     ntretry: () => run(() => N().retry().then(() => { const s = N().status(); if (s.kind === 'err') throw new Error(s.err); })),
-    ntoff: () => run(() => N().disable(false))
+    ntoff: () => { U.kedit = false; U.kbad = false; run(() => N().disable(false)); },
+    ntkeyshow: () => { U.kshow = !U.kshow; A.render(); },
+    ntkeyedit: () => { U.kedit = true; U.kv = ''; U.kbad = false; U.err = ''; A.render(); },
+    ntkeyno: () => { U.kedit = false; U.kv = ''; U.kshow = false; U.kbad = false; U.err = ''; A.render(); },
+    // Zapis klucza: przy włączonych powiadomieniach od razu sprawdza go w pośredniku, przy wyłączonych włącza je na tym telefonie
+    ntkeysave: () => {
+      const off = N().status().kind === 'off', v = U.kv; U.kbad = false;
+      run(async () => {
+        try { await N().setKey(v); } catch (e) { U.kbad = !!e.field; if (!e.field) { U.kedit = false; if (N().keyIssue() !== 'bad') U.kv = ''; } throw e; }   // klucz już zapisany, zostaje komunikat
+        U.kv = ''; U.kshow = false; U.kedit = false;
+        if (off) await N().enable();
+      });
+    }
   };
+  // v97: notka na ekranie głównym, gdy powiadomienia są włączone, a klucza brakuje albo nie działa (bez „Później”)
+  function homeNote() {
+    const k = window.Notif ? N().keyIssue() : ''; if (!k) return '';
+    const T = { none: ['Powiadomienia wymagają klucza', 'Bez klucza przestaną przychodzić w ciągu 7 dni. Wpisz go w Powiadomieniach.', 'Wpisz klucz'],
+      bad: ['Klucz powiadomień jest zły', 'Pośrednik go odrzucił. Bez poprawnego klucza powiadomienia przestaną przychodzić w ciągu 7 dni.', 'Popraw klucz'],
+      srv: ['Pośrednik nie ma klucza powiadomień', 'Dodaj PUSH_KEY w Cloudflare. Bez niego powiadomienia przestaną przychodzić w ciągu 7 dni.', 'Otwórz Powiadomienia'] }[k];
+    return `<div class="bknote" role="status" data-ntnote="${k}"><div class="bkrow">${A.I.warn}<div class="bktx"><b>${T[0]}</b><span>${T[1]}</span></div></div><div class="bkbtns"><a class="bkgo" href="#/notif">${T[2]}</a></div></div>`;
+  }
+  let lastIssue = '';
   const settingsCard = () => `<a class="ntset" href="#/notif">
       <div class="ico">${ic(22, 1.8, P.bell)}</div>
-      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><div style="font-family:var(--display);font-size:17px;font-weight:600">Powiadomienia</div><div style="font-size:13px;line-height:1.4;color:var(--muted)">Plan dnia (lista zadań, zadania z godziną) i Nawyki</div></div>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><div style="font-family:var(--display);font-size:17px;font-weight:600">Powiadomienia</div><div style="font-size:13px;line-height:1.4;color:var(--muted)">Plan dnia (lista zadań, zadania z godziną), Nawyki i Cele</div></div>
       <div style="flex:none;color:var(--muted);display:flex">${ic(18, 2, '<path d="m9 6 6 6-6 6"></path>')}</div></a>`;
   window.NotifUI = {
-    init(app) { A = app; esc = app.esc; Object.assign(app.actions, actions); if (window.Notif) window.Notif.onChange(() => { if (A.route().name === 'notif' && !U.busy) A.render(); }); },
-    view, settingsCard, icon: P.bell
+    init(app) { A = app; esc = app.esc; Object.assign(app.actions, actions); document.addEventListener('input', (e) => { if (e.target && e.target.id === 'ntkey') { U.kv = e.target.value; } });
+      if (window.Notif) window.Notif.onChange(() => { const k = N().keyIssue(), ch = k !== lastIssue, r = A.route().name; lastIssue = k; if (!U.busy && N().status().kind === 'on') U.err = ''; if (!U.busy && (r === 'notif' || (ch && r === 'home'))) A.render(); }); },
+    view, settingsCard, homeNote, icon: P.bell
   };
 })();

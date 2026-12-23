@@ -1,4 +1,4 @@
-/* MyLife – Trening: aktywności cykliczne (v20, makieta „TrainRecur”, design.md „01.11 – Aktywności cykliczne”).
+/* MyLife – Trening: aktywności cykliczne (v20, makieta „TrainRecur”).
    Dane w bazie Treningu (mylife.train.v1 → rec = { next, list }), więc są w kopii modułu Trening.
    Aktywność: { id, name, start: 'RRRR-MM-DD', rep: { type: 'daily'|'weekly'|'monthly'|'custom', n, unit: 'day'|'week'|'month', days: [0–6], end: 'never'|'date'|'count', until, count },
                 dur (od v31: czas trwania w min, tekst, puste = brak), done: { 'termin': 'data wykonania' } }.

@@ -9,7 +9,7 @@ U='http://localhost:9096/'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')
 
-CASES=[('planera','Core.save()'),
+CASES=[('planu dnia','Core.save()'),
        ('finansów',"Fin.setCatMode('custom')"),
        ('diety','Diet.save()'),
        ('treningu','Train.save()'),

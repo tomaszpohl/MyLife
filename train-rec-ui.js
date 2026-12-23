@@ -19,7 +19,7 @@
   const U = { tab: 'list', per: 'w', dlg: null };
   const NAMES = { daily: 'Codziennie', weekly: 'Co tydzień', monthly: 'Co miesiąc', custom: 'Własne…' };
   // v31: podpowiedź z informacją o Dzienniku diety (makieta 08.11.2026)
-  const HINT = 'Aktywność pojawi się w planerze dnia w dni zgodne z powtarzaniem. Niewykonana w swoim dniu zostaje oznaczona jako porzucona (nie wraca na kolejny dzień); wykonana tego dnia – jako zrealizowana. Wykonana trafia do Dziennika diety (Aktywność fizyczna) razem z czasem trwania. Przy włączonej synchronizacji z Polar do dziennika trafiają wpisy z treningów Polar, a nie wpis tej aktywności.';   // v53 (makieta v266)
+  const HINT = 'Aktywność pojawi się w planie dnia w dni zgodne z powtarzaniem. Niewykonana w swoim dniu zostaje oznaczona jako porzucona (nie wraca na kolejny dzień); wykonana tego dnia – jako zrealizowana. Wykonana trafia do Dziennika diety (Aktywność fizyczna) razem z czasem trwania. Przy włączonej synchronizacji z Polar do dziennika trafiają wpisy z treningów Polar, a nie wpis tej aktywności.';   // v53 (makieta v266)
   const pl = C.plN;
   // v36 (makieta v181): sporty Polar Flow powiązane z aktywnością.
   const PS = () => window.PolarSports;
@@ -82,7 +82,7 @@
       <div class="eyebrow" style="margin-top:4px">Na dziś · <span style="text-transform:none">${esc(C.DAY_NAME[d.getDay()].toLowerCase() + ', ' + C.dmy(T))}</span></div>
       ${rows || '<div class="dcard"><div class="para" style="text-align:center;font-size:14px">Brak aktywności zaplanowanych na dziś.</div></div>'}
       <div class="eyebrow" style="margin-top:8px">Wszystkie aktywności</div>
-      ${acts || '<div class="dcard"><div class="para" style="text-align:center;font-size:14px">Brak aktywności. Dodaj pierwszą, np. Spacer, i ustaw powtarzanie. Pojawi się w planerze dnia.</div></div>'}`;
+      ${acts || '<div class="dcard"><div class="para" style="text-align:center;font-size:14px">Brak aktywności. Dodaj pierwszą, np. Spacer, i ustaw powtarzanie. Pojawi się w planie dnia.</div></div>'}`;
   }
   function viewStats() {
     const rows = RC.list().map((a) => ({ a, s: RC.stat(a, U.per) }));
@@ -116,7 +116,7 @@
         <button class="iconbtn soft" style="margin:-8px -8px -8px 0" data-a="tcclose" aria-label="Zamknij">${K.x}</button></div>
       <label class="ffield"><span class="eyebrow">Nazwa</span><input class="finput" type="text" maxlength="40" placeholder="np. Spacer" value="${esc(d.name)}" data-in="train-cname" autocomplete="off"></label>
       <label class="ffield"><span class="eyebrow">Czas trwania (min) <span style="letter-spacing:0;text-transform:none;font-weight:400">(opcjonalnie)</span></span><input class="finput${c.durOk ? '' : ' bad'}" type="text" inputmode="numeric" maxlength="3" placeholder="np. 40" value="${esc(d.dur)}" data-in="train-cdur" autocomplete="off"></label>
-      <div class="ffield"><button class="thsw tchab" role="switch" aria-checked="${!!d.habit}" data-a="tchab"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">Dodaj do nawyku</span><span style="font-size:12px;color:var(--muted)">${d.habit ? 'Pojawia się też w module Nawyki; odhaczenie w jednym miejscu odznacza ten sam termin w drugim. Aktywność działa jak dotąd' : 'Wyłączone: aktywność działa tylko w treningu i planerze dnia'}</span></span><span class="sw lime${d.habit ? ' on' : ''}" aria-hidden="true"><span></span></span></button></div>
+      <div class="ffield"><button class="thsw tchab" role="switch" aria-checked="${!!d.habit}" data-a="tchab"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">Dodaj do nawyku</span><span style="font-size:12px;color:var(--muted)">${d.habit ? 'Pojawia się też w module Nawyki; odhaczenie w jednym miejscu odznacza ten sam termin w drugim. Aktywność działa jak dotąd' : 'Wyłączone: aktywność działa tylko w treningu i planie dnia'}</span></span><span class="sw lime${d.habit ? ' on' : ''}" aria-hidden="true"><span></span></span></button></div>
       ${polSection(d)}
       <div class="ffield"><span class="eyebrow">Powtarzanie</span>
         <button class="select${d.rep ? ' open tv' : ''}" data-a="tcrep" aria-haspopup="listbox" aria-expanded="${d.rep}"><span>${NAMES[d.type]}</span><span style="color:var(--muted);display:flex;font-size:14px">${d.rep ? '▴' : '▾'}</span></button>
@@ -134,7 +134,7 @@
           ${id === 'count' ? `<input class="num-in" style="width:68px;height:44px;border-radius:12px" type="text" inputmode="numeric" maxlength="3" aria-label="Liczba powtórzeń" value="${esc(d.count)}" data-in="train-ccount">` : ''}</div>`).join('')}</div>
       </div>` : ''}
       <div data-tchint style="font-size:13px;line-height:1.4;color:${c.ok ? 'var(--muted)' : '#F2D9A0'}">${esc(c.ok ? HINT : c.err)}</div>
-      ${d.confirm ? `<div class="fconfirm" role="alert"><div>Usunąć aktywność wraz z historią wykonania? Zniknie też z planera dnia.</div><div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="tcdelno">Anuluj</button><button class="btn-del" style="height:48px;font-size:15px" data-a="tcdelyes">Usuń</button></div></div>`
+      ${d.confirm ? `<div class="fconfirm" role="alert"><div>Usunąć aktywność wraz z historią wykonania? Zniknie też z planu dnia.</div><div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="tcdelno">Anuluj</button><button class="btn-del" style="height:48px;font-size:15px" data-a="tcdelyes">Usuń</button></div></div>`
         : `<div style="display:flex;gap:10px">${d.id ? `<button class="tcdelbtn" data-a="tcdelask" aria-label="Usuń aktywność">${K.trash}</button>` : ''}<button class="btn-cancel small" data-a="tcclose">Anuluj</button><button class="tprimary${c.ok ? '' : ' off'}" style="flex:1;height:48px" data-a="tcsave">${d.id ? 'Zapisz aktywność' : 'Dodaj aktywność'}</button></div>`}
     </div></div>`;
   }
@@ -212,7 +212,7 @@
       if (r.name === 'train' && r.arg === 'recur' && r.arg2) { const a = RC.get(r.arg2); if (a) { U.tab = 'list'; openDlg(a); U.fromDay = true; } }
     },
     // Kafelek huba Treningu.
-    desc() { const n = RC.list().length, t = RC.forDay(C.todayKey()); return n ? pl(n, 'aktywność', 'aktywności', 'aktywności') + ' · na dziś: ' + t.filter((x) => !x.done).length + ' do zrobienia' : 'Np. spacer, planer dnia i statystyki'; },
+    desc() { const n = RC.list().length, t = RC.forDay(C.todayKey()); return n ? pl(n, 'aktywność', 'aktywności', 'aktywności') + ' · na dziś: ' + t.filter((x) => !x.done).length + ' do zrobienia' : 'Np. spacer, plan dnia i statystyki'; },
     icon: P.rep
   };
 })();

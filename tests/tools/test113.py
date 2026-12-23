@@ -115,7 +115,7 @@ async def main():
         chk('dhomedish: przepis dzisiejszego dania', await n('[data-a=dhomedishclose]')>=1)
         await go('#/diet'); await tap('[data-a=nbmore]')
         chk('„Więcej” otwarte', await n('.nbsheet')==1)
-        await pg.touchscreen.tap(190, 120); await w()
+        await pg.locator('[data-a=nbmoreclose]').tap(position={'x':190,'y':120}); await w()
         chk('nbmoreclose: dotknięcie tła zamyka arkusz', await n('.nbsheet')==0 and await h()=='#/diet')
 
         # ================= Plan posiłków =================
@@ -140,10 +140,10 @@ async def main():
         chk('dchangesave: zmiana zapisana w planie', got==pick_id and 'zmienione' in await txt(), (got,pick_id))
         await tap('[data-a=dplanview][data-v=week]')
         chk('dplanview: tydzień ma 7 dni', await n('.pweek')==7)
-        await tap('.pweek >> nth=2')
+        await tap('[data-a=dplanday] >> nth=2')
         chk('dplanday: otwiera wybrany dzień', await attr('[data-a=dplanview][data-v=day]','aria-selected')=='true')
         await tap('[data-a=dplanview][data-v=month]')
-        await tap('.mcell:not(.muted) >> nth=0')
+        await tap('[data-a=dplanpick]:not(.muted) >> nth=0')
         chk('dplanpick: wybiera dzień miesiąca', '01.' in await txt('.dhead >> nth=0'))
 
         # ================= Lista zakupów =================

@@ -4,8 +4,8 @@
   const C = window.Core, G = window.GCal;
   let A, esc, I;
   const U = { open: false, dlg: null, since: '', mode: 'both', msg: '', err: false, cid: null };
-  const MODES = [['send', 'Wyślij istniejące zadania do Google', 'Zadania z godziną z planera trafią do Kalendarza Google'],
-    ['get', 'Pobierz wydarzenia z Google', 'Wydarzenia pojawią się w planerze dnia'],
+  const MODES = [['send', 'Wyślij istniejące zadania do Google', 'Zadania z godziną z planu dnia trafią do Kalendarza Google'],
+    ['get', 'Pobierz wydarzenia z Google', 'Wydarzenia pojawią się w planie dnia'],
     ['both', 'Jedno i drugie', 'Synchronizacja w obie strony']];
   const MODE_TXT = { send: 'Wysyłanie zadań do Google', get: 'Pobieranie wydarzeń z Google', both: 'W obie strony' };
   const CAL = '<rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M8 3v4M16 3v4M3.5 10h17"></path>';
@@ -46,7 +46,7 @@
     if (U.dlg === 'disc') {
       return `<div class="modal-wrap" role="dialog" aria-modal="true" aria-label="Rozłączyć Kalendarz Google?"><div class="modal">
         <div style="font-family:var(--display);font-size:18px;font-weight:600">Rozłączyć Kalendarz Google?</div>
-        <div style="font-size:13px;line-height:1.5;color:var(--muted)">Zadania zostaną w aplikacji, ale przestaną się synchronizować. Wydarzenia pobrane z Kalendarza Google znikną z planera dnia, dopóki nie połączysz kalendarza ponownie. Nic nie zostanie usunięte z Google.</div>
+        <div style="font-size:13px;line-height:1.5;color:var(--muted)">Zadania zostaną w aplikacji, ale przestaną się synchronizować. Wydarzenia pobrane z Kalendarza Google znikną z planu dnia, dopóki nie połączysz kalendarza ponownie. Nic nie zostanie usunięte z Google.</div>
         <div style="display:flex;gap:10px"><button class="btn-cancel small" data-a="gdlgno">Anuluj</button><button class="primary danger" style="height:48px" data-a="gdisc">Rozłącz</button></div>
       </div></div>`;
     }

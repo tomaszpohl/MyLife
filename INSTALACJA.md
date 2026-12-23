@@ -16,7 +16,7 @@ Adres aplikacji się nie zmienia. Dane na telefonie są do niego przypisane.
 2. Menu ⋮ → **Zainstaluj aplikację** (albo „Dodaj do ekranu głównego”).
 3. Uruchom MyLife z ikony. Od tej chwili działa bez internetu.
 
-Przed zmianą telefonu lub czyszczeniem danych Chrome zapisz kopię do pliku: Ustawienia → karta „Kopia danych”. Kopia nie obejmuje ustawień powiadomień ani połączeń z Kalendarzem Google, Polar i Open Food Facts; po zmianie telefonu łączy się je od nowa.
+Przed zmianą telefonu lub czyszczeniem danych Chrome zapisz kopię do pliku: Ustawienia → karta „Kopia danych”. Kopia nie obejmuje ustawień powiadomień, klucza powiadomień ani połączeń z Kalendarzem Google, Polar i Open Food Facts; po zmianie telefonu łączy się je od nowa.
 
 ## 3. Aktualizacja i sprawdzenie wersji
 
@@ -34,9 +34,10 @@ Jeden Worker obsługuje Polar Flow, powiadomienia i Open Food Facts. Pełna list
 2. Settings → Variables and Secrets:
    - `ALLOWED_ORIGIN` – adres aplikacji bez ścieżki, np. `https://<login>.github.io` (tekst),
    - `POLAR_CLIENT_ID` i `POLAR_CLIENT_SECRET` – z `admin.polaraccesslink.com` (sekret tylko dla drugiej zmiennej); potrzebne tylko do Polar Flow,
-   - `OFF_CONTACT` – Twój kontaktowy e-mail (tekst, opcjonalnie); Worker podaje go Open Food Facts w nagłówku `User-Agent`. Adres wpisujesz tylko w Cloudflare, nigdy w kodzie.
+   - `OFF_CONTACT` – Twój kontaktowy e-mail (tekst, opcjonalnie); Worker podaje go Open Food Facts w nagłówku `User-Agent`. Adres wpisujesz tylko w Cloudflare, nigdy w kodzie,
+   - `PUSH_KEY` – własny klucz do powiadomień (**sekret**; co najmniej 16 znaków, bez spacji i polskich liter), np. długi losowy tekst z menedżera haseł; ten sam tekst wpisujesz potem w aplikacji (punkt 8). Bez tej zmiennej Worker nie przyjmuje godzin powiadomień. Klucza nie wpisuj w kodzie ani w repozytorium.
 3. Powiadomienia: Workers & Pages → KV → *Create namespace* (np. `mylife-push`). Worker → Settings → Bindings → *Add* → KV namespace, nazwa zmiennej **`PUSH`**. Worker → Settings → Triggers → Cron Triggers → *Add* → `* * * * *` (co minutę).
-4. Sprawdzenie: adres Workera w przeglądarce pokazuje „Powiadomienia (KV „PUSH”): gotowe”. Klucze powiadomień (VAPID) Worker tworzy sam przy pierwszym użyciu.
+4. Sprawdzenie: adres Workera w przeglądarce pokazuje „Powiadomienia (KV „PUSH”): gotowe” i „Klucz powiadomień (PUSH_KEY): ustawiony” (ten opis pojawia się, gdy są też zmienne Polar). Klucze powiadomień (VAPID) Worker tworzy sam przy pierwszym użyciu.
 
 Plan bezpłatny Cloudflare wystarcza. Gdy nowa wersja aplikacji zmienia `worker.js`, wklej jego nowy kod w Cloudflare (zmienne i powiązanie KV zostają).
 
@@ -58,7 +59,23 @@ Logowanie jest ważne ok. godziny. Po jego wygaśnięciu „Synchronizuj teraz�
 
 ## 8. Powiadomienia
 
-Wymagają Workera z punktu 5 (KV `PUSH` i cron) oraz aplikacji zainstalowanej z Chrome. Na telefonie: Ustawienia → „Powiadomienia” → karta „Na tym telefonie” → „Włącz powiadomienia” → zgoda Androida. Adres Workera jest ten sam co w karcie Polar Flow.
+Wymagają Workera z punktu 5 (KV `PUSH`, cron i sekret `PUSH_KEY`) oraz aplikacji zainstalowanej z Chrome. Na telefonie: Ustawienia → „Powiadomienia” → karta „Na tym telefonie” → wpisz klucz (ten sam tekst co `PUSH_KEY`) → „Zapisz klucz i włącz powiadomienia” → zgoda Androida. Adres Workera jest ten sam co w karcie Polar Flow.
+
+Klucz zostaje na telefonie i nie trafia do kopii danych; po zmianie telefonu wpisz go ponownie. Gdy klucza brakuje albo jest zły, aplikacja pokazuje notkę na ekranie głównym i komunikat w Powiadomieniach. Worker przyjmuje tylko adresy usług push Google, Mozilli, Microsoftu i Apple.
+
+### Przejście z wersji 96 lub starszej (powiadomienia już włączone)
+
+Kolejność jest ważna: najpierw aplikacja, potem Worker.
+
+1. Cloudflare → Worker → Settings → Variables and Secrets → *Add* → typ *Secret*, nazwa `PUSH_KEY`, wartość: Twój klucz → zapisz i wdroż (*Deploy*). Zapisz klucz też w menedżerze haseł, bo Cloudflare nie pokaże go ponownie. Dotychczasowy Worker ignoruje tę zmienną.
+2. Opublikuj aplikację w wersji 97 i otwórz ją na telefonie. Na ekranie głównym pojawi się notka o kluczu.
+3. Notka → „Wpisz klucz” → wklej klucz → „Zapisz i sprawdź”. Dotychczasowy Worker przyjmie godziny, ale klucza jeszcze nie sprawdza.
+4. Cloudflare → Worker → *Edit code* → zastąp cały kod nowym `worker.js` → *Deploy*. Zmienne, KV i cron zostają.
+5. Na telefonie: Powiadomienia → „Zmień klucz” → zostaw puste pole → „Zapisz i sprawdź”. Komunikat „Włączone na tym telefonie” oznacza, że Worker sprawdził i przyjął klucz.
+
+Godziny wysłane wcześniej działają do 7 dni, więc przerwa między krokami nie wyłącza powiadomień od razu.
+
+Zmiana klucza później: zmień `PUSH_KEY` w Cloudflare i od razu wpisz nowy klucz w aplikacji („Zmień klucz”).
 
 ## 9. Open Food Facts
 

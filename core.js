@@ -193,7 +193,7 @@
   function save() {
     if (dry) return;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
-    catch (e) { saveError('planera', e); }
+    catch (e) { saveError('planu dnia', e); }
     countCache.clear();
     listeners.forEach((fn) => { try { fn(); } catch (e) { console.warn('Błąd odświeżania widoku', e); } });
   }

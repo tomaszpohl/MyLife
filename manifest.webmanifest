@@ -1,7 +1,7 @@
 {
   "name": "MyLife",
   "short_name": "MyLife",
-  "description": "Osobisty planer dnia – działa offline, dane tylko na tym telefonie.",
+  "description": "Planer, dieta, finanse, trening, rozliczenia, nawyki i cele w jednej aplikacji. Działa offline, dane na tym telefonie.",
   "lang": "pl",
   "id": "./",
   "start_url": "./#/",

@@ -7,6 +7,7 @@
      POLAR_CLIENT_ID      – Client ID z admin.polaraccesslink.com                        (tekst albo sekret)
      POLAR_CLIENT_SECRET  – Client secret z admin.polaraccesslink.com                   (SEKRET)
      OFF_CONTACT          – e-mail kontaktowy dla Open Food Facts; nieobowiązkowa        (tekst)
+     PUSH_KEY             – własny klucz do powiadomień, co najmniej 16 znaków (v97)      (SEKRET)
 
    Adresy workera:
      GET  /                 – sprawdzenie, czy działa
@@ -21,7 +22,9 @@
      Wymaga powiązania KV o nazwie PUSH (Settings → Bindings → KV namespace) i wyzwalacza Cron „* * * * *” (Settings → Triggers).
      GET  /push/key         – publiczny klucz VAPID (para kluczy jest tworzona przy pierwszym użyciu i trzymana w KV)
      POST /push/sub         – { id, sub (subskrypcja push), times: [znaczniki czasu w ms, pełne minuty] } – zapis terminów urządzenia
-     POST /push/off         – { id } – usunięcie urządzenia
+                              v97: wymaga nagłówka „Authorization: Bearer <PUSH_KEY>”: 401 bad_key (brak albo zły klucz), 503 no_push_key (sekret nieustawiony);
+                              adres subskrypcji tylko ze znanych usług push (PUSH_HOSTS)
+     POST /push/off         – { id } – usunięcie urządzenia (bez klucza: identyfikator jest losowy i zna go tylko telefon)
      Co minutę (cron) worker wysyła pusty push do urządzeń, które mają termin w tej minucie. Subskrypcja odrzucona
      przez usługę push (404/410) jest usuwana. W KV: „vapid” (klucze) i „sched” ({ id: { sub, times } }, najwyżej 5 urządzeń).
 
@@ -35,7 +38,7 @@
 
 const AUTH = 'https://auth.polar.com/oauth';
 const API = 'https://www.polaraccesslink.com/v4/data';
-const DEFAULT_SCOPE = 'training_sessions:read activity:read sleep:read nightly_recharge:read calendar:read profile:read tests:read training_targets:read sports:read';
+const DEFAULT_SCOPE = 'training_sessions:read sports:read';
 
 const MAX_DEV = 5, MAX_TIMES = 200;
 
@@ -89,11 +92,30 @@ async function sendPush(env, v, sub) {
   const r = await fetch(sub.endpoint, { method: 'POST', headers: { Authorization: await vapidAuth(env, v, sub.endpoint), TTL: '900', Urgency: 'high', 'Content-Length': '0' } });
   return r.status;
 }
-const okSub = (s) => s && typeof s.endpoint === 'string' && /^https:\/\//.test(s.endpoint) && s.endpoint.length < 1000;
+// v97 (Platforma 1): adresy usług push przeglądarek – Chrome (Google), Firefox (Mozilla), Edge (Microsoft), Safari (Apple); „.” na początku = subdomeny
+const PUSH_HOSTS = ['fcm.googleapis.com', '.push.services.mozilla.com', '.notify.windows.com', 'web.push.apple.com'];
+function okSub(s) {
+  if (!s || typeof s.endpoint !== 'string' || s.endpoint.length >= 1000) return false;
+  let u; try { u = new URL(s.endpoint); } catch (e) { return false; }
+  return u.protocol === 'https:' && !u.port && !u.username && !u.password && PUSH_HOSTS.some((h) => (h[0] === '.' ? u.hostname.endsWith(h) : u.hostname === h));
+}
+// Porównanie skrótów SHA-256, żeby czas odpowiedzi nie zdradzał, ile znaków klucza się zgadza.
+async function okKey(request, key) {
+  const m = /^Bearer (.+)$/.exec(request.headers.get('Authorization') || ''); if (!m) return false;
+  const h = async (t) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
+  const [a, b] = [await h(m[1].trim()), await h(key)]; let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i];
+  return d === 0;
+}
 async function pushRoutes(request, env, path) {
   if (!env.PUSH) return json(env, { error: 'no_kv' }, 500);
   if (path === '/push/key' && request.method === 'GET') { const v = await vapid(env); return json(env, { key: v.pub }); }
   if (request.method !== 'POST') return null;
+  if (path === '/push/sub') {
+    const key = String(env.PUSH_KEY || '').trim();
+    if (key.length < 16) return json(env, { error: 'no_push_key' }, 503);
+    if (!(await okKey(request, key))) return json(env, { error: 'bad_key' }, 401);
+  }
   let b = {}; try { b = await request.json(); } catch (e) {}
   const id = typeof b.id === 'string' && /^[\w-]{8,64}$/.test(b.id) ? b.id : '';
   if (!id) return json(env, { error: 'bad_id' }, 400);
@@ -118,9 +140,10 @@ async function tick(env, when) {
   if (!env.PUSH || !env.ALLOWED_ORIGIN) return;
   const sched = await env.PUSH.get('sched', 'json');
   if (!sched) return;
+  let dirty = false;
+  Object.keys(sched).forEach((id) => { if (!okSub(sched[id].sub)) { delete sched[id]; dirty = true; } });   // v97: wpisy sprzed listy PUSH_HOSTS
   const t = Math.floor(when / 60000) * 60000, ids = Object.keys(sched);
   const due = ids.filter((id) => (sched[id].times || []).some((x) => x > t - 60000 && x <= t));
-  let dirty = false;
   if (due.length) {
     const v = await vapid(env);
     for (const id of due) {
@@ -227,7 +250,7 @@ export default {
     const callback = url.origin + '/auth/callback';
 
     if (path === '/' || path === '') {
-      return new Response('MyLife – pośrednik Polar działa.\nAdres przekierowania do wpisania w kliencie Polar: ' + callback + '\nPowiadomienia (KV „PUSH”): ' + (env.PUSH ? 'gotowe' : 'brak powiązania KV') + '\nProdukty (Open Food Facts): gotowe\n', { headers: cors(env, { 'Content-Type': 'text/plain; charset=utf-8' }) });
+      return new Response('MyLife – pośrednik Polar działa.\nAdres przekierowania do wpisania w kliencie Polar: ' + callback + '\nPowiadomienia (KV „PUSH”): ' + (env.PUSH ? 'gotowe' : 'brak powiązania KV') + '\nKlucz powiadomień (PUSH_KEY): ' + (String(env.PUSH_KEY || '').trim().length >= 16 ? 'ustawiony' : 'brak albo krótszy niż 16 znaków') + '\nProdukty (Open Food Facts): gotowe\n', { headers: cors(env, { 'Content-Type': 'text/plain; charset=utf-8' }) });
     }
 
     // 1. Start logowania
