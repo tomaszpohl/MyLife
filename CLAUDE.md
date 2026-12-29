@@ -8,15 +8,26 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 2. Uruchom `py tests/run.py` (Linux: `python3 tests/run.py`), żeby znać stan przed zmianą.
 3. Przeczytaj dokumenty projektu dotyczące zmienianego modułu:
    - Moduł ze specyfikacją w `claude/spec/` (Nawyki, `claude/spec/nawyki.md`; Planer dnia, `claude/spec/planer.md`; Rozliczenia, `claude/spec/rozliczenia.md`; Cele, `claude/spec/cele.md`; Finanse, `claude/spec/finanse.md`; Trening, `claude/spec/trening.md`; Dieta, `claude/spec/dieta.md`; Platforma – ekran główny, „Dziś”, Podsumowanie, wyszukiwarka, skróty, nawigacja, powiadomienia, Ustawienia i kopia danych, `claude/spec/platforma.md`): przeczytaj specyfikację. Pierwszeństwo: decyzja właściciela > specyfikacja > kod.
-   - Zakres bieżącej pracy i pełny opis decyzji: `claude/backlog.md` („Poprawki zdecydowane”); punkt 9 specyfikacji modułu ma tylko jednoliniowe odsyłacze. Numeracja pozycji jest osobna dla każdego modułu i zaczyna się od 1.
+   - Zakres bieżącej pracy i pełny opis decyzji: `claude/backlog.md` („Poprawki zdecydowane”); punkt 9 specyfikacji modułu ma tylko jednoliniowe odsyłacze. Numeracja pozycji jest osobna dla każdego modułu; numerów nie używa się ponownie.
+   - Gdy chcesz zaproponować inne rozwiązanie: `claude/decyzje.md` (odrzucone warianty) i „Znane ograniczenia” w `claude/backlog.md`.
    - Dawne `design.md` i `dev.md` są archiwum poza projektem i repozytorium; nie są potrzebne do pracy. Historia techniczna od v61: `claude/dev-od-v61.md`.
 
 ## Jak pracować
 - Gdy potrzebna jest decyzja, zapytaj (ponumerowane warianty i rekomendacja). Nie rozstrzygaj sam i nie zmieniaj nic poza zleconym zakresem.
 - Przy większej zmianie najpierw pytania i plan, potem czekaj na akceptację.
 - Zmiana wyglądu: najpierw makieta, potem wdrożenie.
-- Jedna rozmowa to jedna funkcja lub poprawka.
+- Jedna rozmowa to jedna wersja. Może obejmować kilka pozycji z backlogu.
 - Mów wprost, czego nie sprawdziłeś (np. telefonu, aparatu, prawdziwych kont).
+- Komendy dla właściciela podawaj w rozmowie jako bloki do wklejenia w PowerShell, bez plików `.ps1`.
+
+## Skille
+
+Używaj, jeśli są dostępne w tej sesji. Zasady tego pliku są ważniejsze niż instrukcja skilla. Wynik zapisz w dokumentach projektu, w ich układzie; nowym plikiem może być tylko test. Bez zgody właściciela skill niczego nie instaluje, nie zmienia konfiguracji, nie wychodzi poza zlecony zakres i nie wysyła danych do zewnętrznych usług.
+
+- `engineering:debug`: błąd bez oczywistej przyczyny. Przyczynę wpisz do `claude/dev-od-v61.md` i dodaj test.
+- `e2e-test-generator:e2e-test-generator`: test ważnej czynności przez interfejs, w Playwright i w układzie `tests/tools/`. Pomiń skrypt mapy i przeczytaj kod. Elementy wskazuj przez istniejące `data-a`.
+- `engineering:code-review`: przed paczką, gdy zmieniły się dane, obliczenia, usuwanie albo kilka plików. Błędy w zleconym zakresie popraw, pozostałe zgłoś.
+- `engineering:tech-debt`: przegląd kodu co 10–20 wersji, na prośbę właściciela; wnioski do „Porządki w projekcie” w backlogu.
 
 ## Technika
 - Czysty HTML, CSS i JS, bez kompilacji i bez nowych zależności bez zgody właściciela.
@@ -64,7 +75,7 @@ Właściciel pisze po polsku. Odpowiadaj po polsku; teksty w aplikacji też są 
 8. Na końcu odpowiedzi z paczką przypomnij właścicielowi o testach przed publikacją i podaj komendy PowerShell z `claude/wydawanie.md` z wpisanym numerem wersji (komend nie kopiuj do `CLAUDE.md`). Gdy wersja zmienia natywne kontrolki (zegar, kalendarz, klawiatura, przeciąganie palcem, przewijanie), dodaj listę „sprawdź na telefonie” (krok 1a w `claude/wydawanie.md`; platforma testowa: Android).
 
 ## Nie rób
-- Nie dodawaj do repozytorium zrzutów ekranu, PDF-ów, kopii danych ani prawdziwych danych. Repozytorium jest publiczne. W testach tylko dane zmyślone.
+- Nie dodawaj do repozytorium zrzutów ekranu, PDF-ów, kopii danych (`mylife-kopia-….json`), eksportów `.xlsx` ani prawdziwych danych. Repozytorium jest publiczne. W testach tylko dane zmyślone.
 - Nie umieszczaj w kodzie haseł, tokenów ani kluczy.
 - Nie zmieniaj nazw istniejących kluczy `localStorage` (także starego `mylive.v1`): użytkownik straciłby dane.
 - Nie zmieniaj adresu aplikacji.

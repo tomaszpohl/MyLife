@@ -3,3 +3,8 @@ tests/shots*/
 tests/out/
 __pycache__/
 *.pdf
+*.zip
+.env
+# kopie danych i eksporty z aplikacji (prawdziwe dane)
+mylife-kopia-*.json
+*.xlsx
