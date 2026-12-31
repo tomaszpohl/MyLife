@@ -1,6 +1,7 @@
 # v66: N3 (podzadania z innych terminów po wyłączeniu powtarzania i zmianie daty) i N4 (data powstania a termin zwrotu). Dane zmyślone.
 from paths import ROOT, shots, wait_port
 import asyncio, subprocess, time, sys
+from datetime import datetime
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8966','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8966)
 U='http://localhost:8966/'
@@ -34,6 +35,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':390,'height':844}); errs=[]
         pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.clock.set_fixed_time(datetime(2026,12,15,12,0))   # stała data: wynik nie zależy od dnia uruchomienia
         await pg.goto(U); await pg.wait_for_timeout(200)
         ev=pg.evaluate
         w=lambda ms=120: pg.wait_for_timeout(ms)

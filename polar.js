@@ -15,7 +15,8 @@
   'use strict';
   const C = window.Core;
   const KEY = 'mylife.polar.v1', TOK = 'mylife.polar.tok', PEND = 'mylife.polar.pend';
-  const DEF_URL = 'https://mylife-polar.tomekpohl.workers.dev';
+  const DEF_URL = 'https://mylife-api.tomekpohl.workers.dev';
+  const OLD_URL = 'https://mylife-polar.tomekpohl.workers.dev';   // v98 (Trening 4): adres sprzed zmiany nazwy Workera
   const SCOPE = 'training_sessions:read sports:read';
   const SKIP = 'STRENGTH_TRAINING';   // v37: trening siłowy nie tworzy treningu; v39: sesja trafia do kolejki do przypisania
   const CHUNK = 90;          // dni na zapytanie (limit API)
@@ -27,6 +28,8 @@
 
   function load() {
     try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') st = Object.assign(st, o); } catch (e) {}
+    // v98 (Trening 4): zapisany stary adres → nowy (tylko dokładnie ten; adres wpisany ręcznie zostaje)
+    if (st.url === OLD_URL) { st.url = DEF_URL; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} notify(); }
   const notify = () => listeners.forEach((f) => { try { f(); } catch (e) {} });

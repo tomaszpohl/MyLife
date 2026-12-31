@@ -7,7 +7,7 @@ from urllib.parse import urlparse, parse_qs
 from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','9112','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 9112)
 U='http://localhost:9112/'
-WK='https://mylife-polar.tomekpohl.workers.dev'
+WK='https://mylife-api.tomekpohl.workers.dev'
 ok=[0,0]
 def chk(n,c,x=''): ok[0 if c else 1]+=1; print(('OK  ' if c else 'FAIL'), n, ('→ '+str(x)) if x!='' else '')
 log=[]   # (czas, fraza, v)

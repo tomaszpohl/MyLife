@@ -30,7 +30,7 @@ W katalogu repozytorium uruchom `python -m http.server 8000` i otwórz `http://l
 
 Jeden Worker obsługuje Polar Flow, powiadomienia i Open Food Facts. Pełna lista adresów i zmiennych jest w komentarzu na początku `worker.js`. Konfiguracja (jednorazowo):
 
-1. Workers & Pages → utwórz Workera i wklej kod z `worker.js`.
+1. Workers & Pages → utwórz Workera i wklej kod z `worker.js`. Nazwij go np. `mylife-api`, bez nazw innych firm, bo nazwa jest częścią adresu.
 2. Settings → Variables and Secrets:
    - `ALLOWED_ORIGIN` – adres aplikacji bez ścieżki, np. `https://<login>.github.io` (tekst),
    - `POLAR_CLIENT_ID` i `POLAR_CLIENT_SECRET` – z `admin.polaraccesslink.com` (sekret tylko dla drugiej zmiennej); potrzebne tylko do Polar Flow,

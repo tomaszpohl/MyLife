@@ -5,7 +5,7 @@ from playwright.async_api import async_playwright
 srv = subprocess.Popen([sys.executable,'-m','http.server','8936','-d',ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); wait_port(srv, 8936)
 U='http://localhost:8936/'; SH=shots('36')
 import os; os.makedirs(SH, exist_ok=True)
-W='https://mylife-polar.tomekpohl.workers.dev'
+W='https://mylife-api.tomekpohl.workers.dev'
 TR=[]; CALLS=[]; ST={'refresh':0,'expire':False,'fail_refresh':False}
 CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization, Content-Type, Accept','Access-Control-Allow-Methods':'GET, POST, OPTIONS'}
 SPORTS=[{'identifier':{'id':'1'},'name':'RUNNING','type':'SINGLE'},{'identifier':{'id':'2'},'name':'WALKING'},{'identifier':{'id':'3'},'name':'YOGA'},{'identifier':{'id':'4'},'name':'NORDIC_WALKING'}]

@@ -92,6 +92,8 @@ async def main():
         chk('puste pole sprawdza zapisany klucz', 'Włączone na tym telefonie' in await card() and subs()[-1][1]=='Bearer '+KEY, await card())
 
         # ================= ntretry, ntoff =================
+        # v98 (Platforma 24): najpierw mija samoczynne wysłanie (1,5 s po wejściu na ekran); inaczej mogło wyprzedzić dotknięcie „Spróbuj ponownie”
+        await w(2000)
         W['mode']='net'; await pg.click('[data-a=ntkeyedit]'); await fill(KEY); await pg.click('[data-a=ntkeysave]'); await w(500)
         chk('brak połączenia: komunikat o usłudze, nie o kluczu', 'Nie udało się połączyć z usługą powiadomień' in await card() and await n('[data-a=ntretry]')==1, await card())
         W['mode']='new'; await pg.click('[data-a=ntretry]'); await w(500); chk('ntretry: ponowne wysłanie', 'Włączone na tym telefonie' in await card(), await card())
