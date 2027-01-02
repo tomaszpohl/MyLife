@@ -101,7 +101,7 @@ async def main():
         await pg.evaluate("""(T)=>{ Fin.invSave({amt:1000,goal:'ETF',d:Core.addDays(T,-40)}); Fin.invSave({amt:500,goal:'ETF',d:Core.addDays(T,-1)}); Fin.invSave({amt:2000,goal:'Obligacje',d:Core.addDays(T,-2)});
           Fin.addItem('a','Konto maklerskie',1800); Fin.addItem('a','Obligacje skarbowe',2100); }""", T)
         await pg.goto(U+'#/fin/inv'); await pg.wait_for_timeout(100)
-        chk('3 widoki, domyślnie Statystyki', await pg.locator('[data-a=fvtab]').count()==3 and await pg.locator('[data-a=fvtab][data-v=stat][aria-checked=true]').count()==1 and await pg.locator('[data-a=fvnew]').count()==1 and 'Wpisy w okresie' not in await pg.inner_text('main'))
+        chk('3 widoki, domyślnie Statystyki', await pg.locator('[data-a=fvtab]').count()==3 and await pg.locator('[data-a=fvtab][data-v=stat][aria-checked=true]').count()==1 and await pg.locator('[data-a=fvnew]').count()==1 and 'Wpisy w okresie' in await pg.inner_text('main'))
         await pg.click('[data-a=fvtab][data-v=hist]'); await pg.wait_for_timeout(30)
         t=await pg.inner_text('main')
         m_last=add(-1)[:7]

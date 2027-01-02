@@ -12,6 +12,7 @@
     cash: ic(22, 1.8, '<rect x="3.5" y="6" width="17" height="12" rx="3"></rect><circle cx="12" cy="12" r="2.5"></circle>'),
     chev: ic(22, 2, '<path d="m9 6 6 6-6 6"></path>'),
     chevS: ic(16, 2, '<path d="m9 6 6 6-6 6"></path>'),
+    chevS: ic(16, 2, '<path d="m9 6 6 6-6 6"></path>'),
     down: ic(20, 2, '<path d="m6 9 6 6 6-6"></path>'),
     x: ic(16, 2, '<path d="M6 6l12 12M18 6 6 18"></path>'),
     plus: ic(18, 2.5, '<path d="M12 5v14M5 12h14"></path>'),
@@ -136,7 +137,7 @@
         ${fn('#/fin/exp/cat', J.pie, 'Wydatki wg kategorii', monthTitle(T))}
         ${fn('#/fin/plan', J.plan, 'Planer wydatków', pv.plan > 0 ? (pv.left >= 0 ? 'Zostało ' + F.money(pv.left) : 'Ponad plan o ' + F.money(-pv.left)) : 'Brak planu na ten miesiąc')}
         ${fn('#/fin/cush', J.shield, 'Poduszka bezpieczeństwa', ct > 0 ? pf(F.cushSum() / ct * 100) + ' celu' : 'Ustaw cel poduszki')}
-        ${fn('#/fin/goals', J.target, 'Cele finansowe', gl.length ? pf(gt.pct) + ' · ' + gl.length + ' ' + C.plural(gl.length, 'cel', 'cele', 'celów') : 'Brak celów')}
+        ${fn('#/fin/goals', J.target, 'Cele finansowe', gl.length ? pf2(gt.pct) + ' · ' + gl.length + ' ' + C.plural(gl.length, 'cel', 'cele', 'celów') : 'Brak celów')}
         ${fn('#/fin/inv', J.invest, 'Inwestycje', F.money(F.sum(F.invIn(T.slice(0, 4) + '-01-01', T).map((e) => ({ amt: e.amt })))) + ' w ' + T.slice(0, 4))}
         ${fn('#/fin/ret', J.umbrella, 'Emerytura', F.emerComps().length ? F.money(F.emerSum()) : 'Brak składników')}
         ${fn('#/fin/result', J.cash, 'Wynik finansowy', F.signed(r.res) + ' w tym miesiącu', isNeg(r.res) ? F.signed(r.res) : '')}</div>
@@ -149,6 +150,8 @@
   const negSt = (v) => (isNeg(v) ? ' style="color:var(--danger) !important"' : '');
   const pvHtml = (t) => esc(t).replace(/^(Majątek netto po zmianie: )(−[\d  ]+,\d\d zł)/, '$1<span style="color:var(--danger)">$2</span>');
 
+  // v99 (Finanse 4): procenty zawsze z dwoma miejscami; `pf` (do jednego miejsca, bez zera na końcu) zostaje tylko dla Poduszki
+  const pf2 = (x) => (Math.round(x * 100) / 100).toFixed(2).replace('.', ',') + '%';
   const pf = (x) => String(Math.round(x * 10) / 10).replace('.', ',') + '%';
 
   // ---------- Planer wydatków (v27, makieta FinPlan 03.11.2026) ----------
@@ -249,7 +252,7 @@
           <div class="eyebrow">${esc(isY ? 'Rok ' + P.y : title)}</div>
           <div class="u-ff-display u-fs28 u-fw700" style="color:${col}">${over ? 'Ponad plan o ' + F.money(F.r2(v.spent - v.plan)) : 'Zostało ' + F.money(v.left)}</div>
           <div class="fprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, tp))}" aria-label="Wykorzystanie planu"><span style="width:${Math.min(100, Math.round(tp * 10) / 10)}%;background:${col}"></span></div>
-          <div class="u-fs13 u-muted">Wydano ${F.money(v.spent)} z ${F.money(v.plan)}${v.plan > 0 ? ' · ' + pf(tp) : ' · brak planu'}</div>
+          <div class="u-fs13 u-muted">Wydano ${F.money(v.spent)} z ${F.money(v.plan)}${v.plan > 0 ? ' · ' + pf2(tp) : ' · brak planu'}</div>
 </div>
         ${isY ? '' : P.confirm ? `<div class="fpconfirm" role="alertdialog" aria-label="Zastąpienie planu">
             <div class="u-fs14 u-lh1_45">Plan miesiąca ${esc(curLbl)} zostanie zastąpiony planem z miesiąca: ${esc(prevLbl)}. Zastąpić?</div>
@@ -271,7 +274,7 @@
   function goalCheck(D) {
     const t = cnum(D.target), s = D.saved === '' ? 0 : cnum(D.saved), nameOk = String(D.name).trim() !== '';
     const ok = nameOk && t !== null && t > 0 && s !== null;
-    const msg = ok ? 'Realizacja: ' + pf(s / t * 100) + (s >= t ? ' – cel osiągnięty' : ' · brakuje ' + F.money(F.r2(t - s)))
+    const msg = ok ? 'Realizacja: ' + pf2(s / t * 100) + (s >= t ? ' – cel osiągnięty' : ' · brakuje ' + F.money(F.r2(t - s)))
       : (!nameOk ? 'Podaj nazwę celu.' : (fmtBad('fin-gtarget', D.target) ? '' : fmtBad('fin-gsaved', D.saved) ? '' : t === null || t <= 0 ? 'Podaj kwotę docelową większą od zera.' : 'Podaj poprawną odłożoną kwotę.'));
     return { ok, t, s, msg };
   }
@@ -283,7 +286,7 @@
       return `<div class="dcard u-gap8">
         <div class="u-flex u-ai-center u-gap10"><div class="u-f-1 u-minw0 u-ff-display u-fs17 u-fw600 u-break">${esc(g.name)}</div>
           <button class="iconbtn soft boxed" data-a="fgedit" data-id="${g.id}" aria-label="${esc('Edytuj cel ' + g.name)}">${J.pen}</button></div>
-        <div class="u-flex u-ai-baseline u-gap10"><div class="u-f-1 u-minw0 u-fs14 u-c-c9d3df">${F.money(g.saved)} <span class="u-muted">z ${F.money(g.target)}</span></div><b class="u-ff-display u-fs18" style="color:${col}">${pf(p)}</b></div>
+        <div class="u-flex u-ai-baseline u-gap10"><div class="u-f-1 u-minw0 u-fs14 u-c-c9d3df">${F.money(g.saved)} <span class="u-muted">z ${F.money(g.target)}</span></div><b class="u-ff-display u-fs18" style="color:${col}">${pf2(p)}</b></div>
         <div class="fprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, p))}" aria-label="${esc('Realizacja celu ' + g.name)}"><span style="width:${Math.min(100, Math.round(p * 10) / 10)}%;background:${col}"></span></div>
         <div class="u-fs13" style="color:${done ? okC : 'var(--muted)'}">${note}</div>
         ${g.asset ? `<div class="u-flex u-ai-center u-gap8"><span class="fbadge goal">Cel</span><span class="u-fs12 u-muted u-minw0 u-break">${esc('Powiązany z Majątkiem: ' + g.asset.name + '. Kwotę zmienisz tu albo w Majątku.')}</span></div>` : ''}</div>`;
@@ -313,7 +316,7 @@
       <div class="dscroll" data-scroll="fin-goals">
         <button class="primary gold u-f-none" data-a="fgnew">${J.plusL}<span>Dodaj cel</span></button>
         ${list.length ? `<div class="dcard gold u-gap8">
-            <div class="dhead u-minh0 u-ai-baseline"><div class="eyebrow">Wszystkie cele</div><div class="u-ff-display u-fs24 u-fw700" style="color:${T.pct >= 100 ? okC : goldC}">${pf(T.pct)}</div></div>
+            <div class="dhead u-minh0 u-ai-baseline"><div class="eyebrow">Wszystkie cele</div><div class="u-ff-display u-fs24 u-fw700" style="color:${T.pct >= 100 ? okC : goldC}">${pf2(T.pct)}</div></div>
             <div class="fprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, T.pct))}" aria-label="Łączna realizacja celów"><span style="width:${Math.min(100, Math.round(T.pct * 10) / 10)}%;background:${T.pct >= 100 ? okC : goldC}"></span></div>
             <div class="u-fs13 u-muted">${F.money(T.saved)} z ${F.money(T.target)} · ${list.length} ${C.plural(list.length, 'cel', 'cele', 'celów')}</div></div>`
           : '<div class="dcard"><div class="para u-fs14">Brak celów. Dodaj pierwszy cel i ustaw kwotę docelową.</div></div>'}
@@ -346,7 +349,7 @@
     const gk = Object.keys(grp).sort((x, y) => grp[y] - grp[x]);
     let acc = 0;
     const stops = gk.map((k) => { const p = total > 0 ? grp[k] / total * 100 : 0, s0 = acc; acc += p; return CO.color(k) + ' ' + s0.toFixed(2) + '% ' + Math.min(100, acc).toFixed(2) + '%'; });
-    const legend = gk.map((k) => ({ name: CO.names[k], color: CO.color(k), amt: F.money(grp[k]), pct: pf(grp[k] / total * 100) }));
+    const legend = gk.map((k) => ({ name: CO.names[k], color: CO.color(k), amt: F.money(grp[k]), pct: pf2(grp[k] / total * 100) }));
     const rows = per.slice().reverse().sort((x, y) => (x.d < y.d ? 1 : x.d > y.d ? -1 : 0));   // ta sama data – później dodany wyżej
     const D = V.dlg;
     let modal = '';
@@ -390,9 +393,12 @@
             <div class="flegend">${legend.map((l) => `<div>${dot(l.color)}<span class="u-f-1 u-minw0">${esc(l.name)}</span><span class="u-ta-right"><b>${l.amt}</b><small>${l.pct}</small></span></div>`).join('')}</div>`
             : '<div class="para u-ta-center u-fs14 u-p8-0">Brak inwestycji w wybranym okresie.</div>'}
         </div>
+        ${rows.length ? invEntries(rows, CO) : ''}
       </div>${modal}</main>`;
   }
-  const invRow = (e, CO) => `<button class="frow fvrow" data-a="fvedit" data-id="${e.id}" aria-label="${esc('Edytuj inwestycję: ' + e.goal + ', ' + F.money(e.amt) + ', ' + F.dlabelY(e.d))}">${dot(CO.color(F.gkey(e.goal)))}<span class="ft"><span>${esc(e.goal)}</span><span>${esc(F.dlabelY(e.d))}</span></span><b class="u-fs15">${F.money(e.amt)}</b></button>`;
+  const invRow = (e, CO) => `<button class="frow fvrow" data-a="fvedit" data-id="${e.id}" aria-label="${esc('Edytuj inwestycję: ' + e.goal + ', ' + F.money(e.amt) + ', ' + F.dlabelY(e.d))}">${dot(CO.color(F.gkey(e.goal)))}<span class="ft"><span>${esc(e.goal)}</span><span>${esc(F.dlabelY(e.d))}</span></span><b class="u-fs15">${F.money(e.amt)}</b><span class="u-c-dim u-flex">${J.chevS}</span></button>`;
+  // v99 (Finanse 3): wspólna karta wpisów okresu – „Historia wpłat” i „Statystyki”
+  const invEntries = (rows, CO) => `<div class="dcard tight u-pb6"><div class="dhead"><div class="eyebrow">Wpisy w okresie</div></div>${rows.map((e) => invRow(e, CO)).join('')}</div>`;
   // v37: Historia wpłat – własny okres Miesiąc / Rok / Od daty (niezależny od statystyk), suma, liczba i lista wpisów (dotknięcie = edycja)
   function invHist(CO) {
     const V = U.inv, T = today(), m = V.hmode;
@@ -408,13 +414,13 @@
             <button class="iconbtn soft boxed" data-a="fvhnav" data-d="1" aria-label="Następny okres"${nextOff ? ' disabled' : ''}>${I.next}</button></div>`
           : `<div class="ffield"><span class="eyebrow">Od dnia</span>${A.dateBtn(V.hfrom, 'fvhfrom', '', 'Od dnia')}</div>`}
         <div class="u-flex u-col u-gap2"><div class="u-fs12 u-muted">${esc(lab)}</div><div class="fbig u-c-gold u-fs26">${F.money(tot)}</div><div class="u-fs12 u-muted">${list.length} ${C.plural(list.length, 'wpis', 'wpisy', 'wpisów')}</div></div></div>
-      ${list.length ? `<div class="dcard tight u-pb6"><div class="dhead"><div class="eyebrow">Wpisy w okresie</div></div>${rows.map((e) => invRow(e, CO)).join('')}</div>`
+      ${list.length ? invEntries(rows, CO)
         : '<div class="dcard u-ta-center u-fs13 u-muted u-p20-16">Brak wpłat w wybranym okresie.</div>'}`;
   }
   // v37: ROI – zwrot z inwestycji (aktywa z Majątku powiązane z celami)
   const rsgn = (v) => (v > 0 ? '+' : '') + F.money(v);
   const rcol = (v) => (v >= 0 ? 'var(--ok)' : 'var(--danger)');
-  const rpct = (g, inv) => (inv > 0 ? (g > 0 ? '+' : g < 0 ? '−' : '') + pf(Math.abs(g) / inv * 100) : '—');
+  const rpct = (g, inv) => (inv > 0 ? (g > 0 ? '+' : g < 0 ? '−' : '') + pf2(Math.abs(g) / inv * 100) : '—');
   function invRoi() {
     const comps = F.retComps(), CO = F.invColors(), gname = (k) => CO.names[k] || k;
     const tIn = F.r2(comps.reduce((t, x) => t + x.inv, 0)), tVal = F.r2(comps.reduce((t, x) => t + x.a.val, 0)), tG = F.r2(tVal - tIn);
@@ -425,7 +431,7 @@
           <div class="u-flex u-col">${comps.map((x) => `<button class="froi" data-a="fvrdedit" data-id="${x.l.id}" aria-label="${esc('Edytuj powiązanie: ' + x.a.name + ', ' + rsgn(x.gain))}">
               <span class="r1"><span class="u-fs15 u-fw600">${esc(x.a.name)}</span><b style="color:${rcol(x.gain)}">${rsgn(x.gain)}</b></span>
               <span class="u-fs12 u-muted">Cele: ${esc(x.l.goals.map(gname).join(', '))}</span>
-              <span class="r1 u-fs12 u-c-text-2"><span>Wpłacono ${F.money(x.inv)} → wartość ${F.money(x.a.val)}</span><span class="u-fw600" style="color:${rcol(x.gain)}">${rpct(x.gain, x.inv)}</span></span>
+              <span class="r1 u-fs12 u-c-text-2"><span>Wpłacono <span class="u-nowrap">${F.money(x.inv)}</span> → wartość <span class="u-nowrap">${F.money(x.a.val)}</span></span><span class="u-fw600" style="color:${rcol(x.gain)}">${rpct(x.gain, x.inv)}</span></span>
               <span class="bar"><span style="width:${Math.max(4, Math.round(100 * Math.abs(x.gain) / mx))}%;background:${rcol(x.gain)}"></span></span></button>`).join('')}</div>`
           : '<div class="u-fs13 u-lh1_45 u-muted">Powiąż aktywo z Majątku z celami inwestycji, a zobaczysz zysk lub stratę: aktualna wartość aktywa minus suma wpłat na wybrane cele.</div>'}
         <button class="flinkbtn" data-a="fvrdnew" aria-haspopup="dialog">Powiąż aktywo z Majątku</button>
@@ -870,7 +876,7 @@
         <div class="dcard gold u-gap6">
           <div class="dhead u-minh0"><div class="eyebrow">Suma emerytury</div><div class="u-fs12 u-muted">${comps.length ? comps.length + ' ' + C.plural(comps.length, 'składnik', 'składniki', 'składników') : 'brak składników'}</div></div>
           <div class="fbig">${F.money(sm)}</div>
-          <div class="u-fs13 u-muted">${gross > 0 ? pf(sm / gross * 100) + ' aktywów (majątku brutto: ' + F.money(gross) + ')' : '— · Brak aktywów w Majątku'}</div>
+          <div class="u-fs13 u-muted">${gross > 0 ? pf2(sm / gross * 100) + ' aktywów (majątku brutto: ' + F.money(gross) + ')' : '— · Brak aktywów w Majątku'}</div>
         </div>
         <div class="dcard tight u-pb6">
           <div class="dhead"><div class="eyebrow">Składniki</div></div>

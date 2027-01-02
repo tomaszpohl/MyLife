@@ -20,15 +20,16 @@
   const CHECK = (c) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${c || '#07182C'}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>`;
   const navItems = [['home', '#/goals', 'Cele', P.icon], ['progress', '#/goals/progress', 'Postępy', P.trend]];
   const U = { keep: false, tab: 'act', msg: '', warn: false, undo: null, per: '30', open: {}, sh: null, dlg: null, f: null, del: false };
-  const nf = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+  const nf = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
   // v68 (N6): przy niespełnionym progu wartość „teraz” jest zaokrąglana w stronę „niespełnione” (w dół przy zakresie rosnącym,
-  // w górę przy malejącym), więc np. 999,96 przy progu 1000 pokazuje się jako 999,9, a nie 1000
+  // w górę przy malejącym), więc np. 999,96 przy progu 1000 pokazuje się jako 999,96, a 999,996 jako 999,99, nigdy 1000
+  // v99 (Cele 2): do dwóch miejsc; 1e-6 to tolerancja na szum zmiennoprzecinkowy (1e-9 przy ×100 gubiła grosz od ok. 262 tys.)
   // v92 (Cele 1): przy równych „od” i „do” kierunek bierze się z `dir` miernika (w oknie kamienia, bez zapisanego `dir`, z położenia wartości względem progu)
   const nfm = (v, from, to, dir) => {
     if (v == null || !isFinite(from) || !isFinite(to)) return nf(v);
     const d = from === to ? (dir === -1 || dir === 1 ? dir : (v > to ? -1 : 1)) : (to > from ? 1 : -1);
     if (G.meterP({ from, to, cur: v, dir: d }) >= 1) return nf(v);
-    return String(d > 0 ? Math.floor(v * 10 + 1e-9) / 10 : Math.ceil(v * 10 - 1e-9) / 10).replace('.', ',');
+    return String(d > 0 ? Math.floor(v * 100 + 1e-6) / 100 : Math.ceil(v * 100 - 1e-6) / 100).replace('.', ',');
   };
   // v67 (CE1): ścisły zapis liczb w polach miernika
   const BADNUM = (label) => 'Pole „' + label + '”: nieprawidłowa liczba. Wpisz np. 1000, 2,5 albo 89,75 – bez minusa, przecinek lub kropka i najwyżej dwie cyfry po niej.';

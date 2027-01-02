@@ -4,7 +4,7 @@
   const C = window.Core;
   const app = document.getElementById('app');
   // Numer wersji widoczny w Ustawieniach (zmieniany razem z VERSION w sw.js).
-  const APP_VERSION = 'v98 · 31.12.2026';
+  const APP_VERSION = 'v99 · 02.01.2027';
   const TITLE_MAX = 30;   // v78 (Planer 3): tytuł zadania w jednej linijce
 
   // ---------- Ikony (kreskowe SVG z makiety) ----------

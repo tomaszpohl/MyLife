@@ -36,7 +36,7 @@ async def main():
         r=await ev("d=>{try{Fin.checkData(d); Fin.importData(d); return Fin.exportData().emer}catch(e){return 'ERR '+e.message}}", old)
         chk('stara kopia bez emer: sprawdzenie i wczytanie bez błędu, emerytura pusta', r=={'items':[]}, r)
         await go('#/fin/ret')
-        chk('pusty ekran Emerytura: tytuł, suma 0, „0% aktywów”, tekst pustej listy, dwa przyciski', 'Emerytura' in await txt('h1') and '0,00 zł' in await txt() and '0% aktywów' in await txt() and 'Brak składników. Dodaj pierwszy poniżej.' in await txt() and await n('[data-a=fenew]')==1 and await n('[data-a=felink]')==1)
+        chk('pusty ekran Emerytura: tytuł, suma 0, „0,00% aktywów”, tekst pustej listy, dwa przyciski', 'Emerytura' in await txt('h1') and '0,00 zł' in await txt() and '0,00% aktywów' in await txt() and 'Brak składników. Dodaj pierwszy poniżej.' in await txt() and await n('[data-a=fenew]')==1 and await n('[data-a=felink]')==1)
         await go('#/fin')
         chk('„Funkcje”: pozycja Emerytura z „Brak składników” (po Inwestycjach), link #/fin/ret', await n('a.frowfn[href="#/fin/ret"]')==1 and 'Brak składników' in await txt('a.frowfn[href="#/fin/ret"]'))
         order=await ev("[...document.querySelectorAll('a.frowfn .t')].map(x=>x.textContent)")
@@ -62,7 +62,7 @@ async def main():
         chk('feaddsave: okno zamknięte, składnik na liście, aktywo dodane w Majątku, wpis w historii', await n('.modal')==0 and await ev("Fin.emerComps().length")==1 and await ev("Fin.items().some(i=>i.name==='IKE – obligacje'&&i.val===38500)") and await ev("Fin.hist().some(h=>h.note.indexOf('Dodano aktywo: IKE – obligacje')>=0)"))
         t=await txt()
         chk('ekran: suma 38 500,00 zł, „1 składnik”, udział w aktywach z majątkiem brutto', '38 500,00 zł' in t and '1 składnik' in t and '% aktywów (majątku brutto: 86 800,00 zł)' in t, t[:200])
-        chk('udział = suma ÷ aktywa (44,4%)', '44,4% aktywów' in t)
+        chk('udział = suma ÷ aktywa (44,35%)', '44,35% aktywów' in t)
         await tap('[data-a=fenew]'); await tap('[data-a=feclose]')
         chk('feclose zamyka okno bez zmian', await n('.modal')==0 and await ev("Fin.emerComps().length")==1)
 

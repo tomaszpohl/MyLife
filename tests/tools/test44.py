@@ -91,7 +91,7 @@ async def main():
         await pg.screenshot(path=SH+'goal-dlg.png')
         await pg.click('[data-a=fgsave]'); await pg.wait_for_timeout(100)
         t=await pg.inner_text('main')
-        chk('karta celu: plakietka i opis', 'Powiązany z Majątkiem: Lokata' in t and await pg.locator('.fbadge.goal').count()==1 and '25%' in t)   # format procentu bez miejsca po przecinku
+        chk('karta celu: plakietka i opis', 'Powiązany z Majątkiem: Lokata' in t and await pg.locator('.fbadge.goal').count()==1 and '25,00%' in t)   # v99: procent z dwoma miejscami
         # zmiana w celu → Majątek
         await pg.click('[data-a=fgedit]'); await pg.wait_for_timeout(80)
         await pg.fill('[data-in=fin-gsaved]','6000'); await pg.click('[data-a=fgsave]'); await pg.wait_for_timeout(100)

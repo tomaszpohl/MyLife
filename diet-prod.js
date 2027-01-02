@@ -28,7 +28,7 @@
   const num = (v) => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? NaN : n; };
   const fq = (n) => D.fmtNum(Math.round(n * 10) / 10);
   const kcalTxt = (p) => (p.kcal100 == null ? 'brak kcal w bazie' : fq(p.kcal100) + ' kcal / 100 ' + p.unit);
-  const pieceTxt = (p) => (p.pieceG ? '1 szt. = ' + fq(p.pieceG) + ' ' + p.unit : 'masa sztuki: brak');
+  const pieceTxt = (p) => (p.pieceG ? '1 szt. = ' + D.fmtQty(p.pieceG) + ' ' + p.unit : 'masa sztuki: brak');
   // EAN: 8, 12 (UPC-A → 13 z zerem) albo 13 cyfr
   const normEan = (e) => { e = String(e || '').replace(/\D/g, ''); return e.length === 12 ? '0' + e : e; };
   const eanValid = (e) => /^(\d{8}|\d{13})$/.test(normEan(e));
@@ -94,7 +94,7 @@
     const pieceOk = pc == null || (!pF && !isNaN(pc) && pc > 0 && pc <= 5000);
     return { k, pc, kF, pF, kcalOk, eanOk, pieceOk, ok: !!String(F.name).trim() && kcalOk && eanOk && pieceOk };
   }
-  const calcNote = (F, c) => (c.kcalOk ? (c.pc > 0 ? '1 sztuka = ' + fq(c.pc) + ' ' + F.unit + ' → ' + Math.round(c.k * c.pc / 100) + ' kcal.' : '100 ' + F.unit + ' → ' + fq(c.k) + ' kcal.') : 'Aplikacja zapisuje tylko kcal – bez białka, tłuszczu i węglowodanów.');
+  const calcNote = (F, c) => (c.kcalOk ? (c.pc > 0 ? '1 sztuka = ' + D.fmtQty(c.pc) + ' ' + F.unit + ' → ' + Math.round(c.k * c.pc / 100) + ' kcal.' : '100 ' + F.unit + ' → ' + fq(c.k) + ' kcal.') : 'Aplikacja zapisuje tylko kcal – bez białka, tłuszczu i węglowodanów.');
   function formView() {
     const F = U.form, c = formCheck(F), unitUp = F.unit === 'ml' ? 'ML' : 'G';
     return `<div class="overlay prodform" role="dialog" aria-label="${F.id ? 'Edytuj produkt' : 'Nowy produkt'}">
@@ -296,7 +296,7 @@
     const ok = okAmt && okPiece, kcal = ok ? D.prodKcal(p, amt, H.unit, piece) : null;
     return { p, amt, piece, needPiece, aF, pF, ok, kcal };
   }
-  const qtyNote = (H, q) => (q.ok ? (H.unit === 'szt' ? fq(q.amt) + ' szt. × ' + fq(q.piece) + ' ' + q.p.unit + ' = ' + fq(q.amt * q.piece) + ' ' + q.p.unit : fq(q.amt) + ' ' + q.p.unit) + ' · wliczone do „Zjedzone” w bilansie' : (q.needPiece && !(q.piece > 0) ? 'Podaj masę jednej sztuki.' : 'Podaj ilość większą od 0.'));
+  const qtyNote = (H, q) => (q.ok ? (H.unit === 'szt' ? D.fmtQty(q.amt) + ' szt. × ' + D.fmtQty(q.piece) + ' ' + q.p.unit + ' = ' + D.fmtQty(q.amt * q.piece) + ' ' + q.p.unit : D.fmtQty(q.amt) + ' ' + q.p.unit) + ' · wliczone do „Zjedzone” w bilansie' : (q.needPiece && !(q.piece > 0) ? 'Podaj masę jednej sztuki.' : 'Podaj ilość większą od 0.'));
   function sheetView() {
     const H = U.sh, on = offOn();
     let title, back, body, foot = '';
@@ -425,7 +425,7 @@
     jsccam: () => { if (U.scan) startCam((c) => sheetLook(c)); },
     jsclook: () => { const S = U.scan; if (S && S.ean) sheetLook(S.ean); },
     jscadd: () => { const H = U.sh; if (!H) return; U.form = blankForm({ ean: eanValid(H.ean) ? normEan(H.ean) : '', back: 'sheet' }); U.scan = null; R(); },
-    jpunit: (el) => { const H = U.sh, p = H && D.prodGet(H.pid); if (!p) return; H.unit = el.dataset.v; H.amt = H.unit === 'szt' ? '1' : (p.pieceG ? String(Math.round(p.pieceG)) : '100'); R(); },
+    jpunit: (el) => { const H = U.sh, p = H && D.prodGet(H.pid); if (!p) return; H.unit = el.dataset.v; H.amt = H.unit === 'szt' ? '1' : (p.pieceG ? D.fmtQty(p.pieceG) : '100'); R(); },
     jpsave: () => {
       const H = U.sh; if (!H) return;
       const q = sheetQty(H); if (!q.ok) return;

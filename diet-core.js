@@ -413,7 +413,8 @@
   function updateProd(k, fid, e) { const d = jday(k); d.prods = d.prods.map((x) => (x.id === fid ? Object.assign({}, x, e, { id: x.id }) : x)); jput(k, d); }
   function removeProd(k, fid) { const d = jday(k), i = d.prods.findIndex((x) => x.id === fid); if (i < 0) return null; const x = d.prods[i]; d.prods = d.prods.filter((y) => y.id !== fid); jput(k, d); return { k, x, i }; }
   function restoreProd(u) { if (!u) return; const d = jday(u.k); if (d.prods.some((x) => x.id === u.x.id)) return; d.prods = d.prods.slice(); d.prods.splice(Math.min(u.i, d.prods.length), 0, u.x); jput(u.k, d); }
-  const prodText = (x) => x.name + ' · ' + fmtNum(x.qty) + (x.unit === 'szt' ? ' szt.' : ' ' + x.unit);
+  const fmtQty = (n) => String(Math.round(n * 100) / 100).replace('.', ',');   // v99 (Dieta 5): ilość i masa sztuki do 2 miejsc
+  const prodText = (x) => x.name + ' · ' + fmtQty(x.qty) + (x.unit === 'szt' ? ' szt.' : ' ' + x.unit);
 
   // ---------- v43 (makieta v204): Bilans dnia – kcal zjedzonych posiłków minus kcal spalone w treningach Polar ----------
   // Zjedzone = kcal dań z jadłospisu oznaczonych ✓; Polar = pol.kcal treningów z tego dnia (także ręcznych połączonych z Polar).
@@ -546,6 +547,6 @@
     shopDays, shopping, shopSet, shopItems, shopSelected, shopPrune, shopSource, shopToggle, shopUndo,
     BODY, bodyList, bodySave, bodyRemove, bodyRestore, bodyRows,
     balance, exportXlsx, journalRows, exportData, importData, checkData, summary,
-    prodList, prodGet, prodByEan, prodUpsert, prodRemove, prodRestore, prodKcal, eanOk, addProd, updateProd, removeProd, restoreProd, prodText, prodRows
+    prodList, prodGet, prodByEan, prodUpsert, prodRemove, prodRestore, prodKcal, eanOk, addProd, updateProd, removeProd, restoreProd, prodText, fmtQty, prodRows
   };
 })();

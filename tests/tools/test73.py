@@ -28,7 +28,7 @@ async def main():
         m=await ms(g)
         chk('N6 999,96 przy progu 1000: niezaliczony', not m['done'], m)
         t=await pg.inner_text('.gms')
-        chk('N6 wartość zaokrąglona w stronę „jeszcze nie”: „teraz 999,9 zł”', 'teraz 999,9 zł' in t, t)
+        chk('N6 wartość zaokrąglona w stronę „jeszcze nie”: „teraz 999,96 zł”', 'teraz 999,96 zł' in t, t)
         chk('N6 procent celu 99% i postęp kamienia poniżej 1, nigdy 100% przed spełnieniem', await ev("([g])=>Goals.msP(Goals.all().find(x=>x.id===g).ms[0])<1",[g]) and await pg.inner_text('.gpct.big')=='99%', await pg.inner_text('.gpct.big'))
         # dokładnie próg
         await add(g,{'id':m['id'],'name':'1000 zł','meter':num(0,1000,1000,'zł')}); await show(g)
@@ -37,12 +37,12 @@ async def main():
         chk('N6 po spełnieniu progu 100%', await pg.inner_text('.gpct.big')=='100%')
         # tuż przed progiem
         g2=await new_goal('Tuż przed'); await add(g2,{'name':'p','meter':num(0,1000,999.99,'zł')}); await show(g2)
-        chk('N6 999,99: niezaliczony i „teraz 999,9” (w dół), 99%', not (await ms(g2))['done'] and 'teraz 999,9 zł' in await pg.inner_text('.gms') and await pg.inner_text('.gpct.big')=='99%', await pg.inner_text('.gms'))
+        chk('N6 999,99: niezaliczony i „teraz 999,99”, 99%', not (await ms(g2))['done'] and 'teraz 999,99 zł' in await pg.inner_text('.gms') and await pg.inner_text('.gpct.big')=='99%', await pg.inner_text('.gms'))
 
         # ============ N6: próg malejący ============
         g3=await new_goal('Waga'); await add(g3,{'name':'90 kg','meter':num(100,90,90.04,'kg')}); await show(g3)
         t=await pg.inner_text('.gms'); m=await ms(g3)
-        chk('N6 malejący 90,04 przy progu 90: niezaliczony, „teraz 90,1 kg” (w górę), 99%', not m['done'] and 'teraz 90,1 kg' in t and await pg.inner_text('.gpct.big')=='99%', [t, m])
+        chk('N6 malejący 90,04 przy progu 90: niezaliczony, „teraz 90,04 kg”, 99%', not m['done'] and 'teraz 90,04 kg' in t and await pg.inner_text('.gpct.big')=='99%', [t, m])
         await add(g3,{'id':m['id'],'name':'90 kg','meter':num(100,90,90,'kg')}); await show(g3)
         chk('N6 malejący dokładnie 90: zaliczony, 100%', (await ms(g3))['done'] and await pg.inner_text('.gpct.big')=='100%')
 
@@ -51,7 +51,7 @@ async def main():
         chk('N6 0,1 + 0,2 wobec progu 0,3: zaliczony (błąd zapisu nie wpływa)', (await ms(g4))['done'], await ms(g4))
         g5=await new_goal('Zwykłe zaokrąglenie'); await add(g5,{'name':'k','meter':num(0,10,9.86,'')}); await show(g5)
         t=await pg.inner_text('.gms')
-        chk('N6 wartość niespełniona zawsze w stronę „jeszcze nie” (9,86 → 9,8, nie 9,9), nie tylko przy progu', 'teraz 9,8' in t, t)
+        chk('N6 wartość niespełniona z dwoma miejscami pokazana dokładnie (9,86, nie 9,9), nie tylko przy progu', 'teraz 9,86' in t, t)
 
         # ============ N7: autoprzewijanie przy przeciąganiu ============
         g6=await new_goal('Długa lista')
@@ -103,10 +103,10 @@ async def main():
         gz=await new_goal('Zaokrąglenie od = do'); await sv(gz,{'name':'r','meter':eq(80)})
         await ev("([g])=>{const m=Goals.get(g).ms[0]; m.meter.cur=99.96; Goals.importData(Goals.exportData())}",[gz]); await show(gz)
         t=await pg.inner_text('.gms')
-        chk('C1 rosnący od = do: 99,96 przy progu 100 → „teraz 99,9”, niezaliczony', 'teraz 99,9 kg' in t and not (await ms(gz))['done'], t)
+        chk('C1 rosnący od = do: 99,96 przy progu 100 → „teraz 99,96”, niezaliczony', 'teraz 99,96 kg' in t and not (await ms(gz))['done'], t)
         gy=await new_goal('Malejący od = do'); await sv(gy,{'name':'r','meter':eq(120)}); await ev("([g])=>{Goals.get(g).ms[0].meter.cur=100.04; Goals.importData(Goals.exportData())}",[gy]); await show(gy)
         t=await pg.inner_text('.gms')
-        chk('C1 malejący od = do: 100,04 przy progu 100 → „teraz 100,1”, niezaliczony', 'teraz 100,1 kg' in t and not (await ms(gy))['done'], t)
+        chk('C1 malejący od = do: 100,04 przy progu 100 → „teraz 100,04”, niezaliczony', 'teraz 100,04 kg' in t and not (await ms(gy))['done'], t)
         # edycja: sama nazwa/termin nie zmienia kierunku; zmiana „obecnie” ustala od nowa
         gk=await new_goal('Edycja kierunku'); r=await sv(gk,{'name':'k','meter':eq(80)}); mk=r['ms']
         r=await sv(gk,{'id':mk['id'],'name':'k','meter':eq(100)})

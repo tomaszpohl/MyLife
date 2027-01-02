@@ -26,6 +26,7 @@
   const dd = (k) => k.slice(8, 10) + '.' + k.slice(5, 7) + '.' + k.slice(0, 4);
   const num = (v) => (v == null || v === '' || !isFinite(+v) ? '' : Math.round(+v * 100) / 100);
   const fmt = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
+  const fmt2 = (v) => String(Math.round(v * 100) / 100).replace('.', ',');   // v99 (Trening 5): ciężar
 
   // ---------- Finanse ----------
   const F = () => window.Fin;
@@ -40,7 +41,7 @@
   function invSheet(from, T) {
     const f = F(), names = f.invColors().names;
     const dep = f.invIn(from, T).slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)).map((e) => [dd(e.d), e.goal, num(e.amt)]);
-    const roi = f.retComps().map((x) => [x.a.name, x.l.goals.map((k) => names[k] || k).join(', '), num(x.inv), num(x.a.val), num(x.gain), x.inv > 0 ? Math.round(x.gain / x.inv * 1000) / 10 : '']);
+    const roi = f.retComps().map((x) => [x.a.name, x.l.goals.map((k) => names[k] || k).join(', '), num(x.inv), num(x.a.val), num(x.gain), x.inv > 0 ? Math.round(x.gain / x.inv * 10000) / 100 : '']);
     const rows = [['Data', 'Cel', 'Kwota (zł)']].concat(dep), heads = [];
     if (roi.length) {
       rows.push([], ['Powiązania ROI (stan na ' + dd(T) + ')']);
@@ -83,7 +84,7 @@
   const TR = () => window.Train;
   function trFirst() { const l = TR().list(); return l.length ? l[l.length - 1].d : null; }   // list(): od najnowszego
   function exText(x) {
-    if (x.kind === 'str') return x.name + ' ' + (x.sets || []).map((s) => s.n + '×' + s.reps + (x.bw || !(s.kg > 0) ? '' : '×' + fmt(s.kg) + ' kg')).join(', ') + (x.bw ? ' (ciężar własny)' : '');
+    if (x.kind === 'str') return x.name + ' ' + (x.sets || []).map((s) => s.n + '×' + s.reps + (x.bw || !(s.kg > 0) ? '' : '×' + fmt2(s.kg) + ' kg')).join(', ') + (x.bw ? ' (ciężar własny)' : '');
     const m = x.iv && x.ivs && x.ivs.length ? TR().ivMinutes(x.ivs) : x.min;
     return x.name + [m > 0 ? ' ' + fmt(m) + ' min' : '', x.km > 0 ? ' ' + fmt(x.km) + ' km' : '', x.watts > 0 ? ' ' + x.watts + ' W' : ''].join('');
   }
